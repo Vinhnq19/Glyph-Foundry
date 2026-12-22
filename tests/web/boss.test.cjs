@@ -196,6 +196,25 @@ test('boss: there is no floor where standing still keeps it off', () => {
   assert.deepEqual(held.slice(0, 5), [], `${held.length} held`);
 });
 
+// The boss once dropped a pillar corner while still inside its margin and jittered there for good.
+test('boss: it never sticks at a pillar corner', () => {
+  for (const [px, py] of [[302, 538], [346, 538], [350, 538], [274, 186]]) {
+    for (const [dt, step] of [[1 / 60, 40], [0.1, 40], [1 / 60, 0]]) {
+      const st = makeBot(engine, 8).st;
+      const boss = st.rooms[8].enemy;
+      const starts = [[383, 540]];
+      if (step) for (let x = 100; x < 920; x += step) for (let y = 100; y < 640; y += step) starts.push([x, y]);
+      for (const [bx, by] of starts) {
+        if (engine.getSolidObstacles(st).some(o => engine.checkAABB({ x: bx - 22, y: by - 22, width: 44, height: 44 }, o))) continue;
+        Object.assign(boss, { x: bx, y: by });
+        Object.assign(st.player, { x: px, y: py, graceTimer: 0, hp: 5 });
+        for (let t = 0; t < 14 && st.player.hp === 5; t += dt) engine.updateEnemy(st, dt);
+        assert.ok(st.player.hp < 5, `player ${px},${py}, boss from ${bx},${by}, dt ${dt}`);
+      }
+    }
+  }
+});
+
 test('boss: straight casts never hurt it, not in 60 s', () => {
   // Standing still in front of it, hit or be hit.
   const { bot, st, boss } = arena({ spells: ['beam-fire', 'projectile-fire', 'area-ice'], px: 300 });
@@ -222,12 +241,10 @@ test('boss: beaten with the delay alone', () => {
   }
 });
 
-// This player is clumsy with the mirror and does not win every seed; these two it does.
+// This player is clumsy with the mirror, so it need not win every time.
 test('boss: beaten with the mirror alone', () => {
-  for (const seed of [6, 8]) {
-    const run = mirrorPlayer(engine, seed);
-    assert.ok(run.won, `seed ${seed}: ${JSON.stringify(run)}`);
-  }
+  const wins = [1, 2, 3, 4, 5, 6, 7, 8].filter(seed => mirrorPlayer(engine, seed).won);
+  assert.ok(wins.length >= 3, `won seeds ${wins}`);
 });
 
 test('one run from room 1 to the summary', () => {

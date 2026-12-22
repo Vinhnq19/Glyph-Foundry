@@ -48,7 +48,7 @@ function isFloorFree(state, cell) {
   ];
   if (room.exit) blocks.push(room.exit);
   const e = room.enemy;
-  if (e && !e.isDead) blocks.push({ x: e.x - e.radius, y: e.y - e.radius, width: e.radius * 2, height: e.radius * 2 });
+  if (e && !isOut(e)) blocks.push({ x: e.x - e.radius, y: e.y - e.radius, width: e.radius * 2, height: e.radius * 2 });
   if (blocks.some(block => checkAABB(cell, block))) return false;
   const d = room.dummy;
   return !(d && circleIntersectsRect(d.x, d.y, d.radius, cell.x, cell.y, cell.width, cell.height));

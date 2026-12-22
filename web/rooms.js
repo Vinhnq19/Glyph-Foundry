@@ -59,7 +59,7 @@ function createRooms() {
       objectiveVi: 'Khối đá nằm bên kia mặt nước. Có hình thái bay qua được nước, có hình thái bị nước chặn lại. Đưa đá lên Đĩa Cảm Ứng để mở Cổng Đồng.',
       hints: [
         'Khối đá nằm trong một ngăn hẹp, và lối vào phía tây của ngăn ngập nước.',
-        'Nước chặn Đạn Thần và Sóng Chấn Động, còn Tia Năng Lượng lướt qua được. Băng Hàn làm nước đóng thành lối đi.',
+        'Nước chặn Đạn Thần, Sóng Chấn Động thì không với tới đá, còn Tia Năng Lượng lướt qua được. Băng Hàn làm nước đóng thành lối đi.',
         'Đứng trước mặt nước ở miệng ngăn, bắn Tia Năng Lượng + Xung Lực về phía đông nhiều lần cho đá lên đĩa.'
       ],
       playerSpawn: { x: 140, y: 360 },
@@ -138,7 +138,7 @@ function createRooms() {
       objectiveVi: 'Đè đĩa cảm ứng VÀ hạ Lính gác (bằng lửa hoặc bẫy gai) thì cổng mới mở.',
       hints: [
         'Cổng đồng cần hai điều: đĩa cảm ứng bị đè và Lính gác bị hạ.',
-        'Khối đá đè đĩa thay bạn được. Hỏa Viêm làm Lính gác mất máu, bẫy gai cũng vậy.',
+        'Khối đá đè đĩa thay bạn được. Hỏa Viêm làm Lính gác mất máu, còn Xung Lực có thể đẩy nó vào bẫy gai.',
         'Đứng phía tây khối đá, dùng Xung Lực đẩy nó sang đông lên đĩa; rồi bắn Hỏa Viêm vào Lính gác cho đến khi nó gục.'
       ],
       playerSpawn: { x: 140, y: 220 },

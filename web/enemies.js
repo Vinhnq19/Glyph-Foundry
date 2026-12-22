@@ -139,7 +139,7 @@ function findWay(from, to, radius, obstacles) {
     const node = nodes[i];
     const gap = Math.hypot(node.x - from.x, node.y - from.y);
     // A corner already reached leads nowhere.
-    if (gap > 1.5 && dist[i] + gap < bestLength && clear(from, node)) {
+    if (gap > 0.01 && dist[i] + gap < bestLength && clear(from, node)) {
       best = node;
       bestLength = dist[i] + gap;
     }
