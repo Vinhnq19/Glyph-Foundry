@@ -18,9 +18,9 @@ Giai đoạn 1 của Khu 1: dựng 10 phòng bằng hình khối trên web. Nhá
 | 6. Sổ tay, dòng khắc | Xong | `fd16b1d` |
 | 7. Luật khiên, Lính khiên | Xong | `af2da1f` |
 | 8. Phòng 5 và 6 | Xong | `e4eb3e9`, `1d91b80` |
-| 8b. Bịt lối tắt phòng 6 | Đã làm, **chờ kết quả kiểm tra** | `51c8936` |
-| 9. Phòng 7 và 8 | Đã làm, **chờ kết quả kiểm tra** | `600da97` |
-| 10. Boss, phòng cuối, màn tổng kết | **Chưa bắt đầu** | |
+| 8b. Bịt lối tắt phòng 6 | Xong, đã kiểm tra | `51c8936` |
+| 9. Phòng 7 và 8 | Xong, đã kiểm tra | `600da97` |
+| 10. Boss, phòng cuối, màn tổng kết | **Đang làm** (chưa có commit thì làm lại từ đầu) | |
 | 11. Gợi ý, nhật ký playtest, hiệu ứng | Chưa bắt đầu | |
 | Rà soát toàn nhánh, chơi thử 10 phòng | Chưa bắt đầu | |
 
@@ -28,8 +28,8 @@ Test: `node --test tests/web/`, 222/222 đạt, khoảng 45 giây.
 
 ## Việc tiếp theo
 
-1. Nếu chưa có kết quả kiểm tra bước 9 và 8b (xem sổ tiến độ bên dưới), kiểm tra lại hai commit đó: tìm lời giải cấm ở phòng 6, 7, 8.
-2. Làm bước 10, rồi bước 11, theo kế hoạch.
+1. Xem `git log` và `git status`: bước 10 đã commit chưa, đã qua kiểm tra chưa.
+2. Làm xong bước 10, rồi bước 11, theo kế hoạch.
 3. Rà soát cả nhánh so với thiết kế, chơi thử đủ 10 phòng trong trình duyệt.
 4. Hỏi chủ dự án trước khi merge vào `main` hoặc push. Repo GitHub đang **công khai**.
 5. Chủ dự án cho 3–5 người mới chơi thử. Ít nhất 3 người xong mà không cần giúp thì mới lập kế hoạch giai đoạn 2 (Unity).
@@ -50,6 +50,7 @@ Cách làm đang dùng: skill `superpowers:subagent-driven-development`. Mỗi b
 - Mục tiêu: phát hành Khu 1 trên itch.io, có thể đưa vào CV. Web trước, Unity 6 sau.
 - Niềm vui chính: tự giải mã phòng chơi. Cuối khu phải có thử thách rất khó.
 - Đã chơi phòng 5 và 6: không lỗi, "vẫn khá dễ". Họ hạ Lính khiên bằng cách để gương trong hốc rồi bắn qua khe phía tây, nên lối đó đã bị bịt.
+- Phòng 6 bản mới: nếu chủ dự án vẫn thấy dễ, rút ngắn tường `w5_guard_wall` để thêm áp lực thời gian.
 - Phòng 8 và boss phải khó vì **suy luận**, không vì phản xạ hay ngắm từng pixel.
 - Pixel art làm bằng LumaSprite Studio, sau khi các phòng đã chốt.
 
@@ -62,8 +63,13 @@ Cách làm đang dùng: skill `superpowers:subagent-driven-development`. Mỗi b
 - Màn thắng vẫn nhắc tới lính gác; viết lại cho hợp với boss và cánh cửa.
 - Phím R vẫn reset phòng khi bảng ghép phép đang mở, còn nút trên màn hình thì không. Cần thống nhất.
 
+- Phòng 8: làm tường ở khe dày thêm để không đặt được gương xuyên khe (hiện chỉ được ở một vùng 9×5 px, trông như ngẫu nhiên). Giữ luật đặt gương qua khe vì phòng 6 cần.
+- Phòng 8: thêm test cho lời giải thứ hai với gương ở ô (560,120) hoặc (640,120).
+- Phòng 7: bịt khe thừa 26 px giữa `w6_entry_bottom` và `w6_screen`.
+
 ## Ghi chú cho bước 11
 
+- Tia hết tầm giữa khoảng trống cần có dấu hiệu nhìn thấy được, để người chơi biết là thiếu tầm.
 - Màu nguyên tố trong code (`#ff7722`, `#3cd7ff`, `#c060ff`) khác thiết kế và GDD (Fire `#EA580C`, Ice `#0284C7`, Push `#7C3AED`). Đổi theo thiết kế, kiểm tra độ rõ trên nền tối.
 - Chưa có rung nhẹ khi trúng đòn (thiết kế mục 6).
 
