@@ -7,9 +7,9 @@ const FORMS = ['beam', 'projectile'];
 const enemyOf = bot => bot.room().enemy;
 const gate = (bot, id) => bot.room().gates.find(g => g.id === id);
 
-test('the rooms run 4, 5, 6 and the last one ends the run', () => {
+test('the rooms run 4 to 8 and the last one ends the run', () => {
   const rooms = engine.createRooms();
-  assert.deepEqual(plain(rooms.slice(3).map(r => r.exit.targetRoom)), [4, 5, null]);
+  assert.deepEqual(plain(rooms.slice(3).map(r => r.exit.targetRoom)), [4, 5, 6, 7, null]);
   assert.equal(rooms[4].titleVi, 'Khu 5: Chiếc Gương');
   assert.equal(rooms[5].titleVi, 'Khu 6: Góc Khuất');
   assert.equal(rooms[4].inscription.text, engine.INSCRIPTIONS[5]);
@@ -78,7 +78,7 @@ for (const form of FORMS) {
     assert.equal(Math.round(bot.room().crates[0].x), 420);
     assert.ok(gate(bot, 'gate_r6').isOpen);
     bot.go([170, 440], [900, 440], [900, 360], [1160, 360]);
-    assert.equal(bot.st.isCompleted, true);
+    assert.equal(bot.st.currentRoomIndex, 6);
   });
 }
 

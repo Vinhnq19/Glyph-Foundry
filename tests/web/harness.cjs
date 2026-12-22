@@ -162,4 +162,81 @@ function linesThroughSlit(engine, roomIndex, { from, dir, across, face, dt = DT,
   return through;
 }
 
-module.exports = { loadEngine, makeBot, plain, reachablePoints, sweepShots, linesThroughSlit };
+// A lower bound on the walk from any point to standing on `plate`: shortest paths on a grid
+// with the 8 neighbours, every gate open and a body 1 px thin, then shortened by the 8 % such a
+// grid can overshoot and by one grid step.
+function walkToPlate(engine, roomIndex, plateId, step = 5) {
+  const st = engine.createGameState(roomIndex);
+  const room = st.rooms[roomIndex];
+  for (const gate of room.gates) gate.isOpen = true;
+  const radius = st.player.radius - 1;
+  const solids = engine.getSolidObstacles(st, true, false);
+  const plate = room.plates.find(p => p.id === plateId);
+  const columns = Math.floor(engine.CONFIG.CANVAS_WIDTH / step) + 1;
+  const rows = Math.floor(engine.CONFIG.CANVAS_HEIGHT / step) + 1;
+  const free = new Uint8Array(columns * rows);
+  const dist = new Float64Array(columns * rows).fill(Infinity);
+  const queue = []; // a binary heap of [distance, index]
+  const push = item => {
+    let i = queue.push(item) - 1;
+    for (; i > 0 && queue[(i - 1) >> 1][0] > item[0]; i = (i - 1) >> 1) queue[i] = queue[(i - 1) >> 1];
+    queue[i] = item;
+  };
+  const pop = () => {
+    const top = queue[0];
+    const last = queue.pop();
+    if (queue.length) {
+      let i = 0;
+      for (;;) {
+        let c = 2 * i + 1;
+        if (c >= queue.length) break;
+        if (c + 1 < queue.length && queue[c + 1][0] < queue[c][0]) c++;
+        if (queue[c][0] >= last[0]) break;
+        queue[i] = queue[c];
+        i = c;
+      }
+      queue[i] = last;
+    }
+    return top;
+  };
+  for (let cy = 0; cy < rows; cy++) {
+    for (let cx = 0; cx < columns; cx++) {
+      const x = cx * step;
+      const y = cy * step;
+      if (x < 40 || y < 40 || x > 1240 || y > 680) continue;
+      if (solids.some(o => engine.circleIntersectsRect(x, y, radius, o.x, o.y, o.width, o.height))) continue;
+      const i = cy * columns + cx;
+      free[i] = 1;
+      if (engine.circleIntersectsRect(x, y, st.player.radius, plate.x, plate.y, plate.width, plate.height)) {
+        dist[i] = 0;
+        push([0, i]);
+      }
+    }
+  }
+  while (queue.length) {
+    const [d, i] = pop();
+    if (d > dist[i]) continue;
+    for (const dx of [-1, 0, 1]) {
+      for (const dy of [-1, 0, 1]) {
+        const j = i + dy * columns + dx;
+        const next = d + step * Math.hypot(dx, dy);
+        if (free[j] && next < dist[j]) {
+          dist[j] = next;
+          push([next, j]);
+        }
+      }
+    }
+  }
+  return (x, y) => {
+    if (engine.circleIntersectsRect(x, y, st.player.radius, plate.x, plate.y, plate.width, plate.height)) return 0;
+    let best = Infinity;
+    for (const gx of [Math.floor(x / step), Math.ceil(x / step)]) {
+      for (const gy of [Math.floor(y / step), Math.ceil(y / step)]) {
+        best = Math.min(best, dist[gy * columns + gx] - Math.hypot(gx * step - x, gy * step - y));
+      }
+    }
+    return Math.max(0, best / 1.09 - step);
+  };
+}
+
+module.exports = { loadEngine, makeBot, plain, reachablePoints, sweepShots, linesThroughSlit, walkToPlate };

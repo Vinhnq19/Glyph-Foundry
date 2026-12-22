@@ -132,6 +132,20 @@ function denyMirror(state, hint) {
   return false;
 }
 
+// What to say beside a mirror the player could take, or beside the rack that keeps it:
+// { x, y, text } above the thing, or null.
+function getMirrorPrompt(state) {
+  const { rack } = state.rooms[state.currentRoomIndex];
+  if (rack) {
+    const x = rack.x + CELL_SIZE / 2;
+    const near = Math.hypot(x - state.player.x, rack.y + CELL_SIZE / 2 - state.player.y) <= CONFIG.INSCRIPTION_RANGE;
+    return near && state.mirror.owned ? { x, y: rack.y - 24, text: 'Gương ở lại trên giá' } : null;
+  }
+  const cell = getMirrorCell(state);
+  if (!cell || !isNextToPlayer(state, cell) || !canSeeCell(state, cell)) return null;
+  return { x: cell.x + CELL_SIZE / 2, y: cell.y - 6, text: 'F: lấy gương' };
+}
+
 // Q: swaps the diagonal of the mirror in hand or next to the player.
 function rotateMirror(state) {
   if (state.isCraftingOpen || state.isNotebookOpen || state.isCompleted || !state.mirror.owned) return false;

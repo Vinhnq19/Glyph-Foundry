@@ -180,6 +180,8 @@ function renderGame(ctx, state) {
   // The tablet goes under the mirror and its placement preview.
   if (room.inscription) drawInscriptionMark(ctx, room.inscription);
 
+  if (room.rack) drawRack(ctx, state, room.rack);
+
   // Mirror: its pedestal, the mirror itself, and where F would put it
   const pedestal = room.mirrorPedestal;
   if (pedestal) {
@@ -330,6 +332,9 @@ function renderGame(ctx, state) {
     ctx.restore();
   }
 
+  const prompt = getMirrorPrompt(state);
+  if (prompt) drawPrompt(ctx, prompt);
+
   // Player
   ctx.save();
   if (state.player.graceTimer > 0 && Math.floor(Date.now() / 100) % 2 === 0) {
@@ -398,6 +403,36 @@ function drawShield(ctx, enemy) {
       ctx.stroke();
     }
   }
+  ctx.restore();
+}
+
+// The rack that keeps the mirror at the entrance of a room, with its name over it.
+function drawRack(ctx, state, { x, y }) {
+  if (state.mirror.owned) drawMirror(ctx, x, y, state.mirror.facing);
+  ctx.save();
+  ctx.strokeStyle = '#d9c48f';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(x, y, CELL_SIZE, CELL_SIZE);
+  ctx.fillStyle = '#fff1cf';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('GIÁ GƯƠNG', x + CELL_SIZE / 2, y - 6);
+  ctx.restore();
+}
+
+// A short line on a dark plate, centred on (x, y) and kept on the canvas.
+function drawPrompt(ctx, { x, y, text }) {
+  ctx.save();
+  ctx.font = 'bold 13px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const half = ctx.measureText(text).width / 2 + 6;
+  const cx = Math.max(half, Math.min(x, CONFIG.CANVAS_WIDTH - half));
+  const cy = Math.max(10, y - 6);
+  ctx.fillStyle = 'rgba(20, 17, 12, 0.92)';
+  ctx.fillRect(cx - half, cy - 10, half * 2, 20);
+  ctx.fillStyle = '#ffd679';
+  ctx.fillText(text, cx, cy);
   ctx.restore();
 }
 

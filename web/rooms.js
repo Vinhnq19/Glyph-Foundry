@@ -167,7 +167,7 @@ function createRooms() {
     {
       id: 4,
       titleVi: 'Khu 5: Chiếc Gương',
-      objectiveVi: 'Rào gỗ chắn lối về phía đông. Hãy bắn thử và xem phép đi đâu. (F: cầm đồ vật ở cạnh.)',
+      objectiveVi: 'Rào gỗ chắn lối về phía đông. Hãy bắn thử và xem phép đi đâu.',
       playerSpawn: { x: 300, y: 380 },
       walls: [
         { id: 'w4_top', x: 40, y: 40, width: 1200, height: 24 },
@@ -263,7 +263,91 @@ function createRooms() {
         freezeTimer: 0,
         isDead: false
       },
-      exit: { id: 'exit_5', x: 1140, y: 320, width: 36, height: 80, targetRoom: null, isOpen: true }
+      exit: { id: 'exit_5', x: 1140, y: 320, width: 36, height: 80, targetRoom: 6, isOpen: true }
+    },
+    // The delay glyph lies in the entrance corridor, where nothing can cover it. The plate is
+    // behind a wall: from it there is no line into the gate, and it is a long way round from
+    // anywhere that has one. The mirror stays on the rack.
+    {
+      id: 6,
+      titleVi: 'Khu 7: Chữ Lạ',
+      objectiveVi: 'Gương phải để lại trên giá. Cổng chỉ mở khi có người đứng trên đĩa, còn khối đá nằm sau cổng.',
+      playerSpawn: { x: 120, y: 360 },
+      hasRack: true,
+      rack: { x: 80, y: 280 },
+      walls: [
+        { id: 'w6_top', x: 40, y: 40, width: 1200, height: 24 },
+        { id: 'w6_bottom', x: 40, y: 656, width: 1200, height: 24 },
+        { id: 'w6_left', x: 40, y: 40, width: 24, height: 640 },
+        { id: 'w6_right', x: 1216, y: 40, width: 24, height: 640 },
+        { id: 'w6_entry_top', x: 64, y: 262, width: 196, height: 68 },
+        { id: 'w6_entry_bottom', x: 64, y: 390, width: 196, height: 24 },
+        { id: 'w6_screen', x: 64, y: 440, width: 496, height: 24 },
+        // The stone's channel: the gate is its only mouth.
+        { id: 'w6_channel_top', x: 640, y: 316, width: 144, height: 24 },
+        { id: 'w6_channel_bottom', x: 640, y: 380, width: 144, height: 24 },
+        { id: 'w6_channel_stop', x: 760, y: 340, width: 24, height: 40 },
+        { id: 'w6_part_top', x: 960, y: 64, width: 24, height: 236 },
+        { id: 'w6_part_bottom', x: 960, y: 420, width: 24, height: 236 }
+      ],
+      dummy: null,
+      crates: [
+        { id: 'crate_r7', x: 680, y: 340, width: 40, height: 40 }
+      ],
+      woods: [],
+      waters: [],
+      plates: [
+        { id: 'plate_r7', x: 420, y: 500, width: 48, height: 48, isPressed: false, linkedGateId: 'gate_r7' },
+        { id: 'plate_r7_stone', x: 720, y: 340, width: 40, height: 40, isPressed: false, linkedGateId: 'gate_r7_exit' }
+      ],
+      gates: [
+        { id: 'gate_r7', x: 640, y: 340, width: 24, height: 40, isOpen: false, requires: ['plate'] },
+        { id: 'gate_r7_exit', x: 960, y: 300, width: 24, height: 120, isOpen: false, requires: ['plate'] }
+      ],
+      spikes: [],
+      enemy: null,
+      glyphPickup: { id: 'delay', x: 220, y: 360 },
+      inscription: { x: 180, y: 316, text: INSCRIPTIONS[7] },
+      exit: { id: 'exit_6', x: 1140, y: 320, width: 36, height: 80, targetRoom: 7, isOpen: true }
+    },
+    // The stone sits at the end of a lane whose only door is far to the west, so whoever can
+    // shoot straight at it is too far from the plate. A 24 px slit under the lane lets a shot,
+    // but not the player, in from beside the plate: a mirror above it (cell 600, 120) turns the
+    // shot towards the stone.
+    {
+      id: 7,
+      titleVi: 'Khu 8: Đồng Hồ Câm',
+      objectiveVi: 'Khối đá chưa nằm đúng chỗ.',
+      playerSpawn: { x: 140, y: 380 },
+      walls: [
+        { id: 'w7_top', x: 40, y: 40, width: 1200, height: 24 },
+        { id: 'w7_bottom', x: 40, y: 656, width: 1200, height: 24 },
+        { id: 'w7_left', x: 40, y: 40, width: 24, height: 640 },
+        { id: 'w7_right', x: 1216, y: 40, width: 24, height: 640 },
+        { id: 'w7_lane_north', x: 200, y: 64, width: 652, height: 52 },
+        { id: 'w7_lane_south_west', x: 200, y: 164, width: 408, height: 24 },
+        { id: 'w7_lane_south_east', x: 632, y: 164, width: 220, height: 24 },
+        { id: 'w7_lane_stop', x: 828, y: 116, width: 24, height: 48 },
+        { id: 'w7_part_top', x: 960, y: 64, width: 24, height: 236 },
+        { id: 'w7_part_bottom', x: 960, y: 420, width: 24, height: 236 }
+      ],
+      dummy: null,
+      crates: [
+        { id: 'crate_r8', x: 748, y: 120, width: 40, height: 40 }
+      ],
+      woods: [],
+      waters: [],
+      plates: [
+        { id: 'plate_r8', x: 826, y: 236, width: 48, height: 48, isPressed: false, linkedGateId: 'gate_r8' },
+        { id: 'plate_r8_stone', x: 788, y: 120, width: 40, height: 40, isPressed: false, linkedGateId: 'gate_r8_exit' }
+      ],
+      gates: [
+        { id: 'gate_r8', x: 720, y: 116, width: 24, height: 48, isOpen: false, requires: ['plate'] },
+        { id: 'gate_r8_exit', x: 960, y: 300, width: 24, height: 120, isOpen: false, requires: ['plate'] }
+      ],
+      spikes: [],
+      enemy: null,
+      exit: { id: 'exit_7', x: 1140, y: 320, width: 36, height: 80, targetRoom: null, isOpen: true }
     }
   ];
 }
