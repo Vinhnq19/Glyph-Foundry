@@ -38,7 +38,7 @@ for (const form of FORMS) {
     assert.ok(bot.st.mirror.held);
   });
 
-  test(`room 6 solution with ${form}: niche, lure, side hit, stone`, () => {
+  test(`room 6 solution with ${form}: niche, lure, hold the guard at the wall, side hit, stone`, () => {
     const bot = makeBot(engine, 5, `${form}-fire`, 'beam-push');
     bot.st.mirror.owned = bot.st.mirror.held = true;
 
@@ -53,31 +53,52 @@ for (const form of FORMS) {
     assert.ok(engine.useMirror(bot.st, 620, 380));
     assert.ok(bot.st.mirror.held);
 
-    // Lure: the guard walks onto the passage plate and lets itself out.
-    bot.go([540, 380], [540, 500], [840, 500]);
-    bot.wait(3);
-    assert.ok(enemyOf(bot).x - enemyOf(bot).radius > 764, 'the guard is out of the passage');
+    // Lure: the guard walks onto the passage plate and lets itself out, to the east.
+    bot.go([500, 380], [500, 520], [740, 520], [740, 380], [900, 380], [900, 600]);
+    bot.wait(1);
+    assert.ok(enemyOf(bot).x - enemyOf(bot).radius > 800, 'the guard is east of the wall');
 
-    // Mirror in the open, then a shot from further along its row.
-    bot.go([660, 500]);
-    assert.ok(engine.useMirror(bot.st, 760, 500));
-    const fireX = form === 'beam' ? 540 : 580;
-    bot.go([660, 560], [fireX, 560], [fireX, 500]);
-    bot.cast(0, 720, 500);
+    // Back over the top: chasing west, the guard is held against the wall's east face.
+    bot.go([940, 600], [940, 380], [720, 380], [720, 500]);
+    bot.wait(1);
+    assert.equal(Math.round(enemyOf(bot).x), 816);
+
+    // Mirror beside the wall, below its end, then a shot along its row from the west.
+    bot.go([740, 580], [780, 580]);
+    assert.ok(engine.useMirror(bot.st, 820, 580));
+    assert.deepEqual([bot.st.mirror.x, bot.st.mirror.y], [800, 560]);
+    assert.ok(bot.go([640, 580]));
+
+    // The slack: how long, without a break, casting now would beat it.
+    let run = 0;
+    let slack = 0;
+    for (let frame = 0; frame < 180; frame++) {
+      const copy = structuredClone(bot.st);
+      engine.castSpell(copy, 0, 820, 580);
+      for (let i = 0; i < 60 && !copy.rooms[5].enemy.isDead; i++) engine.updateGame(copy, 1 / 60);
+      run = copy.rooms[5].enemy.isDead ? run + 1 : 0;
+      slack = Math.max(slack, run);
+      bot.wait(1 / 60);
+    }
+    assert.ok(slack / 60 >= 0.7, `slack ${(slack / 60).toFixed(2)} s`);
+    assert.equal(run, 180, 'and it is still open at the end');
+
+    bot.cast(0, 820, 580);
     bot.wait(1.5);
     assert.ok(enemyOf(bot).isDead);
     assert.equal(bot.st.stats.resets, 0);
+    assert.equal(bot.st.player.hp, engine.CONFIG.PLAYER_MAX_HP);
     assert.equal(gate(bot, 'gate_r6').isOpen, false);
 
     // The stone, pushed from behind the slit at the west end of its channel.
-    assert.ok(bot.go([170, 500], [170, 628]));
+    assert.ok(bot.go([640, 480], [170, 480], [170, 628]));
     for (let i = 0; i < 4; i++) {
       bot.cast(1, 900, 628);
       bot.wait(1.3);
     }
     assert.equal(Math.round(bot.room().crates[0].x), 420);
     assert.ok(gate(bot, 'gate_r6').isOpen);
-    bot.go([170, 440], [900, 440], [900, 360], [1160, 360]);
+    bot.go([170, 440], [700, 440], [700, 380], [900, 380], [900, 360], [1160, 360]);
     assert.equal(bot.st.currentRoomIndex, 6);
   });
 }
@@ -165,7 +186,7 @@ test('room 6: a real delayed shot from behind gets past the shield', () => {
   assert.ok(guard.isDead);
 });
 
-// Room 6's three 24 px slits. Room 5 has none: its alcove is open to the player.
+// Room 6's narrow openings: two slits and the slot the fence sits in. Room 5 has none: its alcove is open to the player.
 // The guard is taken out and the stone moved, so only the walls can stop the walk.
 const clearFloor = st => {
   const room = st.rooms[5];
@@ -175,7 +196,7 @@ const clearFloor = st => {
 };
 const SLITS = {
   'the niche from the west': { from: 560, dir: [1, 0], across: [362, 398], face: 590 },
-  'the niche from the passage': { from: 330, dir: [0, 1], across: [602, 638], face: 350 },
+  'the slot over the fence from the passage': { from: 680, dir: [-1, 0], across: [248, 288], face: 640 },
   'the stone channel from the west': { from: 180, dir: [1, 0], across: [610, 646], face: 200 },
   'the stone channel from inside': { from: 250, dir: [-1, 0], across: [610, 646], face: 224 }
 };

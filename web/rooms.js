@@ -201,7 +201,7 @@ function createRooms() {
       inscription: { x: 420, y: 308, text: INSCRIPTIONS[5] },
       exit: { id: 'exit_4', x: 1140, y: 340, width: 36, height: 80, targetRoom: 5, isOpen: true }
     },
-    // The fence can only be reached through two 24 px slits, by way of the mirror in the niche
+    // The fence can only be reached through two narrow openings, by way of the mirror in the niche
     // between them (cell 600, 360). The guard then walks onto the plate that lets it out. The
     // stone's own channel ends in a slit too, so the stone can always be pushed back.
     {
@@ -214,18 +214,25 @@ function createRooms() {
         { id: 'w5_bottom', x: 40, y: 656, width: 1200, height: 24 },
         { id: 'w5_left', x: 40, y: 40, width: 24, height: 640 },
         { id: 'w5_right', x: 1216, y: 40, width: 24, height: 640 },
-        // The guard's pen and the passage below its fence.
-        { id: 'w5_pen_top', x: 566, y: 126, width: 108, height: 24 },
-        { id: 'w5_pen_west', x: 566, y: 150, width: 24, height: 200 },
-        { id: 'w5_pen_east', x: 650, y: 150, width: 24, height: 106 },
-        { id: 'w5_passage_top', x: 650, y: 256, width: 114, height: 24 },
-        { id: 'w5_passage_floor_west', x: 566, y: 350, width: 42, height: 10 },
-        { id: 'w5_passage_floor_east', x: 632, y: 350, width: 132, height: 10 },
-        // The niche: a slit to the west, the passage floor's slit to the north.
+        // The guard's pen and the passage below its fence, both well east of the niche. The fence
+        // reaches west over the niche's shaft in a slot too low for the guard or the player.
+        { id: 'w5_pen_block', x: 520, y: 126, width: 120, height: 130 },
+        { id: 'w5_pen_top', x: 640, y: 126, width: 80, height: 24 },
+        { id: 'w5_pen_east', x: 696, y: 150, width: 24, height: 106 },
+        { id: 'w5_fence_end', x: 520, y: 256, width: 24, height: 24 },
+        { id: 'w5_passage_top', x: 696, y: 256, width: 68, height: 24 },
+        { id: 'w5_passage_floor', x: 632, y: 350, width: 132, height: 10 },
+        // The niche: a slit to the west, a long shaft up to the fence.
+        { id: 'w5_shaft_west', x: 520, y: 280, width: 88, height: 80 },
+        { id: 'w5_shaft_east', x: 632, y: 280, width: 8, height: 70 },
+        // A porch before the west slit: no shot can come in steeply enough to leave the mirror sideways.
+        { id: 'w5_porch', x: 520, y: 400, width: 70, height: 10 },
         { id: 'w5_niche_west_top', x: 590, y: 360, width: 10, height: 8 },
         { id: 'w5_niche_west_bottom', x: 590, y: 392, width: 10, height: 18 },
         { id: 'w5_niche_east', x: 640, y: 360, width: 10, height: 50 },
         { id: 'w5_niche_bottom', x: 600, y: 400, width: 40, height: 10 },
+        // A wall in the open. A guard east of it, chasing west, is held in the column beside it.
+        { id: 'w5_guard_wall', x: 776, y: 400, width: 24, height: 160 },
         // The stone's channel and the stop behind its plate.
         { id: 'w5_channel_top', x: 200, y: 576, width: 216, height: 24 },
         { id: 'w5_channel_slit_top', x: 200, y: 600, width: 24, height: 16 },
@@ -239,7 +246,7 @@ function createRooms() {
         { id: 'crate_r6', x: 260, y: 608, width: 40, height: 40 }
       ],
       woods: [
-        { id: 'wood_r6', x: 590, y: 256, width: 60, height: 24, hp: 1, destroyed: false }
+        { id: 'wood_r6', x: 544, y: 256, width: 152, height: 24, hp: 1, destroyed: false }
       ],
       waters: [],
       plates: [
@@ -254,7 +261,7 @@ function createRooms() {
       enemy: {
         id: 'shield_r6',
         kind: 'shield',
-        x: 620,
+        x: 668,
         y: 190,
         radius: 16,
         hp: CONFIG.ENEMIES.shield.hp,
