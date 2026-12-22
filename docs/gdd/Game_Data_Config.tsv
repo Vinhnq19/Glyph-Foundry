@@ -1,0 +1,24 @@
+#	B	C	D	E	F	G	H
+2	GLYPH FOUNDRY — HẰNG SỐ CẤU HÌNH HỆ THỐNG, KIẾN TRÚC UNITY 6 & QA HOOK
+3	Nhóm	Key / Hằng Số	Giá Trị Baseline	Đơn Vị	Ý Nghĩa & Tác Động	Tham Chiếu	Trạng Thái GDD
+4	Player	heroMaxHP	100	HP	Máu tối đa của thợ rèn cổ ngữ; về 0 sẽ reset phòng	Hero_Controls	Đề xuất
+5	Player	heroMoveSpeed	4.5	cell/s	Tốc độ di chuyển 8 hướng chuẩn hóa trên lưới	Hero_Controls	Đề xuất
+6	Player	spellSlotCount	3	slot	Số ô kỹ năng mang theo cùng lúc (phím 1–3)	Core_Loop_Flow	Đã chốt
+7	Enemy	dummyMaxHP	100	HP	Máu bù nhìn luyện tập tại Khu 1 (Sandbox)	Rooms_World	Đề xuất
+8	Enemy	guardianMaxHP	150	HP	Máu Người Gác Đền tại Khu 4 (Phòng thử thách cuối)	Rooms_World	Đề xuất
+9	Enemy	freezeDuration	3	s	Thời gian Enemy bị khóa di chuyển khi trúng nguyên tố Ice	Hero_Controls	Đã chốt
+10	Enemy	burnTickDamage	10	HP/s	Sát thương thiêu đốt duy trì của Fire (nếu bật DoT)	Hero_Controls	Đề xuất
+11	World	tileSizePx	32	px	Kích thước chuẩn 1 ô lưới Pixel Art (16×16 hoặc 32×32)	Art_Audio_Assets	Đã chốt
+12	World	cratePushDistance	1	cell	Quãng dịch chuyển mỗi lần đẩy Crate bằng Push	Level_Design	Đã chốt
+13	World	crateClipStep	0.1	cell	Bước kiểm tra va chạm nhỏ khi tịnh tiến Crate chống kẹt tường	Level_Design	Đã chốt
+14	World	spikeTrapDamage	100	HP	Sát thương bẫy gai khi Enemy bị Push đẩy trúng	Rooms_World	Đề xuất
+15	System	blueprintSchemaVer	1	ver	Phiên bản schema JSON cho SpellBlueprint (version, form, effect)	Spell_Matrix	Đã chốt
+16	System	pauseCraftScale	0	timeScale	Tạm dừng simulation hoàn toàn khi mở bảng khắc phép (E)	Core_Loop_Flow	Đã chốt
+17	System	targetFPS	60	fps	Tốc độ khung hình mục tiêu trên WebGL / PC Windows	Test_Balance	Đã chốt
+19	KIẾN TRÚC KỸ THUẬT UNITY 6 & CÔNG CỤ KIỂM THỬ (ARCHITECTURE & QA HOOK)
+20	STT	Thành Phần Kiến Trúc	Lớp / Công Nghệ	Trách Nhiệm Kỹ Thuật	Lợi Ích Portfolio / CV	Tham Chiếu	Trạng Thái GDD
+21	1	SpellBlueprint (Data-Driven)	ScriptableObject / JSON	Lưu trữ version, form, effect; tách hàm Validate độc lập	Chứng minh tư duy thiết kế hệ thống mở rộng	Spell_Matrix	Đã chốt
+22	2	Chống Trùng Hit (castId)	HashSet<string> / CastContext	Cấp castId duy nhất mỗi lần thi triển; mỗi mục tiêu chỉ nhận 1 hit	Giải quyết bug kinh điển của Beam/Area	Spell_Matrix	Đã chốt
+23	3	Object Pooling	UnityEngine.Pool	Tái sử dụng Projectile, Beam và Particle VFX, tránh cấp phát GC	Tối ưu hiệu năng chuẩn Production Unity 6	Production_Roadmap	Đã chốt
+24	4	Tách Simulation / View	Pure C# Logic + MonoBehaviour	Tách luật di chuyển, va chạm, sát thương khỏi lớp hiển thị	Cho phép viết Unit Test tự động không cần Scene	Test_Balance	Đã chốt
+25	5	QA Debug Hook	window.glyphDebug.snapshot()	Xuất snapshot JSON toàn bộ thực thể, HP, cooldown và castId	Hỗ trợ kiểm thử tự động và debug nhanh	Test_Balance	Đã chốt

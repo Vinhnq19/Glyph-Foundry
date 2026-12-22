@@ -1,0 +1,16 @@
+#	B	C	D	E	F	G	H	I	J	K
+2	GLYPH FOUNDRY — KẾ HOẠCH SẢN XUẤT ITERATIVE (TUẦN ĐẦU MAX 7 NGÀY & LỘ TRÌNH CV)
+3	Task ID	Iteration	Ngày / Mốc	Module	Tên Công Việc (Task)	Tiêu Chí Hoàn Thành (DoD)	Độ Ưu Tiên	Trạng Thái	Người Phụ Trách	Trạng Thái GDD
+4	GF-01	Iteration 1 (Tuần 1)	Ngày 1	Core Architecture	Thiết lập SpellBlueprint & Validate dữ liệu (version, form, effect)	Tách dữ liệu JSON/Blueprint rõ ràng, hàm validate không lỗi	P0	Not Yet	Vinh	Đã chốt
+5	GF-02	Iteration 1 (Tuần 1)	Ngày 2	Spell System	Xây dựng ma trận 3 Form × 3 Effect (9 tổ hợp phép)	Thi triển đủ Projectile, Beam (LOS), Area với Fire, Ice, Push	P0	Not Yet	Vinh	Đã chốt
+6	GF-03	Iteration 1 (Tuần 1)	Ngày 3	Combat & Anti-Bug	Cài đặt chống trùng hit theo castId Set & Raycast LOS	1 lần thi triển không gây damage lặp; tia phép dừng đúng tường	P0	Not Yet	Vinh	Đã chốt
+7	GF-04	Iteration 1 (Tuần 1)	Ngày 4	UX & Crafting	Dựng bảng khắc phép Pause-Craft (E) & 3 Skill Slots (1–3)	Đổi phép tạm dừng mượt, không xung đột focus với WASD	P0	Not Yet	Vinh	Đã chốt
+8	GF-05	Iteration 1 (Tuần 1)	Ngày 5	World & Puzzles	Hoàn thiện Khu 1 (Sandbox) & Khu 2 (Đẩy Crate + Clipping)	Đẩy khối đá không kẹt tường, kích hoạt đĩa cảm ứng mở cổng	P0	Not Yet	Vinh	Đã chốt
+9	GF-06	Iteration 1 (Tuần 1)	Ngày 6	World & Combat	Hoàn thiện Khu 3 (Water/Ice/Wood) & Khu 4 (Enemy + Bẫy gai)	Nước đóng băng/rã đông chuẩn, địch bị đốt/đóng băng 3s/đẩy vào bẫy	P0	Not Yet	Vinh	Đã chốt
+10	GF-07	Iteration 1 (Tuần 1)	Ngày 7	QA & Tooling	Tích hợp Reset nhanh (R), Impact Log & window.glyphDebug.snapshot()	Reset phòng tức thì, xuất snapshot JSON trạng thái cho QA	P0	Not Yet	Vinh	Đã chốt
+11	GF-08	Iteration 2 (Tuần 2)	Ngày 8–10	Unity 6 Port	Chuyển SpellBlueprint sang ScriptableObject & Object Pooling	Giảm GC alloc khi bắn đạn, tia phép và particle VFX	P1	Not Yet	Vinh	Đề xuất
+12	GF-09	Iteration 2 (Tuần 2)	Ngày 11–12	Architecture	Tách lớp Simulation khỏi View & viết Unit Test tương tác	Logic chạy độc lập không phụ thuộc MonoBehaviour, pass test	P1	Not Yet	Vinh	Đề xuất
+13	GF-10	Iteration 2 (Tuần 2)	Ngày 13–14	Pixel Art & VFX	Nâng cấp Tile 16×16/32×32, Silhouette & bảng màu nguyên tố	Thay placeholder hình học bằng Pixel Art sạch, giữ readability	P1	Not Yet	Vinh	Đề xuất
+14	GF-11	Iteration 3 (Mở rộng)	Tuần 3	Spell Expansion	Bổ sung tầng Modifier (Xuyên, Nảy tường, Chia đạn) & Mana	Ghép được Modifier mà không cần sửa lõi Core Engine	P2	Not Yet	Vinh	Cần test
+15	GF-12	Iteration 3 (Mở rộng)	Tuần 3	AI & Level Design	Nâng cấp AI địch (Patrol/Combat) & Export/Import JSON	Địch tuần tra/tấn công, hỗ trợ chia sẻ blueprint JSON	P2	Not Yet	Vinh	Cần test
+16	GF-13	Iteration 3 (Mở rộng)	Tuần 4	Portfolio & CV	Playtest tổng thể, fix bug & đóng gói bản build Web/PC	Zero blocker bug, có video demo & link GitHub sẵn sàng cho CV	P0	Not Yet	Vinh	Đã chốt

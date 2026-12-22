@@ -1,0 +1,18 @@
+#	B	C	D	E	F	G	H
+2	GLYPH FOUNDRY — THIẾT KẾ MÀN CHƠI, TẦM NHÌN (LOS) & QUY TẮC VẬT LÝ
+3	STT	Hạng Mục Thiết Kế	Khu Áp Dụng	Quy Chuẩn & Cơ Chế Bố Cục	Kiểm Soát Lỗi / Edge Case	Tham Chiếu	Trạng Thái GDD
+4	1	Đường ngắm thẳng (LOS)	Toàn xưởng	Tia Beam kiểm tra raycast dừng tại tường cứng/cột đá; đạn Projectile dừng tại vật cản	Ngăn bắn xuyên tường ngoài ý muốn	Spell_Matrix	Đã chốt
+5	2	Lưới Tile & Tỷ lệ	Toàn xưởng	Lưới chuẩn 16×16 hoặc 32×32 px; nhân vật/vật thể căn theo ô lưới để dễ đọc	Đồng bộ collider với visual tile	Art_Audio_Assets	Đã chốt
+6	3	Phân tách tầng (Readability)	Toàn xưởng	Nền tĩnh tương phản thấp; vật tương tác (Crate, Wood, Đĩa, Cổng) có silhouette rõ	Không che khuất bẫy gai bằng VFX	Art_Audio_Assets	Đã chốt
+7	4	Quy tắc Clipping (Crate)	Khu 1, Khu 2	Push dịch chuyển Crate theo từng bước nhỏ, kiểm tra va chạm trước khi cập nhật tọa độ	Chống kẹt khối đá vào tường/góc	Game_Data_Config	Đã chốt
+8	5	Mặt nước & Cầu băng	Khu 1, Khu 3	Water + Ice -> Sàn cứng; Water + Fire -> Tan băng; rơi nước -> Reset phòng	Kiểm tra chân nhân vật khi băng tan	Rooms_World	Đã chốt
+9	6	Vật cản gỗ cháy (Wood)	Khu 1, Khu 3	Wood + Fire -> Thiêu rụi và xóa bỏ collider chặn đường đi	Cập nhật collision ngay sau frame cháy	Rooms_World	Đã chốt
+10	7	Đĩa cảm ứng & Cổng đồng	Khu 2, Khu 4	Crate đè lên đĩa cảm ứng phát tín hiệu mở cổng đồng; rời đĩa cổng đóng lại	Tránh kẹt nhân vật trong khung cổng	Rooms_World	Đã chốt
+11	8	Lối đi & Đường thoát	Khu 1 – Khu 4	Mỗi phòng có vùng an toàn ở điểm xuất phát để người chơi quan sát trước khi thử phép	Đảm bảo không spawn trên bẫy/nước	Rooms_World	Đã chốt
+12	9	Landmark định hướng	Khu 1 – Khu 4	Dùng Cổng đồng phát sáng làm đích đến; đĩa cảm ứng nối dây dẫn trực quan tới cổng	Giúp người chơi hiểu luật không cần text	Core_Loop_Flow	Đề xuất
+15	NHỊP ĐỘ ĐỘ KHÓ & LỘ TRÌNH GIẢI ĐỐ QUA 4 KHU (PACING)
+16	Khu	Tên Phòng	Kỹ Năng Trọng Tâm	Thời Gian Mục Tiêu	Độ Khó	Biến Thể / Đa Lời Giải (Later)	Trạng Thái GDD
+17	Khu 1	Xưởng Thử Nghiệm	Thử nghiệm tự do 3 Form × 3 Effect trên bù nhìn, gỗ, đá, nước	30 – 60s	Rất Dễ (Sandbox)	Thêm bia tập di động	Đã chốt
+18	Khu 2	Đẩy Khối Đá	Dùng Push đẩy Crate vào đúng vị trí đĩa cảm ứng	45 – 90s	Dễ (Puzzle)	2 đĩa cảm ứng đồng thời	Đã chốt
+19	Khu 3	Vượt Dòng Nước	Dùng Ice đóng băng nước làm cầu, Fire đốt rào gỗ	60 – 120s	Trung Bình	Cầu băng tan theo thời gian	Đã chốt
+20	Khu 4	Người Gác Đền	Phối hợp: Đóng băng 3s / Đốt / Đẩy địch vào bẫy gai + mở cổng	90 – 150s	Thử Thách (Arena)	Địch có AI Patrol/Combat	Đã chốt

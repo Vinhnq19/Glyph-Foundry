@@ -1,0 +1,22 @@
+#	B	C	D	E	F	G	H
+2	GLYPH FOUNDRY — GAME DESIGN DOCUMENT & PORTFOLIO TRACKER
+4	TỔNG TỔ HỢP PHÉP		PHÒNG THỬ THÁCH		TIẾN ĐỘ ITERATION 1		TỶ LỆ GDD ĐÃ CHỐT
+5	=9		=4		=0		=0.740458
+7	TÓM TẮT THIẾT KẾ GAME (ONE-SHEET SUMMARY)
+8	STT	Hạng Mục GDD	Nội Dung Cốt Lõi	Mục Tiêu / Quy Chuẩn	Lớp Kỹ Thuật	Tham Chiếu	Trạng Thái
+9	1	Thể loại & Nền tảng	2D Top-Down Action-Puzzle Spell Crafting	Web / PC (Portfolio Prototype)	Unity 6 (C#)	One-Sheet	Đã chốt
+10	2	High Concept	Thợ rèn cổ ngữ ghép Form × Effect vượt 4 phòng xưởng	Đọc hiểu rõ, tương tác hệ thống	SpellBlueprint	One-Sheet	Đã chốt
+11	3	Trụ cột thiết kế	Readable · Systemic · Fast-Iteration	Thử – sai – reset nhanh (R)	Simulation / View	One-Sheet	Đã chốt
+12	4	Core Loop	Ghép phép (E) → Thi triển (1–3) → Phản hồi / Reset (R) → Mở cổng	Vòng lặp giải đố & chiến đấu	Pause-Craft UI	Production_Roadmap	Đã chốt
+13	5	Điều khiển	WASD di chuyển, Chuột trái thi triển, 1–3 chọn phép, E khắc phép, R reset	Esc đóng modal, khóa focus chuẩn	Input Manager	One-Sheet	Đã chốt
+14	6	Thắng / Thua	Thắng: Vượt cổng thoát Khu 4 | Thua: Hết máu hoặc rơi nước	Reset phòng tức thì khi thua	Room State	Rooms_World	Đã chốt
+15	7	Pixel Art Direction	Lưới tile 16×16 hoặc 32×32, tách nền/tiền cảnh, silhouette rõ	Fire cam đỏ, Ice xanh lam, Push tím	Art Direction	Production_Roadmap	Đề xuất
+16	8	Chống lỗi & QA	Chống trùng hit theo castId Set, raycast LOS, debug snapshot	window.glyphDebug.snapshot()	QA Hook	Spell_Matrix	Đã chốt
+17	9	Ngoài phạm vi (Non-Goals)	Không Open World, Multiplayer, Skill Tree lớn hay lore dài dòng	Tập trung chiều sâu cơ chế cho CV	Scope Control	One-Sheet	Đã chốt
+19	QUY CHUẨN THUẬT NGỮ & BẢNG MÀU NGUYÊN TỐ
+20	Thuật Ngữ	Định Nghĩa Chuẩn	Vai Trò Hệ Thống	Màu / Ký Hiệu	Tab Chủ	Ghi Chú Kỹ Thuật	Trạng Thái
+21	Form	Hình thái thi triển phép (Projectile, Beam, Area)	Quyết định quỹ đạo & vùng ảnh hưởng	Hình học	Spell_Matrix	Tách khỏi Effect để nhân tổ hợp	Đã chốt
+22	Effect	Nguyên tố tác động (Fire, Ice, Push)	Quyết định phản ứng môi trường/địch	Cam / Lam / Tím	Spell_Matrix	Tối ưu readability theo màu	Đã chốt
+23	SpellBlueprint	Lược đồ dữ liệu phép tuần tự hóa	Lưu version, form, effect	JSON / SO	Spell_Matrix	Dễ mở rộng thêm Modifier	Đã chốt
+24	castId	Mã định danh duy nhất cho mỗi lần thi triển	Chống trùng sát thương trong Set	UUID / Int	Spell_Matrix	Bắt buộc cho Beam & Area	Đã chốt
+25	Pause-Craft	Giao diện khắc phép tạm dừng thời gian (E)	Gán cặp Form + Effect vào Slot 1–3	Modal UI	Production_Roadmap	Chặn điều khiển nhân vật khi mở	Đã chốt

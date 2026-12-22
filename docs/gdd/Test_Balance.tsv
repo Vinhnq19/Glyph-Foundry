@@ -1,0 +1,27 @@
+#	B	C	D	E	F	G	H
+2	GLYPH FOUNDRY — KIỂM THỬ QA, CÂN BẰNG TTK TRÊN GIẤY & NHẬT KÝ PLAYTEST
+3	STT	Hạng Mục Kiểm Thử (QA)	Tiêu Chí Nghiệm Thu (Acceptance Criteria)	Cách Kiểm Chứng / Công Cụ	Kết Quả Hiện Tại	Tham Chiếu	Trạng Thái GDD
+4	1	Ghép Phép & Blueprint	9 tổ hợp Form × Effect validate đúng schema; Pause-Craft khóa hoàn toàn input di chuyển/bắn	Unit Test + Chơi thử (phím E)	Đạt (v1)	Spell_Matrix	Đã chốt
+5	2	Chống Trùng Hit (castId)	1 lần thi triển Beam hoặc Area chỉ gây sát thương 1 lần lên mỗi mục tiêu	window.glyphDebug.snapshot()	Đạt (v1)	Game_Data_Config	Đã chốt
+6	3	Tương Tác Môi Trường	Fire đốt Wood/tan băng; Ice đóng băng Water/Enemy 3s; Push đẩy Crate không kẹt tường	Test 4 phòng Khu 1–4	Đạt (v1)	Rooms_World	Đã chốt
+7	4	Reset Nhanh & State	Nhấn R khôi phục nguyên trạng đá, gỗ, nước, địch và HP trong < 0.2s	Playtest Khu 1–4 (phím R)	Đạt (v1)	Core_Loop_Flow	Đã chốt
+8	5	Hiệu Năng (Unity 6)	Đạt ≥ 60 FPS; Object Pooling không tạo GC spike khi bắn liên tục	Unity Profiler (Iter 2)	Chờ đo (Iter 2)	Production_Roadmap	Đề xuất
+9	6	Readability & UX	Người chơi mới tự hiểu luật Đĩa cảm ứng/Cầu băng trong ≤ 30s không cần hướng dẫn dài	Playtest người thật	Chưa test	Art_Audio_Assets	Cần test
+11	BẢNG TÍNH TTK TRÊN GIẤY (LIÊN KẾT TỰ ĐỘNG TỪ SPELL_MATRIX & GAME_DATA_CONFIG)
+12	Mã Phép	Tên Phép Thuật	DMG / Phát	Hồi Chiêu (s)	Số Đòn Hạ Bù Nhìn (100 HP)	TTK Bù Nhìn (s)	TTK Người Gác Đền (150 HP)
+13	=PF-01	=Hỏa Cầu (Fireball)	=35	=1.2	=3	=2.4	=4.8
+14	=PI-01	=Băng Tiễn (Frost Bolt)	=20	=1	=5	=4	=7
+15	=PP-01	=Đạn Xung Kích (Force Orb)	=15	=0.8	=7	=4.8	=7.2
+16	=BF-01	=Tia Thiêu Đốt (Solar Beam)	=45	=1.8	=3	=3.6	=5.4
+17	=BI-01	=Tia Hàn Băng (Cryo Ray)	=25	=1.5	=4	=4.5	=7.5
+18	=BP-01	=Tia Đẩy Lực (Kinetic Ray)	=20	=1.2	=5	=4.8	=8.4
+19	=AF-01	=Sóng Lửa (Flame Nova)	=40	=2	=3	=4	=6
+20	=AI-01	=Vòng Băng Giá (Frost Ring)	=22	=1.8	=5	=7.2	=10.8
+21	=AP-01	=Sóng Chấn Động (Shockwave)	=18	=1.5	=6	=7.5	=12
+23	VẤN ĐỀ CÂN BẰNG MỞ & NHẬT KÝ PLAYTEST / BUG LOG (OPEN DECISIONS & PLAYTEST LOG)
+24	STT	Hạng Mục / Quan Sát	Vấn Đề Cần Xử Lý	Đề Xuất Giải Pháp	Kết Quả Xác Minh	Phạm Vi	Trạng Thái GDD
+25	1	TTK phép hệ Push	Phép Push có DMG thấp (15–20) nên TTK Người Gác Đền lâu (7–10s) nếu không dùng bẫy	Chủ đích thiết kế: khuyến khích đẩy địch vào bẫy gai (100 DMG) thay vì bắn chay	Giữ nguyên thông số	Khu 4	Đã chốt
+26	2	Đóng băng liên hoàn (Ice)	Thời gian Freeze 3.0s dài hơn hồi chiêu (1.0–1.8s) có thể khóa chết địch	Thêm thời gian miễn nhiễm ngắn (0.5s) hoặc giới hạn không cộng dồn khi đang Freeze	Chờ playtest Iter 2	Khu 4	Đề xuất
+27	3	Kẹt Crate ở góc tường	Đẩy Crate chéo góc có thể gây kẹt collider khi dịch chuyển 1 cell	Áp dụng crateClipStep = 0.1 cell và trượt theo trục X/Y độc lập	Đã xử lý trong logic	Khu 2	Đã chốt
+28	4	Nhật ký Playtest #1	Chưa đo thời gian hoàn thành trung bình của người chơi mới trên bản Pixel Art	Tổ chức playtest 3–5 người sau khi hoàn thành Iteration 2 (Unity 6)	Chưa tổ chức	Toàn xưởng	Cần test
+29	5	Đóng gói Demo CV	Cần quay video 60s + build WebGL chạy ổn định trên trình duyệt	Xuất build WebGL + link GitHub đính kèm One-Sheet CV	Kế hoạch Iter 3	Portfolio	Đề xuất
