@@ -8,13 +8,13 @@ Whenever files need to be read or edited, delegate it to a Sonnet 5.6 subagent: 
 
 ## What is here
 
-Glyph Foundry is a top-down 2D spell-crafting puzzle/action game in pre-production. This is **not a Unity project yet**: there is no `Assets/`, `Packages/` or `ProjectSettings/`, and it is not a git repository.
+Glyph Foundry is a top-down 2D spell-crafting puzzle/action game. It is a git repository (origin https://github.com/Vinhnq19/Glyph-Foundry, branch `main`). **The repository is public:** never commit secrets, and do not push unless the user asks.
 
-- `index.html`: a playable browser prototype. One self-contained file (CSS, HTML, JS on a 1280×720 canvas), with no dependencies or build step.
-
+- `index.html`: the playable game for Iteration 1. One self-contained file (CSS, HTML, JS on a 1280×720 canvas), with no dependencies or build step.
+- `Assets/`, `Packages/`, `ProjectSettings/`: a fresh Unity 6000.7.1f1 URP template project with no game code yet.
 - `docs/`: local mirror of the live design documents (see below).
 
-The engine is **Unity 6 (C#)**, per the GDD. Where `index.html` disagrees with the GDD, the GDD wins.
+Per the GDD, Iteration 1 is built and playtested on the web in `index.html`, and Iteration 2 ports the playtested rules to Unity 6 (C#). Where `index.html` disagrees with the GDD, the GDD wins.
 
 ## Design documents (Google is the source of truth)
 
@@ -40,10 +40,10 @@ Check the script's syntax:
 node -e 'const s=require("fs").readFileSync("index.html","utf8").match(/<script>([\s\S]*)<\/script>/)[1]; new Function(s); console.log("syntax ok")'
 ```
 
-The simulation code has no DOM dependency, so it can run headless in Node. This casts slot 1 in room index 1 and steps one second:
+The simulation code has no DOM dependency, so it can run headless in Node. Spell slots start empty, so this assigns a push beam to slot 1, casts it to the right from the spawn point of room index 1 and steps one second (the crate there is just out of beam range, so it stays put):
 
 ```powershell
-node -e 'const s=require("fs").readFileSync("index.html","utf8"); const a=s.indexOf("// config.js"), b=s.indexOf("// render.js"); const g=new Function(s.slice(a,b)+"; return {createGameState,castSpell,updateGame,getDebugSnapshot}")(); const st=g.createGameState(1); g.castSpell(st,0,1000,360); for(let i=0;i<60;i++) g.updateGame(st,1/60); console.log(st.reactionLogs, g.getDebugSnapshot(st))'
+node -e 'const s=require("fs").readFileSync("index.html","utf8"); const a=s.indexOf("// config.js"), b=s.indexOf("// render.js"); const g=new Function(s.slice(a,b)+"; return {createGameState,assignSpellSlot,castSpell,updateGame,getDebugSnapshot}")(); const st=g.createGameState(1); g.assignSpellSlot(st,0,{version:1,form:"beam",effect:"push"}); g.castSpell(st,0,1000,360); for(let i=0;i<60;i++) g.updateGame(st,1/60); console.log(st.reactionLogs, g.getDebugSnapshot(st))'
 ```
 
 In the browser console, `glyphDebug.snapshot()` returns a read-only view of the current state. Game state is otherwise private to the script's IIFE.
@@ -54,9 +54,16 @@ The script is several modules concatenated into one IIFE, marked by comments suc
 
 - **Config and rooms** are data. Tuning values live in `CONFIG`; `createRooms()` returns fresh room definitions.
 - **Engine** functions take a `state` object and change it. Keep DOM and canvas access out of them so headless runs keep working.
-- **Render** only reads `state`. **Main** owns input, the crafting and victory modals, the `requestAnimationFrame` loop and `syncDOM()`.
+- **Render** only reads `state`. **Main** owns input, sound, the crafting and victory modals, the `requestAnimationFrame` loop and `syncDOM()`.
 
 A spell is a versioned blueprint, `{ version: 1, form, effect }`: 3 forms (projectile, beam, area) × 3 effects (fire, ice, push). All forms converge on `applySpellEffect()`, which holds the effect × target-type rules. Beams and areas apply their hits once, at cast time; projectiles are swept every frame in `updateGame()`.
+
+- **Slots and cooldowns:** the three slots start as `null`. Each slot has its own timer in `state.slotCooldowns`, with the duration taken from `CONFIG.SPELL_COOLDOWNS` for the spell cast. Re-crafting a slot keeps the remaining time; entering or resetting a room clears it.
+- **Run state:** `state.stats` holds time, resets and casts. The engine stays free of audio: it pushes sound names to `state.events`, and Main drains them. `restartGame(state, keepSlots)` starts over from the first room.
+
+**Room design rule:** the player cannot win without crafting. Rooms are laid out around exact ranges (area radius 140, beam 400), so after changing a range or a room, recheck the room solutions.
+
+1 cell is 40 px in the prototype and 32 px in Unity.
 
 Things that are easy to break:
 
@@ -64,6 +71,9 @@ Things that are easy to break:
 - `state.castHits[castId]` limits each cast to one hit per target `id`, so every room object needs a unique `id`.
 - Walls, crates and water use top-left `x, y, width, height`; the player, dummy and enemy use centre `x, y` with `radius`.
 - Unfrozen water blocks crates and enemies, but the player can enter it and the room resets.
-- A new effect or form also needs updating in `validateBlueprint()`, `getSpellDescription()`, `FORMS`/`EFFECTS` and the crafting modal's HTML buttons.
+- Liquid water stops every projectile; frozen water stops only fire ones. Beams and areas pass over water and wood; only walls and closed gates block them.
+- A gate with `requiresEnemyDead` stays shut while the enemy lives, even with its plate pressed.
+- Push moves a crate 40 px (1 cell). It moves the enemy 100 px in 5 segments, checking for spikes after each one.
+- A new effect or form also needs updating in `validateBlueprint()`, `getSpellDescription()`, `CONFIG.SPELL_COOLDOWNS`, `FORMS`/`EFFECTS` and the crafting modal's HTML buttons.
 
 All player-facing text is Vietnamese.

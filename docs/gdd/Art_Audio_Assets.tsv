@@ -1,7 +1,7 @@
 #	B	C	D	E	F	G	H
 2	GLYPH FOUNDRY — QUY CHUẨN ART DIRECTION, PIXEL ART & DANH MỤC ASSET (VISUAL · VFX · AUDIO)
 3	STT	Trụ Cột Art Direction	Quy Chuẩn Kỹ Thuật	Mục Tiêu Readability	Kiểm Soát Lỗi / Hạn Chế	Tham Chiếu	Trạng Thái GDD
-4	1	Lưới Pixel Art & Tile	Lưới 16×16 hoặc 32×32 px; Pixel Perfect Camera	Tạo cảm giác sắc nét, đồng nhất kích thước thực thể	Không kéo giãn sprite khác tỷ lệ	Level_Design	Đã chốt
+4	1	Lưới Pixel Art & Tile	Lưới 32×32 px trong Unity (web prototype vẽ 40 px); Pixel Perfect Camera	Tạo cảm giác sắc nét, đồng nhất kích thước thực thể	Không kéo giãn sprite khác tỷ lệ	Level_Design	Đã chốt
 5	2	Silhouette không trùng lặp	Hình dáng riêng cho Đĩa cảm ứng, Cổng đồng, Gỗ, Nước, Đá, Địch	Nhận biết ngay lập tức khi thu nhỏ hoặc giao tranh	Tránh dùng cùng khối vuông đơn giản	Rooms_World	Đã chốt
 6	3	Phân tách tầng (Layering)	Background trầm ấm vs Midground/Foreground tương phản cao	Tách nền tĩnh khỏi đạn, bẫy gai, nhân vật	Kiểm tra độ tương phản sáng-tối	Level_Design	Đã chốt
 7	4	Bảng màu nguyên tố	Fire (#EA580C cam đỏ), Ice (#0284C7 xanh lam), Push (#7C3AED tím)	Nhận diện loại phép ngay khi thi triển và trên HUD	Không dùng màu trùng với bẫy gai	Spell_Matrix	Đã chốt
@@ -15,7 +15,7 @@
 16	5	UI HUD, Icon 3 Form × 3 Effect & Modal	UI / Art	Icon Projectile/Beam/Area, khung 3 slot, nút Pause-Craft	Đã xong (v1)	Core_Loop_Flow	Đã chốt
 17	6	VFX Projectile, Beam & Area	VFX (Particle)	Đạn bay, tia LOS, vòng sóng chấn động theo 3 màu nguyên tố	Đã xong (v1)	Spell_Matrix	Đã chốt
 18	7	VFX Môi trường (Cháy, Đóng băng, Đẩy)	VFX (Particle)	Khói cháy Wood, tinh thể băng Water, sóng đẩy Crate	Đang làm	Rooms_World	Đề xuất
-19	8	SFX Thi triển & Va chạm (Fire/Ice/Push)	Audio (SFX)	Tiếng phóng phép, nổ lửa, đóng băng giòn, va chạm lực đẩy	Chưa có	Spell_Matrix	Đề xuất
+19	8	SFX Thi triển & Va chạm (Fire/Ice/Push)	Audio (SFX)	Tiếng phóng phép, nổ lửa, đóng băng giòn, va chạm lực đẩy (Iter 1: SFX synth cơ bản)	Chưa có	Spell_Matrix	Đề xuất
 20	9	SFX Cơ quan & Giải đố	Audio (SFX)	Đá trượt, đĩa cảm ứng nhấn xuống, cổng đồng mở, reset phòng	Chưa có	Rooms_World	Đề xuất
 21	10	SFX UI & Pause-Craft	Audio (SFX)	Mở bảng khắc phép, lắp ghép Glyph thành công, chuyển slot	Chưa có	Core_Loop_Flow	Đề xuất
 22	11	BGM Xưởng Cổ Ngữ (Ambient)	Audio (BGM)	Nhạc nền nhẹ nhàng, trầm ấm, không gây xao nhãng giải đố	Chưa có	Overview	Đề xuất

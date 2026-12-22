@@ -1,23 +1,23 @@
 #	B	C	D	E	F	G	H	I	J	K	L
 2	GLYPH FOUNDRY — MA TRẬN CHẾ TẠO PHÉP (FORM × EFFECT = 9 TỔ HỢP)
-3	Mã Phép (Spell ID)	Tên Phép Thuật	Hình Thái (Form)	Nguyên Tố (Effect)	Sát Thương (DMG)	Hồi Chiêu (s)	Mana Cost	DPS (DMG/s)	Hiệu Suất (DMG/Mana)	Cơ Chế & Chống Trùng Hit (castId)	Trạng Thái GDD
-4	PF-01	Hỏa Cầu (Fireball)	Projectile	Fire	35	1.2	15	=29.1667	=2.33333	Đạn bay theo hướng chuột; thiêu đốt & phá Wood; castId chống trùng hit	Đã chốt
-5	PI-01	Băng Tiễn (Frost Bolt)	Projectile	Ice	20	1	12	=20	=1.66667	Đạn tầm xa; đóng băng Enemy 3s & đóng băng Water thành sàn; castId	Đã chốt
-6	PP-01	Đạn Xung Kích (Force Orb)	Projectile	Push	15	0.8	10	=18.75	=1.5	Đạn lực đẩy; tịnh tiến Crate (clipping check) & đẩy Enemy; castId	Đã chốt
-7	BF-01	Tia Thiêu Đốt (Solar Beam)	Beam	Fire	45	1.8	20	=25	=2.25	Tia quét raycast LOS; đốt xuyên mục tiêu mềm, dừng ở tường; castId	Đã chốt
-8	BI-01	Tia Hàn Băng (Cryo Ray)	Beam	Ice	25	1.5	18	=16.6667	=1.38889	Tia tức thì LOS; đóng băng hàng loạt Enemy 3s & tạo cầu băng; castId	Đã chốt
-9	BP-01	Tia Đẩy Lực (Kinetic Ray)	Beam	Push	20	1.2	15	=16.6667	=1.33333	Tia quét tức thì; đẩy lùi Enemy vào bẫy gai/đẩy Crate từ xa; castId	Đã chốt
-10	AF-01	Sóng Lửa (Flame Nova)	Area	Fire	40	2	22	=20	=1.81818	Sóng cầu quanh nhân vật; đốt Wood/tan băng quanh người; castId Set	Đã chốt
-11	AI-01	Vòng Băng Giá (Frost Ring)	Area	Ice	22	1.8	20	=12.2222	=1.1	Đóng băng đa mục tiêu trong bán kính 3s & đóng băng nước xung quanh; castId	Đã chốt
-12	AP-01	Sóng Chấn Động (Shockwave)	Area	Push	18	1.5	16	=12	=1.125	Đẩy văng mọi Enemy & Crate ra xa theo bán kính 360°; castId Set	Đã chốt
+3	Mã Phép (Spell ID)	Tên Phép Thuật	Hình Thái (Form)	Nguyên Tố (Effect)	Sát Thương (DMG)	Hồi Chiêu (s)	Mana Cost (Later – v1 không dùng)	DPS (DMG/s)	Hiệu Suất (DMG/Mana) (Later)	Cơ Chế & Chống Trùng Hit (castId)	Trạng Thái GDD
+4	PF-01	Hỏa Cầu (Fireball)	Projectile	Fire	1	1.2	15	=0.833333	=0.0666667	Đạn bay theo hướng chuột; thiêu đốt & phá Wood; castId chống trùng hit	Cần test
+5	PI-01	Băng Tiễn (Frost Bolt)	Projectile	Ice	0	1	12	=0	=0	Đạn tầm xa; đóng băng Enemy 3s & đóng băng Water thành sàn; castId	Cần test
+6	PP-01	Đạn Xung Kích (Force Orb)	Projectile	Push	0	0.8	10	=0	=0	Đạn lực đẩy; tịnh tiến Crate (clipping check) & đẩy Enemy; castId	Cần test
+7	BF-01	Tia Thiêu Đốt (Solar Beam)	Beam	Fire	1	1.8	20	=0.555556	=0.05	Tia quét raycast LOS; đốt xuyên mục tiêu mềm, dừng ở tường; castId	Cần test
+8	BI-01	Tia Hàn Băng (Cryo Ray)	Beam	Ice	0	1.5	18	=0	=0	Tia tức thì LOS; đóng băng hàng loạt Enemy 3s & tạo cầu băng; castId	Cần test
+9	BP-01	Tia Đẩy Lực (Kinetic Ray)	Beam	Push	0	1.2	15	=0	=0	Tia quét tức thì; đẩy lùi Enemy vào bẫy gai/đẩy Crate từ xa; castId	Cần test
+10	AF-01	Sóng Lửa (Flame Nova)	Area	Fire	1	2	22	=0.5	=0.0454545	Sóng cầu quanh nhân vật; đốt Wood/tan băng quanh người; castId Set	Cần test
+11	AI-01	Vòng Băng Giá (Frost Ring)	Area	Ice	0	1.8	20	=0	=0	Đóng băng đa mục tiêu trong bán kính 3s & đóng băng nước xung quanh; castId	Cần test
+12	AP-01	Sóng Chấn Động (Shockwave)	Area	Push	0	1.5	16	=0	=0	Đẩy văng mọi Enemy & Crate ra xa theo bán kính 360°; castId Set	Cần test
 14	ĐỊNH NGHĨA HÌNH THÁI (FORM) & NGUYÊN TỐ (EFFECT)
 15	Phân Loại	Thành Phần	Màu Nhận Diện	Cơ Chế Kỹ Thuật	Thời Lượng / Tầm	Quy Tắc Blueprint	Trạng Thái GDD
-16	Form	Projectile	Theo nguyên tố	Đạn vật lý di chuyển tầm xa theo hướng ngắm, kích hoạt va chạm khi tiếp xúc mục tiêu.	Tầm 12 cell	version, form, effect, castId	Đã chốt
-17	Form	Beam	Theo nguyên tố	Tia quét tức thì xuyên thấu, kiểm tra đường ngắm thẳng (raycast/LOS), ngắt khi gặp tường.	Tầm 10 cell	version, form, effect, castId	Đã chốt
-18	Form	Area	Theo nguyên tố	Sóng chấn động hình cầu bao quanh nhân vật, tác động đa mục tiêu trong bán kính cố định.	Bán kính 3.5 cell	version, form, effect, castId	Đã chốt
-19	Effect	Fire	Cam đỏ ấm	Thiêu đốt mục tiêu, kích hoạt phản ứng sát thương nhiệt và triệt tiêu vật thể gỗ (Wood).	Đốt 2s (10 DMG/s)	Triệt tiêu Wood, làm tan Water đóng băng	Đã chốt
-20	Effect	Ice	Xanh lam sáng	Làm đông cứng kẻ địch trong 3 giây, biến đổi bề mặt nước (Water) thành mặt sàn cứng.	Đóng băng 3.0s	Khóa di chuyển Enemy, tạo cầu tạm	Đã chốt
-21	Effect	Push	Tím / Oải hương	Tác động lực đẩy dịch chuyển cơ học lên vật thể (Crate) và đẩy lùi kẻ địch ra xa.	Đẩy 2.5 cell	Step movement + clipping detection	Đã chốt
+16	Form	Projectile	Theo nguyên tố	Đạn bay theo hướng ngắm, chính xác, chỉ trúng mục tiêu đầu tiên; bị nước lỏng chặn, bay qua băng (riêng Fire làm tan băng).	Tầm 12 cell	version, form, effect, castId	Đã chốt
+17	Form	Beam	Theo nguyên tố	Tia quét tức thì xuyên thấu (raycast/LOS), bay qua nước, ngắt khi gặp tường.	Tầm 10 cell	version, form, effect, castId	Đã chốt
+18	Form	Area	Theo nguyên tố	Sóng chấn động hình cầu quanh nhân vật, tác động mọi thứ trong bán kính, kể cả vật không muốn đẩy.	Bán kính 3.5 cell	version, form, effect, castId	Đã chốt
+19	Effect	Fire	Cam đỏ ấm	Gây 1 sát thương/đòn (hệ duy nhất gây sát thương) và triệt tiêu vật thể gỗ (Wood).	Đốt theo thời gian: Later (tắt ở v1)	Triệt tiêu Wood, làm tan Water đóng băng	Đã chốt
+20	Effect	Ice	Xanh lam sáng	Làm đông cứng kẻ địch 3 giây (0 sát thương), biến đổi bề mặt nước (Water) thành mặt sàn cứng.	Đóng băng 3.0s	Khóa di chuyển Enemy, tạo cầu tạm	Đã chốt
+21	Effect	Push	Tím / Oải hương	Tác động lực đẩy cơ học lên vật thể (Crate) và đẩy lùi kẻ địch ra xa (0 sát thương).	Crate 1 cell · Enemy 2.5 cell	Step movement + clipping detection	Đã chốt
 23	Chỉ Số Cân Bằng Tổng Hợp	Giá Trị
 24	Tổng Số Tổ Hợp Phép	=9
-25	DPS Trung Bình (9 Phép)	=18.9414
+25	DPS Trung Bình (9 Phép)	=0.209877

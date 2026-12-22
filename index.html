@@ -45,6 +45,17 @@ body {
   padding: 10px 20px;
   background: #211c15;
   border-bottom: 2px solid #665030;
+  gap: 16px;
+}
+
+.header-left,
+.header-right {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.header-center {
+  min-width: 0;
 }
 
 .game-title {
@@ -442,20 +453,20 @@ body {
       <div class="spell-slots-row">
         <button type="button" class="spell-slot selected" id="spell-slot-1" aria-pressed="true">
           <span class="slot-num">[1]</span>
-          <span class="slot-icon">✦ 🔥</span>
-          <span class="slot-name">Đạn Thần - Hỏa Viêm</span>
+          <span class="slot-icon">—</span>
+          <span class="slot-name">Trống</span>
           <span class="slot-cooldown"></span>
         </button>
         <button type="button" class="spell-slot" id="spell-slot-2" aria-pressed="false">
           <span class="slot-num">[2]</span>
-          <span class="slot-icon">━ ❄</span>
-          <span class="slot-name">Tia Năng Lượng - Băng Hàn</span>
+          <span class="slot-icon">—</span>
+          <span class="slot-name">Trống</span>
           <span class="slot-cooldown"></span>
         </button>
         <button type="button" class="spell-slot" id="spell-slot-3" aria-pressed="false">
           <span class="slot-num">[3]</span>
-          <span class="slot-icon">◎ 💨</span>
-          <span class="slot-name">Sóng Chấn Động - Xung Lực</span>
+          <span class="slot-icon">—</span>
+          <span class="slot-name">Trống</span>
           <span class="slot-cooldown"></span>
         </button>
       </div>
@@ -463,10 +474,12 @@ body {
       <div class="actions-row">
         <button id="btn-open-craft" class="action-btn highlight-btn" title="Phím E">🛠 KHẮC PHÉP [E]</button>
         <button id="btn-reset-room" class="action-btn" title="Phím R">↺ ĐẶT LẠI PHÒNG [R]</button>
+        <button type="button" id="btn-mute" class="action-btn" title="Phím M" aria-pressed="false">🔊 ÂM THANH [M]</button>
         <div class="controls-hint">
           <span>WASD / Mũi tên: Di chuyển</span> • 
           <span>Chuột trái: Thi triển</span> • 
-          <span>1-3: Chọn phép</span>
+          <span>1-3: Chọn phép</span> •
+          <span>M: Tắt/bật tiếng</span>
         </div>
       </div>
 
@@ -526,6 +539,7 @@ body {
     <div class="modal-content victory-content">
       <h2 id="victory-title">✦ CHÚC MỪNG HOÀN THÀNH NGUYÊN MẪU ✦</h2>
       <p>Bạn đã vượt qua Người Gác Đền và giải mã thành công toàn bộ bí ẩn cổ ngữ!</p>
+      <p id="victory-stats"></p>
       
       <div class="reflection-box">
         <h3>Cảm nhận trải nghiệm (Tùy chọn)</h3>
@@ -556,22 +570,27 @@ body {
 const CONFIG = {
   CANVAS_WIDTH: 1280,
   CANVAS_HEIGHT: 720,
-  PLAYER_SPEED: 170,
+  PLAYER_SPEED: 180,
   PLAYER_MAX_HP: 5,
   PLAYER_RADIUS: 14,
   PLAYER_GRACE_PERIOD: 1.0,
-  SPELL_COOLDOWN: 0.5,
-  PROJECTILE_RANGE: 600,
+  SPELL_COOLDOWNS: {
+    'projectile-fire': 1.2, 'projectile-ice': 1.0, 'projectile-push': 0.8,
+    'beam-fire': 1.8, 'beam-ice': 1.5, 'beam-push': 1.2,
+    'area-fire': 2.0, 'area-ice': 1.8, 'area-push': 1.5
+  },
+  PROJECTILE_RANGE: 480,
   PROJECTILE_SPEED: 500,
   PROJECTILE_RADIUS: 8,
-  BEAM_RANGE: 260,
+  BEAM_RANGE: 400,
   BEAM_WIDTH: 16,
   BEAM_DURATION: 0.18,
-  AREA_RADIUS: 100,
+  AREA_RADIUS: 140,
   AREA_DURATION: 0.22,
-  PUSH_DISTANCE: 64,
+  CRATE_PUSH_DISTANCE: 40,
+  ENEMY_PUSH_DISTANCE: 100,
   ENEMY_MAX_HP: 3,
-  ENEMY_SPEED: 65,
+  ENEMY_SPEED: 120,
   ENEMY_RADIUS: 16,
   FIRE_DAMAGE: 1,
   FREEZE_DURATION: 3.0,
@@ -593,15 +612,15 @@ const EFFECTS = {
 
 function getSpellDescription(form, effect) {
   const descriptions = {
-    'projectile-fire': 'Bắn một quả cầu lửa tầm xa (600 đơn vị). Gây 1 sát thương lửa lên mục tiêu đầu tiên, thiêu rụi gỗ hoặc làm tan băng.',
+    'projectile-fire': 'Bắn một quả cầu lửa tầm xa (480 đơn vị). Gây 1 sát thương lửa lên mục tiêu đầu tiên, thiêu rụi gỗ hoặc làm tan băng.',
     'projectile-ice': 'Bắn một quả cầu băng tầm xa. Đóng băng mục tiêu đầu tiên: đóng băng kẻ địch 3 giây, biến nước thành băng cứng an toàn để bước qua.',
-    'projectile-push': 'Bắn luồng xung lực tầm xa. Đẩy lùi khối đá hoặc kẻ địch đầu tiên trúng phải thêm 64 đơn vị theo hướng bắn.',
-    'beam-fire': 'Phóng tia lửa xuyên thấu tầm trung (260 đơn vị). Gây sát thương lửa lên mọi mục tiêu trên đường truyền trước khi gặp tường chắn.',
+    'projectile-push': 'Bắn luồng xung lực tầm xa. Đẩy mục tiêu đầu tiên theo hướng bắn: khối đá lùi 1 ô, kẻ địch lùi 2,5 ô.',
+    'beam-fire': 'Phóng tia lửa xuyên thấu tầm trung (400 đơn vị). Gây sát thương lửa lên mọi mục tiêu trên đường truyền trước khi gặp tường chắn.',
     'beam-ice': 'Phóng tia băng giá tầm trung. Đóng băng tất cả kẻ địch và mặt nước dọc theo tia truyền trước khi bị tường ngăn.',
-    'beam-push': 'Phóng tia áp lực tầm trung. Đẩy tất cả khối đá và kẻ địch trên đường truyền theo hướng ngắm.',
-    'area-fire': 'Tỏa vòng lửa tròn (bán kính 100 đơn vị) quanh cơ thể. Gây sát thương lửa lên mọi mục tiêu không bị tường che khuất.',
-    'area-ice': 'Tỏa sương băng cực lạnh quanh cơ thể (bán kính 100 đơn vị). Đóng băng nước và kẻ địch xung quanh trong tầm nhìn.',
-    'area-push': 'Bùng nổ sóng đẩy xung kích (bán kính 100 đơn vị). Đẩy lùi mọi khối đá và kẻ địch ra xa khỏi người thi triển.'
+    'beam-push': 'Phóng tia áp lực tầm trung. Đẩy mọi mục tiêu trên đường truyền theo hướng ngắm: khối đá 1 ô, kẻ địch 2,5 ô.',
+    'area-fire': 'Tỏa vòng lửa tròn (bán kính 140 đơn vị) quanh cơ thể. Gây sát thương lửa lên mọi mục tiêu không bị tường che khuất.',
+    'area-ice': 'Tỏa sương băng cực lạnh quanh cơ thể (bán kính 140 đơn vị). Đóng băng nước và kẻ địch xung quanh trong tầm nhìn.',
+    'area-push': 'Bùng nổ sóng đẩy xung kích (bán kính 140 đơn vị). Đẩy mọi mục tiêu ra xa người thi triển: khối đá 1 ô, kẻ địch 2,5 ô.'
   };
   return descriptions[`${form}-${effect}`] || 'Cổ ngữ chưa xác định.';
 }
@@ -614,12 +633,6 @@ function validateBlueprint(bp) {
   return true;
 }
 
-const INITIAL_PRESETS = [
-  { version: 1, form: 'projectile', effect: 'fire' },
-  { version: 1, form: 'beam', effect: 'ice' },
-  { version: 1, form: 'area', effect: 'push' }
-];
-
 
 
 // rooms.js
@@ -628,7 +641,7 @@ function createRooms() {
     {
       id: 0,
       titleVi: 'Khu 1: Xưởng Thử Nghiệm',
-      objectiveVi: 'Làm quen với các phép thuật trên Bù Nhìn, Khối Đá, Gỗ và Nước. Bước vào cổng sáng để tiếp tục.',
+      objectiveVi: 'Nhấn E để khắc phép đầu tiên, rồi dùng Hỏa Viêm đốt rào gỗ chắn cổng phía đông.',
       playerSpawn: { x: 160, y: 360 },
       walls: [
         { id: 'w_top', x: 40, y: 40, width: 1200, height: 24 },
@@ -636,14 +649,17 @@ function createRooms() {
         { id: 'w_left', x: 40, y: 40, width: 24, height: 640 },
         { id: 'w_right', x: 1216, y: 40, width: 24, height: 640 },
         { id: 'w_bench_1', x: 300, y: 120, width: 24, height: 160 },
-        { id: 'w_bench_2', x: 300, y: 440, width: 24, height: 160 }
+        { id: 'w_bench_2', x: 300, y: 440, width: 24, height: 160 },
+        { id: 'w_exit_top', x: 1040, y: 64, width: 24, height: 236 },
+        { id: 'w_exit_bottom', x: 1040, y: 420, width: 24, height: 236 }
       ],
       dummy: { id: 'dummy_1', x: 480, y: 200, radius: 18, hitCount: 0 },
       crates: [
         { id: 'crate_sandbox', x: 480, y: 480, width: 40, height: 40 }
       ],
       woods: [
-        { id: 'wood_sandbox', x: 740, y: 200, width: 44, height: 50, hp: 1, destroyed: false }
+        { id: 'wood_sandbox', x: 740, y: 200, width: 44, height: 50, hp: 1, destroyed: false },
+        { id: 'wood_exit', x: 1040, y: 300, width: 24, height: 120, hp: 1, destroyed: false }
       ],
       waters: [
         { id: 'water_s1', x: 740, y: 460, width: 48, height: 48, isFrozen: false },
@@ -658,7 +674,7 @@ function createRooms() {
     {
       id: 1,
       titleVi: 'Khu 2: Đẩy Khối Đá',
-      objectiveVi: 'Đẩy khối đá lên Đĩa Cảm Ứng để mở Cổng Đồng. Luôn có khoảng trống tiếp cận phía sau để không bị kẹt.',
+      objectiveVi: 'Khối đá nằm bên kia mặt nước. Có hình thái bay qua được nước, có hình thái bị nước chặn lại. Đưa đá lên Đĩa Cảm Ứng để mở Cổng Đồng.',
       playerSpawn: { x: 140, y: 360 },
       walls: [
         { id: 'w1_top', x: 40, y: 40, width: 1200, height: 24 },
@@ -666,16 +682,21 @@ function createRooms() {
         { id: 'w1_left', x: 40, y: 40, width: 24, height: 640 },
         { id: 'w1_right', x: 1216, y: 40, width: 24, height: 640 },
         { id: 'w1_part_top', x: 960, y: 40, width: 24, height: 260 },
-        { id: 'w1_part_bottom', x: 960, y: 420, width: 24, height: 260 }
+        { id: 'w1_part_bottom', x: 960, y: 420, width: 24, height: 260 },
+        { id: 'w1_cell_top', x: 400, y: 280, width: 384, height: 24 },
+        { id: 'w1_cell_bottom', x: 400, y: 416, width: 384, height: 24 },
+        { id: 'w1_cell_end', x: 760, y: 304, width: 24, height: 112 }
       ],
       dummy: null,
       crates: [
-        { id: 'crate_r1', x: 440, y: 340, width: 40, height: 40 }
+        { id: 'crate_r1', x: 560, y: 340, width: 40, height: 40 }
       ],
       woods: [],
-      waters: [],
+      waters: [
+        { id: 'water_r1', x: 400, y: 304, width: 40, height: 112, isFrozen: false }
+      ],
       plates: [
-        { id: 'plate_r1', x: 740, y: 336, width: 48, height: 48, isPressed: false, linkedGateId: 'gate_r1' }
+        { id: 'plate_r1', x: 700, y: 336, width: 48, height: 48, isPressed: false, linkedGateId: 'gate_r1' }
       ],
       gates: [
         { id: 'gate_r1', x: 960, y: 300, width: 24, height: 120, isOpen: false }
@@ -687,7 +708,7 @@ function createRooms() {
     {
       id: 2,
       titleVi: 'Khu 3: Vượt Dòng Nước',
-      objectiveVi: 'Tìm cách vượt qua chướng ngại vật để tiếp cận lối thoát phía đông.',
+      objectiveVi: 'Có hai con đường sang phía đông. Hãy chọn cách của bạn.',
       playerSpawn: { x: 140, y: 360 },
       walls: [
         { id: 'w2_top', x: 40, y: 40, width: 1200, height: 24 },
@@ -696,10 +717,14 @@ function createRooms() {
         { id: 'w2_right', x: 1216, y: 40, width: 24, height: 640 },
         { id: 'w2_spine', x: 260, y: 340, width: 720, height: 40 },
         { id: 'w2_top_choke', x: 620, y: 64, width: 40, height: 96 },
-        { id: 'w2_bot_choke', x: 620, y: 560, width: 40, height: 96 }
+        { id: 'w2_bot_choke', x: 620, y: 560, width: 40, height: 96 },
+        { id: 'w2_corridor_top', x: 660, y: 380, width: 120, height: 60 },
+        { id: 'w2_corridor_bottom', x: 660, y: 500, width: 120, height: 156 }
       ],
       dummy: null,
-      crates: [],
+      crates: [
+        { id: 'crate_r2', x: 680, y: 450, width: 40, height: 40 }
+      ],
       woods: [
         { id: 'wood_corridor', x: 620, y: 380, width: 40, height: 180, hp: 1, destroyed: false }
       ],
@@ -717,7 +742,7 @@ function createRooms() {
     {
       id: 3,
       titleVi: 'Khu 4: Người Gác Đền',
-      objectiveVi: 'Kích hoạt đĩa cảm ứng và vượt qua Người Gác Đền để mở cổng thoát.',
+      objectiveVi: 'Đè đĩa cảm ứng VÀ hạ Người Gác Đền (bằng lửa hoặc bẫy gai) thì cổng mới mở.',
       playerSpawn: { x: 140, y: 220 },
       walls: [
         { id: 'w3_top', x: 40, y: 40, width: 1200, height: 24 },
@@ -725,11 +750,12 @@ function createRooms() {
         { id: 'w3_left', x: 40, y: 40, width: 24, height: 640 },
         { id: 'w3_right', x: 1216, y: 40, width: 24, height: 640 },
         { id: 'w3_part_top', x: 980, y: 40, width: 24, height: 250 },
-        { id: 'w3_part_bot', x: 980, y: 430, width: 24, height: 250 }
+        { id: 'w3_part_bot', x: 980, y: 430, width: 24, height: 250 },
+        { id: 'w3_crate_stop', x: 820, y: 200, width: 24, height: 80 }
       ],
       dummy: null,
       crates: [
-        { id: 'crate_guardian', x: 460, y: 220, width: 40, height: 40 }
+        { id: 'crate_guardian', x: 580, y: 220, width: 40, height: 40 }
       ],
       woods: [],
       waters: [],
@@ -737,7 +763,7 @@ function createRooms() {
         { id: 'plate_guardian', x: 760, y: 216, width: 48, height: 48, isPressed: false, linkedGateId: 'gate_guardian' }
       ],
       gates: [
-        { id: 'gate_guardian', x: 980, y: 290, width: 24, height: 140, isOpen: false }
+        { id: 'gate_guardian', x: 980, y: 290, width: 24, height: 140, isOpen: false, requiresEnemyDead: true }
       ],
       spikes: [
         { id: 'spike_1', x: 740, y: 520, width: 80, height: 60 }
@@ -749,7 +775,7 @@ function createRooms() {
         radius: 16,
         hp: 3,
         maxHp: 3,
-        speed: 65,
+          speed: 120,
         isFrozen: false,
         freezeTimer: 0,
         isDead: false
@@ -929,16 +955,14 @@ function createGameState(initialRoomIndex = 0) {
       hp: CONFIG.PLAYER_MAX_HP,
       maxHp: CONFIG.PLAYER_MAX_HP,
       graceTimer: 0,
-      cooldownTimer: 0,
       aimX: 0,
       aimY: 0
     },
-    spellSlots: [
-      { ...INITIAL_PRESETS[0] },
-      { ...INITIAL_PRESETS[1] },
-      { ...INITIAL_PRESETS[2] }
-    ],
+    spellSlots: [null, null, null],
+    slotCooldowns: [],
     selectedSlot: 0,
+    stats: { time: 0, resets: 0, casts: 0 },
+    events: [],
     projectiles: [],
     activeBeams: [],
     activeAreas: [],
@@ -952,7 +976,7 @@ function createGameState(initialRoomIndex = 0) {
     roomRevision: 0
   };
 
-  initRoom(state, initialRoomIndex, false);
+  initRoom(state, initialRoomIndex);
   return state;
 }
 
@@ -971,7 +995,11 @@ function addFloatingText(state, text, x, y, color = '#ffdf7a') {
   state.floatingTexts.push({ text, x, y, color, life: 1.0 });
 }
 
-function initRoom(state, roomIndex, keepSlots = true) {
+function pushEvent(state, name) {
+  if (state.events.length < 32) state.events.push(name);
+}
+
+function initRoom(state, roomIndex) {
   state.roomRevision = (state.roomRevision || 0) + 1;
   const freshRooms = createRooms();
   state.currentRoomIndex = roomIndex;
@@ -982,28 +1010,35 @@ function initRoom(state, roomIndex, keepSlots = true) {
   state.player.y = room.playerSpawn.y;
   state.player.hp = CONFIG.PLAYER_MAX_HP;
   state.player.graceTimer = 0;
-  state.player.cooldownTimer = 0;
+  state.slotCooldowns = [0, 1, 2].map(() => ({ left: 0, total: 0 }));
 
   state.projectiles = [];
   state.activeBeams = [];
   state.activeAreas = [];
   state.floatingTexts = [];
   state.castHits = {};
-
-  if (!keepSlots) {
-    state.spellSlots = [
-      { ...INITIAL_PRESETS[0] },
-      { ...INITIAL_PRESETS[1] },
-      { ...INITIAL_PRESETS[2] }
-    ];
-    state.selectedSlot = 0;
-  }
 }
 
 function resetCurrentRoom(state, reason = 'Phím R') {
   state.lastResetReason = reason;
   addLog(state, `Đặt lại phòng (${reason}).`);
-  initRoom(state, state.currentRoomIndex, true);
+  state.stats.resets++;
+  pushEvent(state, 'reset');
+  initRoom(state, state.currentRoomIndex);
+}
+
+// Start a new run from room 0. Not counted as a room reset.
+function restartGame(state, keepSlots) {
+  state.isCompleted = false;
+  state.stats = { time: 0, resets: 0, casts: 0 };
+  state.lastResetReason = null;
+  state.reactionLogs = [];
+  state.events = [];
+  if (!keepSlots) {
+    state.spellSlots = [null, null, null];
+    state.selectedSlot = 0;
+  }
+  initRoom(state, 0);
 }
 
 function assignSpellSlot(state, slotIndex, blueprint) {
@@ -1048,12 +1083,21 @@ function getSolidObstacles(room, includeCrates = true, includeWater = true) {
 
 function castSpell(state, slotIndex = state.selectedSlot, aimX = state.player.aimX, aimY = state.player.aimY) {
   if (state.isCraftingOpen || state.isCompleted) return false;
-  if (state.player.cooldownTimer > 0) return false;
-
   const bp = state.spellSlots[slotIndex];
-  if (!validateBlueprint(bp)) return false;
+  if (!validateBlueprint(bp)) {
+    const hint = 'Ô TRỐNG — NHẤN E';
+    if (!state.floatingTexts.some(t => t.text === hint)) {
+      addFloatingText(state, hint, state.player.x, state.player.y - 24);
+    }
+    return false;
+  }
+  const cooldown = state.slotCooldowns[slotIndex];
+  if (cooldown.left > 0) return false;
 
-  state.player.cooldownTimer = CONFIG.SPELL_COOLDOWN;
+  cooldown.total = CONFIG.SPELL_COOLDOWNS[`${bp.form}-${bp.effect}`];
+  cooldown.left = cooldown.total;
+  state.stats.casts++;
+  pushEvent(state, 'cast');
   const castId = state.nextCastId++;
   state.castHits[castId] = new Set();
 
@@ -1133,6 +1177,7 @@ function applySpellEffect(state, castId, effect, targetType, target, pushDirX, p
   if (targetType === 'wood') {
     if (effect === 'fire') {
       target.destroyed = true;
+      pushEvent(state, 'burn');
       addFloatingText(state, 'THIÊU RỤI!', target.x + 10, target.y + 20, '#ff7722');
       addLog(state, 'Chướng ngại gỗ đã bị thiêu rụi hoàn toàn!');
     } else {
@@ -1141,10 +1186,12 @@ function applySpellEffect(state, castId, effect, targetType, target, pushDirX, p
   } else if (targetType === 'water') {
     if (effect === 'ice' && !target.isFrozen) {
       target.isFrozen = true;
+      pushEvent(state, 'freeze');
       addFloatingText(state, 'ĐÓNG BĂNG!', target.x + 10, target.y + 20, '#3cd7ff');
       addLog(state, 'Mặt nước đã đóng băng thành bề mặt vững chắc!');
     } else if (effect === 'fire' && target.isFrozen) {
       target.isFrozen = false;
+      pushEvent(state, 'burn');
       addFloatingText(state, 'TAN CHẢY!', target.x + 10, target.y + 20, '#ff7722');
       addLog(state, 'Băng đã tan chảy thành nước sâu!');
       if (circleIntersectsRect(state.player.x, state.player.y, state.player.radius - 2, target.x, target.y, target.width, target.height)) {
@@ -1155,7 +1202,8 @@ function applySpellEffect(state, castId, effect, targetType, target, pushDirX, p
   } else if (targetType === 'crate') {
     if (effect === 'push') {
       const obstacles = getSolidObstacles(room, true, true);
-      pushEntityWithClipping(target, pushDirX, pushDirY, CONFIG.PUSH_DISTANCE, obstacles);
+      pushEntityWithClipping(target, pushDirX, pushDirY, CONFIG.CRATE_PUSH_DISTANCE, obstacles);
+      pushEvent(state, 'push');
       addFloatingText(state, 'ĐẨY!', target.x + 10, target.y - 10, '#c060ff');
       addLog(state, 'Khối đá đã bị đẩy dịch chuyển!');
     } else {
@@ -1163,6 +1211,7 @@ function applySpellEffect(state, castId, effect, targetType, target, pushDirX, p
     }
   } else if (targetType === 'dummy') {
     target.hitCount++;
+    pushEvent(state, effect === 'fire' ? 'burn' : 'hit');
     if (effect === 'fire') {
       addFloatingText(state, 'BỐC HỎA!', target.x, target.y - 16, '#ff7722');
       addLog(state, `Bù nhìn bị thiêu đốt! (Lượt đánh: ${target.hitCount})`);
@@ -1177,6 +1226,7 @@ function applySpellEffect(state, castId, effect, targetType, target, pushDirX, p
     if (target.isDead) return;
     if (effect === 'fire') {
       target.hp -= CONFIG.FIRE_DAMAGE;
+      pushEvent(state, 'hit');
       addFloatingText(state, `-${CONFIG.FIRE_DAMAGE} HP`, target.x, target.y - 16, '#ff5522');
       addLog(state, `Người gác đền trúng lửa! HP còn ${target.hp}/${target.maxHp}`);
       if (target.hp <= 0) {
@@ -1187,23 +1237,29 @@ function applySpellEffect(state, castId, effect, targetType, target, pushDirX, p
     } else if (effect === 'ice') {
       target.isFrozen = true;
       target.freezeTimer = CONFIG.FREEZE_DURATION;
+      pushEvent(state, 'freeze');
       addFloatingText(state, 'BĂNG PHONG 3S!', target.x, target.y - 16, '#3cd7ff');
       addLog(state, 'Người gác đền đã bị đóng băng trong 3 giây!');
     } else if (effect === 'push') {
       const enemyBox = { x: target.x - target.radius, y: target.y - target.radius, width: target.radius * 2, height: target.radius * 2 };
       const obstacles = getSolidObstacles(room, true, true);
-      pushEntityWithClipping(enemyBox, pushDirX, pushDirY, CONFIG.PUSH_DISTANCE, obstacles);
-      target.x = enemyBox.x + target.radius;
-      target.y = enemyBox.y + target.radius;
+      // Short segments with a spike check after each, so a push never skips over spikes.
+      const segments = 5;
+      let spiked = false;
+      for (let i = 0; i < segments && !spiked; i++) {
+        pushEntityWithClipping(enemyBox, pushDirX, pushDirY, CONFIG.ENEMY_PUSH_DISTANCE / segments, obstacles);
+        target.x = enemyBox.x + target.radius;
+        target.y = enemyBox.y + target.radius;
+        spiked = room.spikes.some(sp => circleIntersectsRect(target.x, target.y, target.radius, sp.x, sp.y, sp.width, sp.height));
+      }
+      pushEvent(state, 'push');
       addFloatingText(state, 'ĐẨY LÙI!', target.x, target.y - 16, '#c060ff');
       addLog(state, 'Người gác đền bị đẩy lùi mạnh mẽ!');
-      for (const sp of room.spikes) {
-        if (circleIntersectsRect(target.x, target.y, target.radius, sp.x, sp.y, sp.width, sp.height)) {
-          target.isDead = true;
-          addFloatingText(state, 'SẬP BẪY GAI!', target.x, target.y - 30, '#ff2222');
-          addLog(state, 'Người gác đền bị đẩy vào bẫy gai và tiêu diệt ngay lập tức!');
-          break;
-        }
+      if (spiked) {
+        target.isDead = true;
+        pushEvent(state, 'hit');
+        addFloatingText(state, 'SẬP BẪY GAI!', target.x, target.y - 30, '#ff2222');
+        addLog(state, 'Người gác đền bị đẩy vào bẫy gai và tiêu diệt ngay lập tức!');
       }
     }
   }
@@ -1296,9 +1352,8 @@ function applyAreaHits(state, castId, effect, ox, oy, radius) {
 function updateGame(state, dt, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 }) {
   if (state.isCraftingOpen || state.isCompleted) return;
 
-  if (state.player.cooldownTimer > 0) {
-    state.player.cooldownTimer = Math.max(0, state.player.cooldownTimer - dt);
-  }
+  state.stats.time += dt;
+  for (const c of state.slotCooldowns) c.left = Math.max(0, c.left - dt);
   if (state.player.graceTimer > 0) {
     state.player.graceTimer = Math.max(0, state.player.graceTimer - dt);
   }
@@ -1360,13 +1415,20 @@ function updateGame(state, dt, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 })
         break;
       }
     }
+    const justPressed = pressed && !plate.isPressed;
     plate.isPressed = pressed;
     if (plate.linkedGateId) {
       const gate = room.gates.find(g => g.id === plate.linkedGateId);
       if (gate) {
-        if (gate.isOpen !== pressed) {
-          gate.isOpen = pressed;
-          addLog(state, pressed ? 'Cổng đồng đã mở ra!' : 'Cổng đồng đã sập xuống!');
+        const guarded = Boolean(gate.requiresEnemyDead && room.enemy && !room.enemy.isDead);
+        const open = pressed && !guarded;
+        if (justPressed && guarded) {
+          addLog(state, 'Đĩa đã lún nhưng cổng vẫn bị Người Gác Đền khóa!');
+        }
+        if (gate.isOpen !== open) {
+          gate.isOpen = open;
+          pushEvent(state, 'gate');
+          addLog(state, open ? 'Cổng đồng đã mở ra!' : 'Cổng đồng đã sập xuống!');
         }
       }
     }
@@ -1400,6 +1462,7 @@ function updateGame(state, dt, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 })
         if (state.player.graceTimer <= 0) {
           state.player.hp -= 1;
           state.player.graceTimer = CONFIG.PLAYER_GRACE_PERIOD;
+          pushEvent(state, 'hurt');
           addFloatingText(state, '-1 MÁU', state.player.x, state.player.y - 20, '#ff3333');
           addLog(state, `Bị người gác tấn công! Máu còn: ${state.player.hp}/${state.player.maxHp}`);
           if (state.player.hp <= 0) {
@@ -1453,6 +1516,8 @@ function updateGame(state, dt, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 })
 
     // 3. Waters
     for (const wt of room.waters) {
+      // Ice and push fly over frozen water; fire still hits it and melts it.
+      if (wt.isFrozen && p.effect !== 'fire') continue;
       const t = sweepSegmentAgainstTarget(p.x, p.y, p.dirX, p.dirY, closestT, p.radius, wt, 'rect');
       if (t !== null && t <= closestT) {
         closestT = t;
@@ -1548,9 +1613,10 @@ function updateGame(state, dt, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 })
     if (canPass) {
       if (exit.targetRoom !== null && exit.targetRoom < state.rooms.length) {
         addLog(state, `Chuyển sang ${state.rooms[exit.targetRoom].titleVi}.`);
-        initRoom(state, exit.targetRoom, true);
+        initRoom(state, exit.targetRoom);
       } else {
         state.isCompleted = true;
+        pushEvent(state, 'win');
         addLog(state, 'Chúc mừng! Bạn đã hoàn thành toàn bộ thử thách!');
       }
     }
@@ -1566,10 +1632,11 @@ function getDebugSnapshot(state) {
       x: Math.round(state.player.x),
       y: Math.round(state.player.y),
       hp: state.player.hp,
-      graceTimer: Number(state.player.graceTimer.toFixed(2)),
-      cooldownTimer: Number(state.player.cooldownTimer.toFixed(2))
+      graceTimer: Number(state.player.graceTimer.toFixed(2))
     },
-    spellSlots: state.spellSlots.map(s => ({ ...s })),
+    spellSlots: state.spellSlots.map(s => (s ? { ...s } : null)),
+    slotCooldowns: state.slotCooldowns.map(c => Number(c.left.toFixed(2))),
+    stats: { ...state.stats, time: Number(state.stats.time.toFixed(2)) },
     selectedSlot: state.selectedSlot,
     isCraftingOpen: state.isCraftingOpen,
     isCompleted: state.isCompleted,
@@ -1654,6 +1721,12 @@ function renderGame(ctx, state) {
       ctx.moveTo(wt.x + wt.width - 8, wt.y + 8);
       ctx.lineTo(wt.x + 8, wt.y + wt.height - 8);
       ctx.stroke();
+      ctx.fillStyle = '#6adcfc';
+      ctx.fillRect(wt.x + 4, wt.y + wt.height / 2 - 8, wt.width - 8, 16);
+      ctx.fillStyle = '#06293f';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('BĂNG', wt.x + wt.width / 2, wt.y + wt.height / 2 + 4);
     } else {
       ctx.fillStyle = '#0f405c';
       ctx.fillRect(wt.x, wt.y, wt.width, wt.height);
@@ -1710,6 +1783,21 @@ function renderGame(ctx, state) {
       ctx.fillText('CỔNG', g.x + g.width / 2, g.y + g.height / 2 + 4);
     }
   }
+
+  // Plate -> gate links
+  ctx.save();
+  ctx.setLineDash([8, 8]);
+  for (const plate of room.plates) {
+    const gate = room.gates.find(g => g.id === plate.linkedGateId);
+    if (!gate) continue;
+    ctx.strokeStyle = plate.isPressed ? '#ffd27f' : 'rgba(212, 155, 66, 0.4)';
+    ctx.lineWidth = plate.isPressed ? 3 : 2;
+    ctx.beginPath();
+    ctx.moveTo(plate.x + plate.width / 2, plate.y + plate.height / 2);
+    ctx.lineTo(gate.x + gate.width / 2, gate.y + gate.height / 2);
+    ctx.stroke();
+  }
+  ctx.restore();
 
   // Wood barriers
   for (const w of room.woods) {
@@ -1902,6 +1990,70 @@ function getCanvasPointer(evt) {
   };
 }
 
+// Sound: short synth tones, no asset files.
+const TONES = {
+  // name: [start Hz, end Hz, seconds, wave]
+  cast: [520, 760, 0.08, 'triangle'],
+  burn: [220, 90, 0.18, 'sawtooth'],
+  freeze: [1200, 1700, 0.14, 'sine'],
+  push: [160, 80, 0.12, 'square'],
+  hit: [300, 150, 0.1, 'square'],
+  gate: [110, 220, 0.3, 'triangle'],
+  hurt: [200, 60, 0.2, 'sawtooth'],
+  reset: [400, 200, 0.25, 'sine'],
+  win: [520, 1040, 0.5, 'triangle']
+};
+let audioCtx = null;
+let isMuted = false;
+
+function unlockAudio() {
+  try {
+    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (!audioCtx && AudioCtor) audioCtx = new AudioCtor();
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  } catch (err) {
+    audioCtx = null;
+  }
+}
+window.addEventListener('pointerdown', unlockAudio, true);
+window.addEventListener('keydown', unlockAudio, true);
+
+function playTone(name) {
+  const tone = TONES[name];
+  if (!tone) return;
+  const [from, to, duration, wave] = tone;
+  const t = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = wave;
+  osc.frequency.setValueAtTime(from, t);
+  osc.frequency.exponentialRampToValueAtTime(to, t + duration);
+  gain.gain.setValueAtTime(0.06, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(t);
+  osc.stop(t + duration);
+}
+
+function playEvents() {
+  const names = new Set(gameState.events.splice(0));
+  if (isMuted || !audioCtx || audioCtx.state !== 'running') return;
+  try {
+    names.forEach(playTone);
+  } catch (err) {
+    // Sound is optional.
+  }
+}
+
+const muteBtn = document.getElementById('btn-mute');
+function toggleMute() {
+  isMuted = !isMuted;
+  muteBtn.setAttribute('aria-pressed', isMuted ? 'true' : 'false');
+  muteBtn.textContent = isMuted ? '🔇 ĐÃ TẮT TIẾNG [M]' : '🔊 ÂM THANH [M]';
+}
+muteBtn.addEventListener('click', toggleMute);
+
 window.addEventListener('mousemove', (e) => {
   const p = getCanvasPointer(e);
   mouseScreenX = p.x;
@@ -1941,6 +2093,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyR') {
     resetCurrentRoom(gameState, 'Người chơi nhấn R');
   }
+  if (e.code === 'KeyM') toggleMute();
   if (e.code === 'Digit1') selectSpellSlot(gameState, 0);
   if (e.code === 'Digit2') selectSpellSlot(gameState, 1);
   if (e.code === 'Digit3') selectSpellSlot(gameState, 2);
@@ -2062,20 +2215,12 @@ document.getElementById('btn-reset-room').addEventListener('click', () => {
 });
 
 // Victory modal buttons
-document.getElementById('btn-restart-all').addEventListener('click', () => {
-  gameState.isCompleted = false;
+function restartFromVictory(keepSlots) {
   victoryModal.classList.add('hidden');
-  resetCurrentRoom(gameState, 'Chơi lại từ đầu');
-  gameState.currentRoomIndex = 0;
-  resetCurrentRoom(gameState, 'Chơi lại');
-});
-
-document.getElementById('btn-back-workshop').addEventListener('click', () => {
-  gameState.isCompleted = false;
-  victoryModal.classList.add('hidden');
-  gameState.currentRoomIndex = 0;
-  resetCurrentRoom(gameState, 'Về xưởng');
-});
+  restartGame(gameState, keepSlots);
+}
+document.getElementById('btn-restart-all').addEventListener('click', () => restartFromVictory(false));
+document.getElementById('btn-back-workshop').addEventListener('click', () => restartFromVictory(true));
 
 // Read-only state snapshot hook for QA
 window.glyphDebug = {
@@ -2104,8 +2249,13 @@ function loop(now) {
 
   renderGame(ctx, gameState);
   syncDOM();
+  playEvents();
 
   if (gameState.isCompleted && victoryModal.classList.contains('hidden')) {
+    const { time, resets, casts } = gameState.stats;
+    const seconds = Math.floor(time);
+    document.getElementById('victory-stats').textContent =
+      `Thời gian: ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')} • Số lần đặt lại: ${resets} • Số lần thi triển: ${casts}`;
     victoryModal.classList.remove('hidden');
   }
 
@@ -2128,19 +2278,16 @@ function syncDOM() {
     slotEl.setAttribute('aria-pressed', isSel ? 'true' : 'false');
     const iconEl = slotEl.querySelector('.slot-icon');
     const nameEl = slotEl.querySelector('.slot-name');
-    if (iconEl && bp) {
-      iconEl.textContent = `${FORMS[bp.form].icon} ${EFFECTS[bp.effect].icon}`;
+    if (iconEl) {
+      iconEl.textContent = bp ? `${FORMS[bp.form].icon} ${EFFECTS[bp.effect].icon}` : '—';
     }
-    if (nameEl && bp) {
-      nameEl.textContent = `${FORMS[bp.form].nameVi} - ${EFFECTS[bp.effect].nameVi}`;
+    if (nameEl) {
+      nameEl.textContent = bp ? `${FORMS[bp.form].nameVi} - ${EFFECTS[bp.effect].nameVi}` : 'Trống';
     }
     const cdEl = slotEl.querySelector('.slot-cooldown');
     if (cdEl) {
-      if (isSel && gameState.player.cooldownTimer > 0) {
-        cdEl.style.height = `${(gameState.player.cooldownTimer / CONFIG.SPELL_COOLDOWN) * 100}%`;
-      } else {
-        cdEl.style.height = '0%';
-      }
+      const { left, total } = gameState.slotCooldowns[idx];
+      cdEl.style.height = left > 0 ? `${(left / total) * 100}%` : '0%';
     }
   });
 
