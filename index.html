@@ -271,6 +271,27 @@ body {
   #reaction-logs-panel { height: 58px; padding: 4px 10px; }
 }
 
+/* Only the close button takes the mouse, so a shot can be aimed through the panel. */
+#hint-panel {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, 90%);
+  padding: 8px 12px;
+  background: rgba(20, 18, 15, 0.88);
+  border: 1px solid #3d3221;
+  border-radius: 4px;
+  font-size: 13px;
+  pointer-events: none;
+}
+#hint-panel[hidden] { display: none; }
+#hint-panel.at-bottom { top: auto; bottom: 8px; }
+#hint-panel ol { padding-left: 20px; }
+#hint-more { color: #a8947b; }
+#close-hint-btn { float: right; pointer-events: auto; }
+#log-text { width: 100%; }
+
 .log-time {
   color: #78644a;
 }
@@ -476,6 +497,12 @@ body {
 
     <main id="canvas-wrapper">
       <canvas id="game-canvas" width="1280" height="720"></canvas>
+      <aside id="hint-panel" hidden aria-live="polite">
+        <button type="button" id="close-hint-btn" class="action-btn">✕ Đóng [Esc]</button>
+        <strong>GỢI Ý</strong>
+        <ol id="hint-list"></ol>
+        <div id="hint-more"></div>
+      </aside>
     </main>
 
     <footer id="game-footer">
@@ -505,6 +532,7 @@ body {
         <button id="btn-reset-room" class="action-btn" title="Phím R">↺ ĐẶT LẠI PHÒNG [R]</button>
         <button type="button" id="btn-mute" class="action-btn" title="Phím M" aria-pressed="false">🔊 ÂM THANH [M]</button>
         <button type="button" id="btn-open-notebook" class="action-btn" title="Phím N">📖 SỔ TAY [N]</button>
+        <button type="button" id="btn-hint" class="action-btn" title="Phím H" hidden>GỢI Ý [H]</button>
         <div id="tool-hud" class="tool-hud" hidden>
           <span id="tool-icon" class="tool-icon" aria-hidden="true">╱</span>
           <span><strong>Gương đồng</strong> <span id="tool-status"></span><br>[F] Đặt / nhặt • [Q] Xoay</span>
@@ -608,6 +636,11 @@ body {
       <p>Người Gác Đền đã quỳ xuống. Người thợ cũ không còn ở đây, nhưng giọng của họ vẫn còn trên đá, và cánh cửa đã hé.</p>
       <p>Khu 2 đang trên đường tới.</p>
       <p id="victory-stats"></p>
+      <div>
+        <button type="button" id="btn-copy-log" class="action-btn">Sao chép nhật ký</button>
+        <p id="log-status" role="status"></p>
+        <textarea id="log-text" class="reflect-input" rows="8" readonly hidden aria-label="Nhật ký chơi thử"></textarea>
+      </div>
       
       <div class="reflection-box">
         <h3>Cảm nhận trải nghiệm (Tùy chọn)</h3>

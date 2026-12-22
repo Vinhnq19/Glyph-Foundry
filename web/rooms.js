@@ -18,6 +18,11 @@ function createRooms() {
       id: 0,
       titleVi: 'Khu 1: Xưởng Thử Nghiệm',
       objectiveVi: 'Nhấn E để khắc phép đầu tiên, rồi dùng Hỏa Viêm đốt rào gỗ chắn cổng phía đông.',
+      hints: [
+        'Nhìn cổng phía đông: thứ đang chắn lối là một rào gỗ.',
+        'Gỗ cháy được. Nhấn E để khắc một phép mang Hỏa Viêm.',
+        'Khắc Đạn Thần + Hỏa Viêm, đứng ngang khe cổng phía đông rồi bắn vào rào gỗ.'
+      ],
       playerSpawn: { x: 160, y: 360 },
       walls: [
         { id: 'w_top', x: 40, y: 40, width: 1200, height: 24 },
@@ -52,6 +57,11 @@ function createRooms() {
       id: 1,
       titleVi: 'Khu 2: Đẩy Khối Đá',
       objectiveVi: 'Khối đá nằm bên kia mặt nước. Có hình thái bay qua được nước, có hình thái bị nước chặn lại. Đưa đá lên Đĩa Cảm Ứng để mở Cổng Đồng.',
+      hints: [
+        'Khối đá nằm trong một ngăn hẹp, và lối vào phía tây của ngăn ngập nước.',
+        'Nước chặn Đạn Thần và Sóng Chấn Động, còn Tia Năng Lượng lướt qua được. Băng Hàn làm nước đóng thành lối đi.',
+        'Đứng trước mặt nước ở miệng ngăn, bắn Tia Năng Lượng + Xung Lực về phía đông nhiều lần cho đá lên đĩa.'
+      ],
       playerSpawn: { x: 140, y: 360 },
       walls: [
         { id: 'w1_top', x: 40, y: 40, width: 1200, height: 24 },
@@ -86,6 +96,11 @@ function createRooms() {
       id: 2,
       titleVi: 'Khu 3: Vượt Dòng Nước',
       objectiveVi: 'Có hai con đường sang phía đông. Hãy chọn cách của bạn.',
+      hints: [
+        'Bức tường giữa chia hai lối: lối trên bị nước cắt ngang, lối dưới có rào gỗ và khối đá.',
+        'Băng Hàn biến nước thành đường đi; Hỏa Viêm đốt gỗ, Xung Lực đẩy đá. Chỉ cần đi một lối.',
+        'Đi lối trên: đứng trước mặt nước, bắn Băng Hàn về phía đông rồi bước qua mặt băng tới lối ra.'
+      ],
       playerSpawn: { x: 140, y: 360 },
       walls: [
         { id: 'w2_top', x: 40, y: 40, width: 1200, height: 24 },
@@ -121,6 +136,11 @@ function createRooms() {
       id: 3,
       titleVi: 'Khu 4: Lính gác',
       objectiveVi: 'Đè đĩa cảm ứng VÀ hạ Lính gác (bằng lửa hoặc bẫy gai) thì cổng mới mở.',
+      hints: [
+        'Cổng đồng cần hai điều: đĩa cảm ứng bị đè và Lính gác bị hạ.',
+        'Khối đá đè đĩa thay bạn được. Hỏa Viêm làm Lính gác mất máu, bẫy gai cũng vậy.',
+        'Đứng phía tây khối đá, dùng Xung Lực đẩy nó sang đông lên đĩa; rồi bắn Hỏa Viêm vào Lính gác cho đến khi nó gục.'
+      ],
       playerSpawn: { x: 140, y: 220 },
       walls: [
         { id: 'w3_top', x: 40, y: 40, width: 1200, height: 24 },
@@ -167,6 +187,11 @@ function createRooms() {
       id: 4,
       titleVi: 'Khu 5: Chiếc Gương',
       objectiveVi: 'Rào gỗ chắn lối về phía đông. Hãy bắn thử và xem phép đi đâu.',
+      hints: [
+        'Bắn về phía đông mà phép không tới rào gỗ. Hãy nhìn vật đứng trên bệ giữa hành lang.',
+        'Gương đồng bẻ hướng Đạn Thần và Tia Năng Lượng. Khi gương còn trên bệ, cổng phía đông vẫn đóng.',
+        'Lại gần bệ, nhấn F nhặt gương, rồi bắn Hỏa Viêm thẳng về phía đông vào rào gỗ.'
+      ],
       playerSpawn: { x: 300, y: 380 },
       walls: [
         { id: 'w4_top', x: 40, y: 40, width: 1200, height: 24 },
@@ -207,6 +232,11 @@ function createRooms() {
       id: 5,
       titleVi: 'Khu 6: Góc Khuất',
       objectiveVi: 'Rào gỗ khuất sau khe hẹp. Cổng đồng chỉ mở khi đĩa bị đè và Lính khiên đã thua.',
+      hints: [
+        'Rào gỗ nằm trên đầu một giếng hẹp. Hãy nhìn cái hốc dưới đáy giếng, có khe mở về phía tây.',
+        'Gương đặt trong hốc bẻ phép lên trên. Khiên của Lính khiên luôn quay về bạn, nên phải đánh vào sườn nó.',
+        'Đặt gương vào hốc qua khe tây, bắn Hỏa Viêm vào đốt rào, lấy lại gương. Dụ lính ra chỗ trống, đặt gương ngay trên cột nó đứng rồi bắn dọc hàng vào gương. Sau đó đẩy đá từ khe cuối rãnh lên đĩa.'
+      ],
       playerSpawn: { x: 140, y: 380 },
       walls: [
         { id: 'w5_top', x: 40, y: 40, width: 1200, height: 24 },
@@ -278,6 +308,11 @@ function createRooms() {
       id: 6,
       titleVi: 'Khu 7: Chữ Lạ',
       objectiveVi: 'Gương phải để lại trên giá. Cổng chỉ mở khi có người đứng trên đĩa, còn khối đá nằm sau cổng.',
+      hints: [
+        'Đĩa mở cổng nhỏ dẫn tới khối đá, nhưng đứng trên đĩa thì không ngắm được qua cổng.',
+        'Chữ lạ vừa nhặt, gắn vào phép, sẽ neo phép tại chỗ bạn bấm và bắn sau 2 giây. Đủ để bạn đổi chỗ.',
+        'Gắn chữ lạ vào Tia Năng Lượng + Xung Lực, đứng thẳng hàng trước cổng nhỏ, bắn về phía đông rồi chạy ngay tới đĩa.'
+      ],
       playerSpawn: { x: 120, y: 360 },
       hasRack: true,
       rack: { x: 80, y: 280 },
@@ -325,6 +360,11 @@ function createRooms() {
       id: 7,
       titleVi: 'Khu 8: Đồng Hồ Câm',
       objectiveVi: 'Khối đá chưa nằm đúng chỗ.',
+      hints: [
+        'Khối đá ở cuối một rãnh có cổng chắn, đĩa mở cổng nằm phía nam. Để ý khe nhỏ dưới rãnh.',
+        'Phép lọt qua khe còn bạn thì không. Cần gương để bẻ phép trong rãnh và Trễ để bạn kịp tới đĩa.',
+        'Vào rãnh từ đầu tây, đặt gương ngay trên khe. Ra đứng dưới khe, bắn Xung Lực + Trễ lên phía bắc rồi chạy tới đĩa.'
+      ],
       playerSpawn: { x: 140, y: 380 },
       walls: [
         { id: 'w7_top', x: 40, y: 40, width: 1200, height: 24 },
@@ -362,6 +402,11 @@ function createRooms() {
       id: 8,
       titleVi: 'Khu 9: Người Gác Đền',
       objectiveVi: 'Khiên của Người Gác Đền luôn hướng về bạn. Lời đã nói không nhất thiết phải đến từ chỗ bạn đang đứng.',
+      hints: [
+        'Khiên của Người Gác Đền luôn quay về phía bạn, nên bắn trực diện không ăn thua.',
+        'Hãy để phép đến từ nơi bạn không đứng: Trễ giữ phép chờ lại, hoặc gương bẻ phép vào sườn nó.',
+        'Khắc Sóng Chấn Động + Hỏa Viêm + Trễ, thi triển khi nó áp sát rồi chạy ra xa: lúc phép nổ, lưng nó hở. Lặp lại.'
+      ],
       playerSpawn: { x: 140, y: 360 },
       walls: [
         { id: 'w8_top', x: 40, y: 40, width: 1200, height: 24 },

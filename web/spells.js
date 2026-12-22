@@ -17,6 +17,7 @@ function castSpell(state, slotIndex = state.selectedSlot, aimX = state.player.ai
   cooldown.total = CONFIG.SPELL_COOLDOWNS[`${bp.form}-${bp.effect}`];
   cooldown.left = cooldown.total;
   state.stats.casts++;
+  state.roomLog.at(-1).casts++;
   pushEvent(state, 'cast');
 
   const px = state.player.x;

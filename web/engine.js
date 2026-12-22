@@ -24,6 +24,7 @@ function createGameState(initialRoomIndex = 0) {
     pending: [],
     selectedSlot: 0,
     stats: { time: 0, resets: 0, casts: 0, hints: 0 },
+    roomLog: [], // one entry per room played; the last one is the current room
     events: [],
     projectiles: [],
     activeBeams: [],
@@ -71,6 +72,10 @@ function initRoom(state, roomIndex) {
   state.currentRoomIndex = roomIndex;
   state.rooms[roomIndex] = freshRooms[roomIndex];
   const room = state.rooms[roomIndex];
+  // A reset keeps the entry, so the hint counters and the log carry on.
+  if (state.roomLog.at(-1)?.room !== roomIndex + 1) {
+    state.roomLog.push({ room: roomIndex + 1, time: 0, resets: 0, hints: 0, casts: 0 });
+  }
 
   // The mirror comes back to hand, unless the room has a rack that keeps it at the entrance.
   const mirror = state.mirror;
@@ -97,6 +102,7 @@ function resetCurrentRoom(state, reason = 'Phím R') {
   state.lastResetReason = reason;
   addLog(state, `Đặt lại phòng (${reason}).`);
   state.stats.resets++;
+  state.roomLog.at(-1).resets++;
   pushEvent(state, 'reset');
   state.mirror.facing = state.mirrorEntryFacing;
   initRoom(state, state.currentRoomIndex);
@@ -107,6 +113,7 @@ function restartGame(state, keepSlots) {
   state.isCompleted = false;
   state.stats = { time: 0, resets: 0, casts: 0, hints: 0 };
   state.lastResetReason = null;
+  state.roomLog = [];
   state.reactionLogs = [];
   state.events = [];
   if (!keepSlots) {
@@ -362,6 +369,7 @@ function updateGame(state, dt, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 })
   if (state.isCraftingOpen || state.isNotebookOpen || state.isCompleted) return;
 
   state.stats.time += dt;
+  state.roomLog.at(-1).time += dt;
   for (const c of state.slotCooldowns) c.left = Math.max(0, c.left - dt);
   if (state.player.graceTimer > 0) {
     state.player.graceTimer = Math.max(0, state.player.graceTimer - dt);
@@ -482,6 +490,34 @@ function updateGame(state, dt, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 })
       }
     }
   }
+}
+
+// Hints open after three minutes in a room or four resets in it, and are only shown when asked for.
+function isHintAvailable(state) {
+  const entry = state.roomLog.at(-1);
+  // Summed frame times fall a hair short of the whole second.
+  return Boolean(state.rooms[state.currentRoomIndex].hints) && (entry.time >= 180 - 1e-6 || entry.resets >= 4);
+}
+
+// The next unseen hint of this room, or null.
+function nextHint(state) {
+  if (!isHintAvailable(state)) return null;
+  const entry = state.roomLog.at(-1);
+  const hint = state.rooms[state.currentRoomIndex].hints[entry.hints];
+  if (!hint) return null;
+  entry.hints++;
+  state.stats.hints++;
+  return hint;
+}
+
+// The playtest log as plain text, for the player to copy by hand.
+function formatRoomLog(state) {
+  const lines = state.roomLog.map(({ room, time, resets, hints, casts }) => {
+    const seconds = Math.floor(time + 1e-6);
+    const clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+    return `Phòng ${room}: ${clock}, đặt lại ${resets}, gợi ý ${hints}, thi triển ${casts}`;
+  });
+  return ['Nhật ký chơi thử, Khu 1', ...lines].join('\n');
 }
 
 function getDebugSnapshot(state) {

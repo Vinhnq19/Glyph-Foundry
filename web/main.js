@@ -86,6 +86,64 @@ function playEvents() {
   }
 }
 
+// Hints: nothing shows until the player presses H or the button.
+const hintBtn = document.getElementById('btn-hint');
+const hintPanel = document.getElementById('hint-panel');
+let hintEntry = null; // the room the panel was last filled for
+
+function closeHints() {
+  hintPanel.hidden = true;
+}
+
+// Opens the hints already seen; when they are open, or none is seen yet, adds the next one.
+function showHint() {
+  if (gameState.isCraftingOpen || gameState.isNotebookOpen || gameState.isCompleted) return;
+  if (!isHintAvailable(gameState)) return;
+  const entry = gameState.roomLog.at(-1);
+  if (!hintPanel.hidden || entry.hints === 0) nextHint(gameState);
+  const hints = gameState.rooms[gameState.currentRoomIndex].hints;
+  document.getElementById('hint-list').replaceChildren(...hints.slice(0, entry.hints).map(text => {
+    const item = document.createElement('li');
+    item.textContent = text;
+    return item;
+  }));
+  document.getElementById('hint-more').textContent =
+    entry.hints < hints.length ? 'Nhấn H để xem gợi ý tiếp theo.' : 'Đã hết gợi ý.';
+  hintPanel.hidden = false;
+}
+hintBtn.addEventListener('click', () => {
+  showHint();
+  hintBtn.blur(); // so that Space does not press it again
+});
+document.getElementById('close-hint-btn').addEventListener('click', closeHints);
+
+function syncHints() {
+  const entry = gameState.roomLog.at(-1);
+  if (entry !== hintEntry) {
+    hintEntry = entry;
+    closeHints();
+  }
+  hintBtn.hidden = !isHintAvailable(gameState);
+  // Keep to the half of the room the player is not in.
+  hintPanel.classList.toggle('at-bottom', gameState.player.y < canvas.height / 2);
+}
+
+// The playtest log stays on this machine: the clipboard, or a box to copy from.
+const logBox = document.getElementById('log-text');
+const logStatus = document.getElementById('log-status');
+function showLogBox() {
+  logBox.hidden = false;
+  logBox.select();
+  logStatus.textContent = 'Không chép tự động được. Hãy nhấn Ctrl+C để sao chép khung bên dưới.';
+}
+document.getElementById('btn-copy-log').addEventListener('click', () => {
+  logBox.value = formatRoomLog(gameState);
+  if (!navigator.clipboard) return showLogBox();
+  navigator.clipboard.writeText(logBox.value).then(() => {
+    logStatus.textContent = 'Đã sao chép nhật ký.';
+  }, showLogBox);
+});
+
 const muteBtn = document.getElementById('btn-mute');
 function toggleMute() {
   isMuted = !isMuted;
@@ -144,14 +202,16 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyR' && !gameState.isCraftingOpen && !gameState.isCompleted) {
     resetCurrentRoom(gameState, 'Người chơi nhấn R');
   }
+  if (e.code === 'KeyH') showHint();
   if (e.code === 'KeyF') useMirror(gameState, mouseScreenX, mouseScreenY);
   if (e.code === 'KeyQ') rotateMirror(gameState);
   if (e.code === 'KeyM') toggleMute();
   if (e.code === 'Digit1') selectSpellSlot(gameState, 0);
   if (e.code === 'Digit2') selectSpellSlot(gameState, 1);
   if (e.code === 'Digit3') selectSpellSlot(gameState, 2);
-  if (e.code === 'Escape' && gameState.isCraftingOpen) {
-    toggleCraftingModal(false);
+  if (e.code === 'Escape') {
+    if (gameState.isCraftingOpen) toggleCraftingModal(false);
+    else closeHints();
   }
 });
 
@@ -344,6 +404,8 @@ document.getElementById('btn-open-notebook').addEventListener('click', () => tog
 // Victory modal buttons
 function restartFromVictory(keepSlots) {
   victoryModal.classList.add('hidden');
+  logBox.hidden = true;
+  logStatus.textContent = '';
   restartGame(gameState, keepSlots);
 }
 document.getElementById('btn-restart-all').addEventListener('click', () => restartFromVictory(false));
@@ -423,6 +485,8 @@ function syncDOM() {
       cdEl.style.height = left > 0 ? `${(left / total) * 100}%` : '0%';
     }
   });
+
+  syncHints();
 
   const mirror = gameState.mirror;
   document.getElementById('tool-hud').hidden = !mirror.owned;
