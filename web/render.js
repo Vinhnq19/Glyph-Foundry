@@ -85,7 +85,9 @@ function renderGame(ctx, state) {
   }
 
   // Exit portal
-  if (room.exit) {
+  if (room.exit && room.exit.isDoor) {
+    drawDoor(ctx, room.exit);
+  } else if (room.exit) {
     const ex = room.exit;
     ctx.fillStyle = '#1e382b';
     ctx.strokeStyle = '#44ffaa';
@@ -248,7 +250,9 @@ function renderGame(ctx, state) {
   }
 
   // Enemy
-  if (room.enemy && !room.enemy.isDead) {
+  if (room.enemy && room.enemy.kind === 'boss') {
+    drawBoss(ctx, room.enemy);
+  } else if (room.enemy && !room.enemy.isDead) {
     const e = room.enemy;
     ctx.beginPath();
     ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
@@ -376,7 +380,100 @@ function renderGame(ctx, state) {
     ctx.fillText(ft.text, ft.x, ft.y);
   }
 
+  if (room.enemy && room.enemy.kind === 'boss') drawBossStatus(ctx, room.enemy);
   if (room.inscription && state.inscriptionFade > 0) drawInscriptionBanner(ctx, state, room.inscription.text);
+}
+
+// Người Gác Đền: a horned stone octagon, larger than the guards, with one eye on the player.
+// Beaten, it sinks into a low heap with its head bowed.
+function drawBoss(ctx, boss) {
+  const { x, y, radius: r } = boss;
+  const facing = boss.facing || { x: 0, y: 1 };
+  const shape = points => {
+    ctx.beginPath();
+    points.forEach(([px, py], i) => ctx[i ? 'lineTo' : 'moveTo'](x + px, y + py));
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  };
+  ctx.save();
+  ctx.lineWidth = 3;
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 11px sans-serif';
+
+  if (boss.isDefeated) {
+    ctx.fillStyle = '#5b5346';
+    ctx.strokeStyle = '#b8a98a';
+    shape([[-r - 6, r], [-r * 0.7, -r * 0.1], [r * 0.7, -r * 0.1], [r + 6, r]]);
+    // The bowed head, horns to the floor.
+    shape([[-10, -r * 0.1], [-7, -r * 0.6], [7, -r * 0.6], [10, -r * 0.1], [0, r * 0.45]]);
+    ctx.fillStyle = '#ffdf7a';
+    ctx.fillText(`${getEnemyName(boss)} · quỳ`, x, y + r + 18);
+    ctx.restore();
+    return;
+  }
+
+  ctx.fillStyle = boss.isFrozen ? '#58c7f3' : boss.stunTimer > 0 ? '#8a7a55' : '#4a2a63';
+  ctx.strokeStyle = boss.isFrozen ? '#caf0ff' : '#e0a83c';
+  for (const side of [-1, 1]) shape([[side * r * 0.85, -r * 0.4], [side * r * 1.15, -r * 1.35], [side * r * 0.3, -r * 0.85]]);
+  shape(Array.from({ length: 8 }, (_, i) => {
+    const a = Math.PI / 8 + i * Math.PI / 4;
+    return [Math.cos(a) * r, Math.sin(a) * r];
+  }));
+  ctx.fillStyle = '#ffdf7a';
+  ctx.beginPath();
+  ctx.arc(x + facing.x * r * 0.5, y + facing.y * r * 0.5, 5, 0, Math.PI * 2);
+  ctx.fill();
+  drawShield(ctx, boss);
+
+  ctx.fillStyle = '#ffffff';
+  const state = boss.isFrozen ? ' · ❄ khiên kẹt' : boss.stunTimer > 0 ? ' · ✶ choáng' : '';
+  ctx.fillText(getEnemyName(boss) + state, x, y + r + 26);
+  if (boss.immuneTimer > 0) {
+    ctx.fillStyle = '#9fe6ff';
+    ctx.fillText(`miễn băng ${Math.ceil(boss.immuneTimer)}s`, x, y + r + 40);
+  }
+  ctx.restore();
+}
+
+// Its hearts and phase, in the strip above the hall.
+function drawBossStatus(ctx, boss) {
+  const hearts = '♥'.repeat(Math.max(0, boss.hp)) + '♡'.repeat(boss.maxHp - Math.max(0, boss.hp));
+  const phase = boss.isDefeated ? 'đã quỳ xuống' : `Giai đoạn ${boss.maxHp - boss.hp + 1}/${boss.maxHp}`;
+  ctx.save();
+  ctx.fillStyle = '#ffdf7a';
+  ctx.font = 'bold 18px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(`${getEnemyName(boss).toUpperCase()}   ${hearts}   ${phase}`, CONFIG.CANVAS_WIDTH / 2, 28);
+  ctx.restore();
+}
+
+// The door out of Khu 1, half open, with light behind it.
+function drawDoor(ctx, { x, y, width, height }) {
+  ctx.save();
+  const glow = ctx.createRadialGradient(x + width / 2, y + height / 2, 10, x + width / 2, y + height / 2, 170);
+  glow.addColorStop(0, 'rgba(255, 236, 170, 0.55)');
+  glow.addColorStop(1, 'rgba(255, 236, 170, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(x - 170, y - 60, 340, height + 120);
+  // The lit opening, then the two leaves: one shut, one swung inwards.
+  ctx.fillStyle = '#fff1c2';
+  ctx.fillRect(x, y, width, height);
+  ctx.fillStyle = '#5a4526';
+  ctx.strokeStyle = '#d49b42';
+  ctx.lineWidth = 3;
+  ctx.fillRect(x, y, width, height / 2);
+  ctx.strokeRect(x, y, width, height / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + width, y + height);
+  ctx.lineTo(x + 8, y + height - 16);
+  ctx.lineTo(x + 8, y + height - 34);
+  ctx.lineTo(x + width, y + height - 22);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.strokeRect(x, y, width, height);
+  ctx.restore();
 }
 
 // The arc the shield covers. Frozen, it turns to dashed ice pinned at both ends.

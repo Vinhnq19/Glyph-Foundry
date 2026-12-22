@@ -190,14 +190,20 @@ function applySpellEffect(state, castId, effect, targetType, target, pushDirX, p
       addLog(state, `Bù nhìn hấp thụ lực đẩy! (Lượt đánh: ${target.hitCount})`);
     }
   } else if (targetType === 'enemy') {
-    if (target.isDead) return;
+    if (isOut(target)) return;
     if (isShielded(target, state.player, origin)) {
       pushEvent(state, 'block');
       addFloatingText(state, 'KHIÊN!', target.x, target.y - 16, '#e8e0c8');
       return;
     }
     const name = getEnemyName(target);
-    if (effect === 'fire') {
+    const boss = target.kind === 'boss';
+    if (effect === 'fire' && boss) {
+      hurtBoss(state, target);
+    } else if (effect === 'ice' && boss && (target.isFrozen || target.immuneTimer > 0)) {
+      addFloatingText(state, 'MIỄN BĂNG', target.x, target.y - 30, '#3cd7ff');
+      addLog(state, `${name} chưa thể bị đóng băng lại.`);
+    } else if (effect === 'fire') {
       target.hp -= CONFIG.FIRE_DAMAGE;
       pushEvent(state, 'hit');
       addFloatingText(state, `-${CONFIG.FIRE_DAMAGE} HP`, target.x, target.y - 16, '#ff5522');
@@ -214,8 +220,8 @@ function applySpellEffect(state, castId, effect, targetType, target, pushDirX, p
       addFloatingText(state, 'BĂNG PHONG 3S!', target.x, target.y - 16, '#3cd7ff');
       addLog(state, `${name} đã bị đóng băng trong 3 giây!`);
     } else if (effect === 'push') {
-      const enemyBox = { x: target.x - target.radius, y: target.y - target.radius, width: target.radius * 2, height: target.radius * 2 };
-      const obstacles = getSolidObstacles(state, true, true);
+      const enemyBox = getEnemyBox(target);
+      const obstacles = getSolidObstacles(state, true, true, !boss);
       // Short segments with a spike check after each, so a push never skips over spikes.
       const segments = 5;
       let spiked = false;
@@ -265,7 +271,7 @@ function applyBeamHits(state, castId, effect, ox, oy, dirX, dirY, beamReach, bea
       applySpellEffect(state, castId, effect, 'dummy', room.dummy, dirX, dirY, origin);
     }
   }
-  if (room.enemy && !room.enemy.isDead) {
+  if (room.enemy && !isOut(room.enemy)) {
     const eBox = { x: room.enemy.x - room.enemy.radius, y: room.enemy.y - room.enemy.radius, width: room.enemy.radius * 2, height: room.enemy.radius * 2 };
     if (isTargetHitByBeam(ox, oy, dirX, dirY, beamReach, beamWidth, eBox, solidWalls)) {
       applySpellEffect(state, castId, effect, 'enemy', room.enemy, dirX, dirY, origin);
@@ -309,7 +315,7 @@ function applyAreaHits(state, castId, effect, ox, oy, radius, origin) {
     const p = checkTargetInArea(dBox);
     if (p) applySpellEffect(state, castId, effect, 'dummy', room.dummy, p.pX, p.pY, origin);
   }
-  if (room.enemy && !room.enemy.isDead) {
+  if (room.enemy && !isOut(room.enemy)) {
     const eBox = { x: room.enemy.x - room.enemy.radius, y: room.enemy.y - room.enemy.radius, width: room.enemy.radius * 2, height: room.enemy.radius * 2 };
     const p = checkTargetInArea(eBox);
     if (p) applySpellEffect(state, castId, effect, 'enemy', room.enemy, p.pX, p.pY, origin);

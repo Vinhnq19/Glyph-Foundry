@@ -76,7 +76,8 @@ for (const form of FORMS) {
   });
 }
 
-// There is one mirror cell; the two solutions fire at it from well apart under the slit.
+// The cell over the slit is the easy one: these two solutions fire at it from well apart under
+// the slit. The cells on either side work too (tested below), entered through their side face.
 const MIRROR = [600, 120];
 const SOLUTIONS = [
   { name: 'close under the slit', fire: [620, 230] },
@@ -105,10 +106,49 @@ for (const { name, fire } of SOLUTIONS) {
       assert.ok(engine.useMirror(bot.st, 620, 140));
       assert.ok(bot.st.mirror.held);
       assert.ok(bot.go([150, 140], [150, 500], [900, 500], [900, 360], [1160, 360]));
-      assert.equal(bot.st.isCompleted, true);
+      assert.equal(bot.st.currentRoomIndex, 8);
     });
   }
 }
+
+for (const { cell, stand, fire, aim } of [
+  { cell: [560, 120], stand: [540, 140], fire: [630, 220], aim: [598, 122] },
+  { cell: [640, 120], stand: [620, 140], fire: [590, 245], aim: [650, 122] }
+]) {
+  test(`room 8 solution with the mirror beside the slit, at ${cell}`, () => {
+    const bot = makeBot(engine, 7, 'beam-push-delay');
+    holdMirror(bot.st);
+    assert.ok(bot.go([150, 380], [150, 140], stand));
+    assert.ok(engine.useMirror(bot.st, cell[0] + 20, bot.st.player.y));
+    assert.deepEqual([bot.st.mirror.x, bot.st.mirror.y], cell);
+    assert.ok(bot.go([150, 140], [150, 260], fire));
+    assert.ok(bot.cast(0, ...aim));
+    bot.wait(0.3);
+    assert.ok(bot.go([850, 260]));
+    bot.wait(2.5);
+    assert.equal(bot.room().crates[0].x, 788);
+    assert.ok(gate(bot, 'gate_r8_exit').isOpen);
+  });
+}
+
+test('room 8: nobody below the lane can reach through the slit to set the mirror in it', () => {
+  const st = makeBot(engine, 7).st;
+  holdMirror(st);
+  const points = reachablePoints(engine, st, 10);
+  // Every px of the slit's mouth, where the player can bulge into it.
+  for (let x = 590; x <= 650; x++) for (let y = 200; y <= 215; y += 0.5) points.push([x, y]);
+  const solids = engine.getSolidObstacles(st, true, false);
+  for (const [x, y] of points) {
+    if (y < 190 || x < 240 || x > 800 || solids.some(o => engine.circleIntersectsRect(x, y, 14, o.x, o.y, o.width, o.height))) continue;
+    for (let angle = 0; angle < 360; angle += 45) {
+      const rad = angle * Math.PI / 180;
+      Object.assign(st.player, { x, y });
+      const cell = engine.getPlacementCell(st, x + Math.cos(rad) * 60, y + Math.sin(rad) * 60);
+      // Points near either end of the lane's south wall are left out: there the lane is open.
+      assert.ok(!cell.valid || cell.y >= 200, `from ${x},${y} into ${cell.x},${cell.y}`);
+    }
+  }
+});
 
 test('room 8: waiting on the mirror spot and running to the plate is too slow', () => {
   for (const form of FORMS) {
@@ -157,7 +197,7 @@ test('rooms 7 and 8: nobody can be both on the plate and in the gate frame it ho
 });
 
 const SLITS = {
-  'the slit from below': { from: 230, dir: [0, -1], across: [603, 637], face: 188 },
+  'the slit from below': { from: 230, dir: [0, -1], across: [603, 637], face: 200 },
   'the slit from the lane': { from: 140, dir: [0, 1], across: [603, 637], face: 164 }
 };
 

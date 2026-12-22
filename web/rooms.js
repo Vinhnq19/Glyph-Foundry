@@ -1,8 +1,7 @@
 "use strict";
 // rooms.js
 
-// Wall inscriptions from spec section 5, keyed by room number (index + 1). Rooms still to be
-// built place theirs as `inscription: { x, y, text: INSCRIPTIONS[n] }`.
+// Wall inscriptions from spec section 5, keyed by room number (index + 1).
 const INSCRIPTIONS = {
   1: 'Gửi người đến sau: đừng học thuộc. Hãy nói thử, và nghe thế giới trả lời.',
   3: 'Hai câu khác nhau có thể cùng một nghĩa.',
@@ -288,7 +287,7 @@ function createRooms() {
         { id: 'w6_left', x: 40, y: 40, width: 24, height: 640 },
         { id: 'w6_right', x: 1216, y: 40, width: 24, height: 640 },
         { id: 'w6_entry_top', x: 64, y: 262, width: 196, height: 68 },
-        { id: 'w6_entry_bottom', x: 64, y: 390, width: 196, height: 24 },
+        { id: 'w6_entry_bottom', x: 64, y: 390, width: 196, height: 50 },
         { id: 'w6_screen', x: 64, y: 440, width: 496, height: 24 },
         // The stone's channel: the gate is its only mouth.
         { id: 'w6_channel_top', x: 640, y: 316, width: 144, height: 24 },
@@ -318,7 +317,8 @@ function createRooms() {
       exit: { id: 'exit_6', x: 1140, y: 320, width: 36, height: 80, targetRoom: 7, isOpen: true }
     },
     // The stone sits at the end of a lane whose only door is far to the west, so whoever can
-    // shoot straight at it is too far from the plate. A 24 px slit under the lane lets a shot,
+    // shoot straight at it is too far from the plate. A 24 px slit under the lane (36 px deep, so
+    // that nobody below can reach through it to set the mirror in the lane) lets a shot,
     // but not the player, in from beside the plate: a mirror above it (cell 600, 120) turns the
     // shot towards the stone.
     {
@@ -332,8 +332,8 @@ function createRooms() {
         { id: 'w7_left', x: 40, y: 40, width: 24, height: 640 },
         { id: 'w7_right', x: 1216, y: 40, width: 24, height: 640 },
         { id: 'w7_lane_north', x: 200, y: 64, width: 652, height: 52 },
-        { id: 'w7_lane_south_west', x: 200, y: 164, width: 408, height: 24 },
-        { id: 'w7_lane_south_east', x: 632, y: 164, width: 220, height: 24 },
+        { id: 'w7_lane_south_west', x: 200, y: 164, width: 408, height: 36 },
+        { id: 'w7_lane_south_east', x: 632, y: 164, width: 220, height: 36 },
         { id: 'w7_lane_stop', x: 828, y: 116, width: 24, height: 48 },
         { id: 'w7_part_top', x: 960, y: 64, width: 24, height: 236 },
         { id: 'w7_part_bottom', x: 960, y: 420, width: 24, height: 236 }
@@ -354,7 +354,76 @@ function createRooms() {
       ],
       spikes: [],
       enemy: null,
-      exit: { id: 'exit_7', x: 1140, y: 320, width: 36, height: 80, targetRoom: null, isOpen: true }
+      exit: { id: 'exit_7', x: 1140, y: 320, width: 36, height: 80, targetRoom: 8, isOpen: true }
+    },
+    // The boss. Four pillars in an open hall: loops to run, cover, and floor for the mirror. It
+    // finds its way round them, and no gap is too narrow for it, so it cannot be held anywhere.
+    {
+      id: 8,
+      titleVi: 'Khu 9: Người Gác Đền',
+      objectiveVi: 'Khiên của Người Gác Đền luôn hướng về bạn. Lời đã nói không nhất thiết phải đến từ chỗ bạn đang đứng.',
+      playerSpawn: { x: 140, y: 360 },
+      walls: [
+        { id: 'w8_top', x: 40, y: 40, width: 1200, height: 24 },
+        { id: 'w8_bottom', x: 40, y: 656, width: 1200, height: 24 },
+        { id: 'w8_left', x: 40, y: 40, width: 24, height: 640 },
+        { id: 'w8_right', x: 1216, y: 40, width: 24, height: 640 },
+        { id: 'w8_pillar_nw', x: 280, y: 200, width: 80, height: 80 },
+        { id: 'w8_pillar_sw', x: 280, y: 440, width: 80, height: 80 },
+        { id: 'w8_pillar_ne', x: 640, y: 200, width: 80, height: 80 },
+        { id: 'w8_pillar_se', x: 640, y: 440, width: 80, height: 80 },
+        { id: 'w8_part_top', x: 960, y: 64, width: 24, height: 236 },
+        { id: 'w8_part_bottom', x: 960, y: 420, width: 24, height: 236 }
+      ],
+      dummy: null,
+      crates: [],
+      woods: [],
+      waters: [],
+      plates: [],
+      gates: [
+        { id: 'gate_r9', x: 960, y: 300, width: 24, height: 120, isOpen: false, requires: ['enemy'] }
+      ],
+      spikes: [],
+      enemy: {
+        id: 'boss_r9',
+        kind: 'boss',
+        x: 780,
+        y: 360,
+        radius: 22,
+        hp: CONFIG.ENEMIES.boss.hp,
+        maxHp: CONFIG.ENEMIES.boss.hp,
+        isFrozen: false,
+        freezeTimer: 0,
+        immuneTimer: 0,
+        stunTimer: 0,
+        isDead: false,
+        isDefeated: false
+      },
+      inscription: { x: 100, y: 300, text: INSCRIPTIONS[9] },
+      exit: { id: 'exit_8', x: 1140, y: 320, width: 36, height: 80, targetRoom: 9, isOpen: true }
+    },
+    // The end of Khu 1: nothing to beat, only the last words and the door.
+    {
+      id: 9,
+      titleVi: 'Khu 10: Cánh Cửa',
+      objectiveVi: 'Cánh cửa đang hé.',
+      playerSpawn: { x: 140, y: 360 },
+      walls: [
+        { id: 'w9_top', x: 40, y: 216, width: 1200, height: 24 },
+        { id: 'w9_bottom', x: 40, y: 480, width: 1200, height: 24 },
+        { id: 'w9_left', x: 40, y: 240, width: 24, height: 240 },
+        { id: 'w9_right', x: 1216, y: 240, width: 24, height: 240 }
+      ],
+      dummy: null,
+      crates: [],
+      woods: [],
+      waters: [],
+      plates: [],
+      gates: [],
+      spikes: [],
+      enemy: null,
+      inscription: { x: 640, y: 300, text: INSCRIPTIONS[10] },
+      exit: { id: 'exit_9', x: 1150, y: 300, width: 66, height: 120, targetRoom: null, isOpen: true, isDoor: true }
     }
   ];
 }

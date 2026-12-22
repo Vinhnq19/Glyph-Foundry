@@ -39,6 +39,7 @@ const TONES = {
   block: [880, 830, 0.06, 'square'],
   glyph: [600, 900, 0.2, 'triangle'],
   reflect: [900, 1350, 0.09, 'sine'],
+  knock: [700, 250, 0.18, 'square'],
   reset: [400, 200, 0.25, 'sine'],
   win: [520, 1040, 0.5, 'triangle']
 };
@@ -139,7 +140,8 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyE') {
     toggleCraftingModal();
   }
-  if (e.code === 'KeyR') {
+  // Not while a panel is open, like the reset button behind it.
+  if (e.code === 'KeyR' && !gameState.isCraftingOpen && !gameState.isCompleted) {
     resetCurrentRoom(gameState, 'Người chơi nhấn R');
   }
   if (e.code === 'KeyF') useMirror(gameState, mouseScreenX, mouseScreenY);
@@ -377,10 +379,10 @@ function loop(now) {
   playEvents();
 
   if (gameState.isCompleted && victoryModal.classList.contains('hidden')) {
-    const { time, resets, casts } = gameState.stats;
+    const { time, resets, casts, hints } = gameState.stats;
     const seconds = Math.floor(time);
     document.getElementById('victory-stats').textContent =
-      `Thời gian: ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')} • Số lần đặt lại: ${resets} • Số lần thi triển: ${casts}`;
+      `Thời gian: ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')} • Số lần đặt lại: ${resets} • Số lần thi triển: ${casts} • Số gợi ý đã xem: ${hints}`;
     victoryModal.classList.remove('hidden');
   }
 

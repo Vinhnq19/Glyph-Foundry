@@ -23,7 +23,7 @@ function createGameState(initialRoomIndex = 0) {
     glyphs: createGlyphs(),
     pending: [],
     selectedSlot: 0,
-    stats: { time: 0, resets: 0, casts: 0 },
+    stats: { time: 0, resets: 0, casts: 0, hints: 0 },
     events: [],
     projectiles: [],
     activeBeams: [],
@@ -105,7 +105,7 @@ function resetCurrentRoom(state, reason = 'Phím R') {
 // Start a new run from room 0. Not counted as a room reset.
 function restartGame(state, keepSlots) {
   state.isCompleted = false;
-  state.stats = { time: 0, resets: 0, casts: 0 };
+  state.stats = { time: 0, resets: 0, casts: 0, hints: 0 };
   state.lastResetReason = null;
   state.reactionLogs = [];
   state.events = [];
@@ -149,13 +149,13 @@ function pickUpGlyph(state, room) {
   addLog(state, 'Nhặt được chữ lạ. Mở bảng khắc phép để gắn thử.');
 }
 
-// True while the player, a living enemy (unless left out) or a crate overlaps the rectangle.
+// True while the player, an enemy still in the fight (unless left out) or a crate overlaps the rectangle.
 function isRectOccupied(state, room, rect, withEnemy = true) {
   const p = state.player;
   if (circleIntersectsRect(p.x, p.y, p.radius, rect.x, rect.y, rect.width, rect.height)) return true;
   const e = room.enemy;
   // The enemy moves as a square box, so it is measured the same way here.
-  if (withEnemy && e && !e.isDead && checkAABB(rect, { x: e.x - e.radius, y: e.y - e.radius, width: e.radius * 2, height: e.radius * 2 })) return true;
+  if (withEnemy && e && !isOut(e) && checkAABB(rect, { x: e.x - e.radius, y: e.y - e.radius, width: e.radius * 2, height: e.radius * 2 })) return true;
   return room.crates.some(crate => checkAABB(rect, crate));
 }
 
@@ -169,7 +169,7 @@ function isGateBlocked(state, room, gate) {
 
 // What the 'enemy' gate condition asks for.
 function isRoomCleared(room) {
-  return !room.enemy || room.enemy.isDead;
+  return !room.enemy || isOut(room.enemy);
 }
 
 function isGateConditionMet(state, room, gate, condition) {
@@ -306,7 +306,7 @@ function sweepProjectile(state, p, reach) {
   }
   for (const cr of room.crates) test(cr, 'crate', 'rect');
   if (room.dummy) test(room.dummy, 'dummy', 'circle');
-  if (room.enemy && !room.enemy.isDead) test(room.enemy, 'enemy', 'circle');
+  if (room.enemy && !isOut(room.enemy)) test(room.enemy, 'enemy', 'circle');
   return hit;
 }
 
@@ -508,6 +508,7 @@ function getDebugSnapshot(state) {
     enemy: room.enemy ? {
       hp: room.enemy.hp,
       isDead: room.enemy.isDead,
+      isDefeated: Boolean(room.enemy.isDefeated),
       isFrozen: room.enemy.isFrozen,
       freezeTimer: Number(room.enemy.freezeTimer.toFixed(2))
     } : null,
