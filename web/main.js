@@ -36,7 +36,7 @@ const TONES = {
   gate: [110, 220, 0.3, 'triangle'],
   hurt: [200, 60, 0.2, 'sawtooth'],
   deny: [150, 110, 0.1, 'triangle'],
-  block: [130, 95, 0.16, 'square'],
+  block: [880, 830, 0.06, 'square'],
   glyph: [600, 900, 0.2, 'triangle'],
   reflect: [900, 1350, 0.09, 'sine'],
   reset: [400, 200, 0.25, 'sine'],
@@ -118,7 +118,8 @@ window.addEventListener('blur', () => {
 
 window.addEventListener('keydown', (e) => {
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
-  // The open notebook keeps the arrows and Space for scrolling its text.
+  // In play the arrows and Space must not scroll the page, though Space still presses a focused
+  // button. With the notebook open the arrows scroll its text and Space presses its button.
   if (!gameState.isNotebookOpen && (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code) ||
       (e.code === 'Space' && e.target.tagName !== 'BUTTON'))) {
     e.preventDefault();
@@ -279,6 +280,7 @@ document.getElementById('btn-open-craft').addEventListener('click', () => {
 });
 
 document.getElementById('btn-reset-room').addEventListener('click', () => {
+  if (gameState.isCraftingOpen || gameState.isNotebookOpen) return;
   resetCurrentRoom(gameState, 'Nút Đặt lại');
 });
 

@@ -149,13 +149,13 @@ function pickUpGlyph(state, room) {
   addLog(state, 'Nhặt được chữ lạ. Mở bảng khắc phép để gắn thử.');
 }
 
-// True while the player, a living enemy or a crate overlaps the rectangle.
-function isRectOccupied(state, room, rect) {
+// True while the player, a living enemy (unless left out) or a crate overlaps the rectangle.
+function isRectOccupied(state, room, rect, withEnemy = true) {
   const p = state.player;
   if (circleIntersectsRect(p.x, p.y, p.radius, rect.x, rect.y, rect.width, rect.height)) return true;
   const e = room.enemy;
   // The enemy moves as a square box, so it is measured the same way here.
-  if (e && !e.isDead && checkAABB(rect, { x: e.x - e.radius, y: e.y - e.radius, width: e.radius * 2, height: e.radius * 2 })) return true;
+  if (withEnemy && e && !e.isDead && checkAABB(rect, { x: e.x - e.radius, y: e.y - e.radius, width: e.radius * 2, height: e.radius * 2 })) return true;
   return room.crates.some(crate => checkAABB(rect, crate));
 }
 
@@ -185,13 +185,16 @@ function isGateConditionMet(state, room, gate, condition) {
 function updateGates(state, room) {
   for (const plate of room.plates) {
     const pressed = isPlatePressed(state, room, plate);
-    if (pressed && !plate.isPressed) {
+    // The player or a stone: the enemy stepping on a plate says nothing about its lock.
+    const held = isRectOccupied(state, room, plate, false);
+    if (held && !plate.isHeld) {
       const gate = room.gates.find(g => g.id === plate.linkedGateId);
       if (gate && gate.requires && gate.requires.includes('enemy') && !isRoomCleared(room)) {
-        addLog(state, 'Đĩa đã lún nhưng cổng vẫn bị Lính gác khóa!');
+        addLog(state, `Đĩa đã lún nhưng cổng vẫn bị ${getEnemyName(room.enemy)} khóa!`);
       }
     }
     plate.isPressed = pressed;
+    plate.isHeld = held;
   }
 
   for (const gate of room.gates) {
@@ -417,45 +420,9 @@ function updateGame(state, dt, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 })
   updateInscription(state, room, dt);
   updateGates(state, room);
 
-  if (room.enemy && !room.enemy.isDead) {
-    const e = room.enemy;
-    if (e.isFrozen) {
-      e.freezeTimer -= dt;
-      if (e.freezeTimer <= 0) {
-        e.isFrozen = false;
-        addLog(state, 'Lính gác đã thoát khỏi băng giá!');
-      }
-    } else {
-      const ex = state.player.x - e.x;
-      const ey = state.player.y - e.y;
-      const eDist = Math.hypot(ex, ey);
-      if (eDist > 1e-3) {
-        const edx = ex / eDist;
-        const edy = ey / eDist;
-        const eMove = CONFIG.ENEMY_SPEED * dt;
-        const eBox = { x: e.x - e.radius, y: e.y - e.radius, width: e.radius * 2, height: e.radius * 2 };
-        const obstacles = getSolidObstacles(state, true, true);
-        pushEntityWithClipping(eBox, edx, edy, eMove, obstacles);
-        e.x = eBox.x + e.radius;
-        e.y = eBox.y + e.radius;
-      }
-
-      const distToPlayer = Math.hypot(state.player.x - e.x, state.player.y - e.y);
-      if (distToPlayer <= state.player.radius + e.radius) {
-        if (state.player.graceTimer <= 0) {
-          state.player.hp -= 1;
-          state.player.graceTimer = CONFIG.PLAYER_GRACE_PERIOD;
-          pushEvent(state, 'hurt');
-          addFloatingText(state, '-1 MÁU', state.player.x, state.player.y - 20, '#ff3333');
-          addLog(state, `Bị Lính gác tấn công! Máu còn: ${state.player.hp}/${state.player.maxHp}`);
-          if (state.player.hp <= 0) {
-            resetCurrentRoom(state, 'Hết máu');
-            return;
-          }
-        }
-      }
-    }
-  }
+  const beforeEnemy = state.roomRevision;
+  updateEnemy(state, dt);
+  if (state.roomRevision !== beforeEnemy) return;
 
   const beforePending = state.roomRevision;
   updatePending(state, dt);

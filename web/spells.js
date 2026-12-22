@@ -191,22 +191,28 @@ function applySpellEffect(state, castId, effect, targetType, target, pushDirX, p
     }
   } else if (targetType === 'enemy') {
     if (target.isDead) return;
+    if (isShielded(target, state.player, origin)) {
+      pushEvent(state, 'block');
+      addFloatingText(state, 'KHIÊN!', target.x, target.y - 16, '#e8e0c8');
+      return;
+    }
+    const name = getEnemyName(target);
     if (effect === 'fire') {
       target.hp -= CONFIG.FIRE_DAMAGE;
       pushEvent(state, 'hit');
       addFloatingText(state, `-${CONFIG.FIRE_DAMAGE} HP`, target.x, target.y - 16, '#ff5522');
-      addLog(state, `Lính gác trúng lửa! HP còn ${target.hp}/${target.maxHp}`);
+      addLog(state, `${name} trúng lửa! HP còn ${target.hp}/${target.maxHp}`);
       if (target.hp <= 0) {
         target.isDead = true;
         addFloatingText(state, 'TIÊU DIỆT!', target.x, target.y - 30, '#ff2222');
-        addLog(state, 'Lính gác đã bị thiêu rụi và gục ngã!');
+        addLog(state, `${name} đã bị thiêu rụi và gục ngã!`);
       }
     } else if (effect === 'ice') {
       target.isFrozen = true;
       target.freezeTimer = CONFIG.FREEZE_DURATION;
       pushEvent(state, 'freeze');
       addFloatingText(state, 'BĂNG PHONG 3S!', target.x, target.y - 16, '#3cd7ff');
-      addLog(state, 'Lính gác đã bị đóng băng trong 3 giây!');
+      addLog(state, `${name} đã bị đóng băng trong 3 giây!`);
     } else if (effect === 'push') {
       const enemyBox = { x: target.x - target.radius, y: target.y - target.radius, width: target.radius * 2, height: target.radius * 2 };
       const obstacles = getSolidObstacles(state, true, true);
@@ -214,19 +220,19 @@ function applySpellEffect(state, castId, effect, targetType, target, pushDirX, p
       const segments = 5;
       let spiked = false;
       for (let i = 0; i < segments && !spiked; i++) {
-        pushEntityWithClipping(enemyBox, pushDirX, pushDirY, CONFIG.ENEMY_PUSH_DISTANCE / segments, obstacles);
+        pushEntityWithClipping(enemyBox, pushDirX, pushDirY, getEnemySpec(target).push / segments, obstacles);
         target.x = enemyBox.x + target.radius;
         target.y = enemyBox.y + target.radius;
         spiked = room.spikes.some(sp => circleIntersectsRect(target.x, target.y, target.radius, sp.x, sp.y, sp.width, sp.height));
       }
       pushEvent(state, 'push');
       addFloatingText(state, 'ĐẨY LÙI!', target.x, target.y - 16, '#c060ff');
-      addLog(state, 'Lính gác bị đẩy lùi mạnh mẽ!');
+      addLog(state, `${name} bị đẩy lùi mạnh mẽ!`);
       if (spiked) {
         target.isDead = true;
         pushEvent(state, 'hit');
         addFloatingText(state, 'SẬP BẪY GAI!', target.x, target.y - 30, '#ff2222');
-        addLog(state, 'Lính gác bị đẩy vào bẫy gai và tiêu diệt ngay lập tức!');
+        addLog(state, `${name} bị đẩy vào bẫy gai và tiêu diệt ngay lập tức!`);
       }
     }
   }

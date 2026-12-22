@@ -235,3 +235,13 @@ test('Q and F need clear sight of a placed mirror, and a refused pick-up says so
   assert.equal(engine.useMirror(st, 300, PY), true);
   assert.equal(st.mirror.held, true);
 });
+
+test('a delayed spell fires as usual when the gate at its starting point is open', () => {
+  const { st, room, step, cast } = setup('beam-fire-delay');
+  room.woods.push(rect(400, 360));
+  room.gates.push(rect(PX - 20, PY - 20, 40, 40, { isOpen: true }));
+  cast();
+  step(2);
+  assert.equal(room.woods[0].destroyed, true);
+  assert.ok(!st.events.includes('block'));
+});

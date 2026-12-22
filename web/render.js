@@ -177,6 +177,9 @@ function renderGame(ctx, state) {
     ctx.fillText('ĐÁ', c.x + c.width / 2, c.y + c.height / 2 + 4);
   }
 
+  // The tablet goes under the mirror and its placement preview.
+  if (room.inscription) drawInscriptionMark(ctx, room.inscription);
+
   // Mirror: its pedestal, the mirror itself, and where F would put it
   const pedestal = room.mirrorPedestal;
   if (pedestal) {
@@ -197,8 +200,6 @@ function renderGame(ctx, state) {
     ctx.strokeRect(cell.x + 1, cell.y + 1, CELL_SIZE - 2, CELL_SIZE - 2);
     ctx.restore();
   }
-
-  if (room.inscription) drawInscriptionMark(ctx, room.inscription);
 
   // A strange glyph lying on the floor
   const glyph = room.glyphPickup;
@@ -254,11 +255,19 @@ function renderGame(ctx, state) {
     ctx.strokeStyle = e.isFrozen ? '#caf0ff' : '#ff4d4d';
     ctx.lineWidth = 2;
     ctx.stroke();
+    // Under the body text, so the arc never covers it.
+    if (hasShield(e)) drawShield(ctx, e);
 
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(e.isFrozen ? '❄ BĂNG' : `${e.hp}/${e.maxHp}`, e.x, e.y + 4);
+
+    const shielded = hasShield(e);
+    // Frozen, the shield is stuck: the label says so along with the dashes.
+    const stuck = shielded && e.isFrozen ? ' · khiên kẹt' : '';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(getEnemyName(e) + stuck, e.x, e.y + e.radius + 24);
   }
 
   // Active Beams
@@ -363,6 +372,33 @@ function renderGame(ctx, state) {
   }
 
   if (room.inscription && state.inscriptionFade > 0) drawInscriptionBanner(ctx, state, room.inscription.text);
+}
+
+// The arc the shield covers. Frozen, it turns to dashed ice pinned at both ends.
+function drawShield(ctx, enemy) {
+  const facing = enemy.facing || { x: 0, y: 1 };
+  const mid = Math.atan2(facing.y, facing.x);
+  // Far enough out to clear the text on the body.
+  const radius = enemy.radius + 11;
+  const ends = [mid - CONFIG.SHIELD_HALF_ANGLE, mid + CONFIG.SHIELD_HALF_ANGLE];
+  ctx.save();
+  ctx.strokeStyle = enemy.isFrozen ? '#eafaff' : '#e8e0c8';
+  ctx.lineWidth = 6;
+  if (enemy.isFrozen) ctx.setLineDash([6, 4]);
+  ctx.beginPath();
+  ctx.arc(enemy.x, enemy.y, radius, ...ends);
+  ctx.stroke();
+  if (enemy.isFrozen) {
+    ctx.setLineDash([]);
+    ctx.lineWidth = 3;
+    for (const angle of ends) {
+      ctx.beginPath();
+      ctx.moveTo(enemy.x + Math.cos(angle) * (radius - 6), enemy.y + Math.sin(angle) * (radius - 6));
+      ctx.lineTo(enemy.x + Math.cos(angle) * (radius + 8), enemy.y + Math.sin(angle) * (radius + 8));
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
 }
 
 // The carved stone tablet on the wall.
