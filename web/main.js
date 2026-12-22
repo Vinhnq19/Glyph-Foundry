@@ -36,6 +36,7 @@ const TONES = {
   gate: [110, 220, 0.3, 'triangle'],
   hurt: [200, 60, 0.2, 'sawtooth'],
   deny: [150, 110, 0.1, 'triangle'],
+  block: [130, 95, 0.16, 'square'],
   glyph: [600, 900, 0.2, 'triangle'],
   reflect: [900, 1350, 0.09, 'sine'],
   reset: [400, 200, 0.25, 'sine'],
@@ -117,8 +118,9 @@ window.addEventListener('blur', () => {
 
 window.addEventListener('keydown', (e) => {
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
-  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code) ||
-      (e.code === 'Space' && e.target.tagName !== 'BUTTON')) {
+  // The open notebook keeps the arrows and Space for scrolling its text.
+  if (!gameState.isNotebookOpen && (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code) ||
+      (e.code === 'Space' && e.target.tagName !== 'BUTTON'))) {
     e.preventDefault();
   }
   if (e.code in keys) {
@@ -126,6 +128,13 @@ window.addEventListener('keydown', (e) => {
   }
   // Leave browser shortcuts alone (Ctrl+R, Ctrl+F...).
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.code === 'KeyN') toggleNotebook();
+  // Behind the notebook only sound can be switched.
+  if (gameState.isNotebookOpen) {
+    if (e.code === 'Escape') toggleNotebook(false);
+    if (e.code === 'KeyM') toggleMute();
+    return;
+  }
   if (e.code === 'KeyE') {
     toggleCraftingModal();
   }
@@ -195,7 +204,7 @@ function updateCraftUI() {
 
 function toggleCraftingModal(open) {
   const willOpen = (open !== undefined) ? open : !gameState.isCraftingOpen;
-  if (gameState.isCompleted && willOpen) return;
+  if ((gameState.isCompleted || gameState.isNotebookOpen) && willOpen) return;
   setCraftingOpen(gameState, willOpen);
   craftModal.classList.toggle('hidden', !willOpen);
   if (willOpen) {
@@ -280,6 +289,53 @@ document.getElementById('btn-reset-room').addEventListener('click', () => {
     el.addEventListener('click', () => selectSpellSlot(gameState, idx));
   }
 });
+
+// Notebook
+const notebookModal = document.getElementById('notebook-modal');
+let focusBeforeNotebook = null;
+
+// Fills a list with one item per entry, or with a plain note when there is none.
+function fillList(id, entries, emptyText) {
+  const list = document.getElementById(id);
+  list.replaceChildren(...(entries.length ? entries : [[emptyText]]).map(([text, title]) => {
+    const item = document.createElement('li');
+    if (title) {
+      const strong = document.createElement('strong');
+      strong.textContent = title;
+      item.append(strong, ' — ');
+    }
+    item.append(text);
+    return item;
+  }));
+}
+
+function toggleNotebook(open) {
+  const willOpen = (open !== undefined) ? open : !gameState.isNotebookOpen;
+  if (willOpen === gameState.isNotebookOpen) return;
+  setNotebookOpen(gameState, willOpen);
+  if (gameState.isNotebookOpen !== willOpen) return;
+  notebookModal.classList.toggle('hidden', !willOpen);
+  if (!willOpen) {
+    focusBeforeNotebook?.focus?.();
+    return;
+  }
+  focusBeforeNotebook = document.activeElement;
+  const { glyphs, tools, inscriptions } = getNotebook(gameState);
+  fillList('notebook-glyphs', glyphs.map(g => [g.meaning, `${g.icon} ${g.name}`]), 'Chưa biết chữ nào.');
+  fillList('notebook-tools', tools.map(t => [t.description, t.name]), 'Chưa có dụng cụ nào.');
+  fillList('notebook-inscriptions', inscriptions.map(i => [`“${i.text}”`, `Phòng ${i.room}`]), 'Chưa đọc dòng khắc nào.');
+  notebookModal.querySelector('.modal-content').scrollTop = 0;
+  document.getElementById('close-notebook-btn').focus();
+}
+
+notebookModal.addEventListener('keydown', (e) => {
+  if (e.code !== 'Tab') return;
+  // The close button is the only control, so Tab always comes back to it.
+  e.preventDefault();
+  document.getElementById('close-notebook-btn').focus();
+});
+document.getElementById('close-notebook-btn').addEventListener('click', () => toggleNotebook(false));
+document.getElementById('btn-open-notebook').addEventListener('click', () => toggleNotebook(true));
 
 // Victory modal buttons
 function restartFromVictory(keepSlots) {

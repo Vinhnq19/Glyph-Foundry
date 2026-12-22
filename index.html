@@ -394,6 +394,12 @@ body {
 }
 
 .mod-hint { font-size: 12px; color: #c9b896; margin-top: 6px; }
+.notebook-list { list-style: none; display: grid; gap: 6px; font-size: 14px; line-height: 1.4; color: #eeddbb; }
+.notebook-list strong { color: #ffe2a8; }
+#notebook-glyphs { grid-template-columns: 1fr 1fr; column-gap: 16px; }
+.actions-row { gap: 8px; }
+.actions-row .action-btn, .tool-hud { white-space: nowrap; }
+@media (max-width: 1100px) { .actions-row .action-btn { padding: 8px 10px; } }
 
 .preview-card {
   background: #19140f;
@@ -498,6 +504,7 @@ body {
         <button id="btn-open-craft" class="action-btn highlight-btn" title="Phím E">🛠 KHẮC PHÉP [E]</button>
         <button id="btn-reset-room" class="action-btn" title="Phím R">↺ ĐẶT LẠI PHÒNG [R]</button>
         <button type="button" id="btn-mute" class="action-btn" title="Phím M" aria-pressed="false">🔊 ÂM THANH [M]</button>
+        <button type="button" id="btn-open-notebook" class="action-btn" title="Phím N">📖 SỔ TAY [N]</button>
         <div id="tool-hud" class="tool-hud" hidden>
           <span id="tool-icon" class="tool-icon" aria-hidden="true">╱</span>
           <span><strong>Gương đồng</strong> <span id="tool-status"></span><br>[F] Đặt / nhặt • [Q] Xoay</span>
@@ -506,7 +513,8 @@ body {
           <span>WASD / Mũi tên: Di chuyển</span> • 
           <span>Chuột trái: Thi triển</span> • 
           <span>1-3: Chọn phép</span> •
-          <span>M: Tắt/bật tiếng</span>
+          <span>M: Tắt/bật tiếng</span> •
+          <span>N: Sổ tay</span>
         </div>
       </div>
 
@@ -566,6 +574,29 @@ body {
             <button id="assign-slot-3" class="assign-btn">Gán vào Ô [3]</button>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="notebook-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="notebook-title">
+    <div class="modal-content" tabindex="-1">
+      <div class="modal-header">
+        <h2 id="notebook-title">📖 SỔ TAY (TẠM DỪNG THỜI GIAN)</h2>
+        <button type="button" id="close-notebook-btn" class="close-btn" title="Phím Esc hoặc N" aria-label="Đóng sổ tay">&times;</button>
+      </div>
+      <div class="modal-body">
+        <section>
+          <h3 class="group-label">CỔ NGỮ ĐÃ BIẾT</h3>
+          <ul id="notebook-glyphs" class="notebook-list"></ul>
+        </section>
+        <section>
+          <h3 class="group-label">DỤNG CỤ</h3>
+          <ul id="notebook-tools" class="notebook-list"></ul>
+        </section>
+        <section>
+          <h3 class="group-label">DÒNG KHẮC ĐÃ ĐỌC</h3>
+          <ul id="notebook-inscriptions" class="notebook-list"></ul>
+        </section>
       </div>
     </div>
   </div>

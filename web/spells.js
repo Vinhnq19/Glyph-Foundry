@@ -2,7 +2,7 @@
 // spells.js
 
 function castSpell(state, slotIndex = state.selectedSlot, aimX = state.player.aimX, aimY = state.player.aimY) {
-  if (state.isCraftingOpen || state.isCompleted) return false;
+  if (state.isCraftingOpen || state.isNotebookOpen || state.isCompleted) return false;
   const bp = state.spellSlots[slotIndex];
   if (!validateBlueprint(bp)) {
     const hint = 'Ô TRỐNG — NHẤN E';
@@ -49,9 +49,22 @@ function updatePending(state, dt) {
   const revision = state.roomRevision;
   while (state.roomRevision === revision && state.pending.length && state.pending[0].left <= 1e-9) {
     const spell = state.pending.shift();
-    fireSpell(state, { ...spell, direct: false });
+    if (isInClosedGate(state, spell.ox, spell.oy)) {
+      pushEvent(state, 'block');
+      addFloatingText(state, 'BỊ CHẶN', spell.ox, spell.oy - 24);
+      addLog(state, 'Cổng đã đóng đè lên điểm neo: phép bị chặn.');
+    } else {
+      fireSpell(state, { ...spell, direct: false });
+    }
+    // Either way the spell has had its turn, so the glyph is read.
     decodeGlyph(state, 'delay');
   }
+}
+
+// A gate that has shut around a spell's starting point swallows it.
+function isInClosedGate(state, x, y) {
+  return state.rooms[state.currentRoomIndex].gates.some(g =>
+    !g.isOpen && x >= g.x && x <= g.x + g.width && y >= g.y && y <= g.y + g.height);
 }
 
 // A shot has met the mirror.

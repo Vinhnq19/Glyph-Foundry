@@ -96,7 +96,7 @@ function getPlacementCell(state, aimX, aimY) {
 
 // F: picks up the mirror next to the player, otherwise puts down the one in hand.
 function useMirror(state, aimX, aimY) {
-  if (state.isCraftingOpen || state.isCompleted) return false;
+  if (state.isCraftingOpen || state.isNotebookOpen || state.isCompleted) return false;
   const room = state.rooms[state.currentRoomIndex];
   const m = state.mirror;
   const standing = getMirrorCell(state);
@@ -134,7 +134,7 @@ function denyMirror(state, hint) {
 
 // Q: swaps the diagonal of the mirror in hand or next to the player.
 function rotateMirror(state) {
-  if (state.isCraftingOpen || state.isCompleted || !state.mirror.owned) return false;
+  if (state.isCraftingOpen || state.isNotebookOpen || state.isCompleted || !state.mirror.owned) return false;
   const standing = getMirrorCell(state);
   if (!state.mirror.held && !(standing && isNextToPlayer(state, standing) && canSeeCell(state, standing))) return false;
   state.mirror.facing = state.mirror.facing === '/' ? '\\' : '/';

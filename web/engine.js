@@ -30,6 +30,10 @@ function createGameState(initialRoomIndex = 0) {
     activeAreas: [],
     floatingTexts: [],
     isCraftingOpen: false,
+    isNotebookOpen: false,
+    readInscriptions: [], // room numbers, in the order read
+    inscriptionFade: 0,
+    inscriptionAtBottom: false,
     isCompleted: false,
     nextCastId: 1,
     castHits: {},
@@ -80,6 +84,7 @@ function initRoom(state, roomIndex) {
   state.player.graceTimer = 0;
   state.slotCooldowns = [0, 1, 2].map(() => ({ left: 0, total: 0 }));
 
+  state.inscriptionFade = 0;
   state.pending = [];
   state.projectiles = [];
   state.activeBeams = [];
@@ -109,6 +114,7 @@ function restartGame(state, keepSlots) {
     state.selectedSlot = 0;
     state.mirror = createMirror();
     state.glyphs = createGlyphs();
+    state.readInscriptions = [];
   }
   initRoom(state, 0);
 }
@@ -216,8 +222,66 @@ function selectSpellSlot(state, slotIndex) {
   }
 }
 
+// Only one panel is open at a time.
 function setCraftingOpen(state, isOpen) {
+  if (isOpen && state.isNotebookOpen) return;
   state.isCraftingOpen = isOpen;
+}
+
+function setNotebookOpen(state, isOpen) {
+  if (isOpen && (state.isCraftingOpen || state.isCompleted)) return;
+  state.isNotebookOpen = isOpen;
+}
+
+// Shows the room's inscription while the player is near it and notes it as read.
+function updateInscription(state, room, dt) {
+  const insc = room.inscription;
+  const p = state.player;
+  const near = Boolean(insc) && Math.hypot(insc.x - p.x, insc.y - p.y) <= CONFIG.INSCRIPTION_RANGE;
+  if (near) {
+    const number = state.currentRoomIndex + 1;
+    if (!state.readInscriptions.includes(number)) state.readInscriptions.push(number);
+    // The banner takes the half of the screen away from the player, and moves only if they reach it.
+    if (state.inscriptionFade === 0) state.inscriptionAtBottom = p.y < CONFIG.CANVAS_HEIGHT / 2;
+  }
+  if (p.y < 160) state.inscriptionAtBottom = true;
+  else if (p.y > CONFIG.CANVAS_HEIGHT - 160) state.inscriptionAtBottom = false;
+  const change = dt / CONFIG.INSCRIPTION_FADE;
+  state.inscriptionFade = Math.max(0, Math.min(1, state.inscriptionFade + (near ? change : -change)));
+}
+
+const GLYPH_MEANINGS = {
+  projectile: 'Bay thẳng, dừng ở vật đầu tiên chạm phải.',
+  beam: 'Tức thời, xuyên qua mục tiêu cho đến khi gặp tường.',
+  area: 'Tỏa thành vòng tròn quanh người thi triển.',
+  fire: 'Đốt gỗ, làm tan băng, gây sát thương.',
+  ice: 'Đóng băng kẻ địch, hóa nước thành băng.',
+  push: 'Đẩy vật thể và kẻ địch ra xa.'
+};
+
+// What the notebook shows. Unknown entries read '???'.
+function getNotebook(state) {
+  const glyphs = [...Object.values(FORMS), ...Object.values(EFFECTS)].map(g => ({
+    id: g.id, icon: g.icon, name: g.nameVi, meaning: GLYPH_MEANINGS[g.id]
+  }));
+  for (const [id, glyph] of Object.entries(state.glyphs)) {
+    if (!glyph.owned) continue;
+    glyphs.push({
+      id,
+      icon: MODIFIERS[id].icon,
+      name: getGlyphName(state, id),
+      meaning: glyph.known ? MODIFIERS[id].desc : '???'
+    });
+  }
+  const tools = state.mirror.owned ? [{
+    id: 'mirror',
+    name: 'Gương đồng',
+    description: state.mirror.identified
+      ? 'Bẻ Đạn Thần và Tia Năng Lượng một góc vuông. [F] đặt hoặc nhặt, [Q] xoay.'
+      : '???'
+  }] : [];
+  const inscriptions = state.readInscriptions.map(room => ({ room, text: INSCRIPTIONS[room] }));
+  return { glyphs, tools, inscriptions };
 }
 
 // The first thing a projectile touches within `reach` along its direction, or null.
@@ -292,7 +356,7 @@ function advanceProjectile(state, p, dt) {
 }
 
 function updateGame(state, dt, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 }) {
-  if (state.isCraftingOpen || state.isCompleted) return;
+  if (state.isCraftingOpen || state.isNotebookOpen || state.isCompleted) return;
 
   state.stats.time += dt;
   for (const c of state.slotCooldowns) c.left = Math.max(0, c.left - dt);
@@ -350,6 +414,7 @@ function updateGame(state, dt, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 })
   }
 
   pickUpGlyph(state, room);
+  updateInscription(state, room, dt);
   updateGates(state, room);
 
   if (room.enemy && !room.enemy.isDead) {
@@ -468,6 +533,8 @@ function getDebugSnapshot(state) {
     stats: { ...state.stats, time: Number(state.stats.time.toFixed(2)) },
     selectedSlot: state.selectedSlot,
     isCraftingOpen: state.isCraftingOpen,
+    isNotebookOpen: state.isNotebookOpen,
+    readInscriptions: [...state.readInscriptions],
     isCompleted: state.isCompleted,
     gates: room.gates.map(g => ({ id: g.id, isOpen: g.isOpen })),
     plates: room.plates.map(p => ({ id: p.id, isPressed: p.isPressed })),

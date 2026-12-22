@@ -198,6 +198,8 @@ function renderGame(ctx, state) {
     ctx.restore();
   }
 
+  if (room.inscription) drawInscriptionMark(ctx, room.inscription);
+
   // A strange glyph lying on the floor
   const glyph = room.glyphPickup;
   if (glyph && !state.glyphs[glyph.id].owned) {
@@ -359,6 +361,46 @@ function renderGame(ctx, state) {
     ctx.fillStyle = ft.color;
     ctx.fillText(ft.text, ft.x, ft.y);
   }
+
+  if (room.inscription && state.inscriptionFade > 0) drawInscriptionBanner(ctx, state, room.inscription.text);
+}
+
+// The carved stone tablet on the wall.
+function drawInscriptionMark(ctx, { x, y }) {
+  ctx.save();
+  ctx.fillStyle = '#4a4335';
+  ctx.fillRect(x - 14, y - 14, 28, 28);
+  ctx.strokeStyle = '#d9c48f';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x - 14, y - 14, 28, 28);
+  ctx.beginPath();
+  for (const [dy, half] of [[-6, 8], [0, 6], [6, 8]]) {
+    ctx.moveTo(x - half, y + dy);
+    ctx.lineTo(x + half, y + dy);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+// The words, large, in the half of the screen away from the player.
+function drawInscriptionBanner(ctx, state, text) {
+  const line = `“${text}”`;
+  ctx.save();
+  ctx.globalAlpha = state.inscriptionFade;
+  ctx.font = 'italic 26px "Segoe UI", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const width = ctx.measureText(line).width + 48;
+  const x = CONFIG.CANVAS_WIDTH / 2;
+  const y = state.inscriptionAtBottom ? CONFIG.CANVAS_HEIGHT - 103 : 103;
+  ctx.fillStyle = 'rgba(20, 17, 12, 0.92)';
+  ctx.fillRect(x - width / 2, y - 30, width, 60);
+  ctx.strokeStyle = '#d9c48f';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x - width / 2, y - 30, width, 60);
+  ctx.fillStyle = '#fff1cf';
+  ctx.fillText(line, x, y);
+  ctx.restore();
 }
 
 // The floor ring of a waiting spell: it empties as the time runs out, with the seconds left,
@@ -397,7 +439,7 @@ function drawPendingSpell(ctx, spell) {
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 12px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(left.toFixed(1), ox, oy - radius - 8);
+  ctx.fillText(`${EFFECTS[spell.effect].icon} ${left.toFixed(1)}`, ox, oy - radius - 8);
   ctx.restore();
 }
 

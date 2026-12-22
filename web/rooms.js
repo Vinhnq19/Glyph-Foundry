@@ -1,6 +1,18 @@
 "use strict";
 // rooms.js
 
+// Wall inscriptions from spec section 5, keyed by room number (index + 1). Rooms still to be
+// built place theirs as `inscription: { x, y, text: INSCRIPTIONS[n] }`.
+const INSCRIPTIONS = {
+  1: 'Gửi người đến sau: đừng học thuộc. Hãy nói thử, và nghe thế giới trả lời.',
+  3: 'Hai câu khác nhau có thể cùng một nghĩa.',
+  4: 'Đừng ghét họ. Tôi đã bảo họ đứng đó.',
+  5: 'Ánh sáng không cãi lời tấm gương. Tôi thì có.',
+  7: 'Có những lời nên để một lúc sau mới nói.',
+  9: 'Nếu bạn qua được đây, tôi đã dạy quá giỏi. Tôi xin lỗi.',
+  10: 'Tôi không đánh mất ngôn ngữ này. Tôi đã bẻ gãy nó.'
+};
+
 function createRooms() {
   return [
     {
@@ -34,6 +46,7 @@ function createRooms() {
       gates: [],
       spikes: [],
       enemy: null,
+      inscription: { x: 84, y: 360, text: INSCRIPTIONS[1] },
       exit: { id: 'exit_0', x: 1140, y: 320, width: 36, height: 80, targetRoom: 1, isOpen: true }
     },
     {
@@ -102,6 +115,7 @@ function createRooms() {
       gates: [],
       spikes: [],
       enemy: null,
+      inscription: { x: 236, y: 360, text: INSCRIPTIONS[3] },
       exit: { id: 'exit_2', x: 1140, y: 320, width: 36, height: 80, targetRoom: 3, isOpen: true }
     },
     {
@@ -146,6 +160,7 @@ function createRooms() {
         freezeTimer: 0,
         isDead: false
       },
+      inscription: { x: 84, y: 176, text: INSCRIPTIONS[4] },
       exit: { id: 'exit_3', x: 1140, y: 320, width: 36, height: 80, targetRoom: null, isOpen: true }
     }
   ];
