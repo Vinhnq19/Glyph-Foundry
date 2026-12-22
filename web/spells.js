@@ -148,18 +148,18 @@ function applySpellEffect(state, castId, effect, targetType, target, pushDirX, p
       target.hp -= CONFIG.FIRE_DAMAGE;
       pushEvent(state, 'hit');
       addFloatingText(state, `-${CONFIG.FIRE_DAMAGE} HP`, target.x, target.y - 16, '#ff5522');
-      addLog(state, `Người gác đền trúng lửa! HP còn ${target.hp}/${target.maxHp}`);
+      addLog(state, `Lính gác trúng lửa! HP còn ${target.hp}/${target.maxHp}`);
       if (target.hp <= 0) {
         target.isDead = true;
         addFloatingText(state, 'TIÊU DIỆT!', target.x, target.y - 30, '#ff2222');
-        addLog(state, 'Người gác đền đã bị thiêu rụi và gục ngã!');
+        addLog(state, 'Lính gác đã bị thiêu rụi và gục ngã!');
       }
     } else if (effect === 'ice') {
       target.isFrozen = true;
       target.freezeTimer = CONFIG.FREEZE_DURATION;
       pushEvent(state, 'freeze');
       addFloatingText(state, 'BĂNG PHONG 3S!', target.x, target.y - 16, '#3cd7ff');
-      addLog(state, 'Người gác đền đã bị đóng băng trong 3 giây!');
+      addLog(state, 'Lính gác đã bị đóng băng trong 3 giây!');
     } else if (effect === 'push') {
       const enemyBox = { x: target.x - target.radius, y: target.y - target.radius, width: target.radius * 2, height: target.radius * 2 };
       const obstacles = getSolidObstacles(room, true, true);
@@ -174,12 +174,12 @@ function applySpellEffect(state, castId, effect, targetType, target, pushDirX, p
       }
       pushEvent(state, 'push');
       addFloatingText(state, 'ĐẨY LÙI!', target.x, target.y - 16, '#c060ff');
-      addLog(state, 'Người gác đền bị đẩy lùi mạnh mẽ!');
+      addLog(state, 'Lính gác bị đẩy lùi mạnh mẽ!');
       if (spiked) {
         target.isDead = true;
         pushEvent(state, 'hit');
         addFloatingText(state, 'SẬP BẪY GAI!', target.x, target.y - 30, '#ff2222');
-        addLog(state, 'Người gác đền bị đẩy vào bẫy gai và tiêu diệt ngay lập tức!');
+        addLog(state, 'Lính gác bị đẩy vào bẫy gai và tiêu diệt ngay lập tức!');
       }
     }
   }

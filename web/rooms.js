@@ -64,7 +64,7 @@ function createRooms() {
         { id: 'plate_r1', x: 700, y: 336, width: 48, height: 48, isPressed: false, linkedGateId: 'gate_r1' }
       ],
       gates: [
-        { id: 'gate_r1', x: 960, y: 300, width: 24, height: 120, isOpen: false }
+        { id: 'gate_r1', x: 960, y: 300, width: 24, height: 120, isOpen: false, requires: ['plate'] }
       ],
       spikes: [],
       enemy: null,
@@ -106,8 +106,8 @@ function createRooms() {
     },
     {
       id: 3,
-      titleVi: 'Khu 4: Người Gác Đền',
-      objectiveVi: 'Đè đĩa cảm ứng VÀ hạ Người Gác Đền (bằng lửa hoặc bẫy gai) thì cổng mới mở.',
+      titleVi: 'Khu 4: Lính gác',
+      objectiveVi: 'Đè đĩa cảm ứng VÀ hạ Lính gác (bằng lửa hoặc bẫy gai) thì cổng mới mở.',
       playerSpawn: { x: 140, y: 220 },
       walls: [
         { id: 'w3_top', x: 40, y: 40, width: 1200, height: 24 },
@@ -128,13 +128,14 @@ function createRooms() {
         { id: 'plate_guardian', x: 760, y: 216, width: 48, height: 48, isPressed: false, linkedGateId: 'gate_guardian' }
       ],
       gates: [
-        { id: 'gate_guardian', x: 980, y: 290, width: 24, height: 140, isOpen: false, requiresEnemyDead: true }
+        { id: 'gate_guardian', x: 980, y: 290, width: 24, height: 140, isOpen: false, requires: ['plate', 'enemy'] }
       ],
       spikes: [
         { id: 'spike_1', x: 740, y: 520, width: 80, height: 60 }
       ],
       enemy: {
         id: 'guardian_enemy',
+        kind: 'guard',
         x: 760,
         y: 400,
         radius: 16,

@@ -13,7 +13,8 @@ const FORMS = ['projectile', 'beam', 'area'];
 test('room 1 cannot be left without crafting', () => {
   const bot = play(0);
   const cast = engine.castSpell(bot.st, 0, 900, 360);
-  bot.go([1000, 360], [1160, 360]);
+  assert.equal(bot.go([1000, 360]), true);
+  bot.go([1160, 360]);
   assert.equal(cast, false);
   assert.equal(bot.st.currentRoomIndex, 0);
 });
@@ -32,8 +33,8 @@ for (const form of FORMS) {
 for (const effect of ['ice', 'push']) {
   test(`room 1: beam-${effect} does not open the way`, () => {
     const bot = play(0, `beam-${effect}`);
-    bot.go([1000, 360]);
-    bot.cast(0, 1060, 360);
+    assert.equal(bot.go([1000, 360]), true);
+    assert.equal(bot.cast(0, 1060, 360), true);
     bot.wait(0.5);
     bot.go([1160, 360]);
     assert.equal(bot.st.currentRoomIndex, 0);
@@ -88,9 +89,9 @@ for (const spell of ['projectile-push', 'area-push']) {
     const where = y === 360 ? '' : ` (from y=${y})`;
     test(`room 2: ${spell} alone never moves the stone${where}`, () => {
       const bot = play(1, spell);
-      bot.go([385, y]);
+      assert.equal(bot.go([385, y]), true);
       for (let i = 0; i < 6; i++) {
-        bot.cast(0, 900, 360);
+        assert.equal(bot.cast(0, 900, 360), true);
         bot.wait(0.6);
       }
       assert.equal(crate(bot).x, 560);
@@ -101,7 +102,9 @@ for (const spell of ['projectile-push', 'area-push']) {
 
 test('room 2: gate is shut at the start', () => {
   const bot = play(1);
-  bot.go(...room2Around, ...room2Exit);
+  assert.equal(bot.go(...room2Around, room2Exit[0]), true);
+  assert.ok(Math.abs(bot.st.player.x - room2Exit[0][0]) < 4, 'the player must reach the gate');
+  assert.equal(bot.go(room2Exit[1]), false);
   assert.equal(bot.st.currentRoomIndex, 1);
 });
 
@@ -143,7 +146,7 @@ function pushStoneOntoPlate(bot) {
     const stone = crate(bot);
     if (stone.x > 724) break;
     if (!bot.go([stone.x - 60, 240])) break;
-    bot.cast(0, 2000, 240);
+    assert.equal(bot.cast(0, 2000, 240), true);
     bot.wait(0.15);
   }
 }

@@ -99,6 +99,62 @@ function restartGame(state, keepSlots) {
   initRoom(state, 0);
 }
 
+// True while the player, a living enemy or a crate overlaps the rectangle.
+function isRectOccupied(state, room, rect) {
+  const p = state.player;
+  if (circleIntersectsRect(p.x, p.y, p.radius, rect.x, rect.y, rect.width, rect.height)) return true;
+  const e = room.enemy;
+  // The enemy moves as a square box, so it is measured the same way here.
+  if (e && !e.isDead && checkAABB(rect, { x: e.x - e.radius, y: e.y - e.radius, width: e.radius * 2, height: e.radius * 2 })) return true;
+  return room.crates.some(crate => checkAABB(rect, crate));
+}
+
+function isPlatePressed(state, room, plate) {
+  return isRectOccupied(state, room, plate);
+}
+
+function isGateBlocked(state, room, gate) {
+  return isRectOccupied(state, room, gate);
+}
+
+// What the 'enemy' gate condition asks for.
+function isRoomCleared(room) {
+  return !room.enemy || room.enemy.isDead;
+}
+
+function isGateConditionMet(state, room, gate, condition) {
+  if (condition === 'plate') {
+    const linked = room.plates.filter(plate => plate.linkedGateId === gate.id);
+    return linked.length > 0 && linked.every(plate => plate.isPressed);
+  }
+  if (condition === 'enemy') return isRoomCleared(room);
+  if (condition === 'tool') return Boolean(state.mirror && state.mirror.owned);
+  return false;
+}
+
+function updateGates(state, room) {
+  for (const plate of room.plates) {
+    const pressed = isPlatePressed(state, room, plate);
+    if (pressed && !plate.isPressed) {
+      const gate = room.gates.find(g => g.id === plate.linkedGateId);
+      if (gate && gate.requires && gate.requires.includes('enemy') && !isRoomCleared(room)) {
+        addLog(state, 'Đĩa đã lún nhưng cổng vẫn bị Lính gác khóa!');
+      }
+    }
+    plate.isPressed = pressed;
+  }
+
+  for (const gate of room.gates) {
+    // A gate with neither conditions nor a plate keeps whatever the room gave it.
+    if (!gate.requires && !room.plates.some(plate => plate.linkedGateId === gate.id)) continue;
+    const open = (gate.requires || ['plate']).every(condition => isGateConditionMet(state, room, gate, condition));
+    if (gate.isOpen === open || (!open && isGateBlocked(state, room, gate))) continue;
+    gate.isOpen = open;
+    pushEvent(state, 'gate');
+    addLog(state, open ? 'Cổng đồng đã mở ra!' : 'Cổng đồng đã sập xuống!');
+  }
+}
+
 function assignSpellSlot(state, slotIndex, blueprint) {
   if (!validateBlueprint(blueprint)) return false;
   if (slotIndex < 0 || slotIndex > 2) return false;
@@ -176,32 +232,7 @@ function updateGame(state, dt, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 })
     }
   }
 
-  for (const plate of room.plates) {
-    let pressed = false;
-    for (const crate of room.crates) {
-      if (checkAABB(plate, crate)) {
-        pressed = true;
-        break;
-      }
-    }
-    const justPressed = pressed && !plate.isPressed;
-    plate.isPressed = pressed;
-    if (plate.linkedGateId) {
-      const gate = room.gates.find(g => g.id === plate.linkedGateId);
-      if (gate) {
-        const guarded = Boolean(gate.requiresEnemyDead && room.enemy && !room.enemy.isDead);
-        const open = pressed && !guarded;
-        if (justPressed && guarded) {
-          addLog(state, 'Đĩa đã lún nhưng cổng vẫn bị Người Gác Đền khóa!');
-        }
-        if (gate.isOpen !== open) {
-          gate.isOpen = open;
-          pushEvent(state, 'gate');
-          addLog(state, open ? 'Cổng đồng đã mở ra!' : 'Cổng đồng đã sập xuống!');
-        }
-      }
-    }
-  }
+  updateGates(state, room);
 
   if (room.enemy && !room.enemy.isDead) {
     const e = room.enemy;
@@ -209,7 +240,7 @@ function updateGame(state, dt, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 })
       e.freezeTimer -= dt;
       if (e.freezeTimer <= 0) {
         e.isFrozen = false;
-        addLog(state, 'Người gác đền đã thoát khỏi băng giá!');
+        addLog(state, 'Lính gác đã thoát khỏi băng giá!');
       }
     } else {
       const ex = state.player.x - e.x;
@@ -233,7 +264,7 @@ function updateGame(state, dt, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 })
           state.player.graceTimer = CONFIG.PLAYER_GRACE_PERIOD;
           pushEvent(state, 'hurt');
           addFloatingText(state, '-1 MÁU', state.player.x, state.player.y - 20, '#ff3333');
-          addLog(state, `Bị người gác tấn công! Máu còn: ${state.player.hp}/${state.player.maxHp}`);
+          addLog(state, `Bị Lính gác tấn công! Máu còn: ${state.player.hp}/${state.player.maxHp}`);
           if (state.player.hp <= 0) {
             resetCurrentRoom(state, 'Hết máu');
             return;

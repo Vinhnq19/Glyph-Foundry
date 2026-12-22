@@ -7,24 +7,24 @@ const ROOT = path.join(__dirname, '..', '..');
 const UI_SCRIPTS = ['web/render.js', 'web/main.js'];
 const DT = 1 / 60;
 
-function readEngineSource() {
-  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  const files = [...html.matchAll(/<script\s+src="([^"]+)"/g)].map(m => m[1]);
-  if (files.length === 0) {
-    // Unsplit page: the engine sits between two marker comments.
-    return html.slice(html.indexOf('// config.js'), html.indexOf('// render.js'));
-  }
-  return files
-    .filter(file => !UI_SCRIPTS.includes(file))
-    .map(file => fs.readFileSync(path.join(ROOT, file), 'utf8'))
-    .join('\n');
-}
+let cached = null;
 
-// Returns every top-level function and constant of the engine files.
+// Returns every top-level function and constant of the engine files. Each file runs as its own
+// script, in index.html order, so a load-order mistake fails as it would in the browser. They run
+// in this realm so that engine data works with assert.deepStrictEqual; a second run would
+// redeclare the constants, hence the cache.
 function loadEngine() {
-  const source = readEngineSource();
-  const names = [...source.matchAll(/^(?:function|const|let|class)\s+([A-Za-z_$][\w$]*)/gm)].map(m => m[1]);
-  return vm.runInNewContext(`"use strict";\n${source}\n;({ ${names.join(', ')} })`);
+  if (cached) return cached;
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const names = [];
+  for (const [, file] of html.matchAll(/<script\s+src="([^"]+)"/g)) {
+    if (UI_SCRIPTS.includes(file)) continue;
+    const source = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    for (const m of source.matchAll(/^(?:function|const|let|class)\s+([A-Za-z_$][\w$]*)/gm)) names.push(m[1]);
+    vm.runInThisContext(source, { filename: file });
+  }
+  cached = vm.runInThisContext(`({ ${names.join(', ')} })`);
+  return cached;
 }
 
 // A spell is "form-effect" or "form-effect-modifier"; spells fill slots 0, 1, 2 in order.
