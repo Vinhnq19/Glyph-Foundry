@@ -36,6 +36,7 @@ const TONES = {
   gate: [110, 220, 0.3, 'triangle'],
   hurt: [200, 60, 0.2, 'sawtooth'],
   deny: [150, 110, 0.1, 'triangle'],
+  glyph: [600, 900, 0.2, 'triangle'],
   reflect: [900, 1350, 0.09, 'sine'],
   reset: [400, 200, 0.25, 'sine'],
   win: [520, 1040, 0.5, 'triangle']
@@ -149,6 +150,7 @@ window.addEventListener('keyup', (e) => {
 // Crafting Modal UI State
 let craftForm = 'projectile';
 let craftEffect = 'fire';
+let craftModifier = null;
 
 const craftModal = document.getElementById('craft-modal');
 const craftDesc = document.getElementById('craft-desc');
@@ -168,9 +170,26 @@ function updateCraftUI() {
     btn.classList.toggle('active', active);
     btn.setAttribute('aria-pressed', active ? 'true' : 'false');
   });
+  // The modifier row does not exist for the player until the glyph is picked up.
+  const { owned, known } = gameState.glyphs.delay;
+  if (!owned) craftModifier = null;
+  document.getElementById('craft-mod-group').hidden = !owned;
+  document.getElementById('assign-label').textContent = `${owned ? 4 : 3}. GÁN PHÉP VÀO Ô:`;
+  document.getElementById('craft-mod-delay').textContent = `${MODIFIERS.delay.icon} ${getGlyphName(gameState, 'delay')}`;
+  document.getElementById('craft-mod-hint').textContent = known
+    ? MODIFIERS.delay.desc
+    : 'Chữ lạ chưa rõ nghĩa. Hãy gắn nó vào một phép rồi thi triển thử.';
+  document.querySelectorAll('.craft-mod-btn').forEach(btn => {
+    const active = (btn.dataset.modifier || null) === craftModifier;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+
   const f = FORMS[craftForm];
   const ef = EFFECTS[craftEffect];
-  craftPreview.innerHTML = `<strong>${f.nameVi} + ${ef.nameVi}</strong> (${f.icon} ${ef.icon})`;
+  const extraName = craftModifier ? ` + ${getGlyphName(gameState, craftModifier)}` : '';
+  const extraIcon = craftModifier ? ` ${MODIFIERS[craftModifier].icon}` : '';
+  craftPreview.innerHTML = `<strong>${f.nameVi} + ${ef.nameVi}${extraName}</strong> (${f.icon} ${ef.icon}${extraIcon})`;
   craftDesc.textContent = getSpellDescription(craftForm, craftEffect);
 }
 
@@ -220,14 +239,22 @@ document.querySelectorAll('.craft-effect-btn').forEach(btn => {
   });
 });
 
+document.querySelectorAll('.craft-mod-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    craftModifier = btn.dataset.modifier || null;
+    updateCraftUI();
+  });
+});
+
 [0, 1, 2].forEach(slotIdx => {
   const btn = document.getElementById(`assign-slot-${slotIdx + 1}`);
   if (btn) {
     btn.addEventListener('click', () => {
       assignSpellSlot(gameState, slotIdx, {
-        version: 1,
+        version: 2,
         form: craftForm,
-        effect: craftEffect
+        effect: craftEffect,
+        modifier: craftModifier
       });
       toggleCraftingModal(false);
     });
@@ -319,14 +346,20 @@ function syncDOM() {
     const iconEl = slotEl.querySelector('.slot-icon');
     const nameEl = slotEl.querySelector('.slot-name');
     if (iconEl) {
-      iconEl.textContent = bp ? `${FORMS[bp.form].icon} ${EFFECTS[bp.effect].icon}` : '—';
+      iconEl.textContent = bp
+        ? `${FORMS[bp.form].icon} ${EFFECTS[bp.effect].icon}${bp.modifier ? ` ${MODIFIERS[bp.modifier].icon}` : ''}`
+        : '—';
     }
     if (nameEl) {
-      nameEl.textContent = bp ? `${FORMS[bp.form].nameVi} - ${EFFECTS[bp.effect].nameVi}` : 'Trống';
+      const extra = bp && bp.modifier ? ` - ${getGlyphName(gameState, bp.modifier)}` : '';
+      nameEl.textContent = bp ? `${FORMS[bp.form].nameVi} - ${EFFECTS[bp.effect].nameVi}${extra}` : 'Trống';
     }
     const cdEl = slotEl.querySelector('.slot-cooldown');
     if (cdEl) {
-      const { left, total } = gameState.slotCooldowns[idx];
+      // A slot stays shaded while its delayed spell waits, even past the cooldown.
+      let { left, total } = gameState.slotCooldowns[idx];
+      const waiting = gameState.pending.find(spell => spell.slot === idx);
+      if (waiting && waiting.left > left) ({ left, total } = { left: waiting.left, total: CONFIG.DELAY_TIME });
       cdEl.style.height = left > 0 ? `${(left / total) * 100}%` : '0%';
     }
   });

@@ -198,6 +198,30 @@ function renderGame(ctx, state) {
     ctx.restore();
   }
 
+  // A strange glyph lying on the floor
+  const glyph = room.glyphPickup;
+  if (glyph && !state.glyphs[glyph.id].owned) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(glyph.x, glyph.y, CONFIG.GLYPH_RADIUS, 0, Math.PI * 2);
+    ctx.fillStyle = '#2a2140';
+    ctx.shadowColor = '#c9a6ff';
+    ctx.shadowBlur = 14;
+    ctx.fill();
+    ctx.strokeStyle = '#c9a6ff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#f3eaff';
+    ctx.font = 'bold 18px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(MODIFIERS[glyph.id].icon, glyph.x, glyph.y + 1);
+    ctx.restore();
+  }
+
+  // Waiting spells
+  for (const spell of state.pending) drawPendingSpell(ctx, spell);
+
   // Dummy
   if (room.dummy) {
     const d = room.dummy;
@@ -243,13 +267,12 @@ function renderGame(ctx, state) {
     ctx.lineWidth = b.width;
     ctx.lineCap = 'round';
     ctx.globalAlpha = Math.min(1.0, b.timer * 6);
-    const [first, ...turns] = b.path;
-    const last = b.path[b.path.length - 1];
+    const [start, ...corners] = getPathPoints(b.path);
+    const turns = b.path.slice(1);
     ctx.lineJoin = 'round';
     ctx.beginPath();
-    ctx.moveTo(first.ox, first.oy);
-    for (const seg of turns) ctx.lineTo(seg.ox, seg.oy);
-    ctx.lineTo(last.ox + last.dirX * last.length, last.oy + last.dirY * last.length);
+    ctx.moveTo(start.x, start.y);
+    for (const corner of corners) ctx.lineTo(corner.x, corner.y);
     ctx.stroke();
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = b.width / 3;
@@ -336,6 +359,46 @@ function renderGame(ctx, state) {
     ctx.fillStyle = ft.color;
     ctx.fillText(ft.text, ft.x, ft.y);
   }
+}
+
+// The floor ring of a waiting spell: it empties as the time runs out, with the seconds left,
+// in the element's colour, and an arrow along the aim.
+function drawPendingSpell(ctx, spell) {
+  const { ox, oy, dirX, dirY, left } = spell;
+  const color = EFFECTS[spell.effect].color;
+  const radius = 24;
+  const from = -Math.PI / 2;
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.globalAlpha = 0.25;
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.arc(ox, oy, radius, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  ctx.beginPath();
+  ctx.arc(ox, oy, radius, from, from + Math.PI * 2 * Math.max(0, left / CONFIG.DELAY_TIME));
+  ctx.stroke();
+
+  const tipX = ox + dirX * (radius + 32);
+  const tipY = oy + dirY * (radius + 32);
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(ox + dirX * radius, oy + dirY * radius);
+  ctx.lineTo(tipX, tipY);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(tipX + dirX * 10, tipY + dirY * 10);
+  ctx.lineTo(tipX - dirY * 7, tipY + dirX * 7);
+  ctx.lineTo(tipX + dirY * 7, tipY - dirX * 7);
+  ctx.fill();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(left.toFixed(1), ox, oy - radius - 8);
+  ctx.restore();
 }
 
 // A bronze tile with one thick diagonal: '/' or '\\'.

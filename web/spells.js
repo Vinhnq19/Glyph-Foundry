@@ -12,7 +12,7 @@ function castSpell(state, slotIndex = state.selectedSlot, aimX = state.player.ai
     return false;
   }
   const cooldown = state.slotCooldowns[slotIndex];
-  if (cooldown.left > 0) return false;
+  if (cooldown.left > 0 || state.pending.some(spell => spell.slot === slotIndex)) return false;
 
   cooldown.total = CONFIG.SPELL_COOLDOWNS[`${bp.form}-${bp.effect}`];
   cooldown.left = cooldown.total;
@@ -32,8 +32,26 @@ function castSpell(state, slotIndex = state.selectedSlot, aimX = state.player.ai
     dy /= len;
   }
 
-  fireSpell(state, { castId: state.nextCastId++, form: bp.form, effect: bp.effect, ox: px, oy: py, dirX: dx, dirY: dy, direct: true });
+  const spell = { castId: state.nextCastId++, form: bp.form, effect: bp.effect, ox: px, oy: py, dirX: dx, dirY: dy };
+  if (bp.modifier === 'delay') {
+    state.pending.push({ slot: slotIndex, ...spell, left: CONFIG.DELAY_TIME });
+    addLog(state, 'Phép đã neo lại trên sàn.');
+  } else {
+    fireSpell(state, { ...spell, direct: true });
+  }
   return true;
+}
+
+// Counts the waiting spells down and fires those that are due. A spell that resets the room
+// drops the rest with it.
+function updatePending(state, dt) {
+  for (const spell of state.pending) spell.left -= dt;
+  const revision = state.roomRevision;
+  while (state.roomRevision === revision && state.pending.length && state.pending[0].left <= 1e-9) {
+    const spell = state.pending.shift();
+    fireSpell(state, { ...spell, direct: false });
+    decodeGlyph(state, 'delay');
+  }
 }
 
 // A shot has met the mirror.

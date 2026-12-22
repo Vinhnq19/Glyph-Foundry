@@ -20,6 +20,8 @@ function createGameState(initialRoomIndex = 0) {
     slotCooldowns: [],
     mirror: createMirror(),
     mirrorEntryFacing: '/',
+    glyphs: createGlyphs(),
+    pending: [],
     selectedSlot: 0,
     stats: { time: 0, resets: 0, casts: 0 },
     events: [],
@@ -51,8 +53,8 @@ function addLog(state, message) {
   }
 }
 
-function addFloatingText(state, text, x, y, color = '#ffdf7a') {
-  state.floatingTexts.push({ text, x, y, color, life: 1.0 });
+function addFloatingText(state, text, x, y, color = '#ffdf7a', life = 1.0) {
+  state.floatingTexts.push({ text, x, y, color, life });
 }
 
 function pushEvent(state, name) {
@@ -78,6 +80,7 @@ function initRoom(state, roomIndex) {
   state.player.graceTimer = 0;
   state.slotCooldowns = [0, 1, 2].map(() => ({ left: 0, total: 0 }));
 
+  state.pending = [];
   state.projectiles = [];
   state.activeBeams = [];
   state.activeAreas = [];
@@ -105,8 +108,39 @@ function restartGame(state, keepSlots) {
     state.spellSlots = [null, null, null];
     state.selectedSlot = 0;
     state.mirror = createMirror();
+    state.glyphs = createGlyphs();
   }
   initRoom(state, 0);
+}
+
+// The strange glyphs: `owned` once picked up, `known` once a spell carrying it has fired.
+function createGlyphs() {
+  return { delay: { owned: false, known: false } };
+}
+
+// Its name as the player knows it.
+function getGlyphName(state, id) {
+  return state.glyphs[id].known ? MODIFIERS[id].nameVi : '???';
+}
+
+function decodeGlyph(state, id) {
+  if (state.glyphs[id].known) return;
+  state.glyphs[id].known = true;
+  const notice = `GIẢI MÃ CHỮ LẠ: ${MODIFIERS[id].nameVi.toUpperCase()}`;
+  addFloatingText(state, notice, state.player.x, state.player.y - 30, '#ffdf7a', 2.5);
+  addLog(state, `Đã giải mã chữ lạ. ${MODIFIERS[id].desc}`);
+}
+
+// Walking over the glyph lying in the room takes it for the rest of the run.
+function pickUpGlyph(state, room) {
+  const glyph = room.glyphPickup;
+  const p = state.player;
+  if (!glyph || state.glyphs[glyph.id].owned) return;
+  if (Math.hypot(glyph.x - p.x, glyph.y - p.y) > p.radius + CONFIG.GLYPH_RADIUS) return;
+  state.glyphs[glyph.id].owned = true;
+  pushEvent(state, 'glyph');
+  addFloatingText(state, 'NHẶT ĐƯỢC CHỮ LẠ', p.x, p.y - 24);
+  addLog(state, 'Nhặt được chữ lạ. Mở bảng khắc phép để gắn thử.');
 }
 
 // True while the player, a living enemy or a crate overlaps the rectangle.
@@ -168,7 +202,9 @@ function updateGates(state, room) {
 function assignSpellSlot(state, slotIndex, blueprint) {
   if (!validateBlueprint(blueprint)) return false;
   if (slotIndex < 0 || slotIndex > 2) return false;
-  state.spellSlots[slotIndex] = { ...blueprint };
+  const spell = normalizeBlueprint(blueprint);
+  if (spell.modifier && !state.glyphs[spell.modifier].owned) return false;
+  state.spellSlots[slotIndex] = spell;
   state.selectedSlot = slotIndex;
   addLog(state, `Đã gán [${blueprint.form}-${blueprint.effect}] vào Ô ${slotIndex + 1}.`);
   return true;
@@ -313,6 +349,7 @@ function updateGame(state, dt, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 })
     }
   }
 
+  pickUpGlyph(state, room);
   updateGates(state, room);
 
   if (room.enemy && !room.enemy.isDead) {
@@ -354,6 +391,10 @@ function updateGame(state, dt, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 })
       }
     }
   }
+
+  const beforePending = state.roomRevision;
+  updatePending(state, dt);
+  if (state.roomRevision !== beforePending) return;
 
   for (let i = state.projectiles.length - 1; i >= 0; i--) {
     const revision = state.roomRevision;
@@ -437,6 +478,9 @@ function getDebugSnapshot(state) {
       freezeTimer: Number(room.enemy.freezeTimer.toFixed(2))
     } : null,
     activeProjectilesCount: state.projectiles.length,
+    pending: state.pending.map(spell => ({ ...spell, left: Number(spell.left.toFixed(2)) })),
+    glyphs: Object.fromEntries(Object.entries(state.glyphs).map(([id, glyph]) => [id, { ...glyph }])),
+    mirror: { ...state.mirror },
     lastResetReason: state.lastResetReason
   };
 }

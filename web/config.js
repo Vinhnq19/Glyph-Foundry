@@ -20,6 +20,8 @@ const CONFIG = {
   BEAM_WIDTH: 16,
   BEAM_DURATION: 0.18,
   MAX_BENDS: 4,
+  DELAY_TIME: 2.0,
+  GLYPH_RADIUS: 14,
   AREA_RADIUS: 140,
   AREA_DURATION: 0.22,
   CRATE_PUSH_DISTANCE: 40,
@@ -45,6 +47,10 @@ const EFFECTS = {
   push: { id: 'push', nameVi: 'Xung Lực', icon: '💨', color: '#c060ff', tag: 'Đẩy lùi vật thể' }
 };
 
+const MODIFIERS = {
+  delay: { id: 'delay', nameVi: 'Trễ', icon: '⧖', desc: 'Trễ: phép neo tại chỗ và hướng lúc bấm, rồi bắn từ đó sau 2 giây.' }
+};
+
 function getSpellDescription(form, effect) {
   const descriptions = {
     'projectile-fire': 'Bắn một quả cầu lửa tầm xa (480 đơn vị). Gây 1 sát thương lửa lên mục tiêu đầu tiên, thiêu rụi gỗ hoặc làm tan băng.',
@@ -62,8 +68,14 @@ function getSpellDescription(form, effect) {
 
 function validateBlueprint(bp) {
   if (!bp || typeof bp !== 'object') return false;
-  if (bp.version !== 1) return false;
+  if (bp.version !== 1 && bp.version !== 2) return false;
+  if (bp.version === 2 && bp.modifier !== null && !Object.keys(MODIFIERS).includes(bp.modifier)) return false;
   if (!['projectile', 'beam', 'area'].includes(bp.form)) return false;
   if (!['fire', 'ice', 'push'].includes(bp.effect)) return false;
   return true;
+}
+
+// A valid blueprint in the version 2 shape. Version 1 had no modifier.
+function normalizeBlueprint(bp) {
+  return { version: 2, form: bp.form, effect: bp.effect, modifier: bp.version === 2 ? bp.modifier : null };
 }

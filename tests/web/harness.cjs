@@ -34,8 +34,8 @@ function makeBot(engine, roomIndex, ...spells) {
   const st = engine.createGameState(roomIndex);
   spells.forEach((spell, slot) => {
     const [form, effect, modifier] = spell.split('-');
-    const blueprint = { version: 1, form, effect };
-    if (modifier) blueprint.modifier = modifier;
+    const blueprint = { version: 2, form, effect, modifier: modifier || null };
+    if (modifier && st.glyphs[modifier]) st.glyphs[modifier].owned = true;
     if (!engine.assignSpellSlot(st, slot, blueprint)) throw new Error(`bad spell: ${spell}`);
   });
 

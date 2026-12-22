@@ -393,6 +393,8 @@ body {
   box-shadow: 0 0 8px rgba(255,190,66,0.3);
 }
 
+.mod-hint { font-size: 12px; color: #c9b896; margin-top: 6px; }
+
 .preview-card {
   background: #19140f;
   border: 1px solid #5e4729;
@@ -542,13 +544,22 @@ body {
           </div>
         </div>
 
+        <div class="choice-group" id="craft-mod-group" hidden>
+          <div class="group-label">3. BỔ NGHĨA (CÓ THỂ ĐỂ TRỐNG):</div>
+          <div class="btn-group">
+            <button class="craft-mod-btn active" data-modifier="">Không</button>
+            <button class="craft-mod-btn" data-modifier="delay" id="craft-mod-delay">???</button>
+          </div>
+          <p id="craft-mod-hint" class="mod-hint"></p>
+        </div>
+
         <div class="preview-card">
           <div id="craft-preview" class="preview-title">Đạn Thần + Hỏa Viêm</div>
           <p id="craft-desc" class="preview-desc">Mô tả phép thuật...</p>
         </div>
 
         <div class="assign-group">
-          <div class="group-label">3. GÁN PHÉP VÀO Ô:</div>
+          <div class="group-label" id="assign-label">3. GÁN PHÉP VÀO Ô:</div>
           <div class="assign-buttons">
             <button id="assign-slot-1" class="assign-btn">Gán vào Ô [1]</button>
             <button id="assign-slot-2" class="assign-btn">Gán vào Ô [2]</button>

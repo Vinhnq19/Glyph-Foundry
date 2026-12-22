@@ -100,7 +100,8 @@ function useMirror(state, aimX, aimY) {
   const room = state.rooms[state.currentRoomIndex];
   const m = state.mirror;
   const standing = getMirrorCell(state);
-  if (standing && isNextToPlayer(state, standing) && canSeeCell(state, standing)) {
+  if (standing && isNextToPlayer(state, standing)) {
+    if (!canSeeCell(state, standing)) return denyMirror(state, 'KHÔNG NHẶT ĐƯỢC — BỊ CHẮN');
     if (!m.owned) {
       m.owned = true;
       m.facing = standing.facing;
@@ -113,14 +114,7 @@ function useMirror(state, aimX, aimY) {
   }
   if (!m.held) return false;
   const cell = planPlacement(state, aimX, aimY);
-  if (!cell.spot) {
-    const hint = 'KHÔNG ĐẶT ĐƯỢC';
-    if (!state.floatingTexts.some(t => t.text === hint)) {
-      addFloatingText(state, hint, state.player.x, state.player.y - 24, '#ff4d4d');
-    }
-    pushEvent(state, 'deny');
-    return false;
-  }
+  if (!cell.spot) return denyMirror(state, 'KHÔNG ĐẶT ĐƯỢC');
   state.player.x = cell.spot.x;
   state.player.y = cell.spot.y;
   m.held = false;
@@ -129,11 +123,20 @@ function useMirror(state, aimX, aimY) {
   return true;
 }
 
+// A refused F: the reason floats once, the sound plays every time.
+function denyMirror(state, hint) {
+  if (!state.floatingTexts.some(t => t.text === hint)) {
+    addFloatingText(state, hint, state.player.x, state.player.y - 24, '#ff4d4d');
+  }
+  pushEvent(state, 'deny');
+  return false;
+}
+
 // Q: swaps the diagonal of the mirror in hand or next to the player.
 function rotateMirror(state) {
   if (state.isCraftingOpen || state.isCompleted || !state.mirror.owned) return false;
   const standing = getMirrorCell(state);
-  if (!state.mirror.held && !(standing && isNextToPlayer(state, standing))) return false;
+  if (!state.mirror.held && !(standing && isNextToPlayer(state, standing) && canSeeCell(state, standing))) return false;
   state.mirror.facing = state.mirror.facing === '/' ? '\\' : '/';
   return true;
 }

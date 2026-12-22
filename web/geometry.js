@@ -118,6 +118,24 @@ function tracePath(ox, oy, dirX, dirY, range, walls, mirror) {
   }
 }
 
+// The corners to draw a traced path through: origin, each mirror's edge and centre, then the end.
+// The next segment starts at the mirror's centre, which gives the cell the one before it entered.
+function getPathPoints(path) {
+  const points = [];
+  for (let i = 0; i < path.length; i++) {
+    const { ox, oy, dirX, dirY } = path[i];
+    points.push({ x: ox, y: oy });
+    const next = path[i + 1];
+    if (!next) break;
+    const half = CELL_SIZE / 2;
+    const t = rayIntersectsRect(ox, oy, dirX, dirY, Infinity, next.ox - half, next.oy - half, CELL_SIZE, CELL_SIZE);
+    points.push({ x: ox + dirX * t, y: oy + dirY * t });
+  }
+  const last = path[path.length - 1];
+  points.push({ x: last.ox + last.dirX * last.length, y: last.oy + last.dirY * last.length });
+  return points;
+}
+
 function isTargetHitByBeam(ox, oy, dirX, dirY, beamRange, beamWidth, targetBox, solidWalls = []) {
   const tx = targetBox.x + targetBox.width / 2;
   const ty = targetBox.y + targetBox.height / 2;
