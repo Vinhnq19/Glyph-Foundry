@@ -95,12 +95,113 @@ test('burnt wood and a dead enemy leave the floor free', () => {
   assert.equal(cell().valid, true);
 });
 
-test('placing is refused when the cell overlaps the player', () => {
-  const { st, use, cell, where } = setup();
-  st.player.x = 430; // circle reaches 444, inside the east cell
-  assert.equal(cell().valid, false);
+// Distance from the player's centre to the nearest point of a cell.
+const gap = (p, c) => Math.hypot(p.x - Math.max(c.x, Math.min(p.x, c.x + 40)), p.y - Math.max(c.y, Math.min(p.y, c.y + 40)));
+
+const stepBacks = {
+  east: { from: [430, 380], aim: [600, 380], to: [425.99, 380] },
+  west: { from: [410, 380], aim: [200, 380], to: [414.01, 380] },
+  south: { from: [420, 390], aim: [420, 600], to: [420, 385.99] },
+  north: { from: [420, 370], aim: [420, 100], to: [420, 374.01] },
+  'south-east': { from: [434, 394], aim: [534, 494], to: [440 - 14.01 / Math.SQRT2, 400 - 14.01 / Math.SQRT2] }
+};
+
+for (const [name, { from, aim, to }] of Object.entries(stepBacks)) {
+  test(`placing ${name} steps the player back out of the cell`, () => {
+    const { st, use, cell } = setup();
+    [st.player.x, st.player.y] = from;
+    const target = cell(aim);
+    assert.equal(target.valid, true);
+    assert.deepStrictEqual([st.player.x, st.player.y], from, 'the preview must not move the player');
+    assert.equal(use(aim), true);
+    assert.ok(Math.abs(st.player.x - to[0]) < 1e-9 && Math.abs(st.player.y - to[1]) < 1e-9, `${st.player.x},${st.player.y}`);
+    assert.ok(gap(st.player, target) > 14);
+  });
+}
+
+test('a player centred on the cell corner is stepped back diagonally', () => {
+  const { st, use } = setup();
+  [st.player.x, st.player.y] = [400, 360];
+  assert.equal(use([300, 260]), true);
+  assert.ok(st.player.x > 400 && st.player.y > 360);
+  assert.ok(gap(st.player, { x: st.mirror.x, y: st.mirror.y }) > 14);
+});
+
+const behind = {
+  'a wall': room => room.walls.push(rect(390, 360, 24, 40)),
+  'liquid water': room => room.waters.push(rect(374, 360, 40, 40, { isFrozen: false }))
+};
+
+for (const [name, add] of Object.entries(behind)) {
+  test(`placing is refused with ${name} behind the player`, () => {
+    const { st, room, use, cell, where } = setup();
+    add(room);
+    st.player.x = 430; // circle reaches 444, inside the east cell
+    assert.equal(cell().valid, false);
+    assert.equal(use(), false);
+    assert.deepStrictEqual(where(), [true, null, null]);
+    assert.equal(st.player.x, 430);
+  });
+}
+
+test('frozen water behind the player can be stepped onto', () => {
+  const { st, room, use } = setup();
+  room.waters.push(rect(374, 360, 40, 40, { isFrozen: true }));
+  st.player.x = 430;
+  assert.equal(use(), true);
+});
+
+test('the preview matches F everywhere in a cell and the player never overlaps the mirror', () => {
+  const { engine, st, room, use, cell } = setup();
+  // A wall close on the west and liquid water close on the south leave some steps back blocked.
+  room.walls.push(rect(384, 340, 8, 80));
+  room.waters.push(rect(380, 414, 100, 20, { isFrozen: false }));
+  const steps = [0, 3, 8, 13, 14, 15, 20, 25, 26, 27, 32, 37, 39.99];
+  const seen = { placed: 0, stepped: 0, refused: 0 };
+  for (const ox of steps) {
+    for (const oy of steps) {
+      const from = [400 + ox, 360 + oy];
+      const solids = engine.getSolidObstacles(st, true, true);
+      const clear = () => !solids.some(o => engine.circleIntersectsRect(st.player.x, st.player.y, 14, o.x, o.y, o.width, o.height));
+      [st.player.x, st.player.y] = from;
+      if (!clear()) continue; // the player cannot stand here
+      for (let i = 0; i < 8; i++) {
+        [st.player.x, st.player.y] = from;
+        Object.assign(st.mirror, { held: true, x: null, y: null });
+        const aim = [from[0] + 100 * Math.cos(i * Math.PI / 4), from[1] + 100 * Math.sin(i * Math.PI / 4)];
+        const target = cell(aim);
+        const where = `${from} direction ${i}`;
+        assert.equal(use(aim), target.valid, where);
+        const moved = st.player.x !== from[0] || st.player.y !== from[1];
+        if (!target.valid) {
+          assert.equal(moved, false, where);
+          seen.refused++;
+          continue;
+        }
+        assert.deepStrictEqual([st.mirror.x, st.mirror.y], [target.x, target.y], where);
+        assert.ok(gap(st.player, target) > 14, where);
+        assert.ok(clear(), where);
+        assert.ok(Math.abs(st.player.x - from[0]) <= 14.01 && Math.abs(st.player.y - from[1]) <= 14.01, where);
+        seen[moved ? 'stepped' : 'placed']++;
+      }
+    }
+  }
+  assert.ok(seen.placed && seen.stepped && seen.refused, JSON.stringify(seen));
+});
+
+test('a refused F says so once, with a sound each time', () => {
+  const { st, room, use } = setup();
+  room.walls.push(rect(440, 360));
+  use();
+  use();
+  assert.deepStrictEqual(plain(st.events), ['deny', 'deny']);
+  assert.deepStrictEqual(plain(st.floatingTexts.map(t => t.text)), ['KHÔNG ĐẶT ĐƯỢC']);
+});
+
+test('F with no mirror in hand stays silent', () => {
+  const { st, use } = setup({ owned: false });
   assert.equal(use(), false);
-  assert.deepStrictEqual(where(), [true, null, null]);
+  assert.deepStrictEqual([st.events.length, st.floatingTexts.length], [0, 0]);
 });
 
 test('placing is refused outside the outer walls', () => {

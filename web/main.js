@@ -35,6 +35,7 @@ const TONES = {
   hit: [300, 150, 0.1, 'square'],
   gate: [110, 220, 0.3, 'triangle'],
   hurt: [200, 60, 0.2, 'sawtooth'],
+  deny: [150, 110, 0.1, 'triangle'],
   reset: [400, 200, 0.25, 'sine'],
   win: [520, 1040, 0.5, 'triangle']
 };

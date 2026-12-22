@@ -26,9 +26,9 @@ function isNextToPlayer(state, cell) {
          Math.abs(cell.y / CELL_SIZE - Math.floor(state.player.y / CELL_SIZE)) <= 1;
 }
 
+// Nothing but the player in the way of a mirror on this cell.
 function isFloorFree(state, cell) {
   const room = state.rooms[state.currentRoomIndex];
-  const p = state.player;
   // Inside the outer walls, so the mirror cannot end up behind them.
   if (cell.x < CELL_SIZE || cell.y < CELL_SIZE ||
       cell.x + CELL_SIZE > CONFIG.CANVAS_WIDTH - CELL_SIZE ||
@@ -44,17 +44,47 @@ function isFloorFree(state, cell) {
   const e = room.enemy;
   if (e && !e.isDead) blocks.push({ x: e.x - e.radius, y: e.y - e.radius, width: e.radius * 2, height: e.radius * 2 });
   if (blocks.some(block => checkAABB(cell, block))) return false;
-  const circles = room.dummy ? [p, room.dummy] : [p];
-  return !circles.some(c => circleIntersectsRect(c.x, c.y, c.radius, cell.x, cell.y, cell.width, cell.height));
+  const d = room.dummy;
+  return !(d && circleIntersectsRect(d.x, d.y, d.radius, cell.x, cell.y, cell.width, cell.height));
 }
 
-// The neighbouring cell nearest to the aim direction, in 45 degree sectors.
-function getPlacementCell(state, aimX, aimY) {
+// Where the player must stand for a mirror to go on the neighbouring cell (ox, oy cells away):
+// where they are, or the shortest step straight back out of it. Null when that step is blocked.
+// Never moves the player.
+function findStandingSpot(state, cell, ox, oy) {
+  const p = state.player;
+  if (!circleIntersectsRect(p.x, p.y, p.radius, cell.x, cell.y, cell.width, cell.height)) return { x: p.x, y: p.y };
+  const nearX = Math.max(cell.x, Math.min(p.x, cell.x + cell.width));
+  const nearY = Math.max(cell.y, Math.min(p.y, cell.y + cell.height));
+  let awayX = p.x - nearX;
+  let awayY = p.y - nearY;
+  // Standing exactly on the cell's edge or corner: back away from the side the cell is on.
+  if (Math.hypot(awayX, awayY) < 1e-6) {
+    awayX = -ox;
+    awayY = -oy;
+  }
+  const scale = (p.radius + 0.01) / Math.hypot(awayX, awayY); // just past touching
+  const spot = { x: nearX + awayX * scale, y: nearY + awayY * scale };
+  const blocked = getSolidObstacles(state, true, true)
+    .some(ob => circleIntersectsRect(spot.x, spot.y, p.radius, ob.x, ob.y, ob.width, ob.height));
+  return blocked ? null : spot;
+}
+
+// The neighbouring cell nearest to the aim direction, in 45 degree sectors, and the standing spot.
+function planPlacement(state, aimX, aimY) {
   const p = state.player;
   const angle = Math.round(Math.atan2(aimY - p.y, aimX - p.x) / (Math.PI / 4)) * (Math.PI / 4);
-  const x = (Math.floor(p.x / CELL_SIZE) + Math.round(Math.cos(angle))) * CELL_SIZE;
-  const y = (Math.floor(p.y / CELL_SIZE) + Math.round(Math.sin(angle))) * CELL_SIZE;
-  return { x, y, valid: isFloorFree(state, cellRect(x, y)) };
+  const ox = Math.round(Math.cos(angle));
+  const oy = Math.round(Math.sin(angle));
+  const x = (Math.floor(p.x / CELL_SIZE) + ox) * CELL_SIZE;
+  const y = (Math.floor(p.y / CELL_SIZE) + oy) * CELL_SIZE;
+  const cell = cellRect(x, y);
+  return { x, y, spot: isFloorFree(state, cell) ? findStandingSpot(state, cell, ox, oy) : null };
+}
+
+function getPlacementCell(state, aimX, aimY) {
+  const { x, y, spot } = planPlacement(state, aimX, aimY);
+  return { x, y, valid: spot !== null };
 }
 
 // F: picks up the mirror next to the player, otherwise puts down the one in hand.
@@ -75,8 +105,17 @@ function useMirror(state, aimX, aimY) {
     return true;
   }
   if (!m.held) return false;
-  const cell = getPlacementCell(state, aimX, aimY);
-  if (!cell.valid) return false;
+  const cell = planPlacement(state, aimX, aimY);
+  if (!cell.spot) {
+    const hint = 'KHÔNG ĐẶT ĐƯỢC';
+    if (!state.floatingTexts.some(t => t.text === hint)) {
+      addFloatingText(state, hint, state.player.x, state.player.y - 24, '#ff4d4d');
+    }
+    pushEvent(state, 'deny');
+    return false;
+  }
+  state.player.x = cell.spot.x;
+  state.player.y = cell.spot.y;
   m.held = false;
   m.x = cell.x;
   m.y = cell.y;
