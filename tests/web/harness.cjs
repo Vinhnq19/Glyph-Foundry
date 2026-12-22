@@ -1,0 +1,87 @@
+// Loads the game engine (no DOM) in Node, plus a bot that plays it.
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const ROOT = path.join(__dirname, '..', '..');
+const UI_SCRIPTS = ['web/render.js', 'web/main.js'];
+const DT = 1 / 60;
+
+function readEngineSource() {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const files = [...html.matchAll(/<script\s+src="([^"]+)"/g)].map(m => m[1]);
+  if (files.length === 0) {
+    // Unsplit page: the engine sits between two marker comments.
+    return html.slice(html.indexOf('// config.js'), html.indexOf('// render.js'));
+  }
+  return files
+    .filter(file => !UI_SCRIPTS.includes(file))
+    .map(file => fs.readFileSync(path.join(ROOT, file), 'utf8'))
+    .join('\n');
+}
+
+// Returns every top-level function and constant of the engine files.
+function loadEngine() {
+  const source = readEngineSource();
+  const names = [...source.matchAll(/^(?:function|const|let|class)\s+([A-Za-z_$][\w$]*)/gm)].map(m => m[1]);
+  return vm.runInNewContext(`"use strict";\n${source}\n;({ ${names.join(', ')} })`);
+}
+
+// A spell is "form-effect" or "form-effect-modifier"; spells fill slots 0, 1, 2 in order.
+function makeBot(engine, roomIndex, ...spells) {
+  const st = engine.createGameState(roomIndex);
+  spells.forEach((spell, slot) => {
+    const [form, effect, modifier] = spell.split('-');
+    const blueprint = { version: 1, form, effect };
+    if (modifier) blueprint.modifier = modifier;
+    if (!engine.assignSpellSlot(st, slot, blueprint)) throw new Error(`bad spell: ${spell}`);
+  });
+
+  const step = (moveX = 0, moveY = 0) => {
+    engine.updateGame(st, DT, { moveX, moveY, aimX: st.player.x + 99, aimY: st.player.y });
+    bot.t += DT;
+  };
+
+  const bot = {
+    st,
+    t: 0,
+    room: () => st.rooms[st.currentRoomIndex],
+    wait(seconds) {
+      for (let i = 0; i < seconds * 60; i++) step();
+    },
+    // Walks straight to each point. False when stuck; true early if the room changes, resets or is won.
+    go(...points) {
+      for (const [x, y] of points) {
+        const roomIndex = st.currentRoomIndex;
+        const revision = st.roomRevision;
+        let last = Infinity;
+        let stuck = 0;
+        for (let i = 0; i < 900; i++) {
+          const dx = x - st.player.x;
+          const dy = y - st.player.y;
+          const d = Math.hypot(dx, dy);
+          if (d < 4) break;
+          if (st.currentRoomIndex !== roomIndex || st.isCompleted || st.roomRevision !== revision) return true;
+          if (d > last - 0.2) {
+            if (++stuck > 40) return false;
+          } else {
+            stuck = 0;
+          }
+          last = d;
+          step(dx / d, dy / d);
+        }
+      }
+      return true;
+    },
+    cast(slot, x, y) {
+      for (let n = 0; n < 200; n++) {
+        if (engine.castSpell(st, slot, x, y)) return true;
+        step();
+      }
+      return false;
+    }
+  };
+  return bot;
+}
+
+module.exports = { loadEngine, makeBot };

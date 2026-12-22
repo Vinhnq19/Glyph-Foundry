@@ -1,0 +1,305 @@
+"use strict";
+// render.js
+
+function renderGame(ctx, state) {
+  ctx.clearRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
+  const room = state.rooms[state.currentRoomIndex];
+
+  // Floor tiles
+  ctx.fillStyle = '#14171d';
+  ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
+
+  ctx.strokeStyle = '#1d222b';
+  ctx.lineWidth = 1;
+  const tileSize = 40;
+  for (let x = 40; x < 1240; x += tileSize) {
+    for (let y = 40; y < 680; y += tileSize) {
+      ctx.strokeRect(x, y, tileSize, tileSize);
+    }
+  }
+
+  // Plates
+  for (const plate of room.plates) {
+    ctx.fillStyle = plate.isPressed ? '#52432a' : '#2d271e';
+    ctx.strokeStyle = plate.isPressed ? '#ffb347' : '#735933';
+    ctx.lineWidth = 3;
+    ctx.fillRect(plate.x, plate.y, plate.width, plate.height);
+    ctx.strokeRect(plate.x, plate.y, plate.width, plate.height);
+
+    ctx.fillStyle = plate.isPressed ? '#ffd27f' : '#8c6e3d';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('ĐĨA', plate.x + plate.width / 2, plate.y + plate.height / 2 + 4);
+  }
+
+  // Spikes
+  for (const sp of room.spikes) {
+    ctx.fillStyle = '#3a1f1f';
+    ctx.fillRect(sp.x, sp.y, sp.width, sp.height);
+    ctx.strokeStyle = '#c44141';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(sp.x, sp.y, sp.width, sp.height);
+    const teeth = 4;
+    const tWidth = sp.width / teeth;
+    ctx.fillStyle = '#ff4d4d';
+    for (let i = 0; i < teeth; i++) {
+      ctx.beginPath();
+      ctx.moveTo(sp.x + i * tWidth, sp.y + sp.height);
+      ctx.lineTo(sp.x + (i + 0.5) * tWidth, sp.y);
+      ctx.lineTo(sp.x + (i + 1) * tWidth, sp.y + sp.height);
+      ctx.fill();
+    }
+  }
+
+  // Water tiles
+  for (const wt of room.waters) {
+    if (wt.isFrozen) {
+      ctx.fillStyle = '#6adcfc';
+      ctx.fillRect(wt.x, wt.y, wt.width, wt.height);
+      ctx.strokeStyle = '#d6f7ff';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(wt.x, wt.y, wt.width, wt.height);
+      ctx.beginPath();
+      ctx.moveTo(wt.x + 8, wt.y + 8);
+      ctx.lineTo(wt.x + wt.width - 8, wt.y + wt.height - 8);
+      ctx.moveTo(wt.x + wt.width - 8, wt.y + 8);
+      ctx.lineTo(wt.x + 8, wt.y + wt.height - 8);
+      ctx.stroke();
+      ctx.fillStyle = '#6adcfc';
+      ctx.fillRect(wt.x + 4, wt.y + wt.height / 2 - 8, wt.width - 8, 16);
+      ctx.fillStyle = '#06293f';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('BĂNG', wt.x + wt.width / 2, wt.y + wt.height / 2 + 4);
+    } else {
+      ctx.fillStyle = '#0f405c';
+      ctx.fillRect(wt.x, wt.y, wt.width, wt.height);
+      ctx.strokeStyle = '#1b6994';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(wt.x, wt.y, wt.width, wt.height);
+      ctx.fillStyle = '#2ab0f7';
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('NƯỚC', wt.x + wt.width / 2, wt.y + wt.height / 2 + 4);
+    }
+  }
+
+  // Exit portal
+  if (room.exit) {
+    const ex = room.exit;
+    ctx.fillStyle = '#1e382b';
+    ctx.strokeStyle = '#44ffaa';
+    ctx.lineWidth = 3;
+    ctx.fillRect(ex.x, ex.y, ex.width, ex.height);
+    ctx.strokeRect(ex.x, ex.y, ex.width, ex.height);
+    ctx.fillStyle = '#88ffcc';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('LỐI THOÁT', ex.x + ex.width / 2, ex.y + ex.height / 2 + 4);
+  }
+
+  // Walls
+  for (const w of room.walls) {
+    ctx.fillStyle = '#2a2832';
+    ctx.fillRect(w.x, w.y, w.width, w.height);
+    ctx.strokeStyle = '#5a5468';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(w.x, w.y, w.width, w.height);
+  }
+
+  // Gates
+  for (const g of room.gates) {
+    if (g.isOpen) {
+      ctx.strokeStyle = '#3cd77a';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 4]);
+      ctx.strokeRect(g.x, g.y, g.width, g.height);
+      ctx.setLineDash([]);
+    } else {
+      ctx.fillStyle = '#473f32';
+      ctx.fillRect(g.x, g.y, g.width, g.height);
+      ctx.strokeStyle = '#d49b42';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(g.x, g.y, g.width, g.height);
+      ctx.fillStyle = '#ffd685';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('CỔNG', g.x + g.width / 2, g.y + g.height / 2 + 4);
+    }
+  }
+
+  // Plate -> gate links
+  ctx.save();
+  ctx.setLineDash([8, 8]);
+  for (const plate of room.plates) {
+    const gate = room.gates.find(g => g.id === plate.linkedGateId);
+    if (!gate) continue;
+    ctx.strokeStyle = plate.isPressed ? '#ffd27f' : 'rgba(212, 155, 66, 0.4)';
+    ctx.lineWidth = plate.isPressed ? 3 : 2;
+    ctx.beginPath();
+    ctx.moveTo(plate.x + plate.width / 2, plate.y + plate.height / 2);
+    ctx.lineTo(gate.x + gate.width / 2, gate.y + gate.height / 2);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Wood barriers
+  for (const w of room.woods) {
+    if (!w.destroyed) {
+      ctx.fillStyle = '#7a4e28';
+      ctx.fillRect(w.x, w.y, w.width, w.height);
+      ctx.strokeStyle = '#b87944';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(w.x, w.y, w.width, w.height);
+      ctx.fillStyle = '#ffdfa8';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('GỖ', w.x + w.width / 2, w.y + w.height / 2 + 4);
+    }
+  }
+
+  // Crates
+  for (const c of room.crates) {
+    ctx.fillStyle = '#9c6634';
+    ctx.fillRect(c.x, c.y, c.width, c.height);
+    ctx.strokeStyle = '#f0b06b';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(c.x, c.y, c.width, c.height);
+    ctx.beginPath();
+    ctx.moveTo(c.x, c.y);
+    ctx.lineTo(c.x + c.width, c.y + c.height);
+    ctx.moveTo(c.x + c.width, c.y);
+    ctx.lineTo(c.x, c.y + c.height);
+    ctx.stroke();
+    ctx.fillStyle = '#fff0d4';
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('ĐÁ', c.x + c.width / 2, c.y + c.height / 2 + 4);
+  }
+
+  // Dummy
+  if (room.dummy) {
+    const d = room.dummy;
+    ctx.beginPath();
+    ctx.arc(d.x, d.y, d.radius, 0, Math.PI * 2);
+    ctx.fillStyle = '#c79c46';
+    ctx.fill();
+    ctx.strokeStyle = '#ffd885';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(d.x, d.y, d.radius / 2, 0, Math.PI * 2);
+    ctx.fillStyle = '#a62424';
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '10px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('BÙ NHÌN', d.x, d.y + 32);
+  }
+
+  // Enemy
+  if (room.enemy && !room.enemy.isDead) {
+    const e = room.enemy;
+    ctx.beginPath();
+    ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
+    ctx.fillStyle = e.isFrozen ? '#58c7f3' : '#6b2020';
+    ctx.fill();
+    ctx.strokeStyle = e.isFrozen ? '#caf0ff' : '#ff4d4d';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(e.isFrozen ? '❄ BĂNG' : `${e.hp}/${e.maxHp}`, e.x, e.y + 4);
+  }
+
+  // Active Beams
+  for (const b of state.activeBeams) {
+    const color = EFFECTS[b.effect]?.color || '#ffffff';
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = b.width;
+    ctx.lineCap = 'round';
+    ctx.globalAlpha = Math.min(1.0, b.timer * 6);
+    ctx.beginPath();
+    ctx.moveTo(b.ox, b.oy);
+    ctx.lineTo(b.ox + b.dirX * b.range, b.oy + b.dirY * b.range);
+    ctx.stroke();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = b.width / 3;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Active Areas
+  for (const a of state.activeAreas) {
+    const color = EFFECTS[a.effect]?.color || '#ffffff';
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 4;
+    ctx.globalAlpha = Math.min(0.9, a.timer * 4);
+    ctx.beginPath();
+    ctx.arc(a.ox, a.oy, a.radius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.globalAlpha = Math.min(0.2, a.timer);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Projectiles
+  for (const p of state.projectiles) {
+    const color = EFFECTS[p.effect]?.color || '#ffffff';
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Player
+  ctx.save();
+  if (state.player.graceTimer > 0 && Math.floor(Date.now() / 100) % 2 === 0) {
+    ctx.globalAlpha = 0.5;
+  }
+  ctx.beginPath();
+  ctx.arc(state.player.x, state.player.y, state.player.radius, 0, Math.PI * 2);
+  ctx.fillStyle = '#3f5984';
+  ctx.fill();
+  ctx.strokeStyle = '#d6b36a';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  const pAimDist = Math.hypot(state.player.aimX - state.player.x, state.player.aimY - state.player.y);
+  if (pAimDist > 1e-3) {
+    const adx = (state.player.aimX - state.player.x) / pAimDist;
+    const ady = (state.player.aimY - state.player.y) / pAimDist;
+    ctx.beginPath();
+    ctx.moveTo(state.player.x, state.player.y);
+    ctx.lineTo(state.player.x + adx * 22, state.player.y + ady * 22);
+    ctx.strokeStyle = '#f0c66d';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Aim pointer reticle
+  ctx.strokeStyle = '#f5df98';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(state.player.aimX, state.player.aimY, 7, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Floating combat text
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'center';
+  for (const ft of state.floatingTexts) {
+    ctx.fillStyle = ft.color;
+    ctx.fillText(ft.text, ft.x, ft.y);
+  }
+}

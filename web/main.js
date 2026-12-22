@@ -1,0 +1,338 @@
+"use strict";
+// main.js
+
+const canvas = document.getElementById('game-canvas');
+const ctx = canvas.getContext('2d');
+
+const gameState = createGameState(0);
+
+// Input tracking
+const keys = {
+  KeyW: false, KeyS: false, KeyA: false, KeyD: false,
+  ArrowUp: false, ArrowDown: false, ArrowLeft: false, ArrowRight: false
+};
+let mouseScreenX = 640;
+let mouseScreenY = 360;
+let isMouseDown = false;
+
+function getCanvasPointer(evt) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  return {
+    x: (evt.clientX - rect.left) * scaleX,
+    y: (evt.clientY - rect.top) * scaleY
+  };
+}
+
+// Sound: short synth tones, no asset files.
+const TONES = {
+  // name: [start Hz, end Hz, seconds, wave]
+  cast: [520, 760, 0.08, 'triangle'],
+  burn: [220, 90, 0.18, 'sawtooth'],
+  freeze: [1200, 1700, 0.14, 'sine'],
+  push: [160, 80, 0.12, 'square'],
+  hit: [300, 150, 0.1, 'square'],
+  gate: [110, 220, 0.3, 'triangle'],
+  hurt: [200, 60, 0.2, 'sawtooth'],
+  reset: [400, 200, 0.25, 'sine'],
+  win: [520, 1040, 0.5, 'triangle']
+};
+let audioCtx = null;
+let isMuted = false;
+
+function unlockAudio() {
+  try {
+    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (!audioCtx && AudioCtor) audioCtx = new AudioCtor();
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  } catch (err) {
+    audioCtx = null;
+  }
+}
+window.addEventListener('pointerdown', unlockAudio, true);
+window.addEventListener('keydown', unlockAudio, true);
+
+function playTone(name) {
+  const tone = TONES[name];
+  if (!tone) return;
+  const [from, to, duration, wave] = tone;
+  const t = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = wave;
+  osc.frequency.setValueAtTime(from, t);
+  osc.frequency.exponentialRampToValueAtTime(to, t + duration);
+  gain.gain.setValueAtTime(0.06, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(t);
+  osc.stop(t + duration);
+}
+
+function playEvents() {
+  const names = new Set(gameState.events.splice(0));
+  if (isMuted || !audioCtx || audioCtx.state !== 'running') return;
+  try {
+    names.forEach(playTone);
+  } catch (err) {
+    // Sound is optional.
+  }
+}
+
+const muteBtn = document.getElementById('btn-mute');
+function toggleMute() {
+  isMuted = !isMuted;
+  muteBtn.setAttribute('aria-pressed', isMuted ? 'true' : 'false');
+  muteBtn.textContent = isMuted ? '🔇 ĐÃ TẮT TIẾNG [M]' : '🔊 ÂM THANH [M]';
+}
+muteBtn.addEventListener('click', toggleMute);
+
+window.addEventListener('mousemove', (e) => {
+  const p = getCanvasPointer(e);
+  mouseScreenX = p.x;
+  mouseScreenY = p.y;
+});
+
+window.addEventListener('mousedown', (e) => {
+  if (e.target === canvas && e.button === 0) {
+    isMouseDown = true;
+    const p = getCanvasPointer(e);
+    castSpell(gameState, gameState.selectedSlot, p.x, p.y);
+  }
+});
+
+window.addEventListener('mouseup', (e) => {
+  if (e.button === 0) isMouseDown = false;
+});
+
+window.addEventListener('blur', () => {
+  for (const k in keys) keys[k] = false;
+  isMouseDown = false;
+});
+
+window.addEventListener('keydown', (e) => {
+  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code) ||
+      (e.code === 'Space' && e.target.tagName !== 'BUTTON')) {
+    e.preventDefault();
+  }
+  if (e.code in keys) {
+    keys[e.code] = true;
+  }
+  if (e.repeat) return;
+  if (e.code === 'KeyE') {
+    toggleCraftingModal();
+  }
+  if (e.code === 'KeyR') {
+    resetCurrentRoom(gameState, 'Người chơi nhấn R');
+  }
+  if (e.code === 'KeyM') toggleMute();
+  if (e.code === 'Digit1') selectSpellSlot(gameState, 0);
+  if (e.code === 'Digit2') selectSpellSlot(gameState, 1);
+  if (e.code === 'Digit3') selectSpellSlot(gameState, 2);
+  if (e.code === 'Escape' && gameState.isCraftingOpen) {
+    toggleCraftingModal(false);
+  }
+});
+
+window.addEventListener('keyup', (e) => {
+  if (e.code in keys) keys[e.code] = false;
+});
+
+// Crafting Modal UI State
+let craftForm = 'projectile';
+let craftEffect = 'fire';
+
+const craftModal = document.getElementById('craft-modal');
+const craftDesc = document.getElementById('craft-desc');
+const craftPreview = document.getElementById('craft-preview');
+const victoryModal = document.getElementById('victory-modal');
+
+let previousActiveElement = null;
+
+function updateCraftUI() {
+  document.querySelectorAll('.craft-form-btn').forEach(btn => {
+    const active = btn.dataset.form === craftForm;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+  document.querySelectorAll('.craft-effect-btn').forEach(btn => {
+    const active = btn.dataset.effect === craftEffect;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+  const f = FORMS[craftForm];
+  const ef = EFFECTS[craftEffect];
+  craftPreview.innerHTML = `<strong>${f.nameVi} + ${ef.nameVi}</strong> (${f.icon} ${ef.icon})`;
+  craftDesc.textContent = getSpellDescription(craftForm, craftEffect);
+}
+
+function toggleCraftingModal(open) {
+  const willOpen = (open !== undefined) ? open : !gameState.isCraftingOpen;
+  if (gameState.isCompleted && willOpen) return;
+  setCraftingOpen(gameState, willOpen);
+  craftModal.classList.toggle('hidden', !willOpen);
+  if (willOpen) {
+    previousActiveElement = document.activeElement;
+    updateCraftUI();
+    const closeBtn = document.getElementById('close-craft-btn');
+    if (closeBtn) closeBtn.focus();
+  } else {
+    if (previousActiveElement && typeof previousActiveElement.focus === 'function') {
+      previousActiveElement.focus();
+    }
+  }
+}
+
+craftModal.addEventListener('keydown', (e) => {
+  if (e.code !== 'Tab') return;
+  const focusables = craftModal.querySelectorAll('button:not([disabled])');
+  if (focusables.length === 0) return;
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  if (e.shiftKey && document.activeElement === first) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && document.activeElement === last) {
+    e.preventDefault();
+    first.focus();
+  }
+});
+
+document.querySelectorAll('.craft-form-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    craftForm = btn.dataset.form;
+    updateCraftUI();
+  });
+});
+
+document.querySelectorAll('.craft-effect-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    craftEffect = btn.dataset.effect;
+    updateCraftUI();
+  });
+});
+
+[0, 1, 2].forEach(slotIdx => {
+  const btn = document.getElementById(`assign-slot-${slotIdx + 1}`);
+  if (btn) {
+    btn.addEventListener('click', () => {
+      assignSpellSlot(gameState, slotIdx, {
+        version: 1,
+        form: craftForm,
+        effect: craftEffect
+      });
+      toggleCraftingModal(false);
+    });
+  }
+});
+
+document.getElementById('close-craft-btn').addEventListener('click', () => {
+  toggleCraftingModal(false);
+});
+
+document.getElementById('btn-open-craft').addEventListener('click', () => {
+  toggleCraftingModal(true);
+});
+
+document.getElementById('btn-reset-room').addEventListener('click', () => {
+  resetCurrentRoom(gameState, 'Nút Đặt lại');
+});
+
+// Slot click listeners
+[0, 1, 2].forEach(idx => {
+  const el = document.getElementById(`spell-slot-${idx + 1}`);
+  if (el) {
+    el.addEventListener('click', () => selectSpellSlot(gameState, idx));
+  }
+});
+
+// Victory modal buttons
+function restartFromVictory(keepSlots) {
+  victoryModal.classList.add('hidden');
+  restartGame(gameState, keepSlots);
+}
+document.getElementById('btn-restart-all').addEventListener('click', () => restartFromVictory(false));
+document.getElementById('btn-back-workshop').addEventListener('click', () => restartFromVictory(true));
+
+// Read-only state snapshot hook for QA
+window.glyphDebug = {
+  snapshot: () => getDebugSnapshot(gameState)
+};
+
+let lastTime = performance.now();
+
+function loop(now) {
+  const dt = Math.min(0.1, (now - lastTime) / 1000);
+  lastTime = now;
+
+  let moveX = 0;
+  let moveY = 0;
+  if (keys.KeyW || keys.ArrowUp) moveY -= 1;
+  if (keys.KeyS || keys.ArrowDown) moveY += 1;
+  if (keys.KeyA || keys.ArrowLeft) moveX -= 1;
+  if (keys.KeyD || keys.ArrowRight) moveX += 1;
+
+  updateGame(gameState, dt, {
+    moveX,
+    moveY,
+    aimX: mouseScreenX,
+    aimY: mouseScreenY
+  });
+
+  renderGame(ctx, gameState);
+  syncDOM();
+  playEvents();
+
+  if (gameState.isCompleted && victoryModal.classList.contains('hidden')) {
+    const { time, resets, casts } = gameState.stats;
+    const seconds = Math.floor(time);
+    document.getElementById('victory-stats').textContent =
+      `Thời gian: ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')} • Số lần đặt lại: ${resets} • Số lần thi triển: ${casts}`;
+    victoryModal.classList.remove('hidden');
+  }
+
+  requestAnimationFrame(loop);
+}
+
+function syncDOM() {
+  const room = gameState.rooms[gameState.currentRoomIndex];
+  document.getElementById('room-title').textContent = room.titleVi;
+  document.getElementById('room-objective').textContent = room.objectiveVi;
+
+  const heartsContainer = document.getElementById('player-hp');
+  heartsContainer.innerHTML = '❤️'.repeat(Math.max(0, gameState.player.hp)) + '🖤'.repeat(Math.max(0, CONFIG.PLAYER_MAX_HP - gameState.player.hp));
+
+  [0, 1, 2].forEach(idx => {
+    const slotEl = document.getElementById(`spell-slot-${idx + 1}`);
+    const bp = gameState.spellSlots[idx];
+    const isSel = (gameState.selectedSlot === idx);
+    slotEl.classList.toggle('selected', isSel);
+    slotEl.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+    const iconEl = slotEl.querySelector('.slot-icon');
+    const nameEl = slotEl.querySelector('.slot-name');
+    if (iconEl) {
+      iconEl.textContent = bp ? `${FORMS[bp.form].icon} ${EFFECTS[bp.effect].icon}` : '—';
+    }
+    if (nameEl) {
+      nameEl.textContent = bp ? `${FORMS[bp.form].nameVi} - ${EFFECTS[bp.effect].nameVi}` : 'Trống';
+    }
+    const cdEl = slotEl.querySelector('.slot-cooldown');
+    if (cdEl) {
+      const { left, total } = gameState.slotCooldowns[idx];
+      cdEl.style.height = left > 0 ? `${(left / total) * 100}%` : '0%';
+    }
+  });
+
+  const logsList = document.getElementById('logs-list');
+  if (logsList) {
+    logsList.innerHTML = gameState.reactionLogs
+      .slice(0, 5)
+      .map(log => `<li><span class="log-time">[${log.time}]</span> ${log.text}</li>`)
+      .join('');
+  }
+}
+
+requestAnimationFrame(loop);

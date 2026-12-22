@@ -1,0 +1,193 @@
+// Behaviour of rooms 1-4 (indices 0-3), played through the engine.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { loadEngine, makeBot } = require('./harness.cjs');
+
+const engine = loadEngine();
+const play = (roomIndex, ...spells) => makeBot(engine, roomIndex, ...spells);
+const crate = bot => bot.room().crates[0];
+const FORMS = ['projectile', 'beam', 'area'];
+
+// Room 1 ----------------------------------------------------------------
+
+test('room 1 cannot be left without crafting', () => {
+  const bot = play(0);
+  const cast = engine.castSpell(bot.st, 0, 900, 360);
+  bot.go([1000, 360], [1160, 360]);
+  assert.equal(cast, false);
+  assert.equal(bot.st.currentRoomIndex, 0);
+});
+
+for (const form of FORMS) {
+  test(`room 1: ${form}-fire opens the way`, () => {
+    const bot = play(0, `${form}-fire`);
+    bot.go([1000, 360]);
+    bot.cast(0, 1060, 360);
+    bot.wait(0.5);
+    bot.go([1160, 360]);
+    assert.equal(bot.st.currentRoomIndex, 1);
+  });
+}
+
+for (const effect of ['ice', 'push']) {
+  test(`room 1: beam-${effect} does not open the way`, () => {
+    const bot = play(0, `beam-${effect}`);
+    bot.go([1000, 360]);
+    bot.cast(0, 1060, 360);
+    bot.wait(0.5);
+    bot.go([1160, 360]);
+    assert.equal(bot.st.currentRoomIndex, 0);
+  });
+}
+
+// Room 2 ----------------------------------------------------------------
+
+const room2Exit = [[930, 360], [1150, 360]];
+const room2Around = [[340, 360], [340, 560], [880, 560], [880, 360]];
+
+test('room 2: beam-push solves it', () => {
+  const bot = play(1, 'beam-push');
+  bot.go([370, 360]);
+  for (let i = 0; i < 6; i++) {
+    bot.cast(0, 900, 360);
+    bot.wait(0.2);
+  }
+  bot.go(...room2Around, ...room2Exit);
+  assert.equal(bot.st.currentRoomIndex, 2);
+});
+
+test('room 2: freeze the water, cross, area-push solves it', () => {
+  const bot = play(1, 'area-ice', 'area-push');
+  bot.go([370, 360]);
+  bot.cast(0, 900, 360);
+  bot.wait(0.2);
+  for (let i = 0; i < 7; i++) {
+    bot.go([crate(bot).x - 40, 360]);
+    bot.cast(1, 900, 360);
+    bot.wait(0.1);
+  }
+  bot.go(...room2Around, ...room2Exit);
+  assert.equal(bot.st.currentRoomIndex, 2);
+});
+
+test('room 2: freeze the water, then projectile-push solves it', () => {
+  const bot = play(1, 'projectile-ice', 'projectile-push');
+  bot.go([370, 360]);
+  bot.cast(0, 900, 360);
+  bot.wait(0.5);
+  for (let i = 0; i < 6; i++) {
+    bot.cast(1, 900, 360);
+    bot.wait(0.6);
+  }
+  bot.go(...room2Around, ...room2Exit);
+  assert.equal(bot.st.currentRoomIndex, 2);
+});
+
+for (const spell of ['projectile-push', 'area-push']) {
+  for (const y of [318, 360, 402]) {
+    const where = y === 360 ? '' : ` (from y=${y})`;
+    test(`room 2: ${spell} alone never moves the stone${where}`, () => {
+      const bot = play(1, spell);
+      bot.go([385, y]);
+      for (let i = 0; i < 6; i++) {
+        bot.cast(0, 900, 360);
+        bot.wait(0.6);
+      }
+      assert.equal(crate(bot).x, 560);
+      assert.equal(bot.st.currentRoomIndex, 1);
+    });
+  }
+}
+
+test('room 2: gate is shut at the start', () => {
+  const bot = play(1);
+  bot.go(...room2Around, ...room2Exit);
+  assert.equal(bot.st.currentRoomIndex, 1);
+});
+
+// Room 3 ----------------------------------------------------------------
+
+for (const form of FORMS) {
+  test(`room 3: ${form}-ice takes the top route`, () => {
+    const bot = play(2, `${form}-ice`);
+    bot.go([200, 250], [540, 250]);
+    bot.cast(0, 900, 250);
+    bot.wait(0.5);
+    bot.go([1080, 250], [1080, 360], [1160, 360]);
+    assert.equal(bot.st.currentRoomIndex, 3);
+  });
+}
+
+for (const form of FORMS) {
+  test(`room 3: fire then ${form}-push takes the bottom route`, () => {
+    const bot = play(2, 'beam-fire', `${form}-push`);
+    bot.go([200, 470], [580, 470]);
+    bot.cast(0, 900, 470);
+    bot.wait(0.3);
+    bot.go([800, 470]);
+    assert.ok(bot.st.player.x < 700, 'the stone must block the corridor before the push');
+    for (let i = 0; i < 7 && crate(bot).x < 840; i++) {
+      bot.go([Math.max(580, crate(bot).x - (form === 'area' ? 40 : 60)), 470]);
+      bot.cast(1, 2000, 470);
+      bot.wait(0.5);
+    }
+    bot.go([800, 470], [800, 410], [1080, 410], [1080, 360], [1160, 360]);
+    assert.equal(bot.st.currentRoomIndex, 3);
+  });
+}
+
+// Room 4 ----------------------------------------------------------------
+
+function pushStoneOntoPlate(bot) {
+  for (let i = 0; i < 9; i++) {
+    const stone = crate(bot);
+    if (stone.x > 724) break;
+    if (!bot.go([stone.x - 60, 240])) break;
+    bot.cast(0, 2000, 240);
+    bot.wait(0.15);
+  }
+}
+
+test('room 4: gate stays shut while the guard lives', () => {
+  const bot = play(3, 'beam-push');
+  pushStoneOntoPlate(bot);
+  assert.equal(bot.room().plates[0].isPressed, true);
+  assert.equal(bot.room().enemy.isDead, false);
+  assert.equal(bot.room().gates[0].isOpen, false);
+});
+
+test('room 4: killing the guard with fire and placing the stone wins', () => {
+  const bot = play(3, 'beam-push', 'projectile-fire');
+  for (let shot = 0; shot < 8 && !bot.room().enemy.isDead; shot++) {
+    const guard = bot.room().enemy;
+    bot.cast(1, guard.x, guard.y);
+    bot.wait(0.4);
+  }
+  pushStoneOntoPlate(bot);
+  bot.wait(0.1);
+  bot.go([640, 150], [900, 150], [930, 360], [1160, 360]);
+  assert.equal(bot.st.isCompleted, true);
+});
+
+for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+  test(`room 4: pushing the guard into spikes kills it (push ${dx},${dy})`, () => {
+    const bot = play(3, 'beam-push');
+    const guard = bot.room().enemy;
+    const spikes = bot.room().spikes[0];
+    const cx = spikes.x + spikes.width / 2;
+    const cy = spikes.y + spikes.height / 2;
+    const off = (dx ? spikes.width : spikes.height) / 2 + 20;
+    guard.x = cx - dx * off;
+    guard.y = cy - dy * off;
+    bot.st.player.x = cx - dx * (off + 38);
+    bot.st.player.y = cy - dy * (off + 38);
+    bot.cast(0, cx, cy);
+    assert.equal(guard.isDead, true);
+  });
+}
+
+test('room 4: an idle player is threatened', () => {
+  const bot = play(3, 'beam-ice');
+  bot.wait(12);
+  assert.ok(bot.st.stats.resets > 0 || bot.st.player.hp < 5);
+});
