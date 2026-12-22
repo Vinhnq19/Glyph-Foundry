@@ -251,15 +251,13 @@ test('a placed mirror blocks a walking and a pushed enemy', () => {
   assert.ok(room.enemy.x >= EAST.x + 40 + 16);
 });
 
-test('the mirror does not block beams or Area', () => {
-  for (const form of ['beam', 'area']) {
-    const { bot, room, st, use } = setup();
-    use();
-    room.woods.push(rect(500, 360, 40, 40, { destroyed: false }));
-    st.spellSlots[0] = { version: 1, form, effect: 'fire' };
-    bot.cast(0, ...AIM_EAST);
-    assert.equal(room.woods[0].destroyed, true, form);
-  }
+test('the mirror does not block Area (beams bend, see mirror-reflect)', () => {
+  const { bot, room, st, use } = setup();
+  use();
+  room.woods.push(rect(500, 360, 40, 40, { destroyed: false }));
+  st.spellSlots[0] = { version: 1, form: 'area', effect: 'fire' };
+  bot.cast(0, ...AIM_EAST);
+  assert.equal(room.woods[0].destroyed, true);
 });
 
 test('rotating works in hand and next to the mirror, not from afar', () => {

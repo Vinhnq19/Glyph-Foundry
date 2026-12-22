@@ -72,6 +72,52 @@ function getBeamMaxRange(ox, oy, dirX, dirY, maxRange, walls) {
   return closest;
 }
 
+// The mirror sends a shot out on an exact axis, chosen by the dominant axis of the shot
+// (a tie counts as horizontal) and the diagonal of the mirror. Screen y grows downward.
+function reflect(dirX, dirY, facing) {
+  const horizontal = Math.abs(dirX) >= Math.abs(dirY);
+  const along = Math.sign(horizontal ? dirX : dirY);
+  const turned = facing === '/' ? -along : along;
+  return horizontal ? { x: 0, y: turned } : { x: turned, y: 0 };
+}
+
+// Where the centre line of a shot enters the mirror's cell within maxDist, or null. Beams and
+// projectiles both use this, so they bend from the same aim. `used` is the range spent on
+// reaching the mirror: up to the entry point, then on to the cell centre, where it leaves from.
+function findMirrorEntry(ox, oy, dirX, dirY, maxDist, mirror) {
+  const t = rayIntersectsRect(ox, oy, dirX, dirY, maxDist, mirror.x, mirror.y, mirror.width, mirror.height);
+  if (t === null) return null;
+  const x = mirror.x + mirror.width / 2;
+  const y = mirror.y + mirror.height / 2;
+  return { t, x, y, used: t + Math.hypot(x - ox - dirX * t, y - oy - dirY * t) };
+}
+
+// The straight segments of a shot: { ox, oy, dirX, dirY, length, bent }. `bent` marks a segment
+// that leaves a mirror. The segment before it counts the way to the cell centre in its length.
+function tracePath(ox, oy, dirX, dirY, range, walls, mirror) {
+  const path = [];
+  let left = range;
+  let ahead = mirror;
+  for (;;) {
+    const bent = path.length > 0;
+    const reach = getBeamMaxRange(ox, oy, dirX, dirY, left, walls);
+    const entry = ahead && path.length < CONFIG.MAX_BENDS
+      ? findMirrorEntry(ox, oy, dirX, dirY, reach, ahead)
+      : null;
+    // A wall at the very point of entry wins.
+    if (!entry || (entry.t >= reach && reach < left)) {
+      path.push({ ox, oy, dirX, dirY, length: reach, bent });
+      return path;
+    }
+    const length = Math.min(entry.used, left);
+    path.push({ ox, oy, dirX, dirY, length, bent });
+    left -= length;
+    ({ x: ox, y: oy } = entry);
+    ({ x: dirX, y: dirY } = reflect(dirX, dirY, ahead.facing));
+    ahead = null; // the one mirror is behind the shot now
+  }
+}
+
 function isTargetHitByBeam(ox, oy, dirX, dirY, beamRange, beamWidth, targetBox, solidWalls = []) {
   const tx = targetBox.x + targetBox.width / 2;
   const ty = targetBox.y + targetBox.height / 2;
@@ -152,6 +198,12 @@ function pushEntityWithClipping(entity, dirX, dirY, distance, obstacles) {
     if (collideX && collideY) break;
   }
   return Math.hypot(entity.x - startX, entity.y - startY);
+}
+
+// What stops a shot, and sight: walls and closed gates.
+function getShotBlockers(state) {
+  const room = state.rooms[state.currentRoomIndex];
+  return [...room.walls, ...room.gates.filter(g => !g.isOpen)];
 }
 
 // Everything a body cannot walk through in the current room, the standing mirror included.

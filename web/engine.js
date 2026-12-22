@@ -184,6 +184,77 @@ function setCraftingOpen(state, isOpen) {
   state.isCraftingOpen = isOpen;
 }
 
+// The first thing a projectile touches within `reach` along its direction, or null.
+function sweepProjectile(state, p, reach) {
+  const room = state.rooms[state.currentRoomIndex];
+  let hit = null;
+  const test = (target, type, shape) => {
+    const t = sweepSegmentAgainstTarget(p.x, p.y, p.dirX, p.dirY, hit ? hit.t : reach, p.radius, target, shape);
+    if (t !== null && t <= (hit ? hit.t : reach)) hit = { t, type, target };
+  };
+
+  for (const w of getShotBlockers(state)) test(w, 'wall', 'rect');
+  for (const wd of room.woods) {
+    if (!wd.destroyed) test(wd, 'wood', 'rect');
+  }
+  // Ice and push fly over frozen water; fire still hits it and melts it.
+  for (const wt of room.waters) {
+    if (!wt.isFrozen || p.effect === 'fire') test(wt, 'water', 'rect');
+  }
+  for (const cr of room.crates) test(cr, 'crate', 'rect');
+  if (room.dummy) test(room.dummy, 'dummy', 'circle');
+  if (room.enemy && !room.enemy.isDead) test(room.enemy, 'enemy', 'circle');
+  return hit;
+}
+
+// Flies one projectile for dt, bending at the mirror on the way. False once it is spent.
+function advanceProjectile(state, p, dt) {
+  let step = Math.hypot(p.vx * dt, p.vy * dt);
+  for (;;) {
+    const reach = Math.min(step, p.maxRange - p.traveled);
+    if (reach <= 0) return step <= 0 && p.traveled < p.maxRange;
+
+    // Looked up every frame: the mirror can be moved while the shot is in the air.
+    const mirror = getMirrorCell(state);
+    const passed = mirror && p.bentAt && p.bentAt.x === mirror.x && p.bentAt.y === mirror.y;
+    const entry = mirror && !passed && p.bends < CONFIG.MAX_BENDS
+      ? findMirrorEntry(p.x, p.y, p.dirX, p.dirY, reach, mirror)
+      : null;
+
+    const hit = sweepProjectile(state, p, entry ? entry.t : reach);
+    if (hit) {
+      p.x += p.dirX * hit.t;
+      p.y += p.dirY * hit.t;
+      if (hit.type !== 'wall') {
+        const origin = { fromX: p.fromX, fromY: p.fromY, direct: p.direct };
+        applySpellEffect(state, p.castId, p.effect, hit.type, hit.target, p.dirX, p.dirY, origin);
+      }
+      return false;
+    }
+    if (!entry) {
+      p.x += p.dirX * reach;
+      p.y += p.dirY * reach;
+      p.traveled += reach;
+      return p.traveled < p.maxRange;
+    }
+
+    const out = reflect(p.dirX, p.dirY, mirror.facing);
+    p.x = p.fromX = entry.x;
+    p.y = p.fromY = entry.y;
+    p.dirX = out.x;
+    p.dirY = out.y;
+    p.vx = out.x * CONFIG.PROJECTILE_SPEED;
+    p.vy = out.y * CONFIG.PROJECTILE_SPEED;
+    p.direct = false;
+    p.bends++;
+    p.bentAt = { x: mirror.x, y: mirror.y };
+    p.traveled += entry.used;
+    step -= entry.used;
+    noteReflection(state);
+    if (step <= 0) return p.traveled < p.maxRange;
+  }
+}
+
 function updateGame(state, dt, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 }) {
   if (state.isCraftingOpen || state.isCompleted) return;
 
@@ -285,103 +356,10 @@ function updateGame(state, dt, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 })
   }
 
   for (let i = state.projectiles.length - 1; i >= 0; i--) {
-    const p = state.projectiles[i];
-    const rawStepLen = Math.hypot(p.vx * dt, p.vy * dt);
-    const stepLen = Math.min(rawStepLen, Math.max(0, p.maxRange - p.traveled));
-    if (stepLen <= 0) {
-      state.projectiles.splice(i, 1);
-      continue;
-    }
-    const currentRev = state.roomRevision;
-
-    let closestT = stepLen;
-    let hitItem = null;
-    let hitType = null;
-
-    // 1. Solid walls & closed gates
-    const solidObstacles = [...room.walls];
-    for (const g of room.gates) {
-      if (!g.isOpen) solidObstacles.push(g);
-    }
-    for (const w of solidObstacles) {
-      const t = sweepSegmentAgainstTarget(p.x, p.y, p.dirX, p.dirY, closestT, p.radius, w, 'rect');
-      if (t !== null && t <= closestT) {
-        closestT = t;
-        hitItem = w;
-        hitType = 'wall';
-      }
-    }
-
-    // 2. Woods
-    for (const wd of room.woods) {
-      if (!wd.destroyed) {
-        const t = sweepSegmentAgainstTarget(p.x, p.y, p.dirX, p.dirY, closestT, p.radius, wd, 'rect');
-        if (t !== null && t <= closestT) {
-          closestT = t;
-          hitItem = wd;
-          hitType = 'wood';
-        }
-      }
-    }
-
-    // 3. Waters
-    for (const wt of room.waters) {
-      // Ice and push fly over frozen water; fire still hits it and melts it.
-      if (wt.isFrozen && p.effect !== 'fire') continue;
-      const t = sweepSegmentAgainstTarget(p.x, p.y, p.dirX, p.dirY, closestT, p.radius, wt, 'rect');
-      if (t !== null && t <= closestT) {
-        closestT = t;
-        hitItem = wt;
-        hitType = 'water';
-      }
-    }
-
-    // 4. Crates
-    for (const cr of room.crates) {
-      const t = sweepSegmentAgainstTarget(p.x, p.y, p.dirX, p.dirY, closestT, p.radius, cr, 'rect');
-      if (t !== null && t <= closestT) {
-        closestT = t;
-        hitItem = cr;
-        hitType = 'crate';
-      }
-    }
-
-    // 5. Dummy
-    if (room.dummy) {
-      const t = sweepSegmentAgainstTarget(p.x, p.y, p.dirX, p.dirY, closestT, p.radius, room.dummy, 'circle');
-      if (t !== null && t <= closestT) {
-        closestT = t;
-        hitItem = room.dummy;
-        hitType = 'dummy';
-      }
-    }
-
-    // 6. Enemy
-    if (room.enemy && !room.enemy.isDead) {
-      const t = sweepSegmentAgainstTarget(p.x, p.y, p.dirX, p.dirY, closestT, p.radius, room.enemy, 'circle');
-      if (t !== null && t <= closestT) {
-        closestT = t;
-        hitItem = room.enemy;
-        hitType = 'enemy';
-      }
-    }
-
-    if (hitType) {
-      p.x += p.dirX * closestT;
-      p.y += p.dirY * closestT;
-      state.projectiles.splice(i, 1);
-      if (hitType !== 'wall') {
-        applySpellEffect(state, p.castId, p.effect, hitType, hitItem, p.dirX, p.dirY);
-        if (state.roomRevision !== currentRev) return;
-      }
-    } else {
-      p.x += p.dirX * stepLen;
-      p.y += p.dirY * stepLen;
-      p.traveled += stepLen;
-      if (p.traveled >= p.maxRange) {
-        state.projectiles.splice(i, 1);
-      }
-    }
+    const revision = state.roomRevision;
+    const flying = advanceProjectile(state, state.projectiles[i], dt);
+    if (state.roomRevision !== revision) return;
+    if (!flying) state.projectiles.splice(i, 1);
   }
 
   // Clean finished castHits memory

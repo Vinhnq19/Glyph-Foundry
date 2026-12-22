@@ -36,6 +36,7 @@ const TONES = {
   gate: [110, 220, 0.3, 'triangle'],
   hurt: [200, 60, 0.2, 'sawtooth'],
   deny: [150, 110, 0.1, 'triangle'],
+  reflect: [900, 1350, 0.09, 'sine'],
   reset: [400, 200, 0.25, 'sine'],
   win: [520, 1040, 0.5, 'triangle']
 };
@@ -122,7 +123,8 @@ window.addEventListener('keydown', (e) => {
   if (e.code in keys) {
     keys[e.code] = true;
   }
-  if (e.repeat) return;
+  // Leave browser shortcuts alone (Ctrl+R, Ctrl+F...).
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.code === 'KeyE') {
     toggleCraftingModal();
   }

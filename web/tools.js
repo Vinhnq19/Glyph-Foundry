@@ -26,6 +26,12 @@ function isNextToPlayer(state, cell) {
          Math.abs(cell.y / CELL_SIZE - Math.floor(state.player.y / CELL_SIZE)) <= 1;
 }
 
+// The player cannot handle a mirror through a wall or a closed gate.
+function canSeeCell(state, cell) {
+  const p = state.player;
+  return hasLineOfSight(p.x, p.y, cell.x + CELL_SIZE / 2, cell.y + CELL_SIZE / 2, getShotBlockers(state));
+}
+
 // Nothing but the player in the way of a mirror on this cell.
 function isFloorFree(state, cell) {
   const room = state.rooms[state.currentRoomIndex];
@@ -65,7 +71,8 @@ function findStandingSpot(state, cell, ox, oy) {
   }
   const scale = (p.radius + 0.01) / Math.hypot(awayX, awayY); // just past touching
   const spot = { x: nearX + awayX * scale, y: nearY + awayY * scale };
-  const blocked = getSolidObstacles(state, true, true)
+  const exit = state.rooms[state.currentRoomIndex].exit;
+  const blocked = [...getSolidObstacles(state, true, true), ...(exit ? [exit] : [])]
     .some(ob => circleIntersectsRect(spot.x, spot.y, p.radius, ob.x, ob.y, ob.width, ob.height));
   return blocked ? null : spot;
 }
@@ -79,7 +86,7 @@ function planPlacement(state, aimX, aimY) {
   const x = (Math.floor(p.x / CELL_SIZE) + ox) * CELL_SIZE;
   const y = (Math.floor(p.y / CELL_SIZE) + oy) * CELL_SIZE;
   const cell = cellRect(x, y);
-  return { x, y, spot: isFloorFree(state, cell) ? findStandingSpot(state, cell, ox, oy) : null };
+  return { x, y, spot: isFloorFree(state, cell) && canSeeCell(state, cell) ? findStandingSpot(state, cell, ox, oy) : null };
 }
 
 function getPlacementCell(state, aimX, aimY) {
@@ -93,7 +100,7 @@ function useMirror(state, aimX, aimY) {
   const room = state.rooms[state.currentRoomIndex];
   const m = state.mirror;
   const standing = getMirrorCell(state);
-  if (standing && isNextToPlayer(state, standing)) {
+  if (standing && isNextToPlayer(state, standing) && canSeeCell(state, standing)) {
     if (!m.owned) {
       m.owned = true;
       m.facing = standing.facing;

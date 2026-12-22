@@ -243,13 +243,26 @@ function renderGame(ctx, state) {
     ctx.lineWidth = b.width;
     ctx.lineCap = 'round';
     ctx.globalAlpha = Math.min(1.0, b.timer * 6);
+    const [first, ...turns] = b.path;
+    const last = b.path[b.path.length - 1];
+    ctx.lineJoin = 'round';
     ctx.beginPath();
-    ctx.moveTo(b.ox, b.oy);
-    ctx.lineTo(b.ox + b.dirX * b.range, b.oy + b.dirY * b.range);
+    ctx.moveTo(first.ox, first.oy);
+    for (const seg of turns) ctx.lineTo(seg.ox, seg.oy);
+    ctx.lineTo(last.ox + last.dirX * last.length, last.oy + last.dirY * last.length);
     ctx.stroke();
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = b.width / 3;
     ctx.stroke();
+    // A bright dot at each bend
+    for (const seg of turns) {
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 16;
+      ctx.beginPath();
+      ctx.arc(seg.ox, seg.oy, b.width * 0.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
   }
 

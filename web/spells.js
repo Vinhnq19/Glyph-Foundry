@@ -18,8 +18,6 @@ function castSpell(state, slotIndex = state.selectedSlot, aimX = state.player.ai
   cooldown.left = cooldown.total;
   state.stats.casts++;
   pushEvent(state, 'cast');
-  const castId = state.nextCastId++;
-  state.castHits[castId] = new Set();
 
   const px = state.player.x;
   const py = state.player.y;
@@ -34,59 +32,77 @@ function castSpell(state, slotIndex = state.selectedSlot, aimX = state.player.ai
     dy /= len;
   }
 
-  if (bp.form === 'projectile') {
+  fireSpell(state, { castId: state.nextCastId++, form: bp.form, effect: bp.effect, ox: px, oy: py, dirX: dx, dirY: dy, direct: true });
+  return true;
+}
+
+// A shot has met the mirror.
+function noteReflection(state) {
+  state.mirror.identified = true;
+  pushEvent(state, 'reflect');
+}
+
+// Sends a spell out from (ox, oy) along a unit direction. `direct` is true only for an
+// immediate cast by the player.
+function fireSpell(state, { castId, form, effect, ox, oy, dirX, dirY, direct }) {
+  state.castHits[castId] = new Set();
+
+  if (form === 'projectile') {
     state.projectiles.push({
       id: `proj_${castId}`,
       castId,
-      effect: bp.effect,
-      x: px,
-      y: py,
-      vx: dx * CONFIG.PROJECTILE_SPEED,
-      vy: dy * CONFIG.PROJECTILE_SPEED,
-      dirX: dx,
-      dirY: dy,
+      effect,
+      x: ox,
+      y: oy,
+      vx: dirX * CONFIG.PROJECTILE_SPEED,
+      vy: dirY * CONFIG.PROJECTILE_SPEED,
+      dirX,
+      dirY,
+      fromX: ox,
+      fromY: oy,
+      direct,
+      bends: 0,
+      bentAt: null,
       traveled: 0,
       maxRange: CONFIG.PROJECTILE_RANGE,
       radius: CONFIG.PROJECTILE_RADIUS,
       alive: true
     });
-    addLog(state, `Thi triển Đạn Thần (${bp.effect}).`);
-  } else if (bp.form === 'beam') {
-    const room = state.rooms[state.currentRoomIndex];
-    const solidWalls = [...room.walls];
-    for (const g of room.gates) {
-      if (!g.isOpen) solidWalls.push(g);
-    }
-    const beamReach = getBeamMaxRange(px, py, dx, dy, CONFIG.BEAM_RANGE, solidWalls);
+    addLog(state, `Thi triển Đạn Thần (${effect}).`);
+  } else if (form === 'beam') {
+    const path = tracePath(ox, oy, dirX, dirY, CONFIG.BEAM_RANGE, getShotBlockers(state), getMirrorCell(state));
+    if (path.length > 1) noteReflection(state);
     state.activeBeams.push({
       castId,
-      effect: bp.effect,
-      ox: px,
-      oy: py,
-      dirX: dx,
-      dirY: dy,
-      range: beamReach,
+      effect,
+      path,
       width: CONFIG.BEAM_WIDTH,
       timer: CONFIG.BEAM_DURATION
     });
-    applyBeamHits(state, castId, bp.effect, px, py, dx, dy, beamReach, CONFIG.BEAM_WIDTH);
-    addLog(state, `Phóng Tia Năng Lượng (${bp.effect}) tầm xa ${Math.round(beamReach)}.`);
-  } else if (bp.form === 'area') {
+    const revision = state.roomRevision;
+    for (const seg of path) {
+      const origin = { fromX: seg.ox, fromY: seg.oy, direct: direct && !seg.bent };
+      applyBeamHits(state, castId, effect, seg.ox, seg.oy, seg.dirX, seg.dirY, seg.length, CONFIG.BEAM_WIDTH, origin);
+      if (state.roomRevision !== revision) break;
+    }
+    const reach = path.reduce((sum, seg) => sum + seg.length, 0);
+    addLog(state, `Phóng Tia Năng Lượng (${effect}) tầm xa ${Math.round(reach)}.`);
+  } else if (form === 'area') {
     state.activeAreas.push({
       castId,
-      effect: bp.effect,
-      ox: px,
-      oy: py,
+      effect,
+      ox,
+      oy,
       radius: CONFIG.AREA_RADIUS,
       timer: CONFIG.AREA_DURATION
     });
-    applyAreaHits(state, castId, bp.effect, px, py, CONFIG.AREA_RADIUS);
-    addLog(state, `Bộc phát Sóng Chấn Động (${bp.effect}).`);
+    applyAreaHits(state, castId, effect, ox, oy, CONFIG.AREA_RADIUS, { fromX: ox, fromY: oy, direct });
+    addLog(state, `Bộc phát Sóng Chấn Động (${effect}).`);
   }
-  return true;
 }
 
-function applySpellEffect(state, castId, effect, targetType, target, pushDirX, pushDirY) {
+// `origin` is where the hit comes from: { fromX, fromY, direct }.
+function applySpellEffect(state, castId, effect, targetType, target, pushDirX, pushDirY, origin) {
   if (!target || !target.id) return;
   const hitSet = state.castHits[castId];
   if (hitSet && hitSet.has(target.id)) return;
@@ -185,51 +201,45 @@ function applySpellEffect(state, castId, effect, targetType, target, pushDirX, p
   }
 }
 
-function applyBeamHits(state, castId, effect, ox, oy, dirX, dirY, beamReach, beamWidth) {
+function applyBeamHits(state, castId, effect, ox, oy, dirX, dirY, beamReach, beamWidth, origin) {
   const room = state.rooms[state.currentRoomIndex];
   const revision = state.roomRevision;
-  const solidWalls = [...room.walls];
-  for (const g of room.gates) {
-    if (!g.isOpen) solidWalls.push(g);
-  }
+  const solidWalls = getShotBlockers(state);
 
   for (const w of room.woods) {
     if (!w.destroyed && isTargetHitByBeam(ox, oy, dirX, dirY, beamReach, beamWidth, w, solidWalls)) {
-      applySpellEffect(state, castId, effect, 'wood', w, dirX, dirY);
+      applySpellEffect(state, castId, effect, 'wood', w, dirX, dirY, origin);
     }
   }
   for (const wt of room.waters) {
     if (isTargetHitByBeam(ox, oy, dirX, dirY, beamReach, beamWidth, wt, solidWalls)) {
-      applySpellEffect(state, castId, effect, 'water', wt, dirX, dirY);
+      applySpellEffect(state, castId, effect, 'water', wt, dirX, dirY, origin);
       if (state.roomRevision !== revision) return;
     }
   }
   for (const c of room.crates) {
     if (isTargetHitByBeam(ox, oy, dirX, dirY, beamReach, beamWidth, c, solidWalls)) {
-      applySpellEffect(state, castId, effect, 'crate', c, dirX, dirY);
+      applySpellEffect(state, castId, effect, 'crate', c, dirX, dirY, origin);
     }
   }
   if (room.dummy) {
     const dBox = { x: room.dummy.x - room.dummy.radius, y: room.dummy.y - room.dummy.radius, width: room.dummy.radius * 2, height: room.dummy.radius * 2 };
     if (isTargetHitByBeam(ox, oy, dirX, dirY, beamReach, beamWidth, dBox, solidWalls)) {
-      applySpellEffect(state, castId, effect, 'dummy', room.dummy, dirX, dirY);
+      applySpellEffect(state, castId, effect, 'dummy', room.dummy, dirX, dirY, origin);
     }
   }
   if (room.enemy && !room.enemy.isDead) {
     const eBox = { x: room.enemy.x - room.enemy.radius, y: room.enemy.y - room.enemy.radius, width: room.enemy.radius * 2, height: room.enemy.radius * 2 };
     if (isTargetHitByBeam(ox, oy, dirX, dirY, beamReach, beamWidth, eBox, solidWalls)) {
-      applySpellEffect(state, castId, effect, 'enemy', room.enemy, dirX, dirY);
+      applySpellEffect(state, castId, effect, 'enemy', room.enemy, dirX, dirY, origin);
     }
   }
 }
 
-function applyAreaHits(state, castId, effect, ox, oy, radius) {
+function applyAreaHits(state, castId, effect, ox, oy, radius, origin) {
   const room = state.rooms[state.currentRoomIndex];
   const revision = state.roomRevision;
-  const walls = [...room.walls];
-  for (const g of room.gates) {
-    if (!g.isOpen) walls.push(g);
-  }
+  const walls = getShotBlockers(state);
 
   function checkTargetInArea(box) {
     const cx = box.x + box.width / 2;
@@ -245,26 +255,26 @@ function applyAreaHits(state, castId, effect, ox, oy, radius) {
   for (const w of room.woods) {
     if (!w.destroyed) {
       const p = checkTargetInArea(w);
-      if (p) applySpellEffect(state, castId, effect, 'wood', w, p.pX, p.pY);
+      if (p) applySpellEffect(state, castId, effect, 'wood', w, p.pX, p.pY, origin);
     }
   }
   for (const wt of room.waters) {
     const p = checkTargetInArea(wt);
-    if (p) applySpellEffect(state, castId, effect, 'water', wt, p.pX, p.pY);
+    if (p) applySpellEffect(state, castId, effect, 'water', wt, p.pX, p.pY, origin);
     if (state.roomRevision !== revision) return;
   }
   for (const c of room.crates) {
     const p = checkTargetInArea(c);
-    if (p) applySpellEffect(state, castId, effect, 'crate', c, p.pX, p.pY);
+    if (p) applySpellEffect(state, castId, effect, 'crate', c, p.pX, p.pY, origin);
   }
   if (room.dummy) {
     const dBox = { x: room.dummy.x - room.dummy.radius, y: room.dummy.y - room.dummy.radius, width: room.dummy.radius * 2, height: room.dummy.radius * 2 };
     const p = checkTargetInArea(dBox);
-    if (p) applySpellEffect(state, castId, effect, 'dummy', room.dummy, p.pX, p.pY);
+    if (p) applySpellEffect(state, castId, effect, 'dummy', room.dummy, p.pX, p.pY, origin);
   }
   if (room.enemy && !room.enemy.isDead) {
     const eBox = { x: room.enemy.x - room.enemy.radius, y: room.enemy.y - room.enemy.radius, width: room.enemy.radius * 2, height: room.enemy.radius * 2 };
     const p = checkTargetInArea(eBox);
-    if (p) applySpellEffect(state, castId, effect, 'enemy', room.enemy, p.pX, p.pY);
+    if (p) applySpellEffect(state, castId, effect, 'enemy', room.enemy, p.pX, p.pY, origin);
   }
 }
