@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { loadEngine, makeBot, plain, reachablePoints } = require('./harness.cjs');
+const { loadEngine, makeBot, plain, reachablePoints, linesThroughSlit } = require('./harness.cjs');
 
 const engine = loadEngine();
 const FORMS = ['beam', 'projectile'];
@@ -164,3 +164,26 @@ test('room 6: a real delayed shot from behind gets past the shield', () => {
   bot.wait(0.2);
   assert.ok(guard.isDead);
 });
+
+// Room 6's three 24 px slits. Room 5 has none: its alcove is open to the player.
+// The guard is taken out and the stone moved, so only the walls can stop the walk.
+const clearFloor = st => {
+  const room = st.rooms[5];
+  room.woods[0].destroyed = true;
+  room.enemy.isDead = true;
+  room.crates[0].x = 340;
+};
+const SLITS = {
+  'the niche from the west': { from: 560, dir: [1, 0], across: [362, 398], face: 590 },
+  'the niche from the passage': { from: 330, dir: [0, 1], across: [602, 638], face: 350 },
+  'the stone channel from the west': { from: 180, dir: [1, 0], across: [610, 646], face: 200 },
+  'the stone channel from inside': { from: 250, dir: [-1, 0], across: [610, 646], face: 224 }
+};
+
+for (const [name, slit] of Object.entries(SLITS)) {
+  test(`room 6: the player cannot walk into ${name}`, () => {
+    for (const dt of [1 / 60, 0.1]) {
+      assert.deepEqual(linesThroughSlit(engine, 5, { ...slit, dt, setup: clearFloor }), [], `dt ${dt}`);
+    }
+  });
+}

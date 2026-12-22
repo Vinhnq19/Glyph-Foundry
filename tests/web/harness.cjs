@@ -139,4 +139,27 @@ function sweepShots(engine, roomIndex, { spells, setup = () => {}, success, poin
   return found;
 }
 
-module.exports = { loadEngine, makeBot, plain, reachablePoints, sweepShots };
+// Tries to walk into a slit from every line across it, half a pixel apart, and returns the lines
+// on which the player's centre got past `face`, the near side of the slit's wall. A slit that
+// keeps the player out returns []. `from` is where the walk starts and `dir` is one of the four
+// straight directions; `across` is the [low, high] range of the other coordinate, best a few px
+// wider than the opening.
+function linesThroughSlit(engine, roomIndex, { from, dir, across, face, dt = DT, setup = () => {} }) {
+  const axis = dir[0] ? 'x' : 'y';
+  const side = dir[0] ? 'y' : 'x';
+  const sign = dir[0] || dir[1];
+  const through = [];
+  for (let line = across[0]; line <= across[1]; line += 0.5) {
+    const st = engine.createGameState(roomIndex);
+    setup(st);
+    st.player[axis] = from;
+    st.player[side] = line;
+    for (let t = 0; t < 1; t += dt) {
+      engine.updateGame(st, dt, { moveX: dir[0], moveY: dir[1], aimX: 0, aimY: 0 });
+    }
+    if ((st.player[axis] - face) * sign > 0) through.push(line);
+  }
+  return through;
+}
+
+module.exports = { loadEngine, makeBot, plain, reachablePoints, sweepShots, linesThroughSlit };
