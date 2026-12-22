@@ -210,6 +210,27 @@ body {
   background: #805c21;
 }
 
+.tool-hud:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #eed6b0;
+}
+
+.tool-icon {
+  width: 24px;
+  height: 24px;
+  line-height: 22px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: bold;
+  color: #fff0d4;
+  background: #8a5f2a;
+  border: 2px solid #e0a957;
+  border-radius: 3px;
+}
+
 .controls-hint {
   font-size: 12px;
   color: #a8947b;
@@ -475,6 +496,10 @@ body {
         <button id="btn-open-craft" class="action-btn highlight-btn" title="Phím E">🛠 KHẮC PHÉP [E]</button>
         <button id="btn-reset-room" class="action-btn" title="Phím R">↺ ĐẶT LẠI PHÒNG [R]</button>
         <button type="button" id="btn-mute" class="action-btn" title="Phím M" aria-pressed="false">🔊 ÂM THANH [M]</button>
+        <div id="tool-hud" class="tool-hud" hidden>
+          <span id="tool-icon" class="tool-icon" aria-hidden="true">╱</span>
+          <span><strong>Gương đồng</strong> <span id="tool-status"></span><br>[F] Đặt / nhặt • [Q] Xoay</span>
+        </div>
         <div class="controls-hint">
           <span>WASD / Mũi tên: Di chuyển</span> • 
           <span>Chuột trái: Thi triển</span> • 
@@ -566,6 +591,7 @@ body {
   <script src="web/config.js"></script>
   <script src="web/rooms.js"></script>
   <script src="web/geometry.js"></script>
+  <script src="web/tools.js"></script>
   <script src="web/spells.js"></script>
   <script src="web/engine.js"></script>
   <script src="web/render.js"></script>

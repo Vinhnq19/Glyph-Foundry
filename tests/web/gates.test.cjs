@@ -1,7 +1,7 @@
 // Gate conditions and heavy bodies on plates.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { loadEngine, makeBot } = require('./harness.cjs');
+const { loadEngine, makeBot, plain } = require('./harness.cjs');
 
 const engine = loadEngine();
 
@@ -35,7 +35,7 @@ test('the player on a plate opens the gate and leaving closes it', () => {
   stand(PLATE[1]);
   assert.equal(plate.isPressed, true);
   assert.equal(gate.isOpen, true);
-  assert.deepStrictEqual(engine.getDebugSnapshot(bot.st).gates, [{ id: 'gate_r1', isOpen: true }]);
+  assert.deepStrictEqual(plain(engine.getDebugSnapshot(bot.st).gates), [{ id: 'gate_r1', isOpen: true }]);
   stand(AWAY);
   assert.equal(plate.isPressed, false);
   assert.equal(gate.isOpen, false);

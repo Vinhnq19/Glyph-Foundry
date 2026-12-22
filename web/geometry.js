@@ -154,8 +154,12 @@ function pushEntityWithClipping(entity, dirX, dirY, distance, obstacles) {
   return Math.hypot(entity.x - startX, entity.y - startY);
 }
 
-function getSolidObstacles(room, includeCrates = true, includeWater = true) {
+// Everything a body cannot walk through in the current room, the standing mirror included.
+function getSolidObstacles(state, includeCrates = true, includeWater = true) {
+  const room = state.rooms[state.currentRoomIndex];
   const obs = [...room.walls];
+  const mirror = getMirrorCell(state);
+  if (mirror) obs.push(mirror);
   for (const g of room.gates) {
     if (!g.isOpen) obs.push(g);
   }

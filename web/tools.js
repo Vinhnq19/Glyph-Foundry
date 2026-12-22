@@ -1,0 +1,93 @@
+"use strict";
+// tools.js: the bronze mirror. It occupies one cell of the floor grid, whose origin is (0, 0).
+
+const CELL_SIZE = 40;
+
+function createMirror() {
+  return { owned: false, held: false, x: null, y: null, facing: '/', identified: false };
+}
+
+const cellRect = (x, y) => ({ x, y, width: CELL_SIZE, height: CELL_SIZE });
+
+// The solid mirror standing in the current room (placed, or still on its pedestal), or null.
+function getMirrorCell(state) {
+  const room = state.rooms[state.currentRoomIndex];
+  const m = state.mirror;
+  if (!m.owned) {
+    const p = room.mirrorPedestal;
+    return p ? { ...cellRect(p.x, p.y), facing: p.facing } : null;
+  }
+  return !m.held && m.x !== null ? { ...cellRect(m.x, m.y), facing: m.facing } : null;
+}
+
+// True when the cell is one of the 8 around the player's cell.
+function isNextToPlayer(state, cell) {
+  return Math.abs(cell.x / CELL_SIZE - Math.floor(state.player.x / CELL_SIZE)) <= 1 &&
+         Math.abs(cell.y / CELL_SIZE - Math.floor(state.player.y / CELL_SIZE)) <= 1;
+}
+
+function isFloorFree(state, cell) {
+  const room = state.rooms[state.currentRoomIndex];
+  const p = state.player;
+  // Inside the outer walls, so the mirror cannot end up behind them.
+  if (cell.x < CELL_SIZE || cell.y < CELL_SIZE ||
+      cell.x + CELL_SIZE > CONFIG.CANVAS_WIDTH - CELL_SIZE ||
+      cell.y + CELL_SIZE > CONFIG.CANVAS_HEIGHT - CELL_SIZE) return false;
+  const blocks = [
+    ...getSolidObstacles(state, true, false), // walls, closed gates, wood, crates
+    ...room.gates, // open gate frames too
+    ...room.waters,
+    ...room.plates,
+    ...room.spikes
+  ];
+  if (room.exit) blocks.push(room.exit);
+  const e = room.enemy;
+  if (e && !e.isDead) blocks.push({ x: e.x - e.radius, y: e.y - e.radius, width: e.radius * 2, height: e.radius * 2 });
+  if (blocks.some(block => checkAABB(cell, block))) return false;
+  const circles = room.dummy ? [p, room.dummy] : [p];
+  return !circles.some(c => circleIntersectsRect(c.x, c.y, c.radius, cell.x, cell.y, cell.width, cell.height));
+}
+
+// The neighbouring cell nearest to the aim direction, in 45 degree sectors.
+function getPlacementCell(state, aimX, aimY) {
+  const p = state.player;
+  const angle = Math.round(Math.atan2(aimY - p.y, aimX - p.x) / (Math.PI / 4)) * (Math.PI / 4);
+  const x = (Math.floor(p.x / CELL_SIZE) + Math.round(Math.cos(angle))) * CELL_SIZE;
+  const y = (Math.floor(p.y / CELL_SIZE) + Math.round(Math.sin(angle))) * CELL_SIZE;
+  return { x, y, valid: isFloorFree(state, cellRect(x, y)) };
+}
+
+// F: picks up the mirror next to the player, otherwise puts down the one in hand.
+function useMirror(state, aimX, aimY) {
+  if (state.isCraftingOpen || state.isCompleted) return false;
+  const room = state.rooms[state.currentRoomIndex];
+  const m = state.mirror;
+  const standing = getMirrorCell(state);
+  if (standing && isNextToPlayer(state, standing)) {
+    if (!m.owned) {
+      m.owned = true;
+      m.facing = standing.facing;
+      state.mirrorEntryFacing = standing.facing;
+      addLog(state, 'Đã nhận Gương đồng. F: đặt hoặc nhặt, Q: xoay.');
+    }
+    m.held = !room.hasRack;
+    m.x = m.y = null;
+    return true;
+  }
+  if (!m.held) return false;
+  const cell = getPlacementCell(state, aimX, aimY);
+  if (!cell.valid) return false;
+  m.held = false;
+  m.x = cell.x;
+  m.y = cell.y;
+  return true;
+}
+
+// Q: swaps the diagonal of the mirror in hand or next to the player.
+function rotateMirror(state) {
+  if (state.isCraftingOpen || state.isCompleted || !state.mirror.owned) return false;
+  const standing = getMirrorCell(state);
+  if (!state.mirror.held && !(standing && isNextToPlayer(state, standing))) return false;
+  state.mirror.facing = state.mirror.facing === '/' ? '\\' : '/';
+  return true;
+}

@@ -18,6 +18,8 @@ function createGameState(initialRoomIndex = 0) {
     },
     spellSlots: [null, null, null],
     slotCooldowns: [],
+    mirror: createMirror(),
+    mirrorEntryFacing: '/',
     selectedSlot: 0,
     stats: { time: 0, resets: 0, casts: 0 },
     events: [],
@@ -64,6 +66,12 @@ function initRoom(state, roomIndex) {
   state.rooms[roomIndex] = freshRooms[roomIndex];
   const room = state.rooms[roomIndex];
 
+  // The mirror comes back to hand, unless the room has a rack that keeps it at the entrance.
+  const mirror = state.mirror;
+  mirror.held = mirror.owned && !room.hasRack;
+  mirror.x = mirror.y = null;
+  state.mirrorEntryFacing = mirror.facing;
+
   state.player.x = room.playerSpawn.x;
   state.player.y = room.playerSpawn.y;
   state.player.hp = CONFIG.PLAYER_MAX_HP;
@@ -82,6 +90,7 @@ function resetCurrentRoom(state, reason = 'Phím R') {
   addLog(state, `Đặt lại phòng (${reason}).`);
   state.stats.resets++;
   pushEvent(state, 'reset');
+  state.mirror.facing = state.mirrorEntryFacing;
   initRoom(state, state.currentRoomIndex);
 }
 
@@ -95,6 +104,7 @@ function restartGame(state, keepSlots) {
   if (!keepSlots) {
     state.spellSlots = [null, null, null];
     state.selectedSlot = 0;
+    state.mirror = createMirror();
   }
   initRoom(state, 0);
 }
@@ -201,7 +211,7 @@ function updateGame(state, dt, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 })
     const dx = moveX * speed * dt;
     const dy = moveY * speed * dt;
 
-    const obstacles = getSolidObstacles(room, true, false);
+    const obstacles = getSolidObstacles(state, true, false);
     const pr = state.player.radius;
 
     const nextPx = state.player.x + dx;
@@ -251,7 +261,7 @@ function updateGame(state, dt, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 })
         const edy = ey / eDist;
         const eMove = CONFIG.ENEMY_SPEED * dt;
         const eBox = { x: e.x - e.radius, y: e.y - e.radius, width: e.radius * 2, height: e.radius * 2 };
-        const obstacles = getSolidObstacles(room, true, true);
+        const obstacles = getSolidObstacles(state, true, true);
         pushEntityWithClipping(eBox, edx, edy, eMove, obstacles);
         e.x = eBox.x + e.radius;
         e.y = eBox.y + e.radius;

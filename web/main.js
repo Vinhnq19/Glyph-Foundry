@@ -128,6 +128,8 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyR') {
     resetCurrentRoom(gameState, 'Người chơi nhấn R');
   }
+  if (e.code === 'KeyF') useMirror(gameState, mouseScreenX, mouseScreenY);
+  if (e.code === 'KeyQ') rotateMirror(gameState);
   if (e.code === 'KeyM') toggleMute();
   if (e.code === 'Digit1') selectSpellSlot(gameState, 0);
   if (e.code === 'Digit2') selectSpellSlot(gameState, 1);
@@ -325,6 +327,14 @@ function syncDOM() {
       cdEl.style.height = left > 0 ? `${(left / total) * 100}%` : '0%';
     }
   });
+
+  const mirror = gameState.mirror;
+  document.getElementById('tool-hud').hidden = !mirror.owned;
+  if (mirror.owned) {
+    document.getElementById('tool-icon').textContent = mirror.facing === '/' ? '╱' : '╲';
+    document.getElementById('tool-status').textContent =
+      mirror.held ? '(đang mang)' : mirror.x !== null ? '(đang đặt)' : '(trên giá)';
+  }
 
   const logsList = document.getElementById('logs-list');
   if (logsList) {

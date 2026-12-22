@@ -177,6 +177,27 @@ function renderGame(ctx, state) {
     ctx.fillText('ĐÁ', c.x + c.width / 2, c.y + c.height / 2 + 4);
   }
 
+  // Mirror: its pedestal, the mirror itself, and where F would put it
+  const pedestal = room.mirrorPedestal;
+  if (pedestal) {
+    ctx.fillStyle = '#3b3846';
+    ctx.fillRect(pedestal.x + 2, pedestal.y + 2, CELL_SIZE - 4, CELL_SIZE - 4);
+  }
+  const mirrorCell = getMirrorCell(state);
+  if (mirrorCell) drawMirror(ctx, mirrorCell.x, mirrorCell.y, mirrorCell.facing);
+  if (state.mirror.held) {
+    const cell = getPlacementCell(state, state.player.aimX, state.player.aimY);
+    ctx.save();
+    ctx.globalAlpha = 0.45;
+    if (cell.valid) drawMirror(ctx, cell.x, cell.y, state.mirror.facing);
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = cell.valid ? '#ffd679' : '#ff4d4d';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 4]);
+    ctx.strokeRect(cell.x + 1, cell.y + 1, CELL_SIZE - 2, CELL_SIZE - 2);
+    ctx.restore();
+  }
+
   // Dummy
   if (room.dummy) {
     const d = room.dummy;
@@ -302,4 +323,20 @@ function renderGame(ctx, state) {
     ctx.fillStyle = ft.color;
     ctx.fillText(ft.text, ft.x, ft.y);
   }
+}
+
+// A bronze tile with one thick diagonal: '/' or '\\'.
+function drawMirror(ctx, x, y, facing) {
+  ctx.fillStyle = '#8a5f2a';
+  ctx.fillRect(x + 2, y + 2, CELL_SIZE - 4, CELL_SIZE - 4);
+  ctx.strokeStyle = '#e0a957';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x + 2, y + 2, CELL_SIZE - 4, CELL_SIZE - 4);
+  const rising = facing === '/';
+  ctx.strokeStyle = '#fff6dd';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(x + 7, y + (rising ? CELL_SIZE - 7 : 7));
+  ctx.lineTo(x + CELL_SIZE - 7, y + (rising ? 7 : CELL_SIZE - 7));
+  ctx.stroke();
 }

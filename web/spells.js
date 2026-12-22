@@ -121,7 +121,7 @@ function applySpellEffect(state, castId, effect, targetType, target, pushDirX, p
     }
   } else if (targetType === 'crate') {
     if (effect === 'push') {
-      const obstacles = getSolidObstacles(room, true, true);
+      const obstacles = getSolidObstacles(state, true, true);
       pushEntityWithClipping(target, pushDirX, pushDirY, CONFIG.CRATE_PUSH_DISTANCE, obstacles);
       pushEvent(state, 'push');
       addFloatingText(state, 'ĐẨY!', target.x + 10, target.y - 10, '#c060ff');
@@ -162,7 +162,7 @@ function applySpellEffect(state, castId, effect, targetType, target, pushDirX, p
       addLog(state, 'Lính gác đã bị đóng băng trong 3 giây!');
     } else if (effect === 'push') {
       const enemyBox = { x: target.x - target.radius, y: target.y - target.radius, width: target.radius * 2, height: target.radius * 2 };
-      const obstacles = getSolidObstacles(room, true, true);
+      const obstacles = getSolidObstacles(state, true, true);
       // Short segments with a spike check after each, so a push never skips over spikes.
       const segments = 5;
       let spiked = false;

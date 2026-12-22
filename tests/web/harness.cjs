@@ -7,25 +7,27 @@ const ROOT = path.join(__dirname, '..', '..');
 const UI_SCRIPTS = ['web/render.js', 'web/main.js'];
 const DT = 1 / 60;
 
-let cached = null;
-
-// Returns every top-level function and constant of the engine files. Each file runs as its own
-// script, in index.html order, so a load-order mistake fails as it would in the browser. They run
-// in this realm so that engine data works with assert.deepStrictEqual; a second run would
-// redeclare the constants, hence the cache.
+// Every call gets its own vm context, with one script per file in index.html order. So a
+// load-order mistake or a stray Node global fails as it would in the browser, and changes to
+// CONFIG do not leak between tests. Returns every top-level function and constant, plus
+// run(code) to evaluate inside that context.
 function loadEngine() {
-  if (cached) return cached;
+  const context = vm.createContext({});
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const names = [];
   for (const [, file] of html.matchAll(/<script\s+src="([^"]+)"/g)) {
     if (UI_SCRIPTS.includes(file)) continue;
     const source = fs.readFileSync(path.join(ROOT, file), 'utf8');
     for (const m of source.matchAll(/^(?:function|const|let|class)\s+([A-Za-z_$][\w$]*)/gm)) names.push(m[1]);
-    vm.runInThisContext(source, { filename: file });
+    vm.runInContext(source, context, { filename: file });
   }
-  cached = vm.runInThisContext(`({ ${names.join(', ')} })`);
-  return cached;
+  const engine = vm.runInContext(`({ ${names.join(', ')} })`, context);
+  engine.run = code => vm.runInContext(code, context);
+  return engine;
 }
+
+// Engine objects come from another realm; copy them before assert.deepStrictEqual.
+const plain = value => JSON.parse(JSON.stringify(value));
 
 // A spell is "form-effect" or "form-effect-modifier"; spells fill slots 0, 1, 2 in order.
 function makeBot(engine, roomIndex, ...spells) {
@@ -84,4 +86,4 @@ function makeBot(engine, roomIndex, ...spells) {
   return bot;
 }
 
-module.exports = { loadEngine, makeBot };
+module.exports = { loadEngine, makeBot, plain };
