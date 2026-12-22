@@ -10,7 +10,7 @@ Whenever files need to be read or edited, delegate it to a Sonnet 5.6 subagent: 
 
 Glyph Foundry is a top-down 2D spell-crafting puzzle/action game. It is a git repository (origin https://github.com/Vinhnq19/Glyph-Foundry, branch `main`). **The repository is public:** never commit secrets, and do not push unless the user asks.
 
-- `index.html`: the playable game for Iteration 1. One self-contained file (CSS, HTML, JS on a 1280×720 canvas), with no dependencies or build step.
+- `index.html`: the playable game for Iteration 1 (rooms 1-4 are playable, 5-10 are planned). One self-contained file (CSS, HTML, JS on a 1280×720 canvas), with no dependencies or build step.
 - `Assets/`, `Packages/`, `ProjectSettings/`: a fresh Unity 6000.7.1f1 URP template project with no game code yet.
 - `docs/`: local mirror of the live design documents (see below).
 
@@ -23,7 +23,10 @@ Per the GDD, Iteration 1 is built and playtested on the web in `index.html`, and
 | `docs/gdd/<Tab>.tsv`, one file per sheet tab | Sheet `1mFWqDy--MxksoIG4B_GxxL5z0N75Hy61AoCVVt6FUI0` |
 | `docs/one-sheet.md` | Doc `19UxtJCzEyX3kPsQpRq9g8RZxrKbfcYmn41Pm8OgrQPE` |
 
-- Read only the tab you need, starting with `docs/gdd/Overview.tsv`. Rows start with their real sheet row number and the header line holds the column letters, so `#5`, column `D` is cell `D5`.
+- Read only the tab you need, starting with `docs/gdd/Tổng quan.tsv`, which has a map of the tabs. Rows start with their real sheet row number and the header line holds the column letters, so `#5`, column `D` is cell `D5`.
+- Each fact has one home: tunable numbers in `Thông số`, spell damage and cooldown in `Phép`, one row per room in `Phòng`. Other tabs refer to it instead of repeating it.
+- The status column uses Đã chốt / Đề xuất / Cần test / Để sau.
+- Khu 1 has an approved design in `docs/superpowers/specs/2026-12-22-khu-1-design.md` and a plan, not started, in `docs/superpowers/plans/2026-12-22-khu-1-web.md`.
 - A leading `=` marks a formula result. Never overwrite those cells; change their inputs instead.
 - Never edit the mirror: the sync overwrites it. Edit the originals with the Google Sheets and Google Docs connectors, then run `python docs/sync_gdocs.py`. Send numbers as numbers, because the sheet uses decimal commas.
 - The Windows scheduled task `GlyphFoundry-SyncGDocs` runs the sync every 5 minutes while the user is signed in. Run the script yourself when you need the latest version immediately.

@@ -1,0 +1,45 @@
+#	B	C	D	E	F	G
+1	Glyph Foundry · Thông số
+2	Sửa ở đây khi cân bằng lại, các thẻ khác tự lấy số từ đây. Sát thương và hồi chiêu sửa ở thẻ Phép. 1 ô = 40 px trên web.
+4	Nhóm	Key	Giá trị	Đơn vị	Ý nghĩa	Trạng thái
+5	Người chơi	heroMaxHP	5	tim	Máu tối đa. Về 0 thì reset phòng.	Cần test
+6	Người chơi	heroMoveSpeed	4.5	ô/giây	Tốc độ di chuyển.	Cần test
+7	Người chơi	heroInvulnTime	1	giây	Miễn nhiễm sau khi bị địch chạm.	Cần test
+8	Người chơi	spellSlotCount	3	ô	Số ô phép (phím 1, 2, 3).	Đã chốt
+9	Người chơi	toolCarryMax	1	dụng cụ	Số dụng cụ mang cùng lúc.	Đã chốt
+10	Phép	projectileRange	12	ô	Tầm Projectile.	Đã chốt
+11	Phép	projectileSpeed	12.5	ô/giây	Tốc độ đạn.	Cần test
+12	Phép	beamRange	10	ô	Tầm Beam.	Đã chốt
+13	Phép	areaRadius	3.5	ô	Bán kính Area.	Đã chốt
+14	Phép	freezeDuration	3	giây	Thời gian địch bị đóng băng.	Đã chốt
+15	Phép	delayFuse	2	giây	Thời gian chờ của Trễ.	Cần test
+16	Phép	delayMaxPerSlot	1	phép	Số phép Trễ đang chờ tối đa mỗi ô.	Đã chốt
+17	Vật thể	cratePushDistance	1	ô	Quãng đá dịch mỗi lần Push.	Đã chốt
+18	Vật thể	crateClipStep	0.1	ô	Bước kiểm tra va chạm khi đẩy đá.	Đã chốt
+19	Vật thể	mirrorMaxBounces	4	lần	Số lần bẻ góc tối đa của một phép.	Cần test
+20	Vật thể	spikeTrapDamage	3	HP	Sát thương gai lên địch (chết ngay). Không hại người chơi.	Cần test
+21	Địch	guardHP	3	HP	Máu Lính gác. Mỗi đòn Fire trừ sát thương của phép.	Cần test
+22	Địch	guardMoveSpeed	3	ô/giây	Tốc độ Lính gác.	Cần test
+23	Địch	enemyContactDamage	1	tim	Máu mất khi địch chạm (cả 3 loại).	Cần test
+24	Địch	enemyPushDistance	2.5	ô	Quãng lùi khi trúng Push (Lính gác, Lính khiên).	Cần test
+25	Địch	shieldArc	120	độ	Cung khiên phía trước.	Cần test
+26	Địch	shieldGuardHits	1	đòn	Số đòn Fire để hạ Lính khiên.	Cần test
+27	Địch	shieldGuardSpeed	2	ô/giây	Tốc độ Lính khiên.	Cần test
+28	Địch	bossHits	3	đòn	Số đòn Fire để boss thua.	Cần test
+29	Địch	bossSpeed1	2.5	ô/giây	Tốc độ boss lúc đầu.	Cần test
+30	Địch	bossSpeed2	3	ô/giây	Tốc độ sau đòn thứ nhất.	Cần test
+31	Địch	bossSpeed3	3.5	ô/giây	Tốc độ sau đòn thứ hai.	Cần test
+32	Địch	bossStunTime	1	giây	Choáng sau khi trúng đòn, không nhận thêm sát thương.	Cần test
+33	Địch	bossFreezeImmune	5	giây	Miễn băng sau mỗi lần đóng băng.	Cần test
+34	Địch	bossPushDistance	1	ô	Boss lùi khi trúng Push ngoài cung khiên.	Cần test
+35	Gợi ý	hintAfterTime	180	giây	Nút gợi ý hiện sau thời gian này trong một phòng.	Cần test
+36	Gợi ý	hintAfterResets	4	lần	Hoặc sau số lần reset này.	Cần test
+37	Gợi ý	hintLevels	3	mức	Số mức gợi ý mỗi phòng.	Đã chốt
+38	Phòng	room7PlateMinDistance	6	ô	Đĩa cách điểm bắn tối thiểu (phòng 7).	Cần test
+39	Phòng	room7PlateMaxDistance	8	ô	Đĩa cách điểm bắn tối đa (phòng 7).	Cần test
+40	Phòng	roomInscriptionMaxWords	20	từ	Độ dài tối đa một dòng khắc.	Đã chốt
+41	Hệ thống	tileSizePx	32	px	Cỡ ô pixel art trong Unity.	Đã chốt
+42	Hệ thống	webCellPx	40	px	Cỡ ô của bản web.	Đã chốt
+43	Hệ thống	blueprintSchemaVer	2	ver	Phiên bản dữ liệu phép. Bản web hiện là 1.	Đã chốt
+44	Hệ thống	pauseCraftScale	0	timeScale	Dừng hẳn khi bảng ghép phép mở.	Đã chốt
+45	Hệ thống	targetFPS	60	fps	Mục tiêu trên WebGL và Windows.	Đã chốt

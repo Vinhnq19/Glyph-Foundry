@@ -1,0 +1,17 @@
+#	B	C	D	E	F	G
+1	Glyph Foundry · Kẻ địch
+2	Thẻ này trả lời: có những địch nào, hạ bằng cách nào · Sửa ở đây khi: đổi hành vi địch hoặc luật khiên. Con số sửa ở thẻ Thông số.
+4	Mục	Lính gác	Lính khiên	Người Gác Đền (boss)	Bù nhìn	Trạng thái
+5	Phòng	4	6	9	1 và 5	Đã chốt
+6	Hạ bằng	=Đánh Fire cho hết 3 máu, hoặc đẩy vào bẫy gai.	=1 đòn Fire trúng ngoài cung khiên.	=3 đòn Fire trúng ngoài cung khiên. Thua thì quỳ xuống và mở cửa, không chết.	Không hạ được. Dùng để thử phép.	Đã chốt
+7	Di chuyển	=Đuổi theo, 3 ô/giây.	=Đuổi theo, 2 ô/giây. Gương cản được.	=Đuổi theo, nhanh dần sau mỗi đòn (2,5 → 3 → 3,5 ô/giây). Hất gương khi chạm nên không ghim được.	Đứng yên.	Đã chốt
+8	Chạm người chơi	=Mất 1 tim.	Như Lính gác.	Như Lính gác.	Không gây hại.	Đã chốt
+9	Khiên	Không.	Có, theo luật khiên.	Có, theo luật khiên. Quay ngay cả khi đang choáng.	Không.	Đã chốt
+10	Gặp Fire	Mất máu.	Ngoài cung khiên thì thua. Trong cung thì bị chặn.	=Ngoài cung khiên thì mất một đòn và choáng 1 giây. Đang choáng không nhận sát thương, nhiều phép Trễ nổ cùng lúc chỉ tính một.	Bốc cháy, đếm lượt trúng.	Đã chốt
+11	Gặp Ice	=Đứng yên 3 giây. Chỉ câu giờ.	=Ngoài cung khiên thì đứng yên và ngừng quay trong 3 giây.	=Như Lính khiên, sau đó miễn nhiễm băng 5 giây.	Phủ băng, đếm lượt trúng.	Đã chốt
+12	Gặp Push	=Lùi 2,5 ô.	Ngoài cung khiên thì lùi như Lính gác.	=Ngoài cung khiên thì lùi 1 ô.	Rung, đếm lượt trúng.	Đã chốt
+14	Luật khiên (dùng chung cho Lính khiên và boss)
+15	Luật	Nội dung	Trạng thái
+16	Quay mặt	Luôn quay về người chơi ngay tức thì. Chỉ đóng băng từ ngoài cung khiên mới làm nó đứng yên.	Đã chốt
+17	Chặn	=Chặn mọi phép đến từ cung 120 độ phía trước, kể cả Area. Hướng tính từ điểm phép phát ra, hoặc từ gương nếu đã bẻ góc.	Đã chốt
+18	Bắn thẳng	Khi địch chưa đóng băng, phép bắn thẳng từ người chơi (không qua gương, không Trễ) luôn tính là phía trước, kể cả khi đã chạy vòng ra sau lúc bắn hoặc đang đứng chồng lên địch.	Đã chốt

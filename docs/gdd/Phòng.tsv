@@ -1,0 +1,24 @@
+#	B	C	D	E	F	G	H	I
+1	Glyph Foundry · Phòng
+2	Thẻ này trả lời: mỗi phòng dạy gì, giải thế nào, phải chặn gì · Sửa ở đây khi: đổi bố cục, lời giải hoặc dòng khắc.
+4	Phòng	Người chơi học hoặc làm gì	Vật thể	Lời giải được chấp nhận	Không được phép xảy ra	Dòng khắc (nháp)	Thời gian mục tiêu	Trạng thái
+5	1 · Xưởng thử nghiệm (đã chơi được)	Ghép phép đầu tiên, đốt rào gỗ.	Bù nhìn, đá, rào gỗ chắn lối ra, nước.	Đốt rào gỗ bằng Fire, hình thái nào cũng được.	Qua phòng mà không ghép phép.	Gửi người đến sau: đừng học thuộc. Hãy nói thử, và nghe thế giới trả lời.	30 đến 60 giây (rất dễ)	Đã chốt
+6	2 · Khối đá sau nước (đã chơi được)	Vai trò của hình thái.	Đá và đĩa trong buồng sau vùng nước, cổng đồng.	(a) Beam + Push qua nước. (b) Đóng băng nước rồi đẩy bằng hình thái bất kỳ.	Cổng mở để ra khi đá chưa nằm trên đĩa.		45 đến 90 giây (dễ)	Đã chốt
+7	3 · Hai con đường (đã chơi được)	Tự chọn cách đi.	Hồ nước, rào gỗ, đá, cổng đồng.	(a) Đóng băng nước để đi qua. (b) Đốt gỗ rồi đẩy đá khỏi hành lang.	Qua phòng mà không dùng phép.	Hai câu khác nhau có thể cùng một nghĩa.	60 đến 120 giây (trung bình)	Đã chốt
+8	4 · Lính gác (đã chơi được)	Vừa giải đố vừa bị đuổi.	Lính gác, đá, đĩa, bẫy gai, cổng.	Đá đè đĩa và hạ Lính gác: (a) bằng Fire, (b) đẩy vào gai.	Cổng mở khi Lính gác còn sống. Đóng băng không thay được việc hạ.	Đừng ghét họ. Tôi đã bảo họ đứng đó.	90 đến 150 giây (thử thách)	Đã chốt
+9	5 · Chiếc gương	Phát hiện gương bẻ phép. Nhặt gương thì thông đường bắn.	Gương trên bệ, rào gỗ thẳng sau gương, bù nhìn ở hốc bên.	Bắn thẳng bị bẻ sang hốc bên, bù nhìn bốc cháy. Nhặt gương rồi đốt rào.	Rời phòng khi chưa nhặt gương. Đi tắt bằng Area (phải dùng tường hoặc khoảng cách để chặn).	Ánh sáng không cãi lời tấm gương. Tôi thì có.	Chưa đặt	Đã chốt
+10	6 · Góc khuất	Học luật khiên, dùng gương đánh vào sườn.	Rào gỗ sau góc tường, Lính khiên, gương, đá trong hốc ngang, đĩa, cổng.	Đốt rào để thả Lính khiên, dùng gương bẻ phép vào sườn nó, rồi đẩy đá ra đĩa.	Giải mà không cần gương. Dụ Lính khiên lên đĩa để mở cổng (cổng còn đòi nó đã thua). Area đi tắt. Phòng không có gai.		Chưa đặt	Đã chốt
+11	7 · Chữ lạ	Nhặt glyph Trễ và học hẹn giờ.	Glyph, đĩa, cổng, giá treo gương.	Đặt phép Trễ rồi chạy tới đĩa để mở cổng cho phép bay qua. Gương nằm lại trên giá.	=Projectile thường kịp qua cổng (đĩa cách điểm bắn từ 6 đến 8 ô). Ngắm qua cổng được từ trên đĩa.	Có những lời nên để một lúc sau mới nói.	Chưa đặt	Đã chốt
+12	8 · Đồng hồ câm	Kết hợp Trễ và gương. Phòng khó nhất.	Đĩa, cổng, gương, đích sau cổng.	Tia bắn trễ qua cổng rồi bẻ góc tới đích. Có ít nhất hai cách bố trí.	Giải mà thiếu gương hoặc Trễ. Phép tức thời từ đĩa tới đích chỉ với một lần bẻ (phải cần ít nhất hai).		Chưa đặt	Cần test
+13	9 · Người Gác Đền	Boss. Đã biết luật khiên từ phòng 6.	Boss, gương, cửa. Không có gai.	Đánh từ phía sau bằng Trễ hoặc gương. Thắng được chỉ với Trễ, và chỉ với gương.	Thắng bằng bắn trực diện.	Nếu bạn qua được đây, tôi đã dạy quá giỏi. Tôi xin lỗi.	Chưa đặt	Đã chốt
+14	10 · Cánh cửa	Phòng yên tĩnh: dòng khắc cuối, cửa hé sang Khu 2, màn tổng kết.	Dòng khắc, cửa.	Không có thử thách.	Có thử thách hoặc cách chết.	Tôi không đánh mất ngôn ngữ này. Tôi đã bẻ gãy nó.	Chưa đặt	Đã chốt
+16	Luật chung cho mọi phòng
+17	Luật	Nội dung	Trạng thái
+18	Lưới	Nhân vật và vật thể căn theo ô (cỡ ô ở thẻ Thông số). Collider khớp với hình.	Đã chốt
+19	Chỗ an toàn	Điểm vào phòng cho phép quan sát trước khi thử. Không xuất hiện trên gai hay nước.	Đã chốt
+20	Đường ngắm	Beam dừng ở tường cứng, bay qua nước. Projectile dừng ở vật cản và nước lỏng. Không phép nào xuyên tường ngoài ý muốn.	Đã chốt
+21	Dễ đọc	Nền tương phản thấp, vật tương tác có hình rõ. VFX không che gai.	Đã chốt
+22	Mốc định hướng	Cổng phát sáng làm đích, dây dẫn nối đĩa tới cổng.	Đề xuất
+23	Tự cứu	Không có thế kẹt nào mà reset không gỡ được.	Đã chốt
+24	Gợi ý	Mỗi phòng có 3 mức gợi ý (xem thẻ Cách chơi).	Đã chốt
+25	Toạ độ	Người thực hiện tự quyết, miễn đạt cột Không được phép xảy ra.	Đã chốt

@@ -1,0 +1,27 @@
+#	B	C	D	E	F	G
+1	Glyph Foundry · Vật thể
+2	Thẻ này trả lời: vật thể phản ứng với phép ra sao · Sửa ở đây khi: đổi luật của gỗ, nước, đá, đĩa, cổng, gai hoặc gương.
+4	Vật thể × nguyên tố
+5	Vật thể	Fire	Ice	Push	Ghi chú	Trạng thái
+6	Gỗ (rào)	Cháy mất, hết va chạm ngay.	Không đổi.	Không dịch.	Cháy rồi thì mất đến khi reset.	Đã chốt
+7	Nước	Băng tan thành nước.	Thành sàn đi được.	Không đổi.	Người chơi vào nước thì reset. Nước chưa đóng băng chặn đá và địch.	Đã chốt
+8	Đá (khối)	Không đổi.	Không đổi.	=Dịch 1 ô theo hướng lực.	=Đi từng bước 0,1 ô, kiểm tra va chạm, trượt riêng trục X và Y để không kẹt góc.	Đã chốt
+9	Đĩa cảm ứng	Không phản ứng.	Không phản ứng.	Không phản ứng.	Nhận vật nặng, xem bảng dưới.	Đã chốt
+10	Cổng đồng	Không phản ứng.	Không phản ứng.	Không phản ứng.	Mở bằng đĩa. Một số phòng còn đòi hạ địch.	Đã chốt
+11	Bẫy gai	Không đổi.	Không đổi.	Địch bị đẩy vào chết ngay.	Không hại người chơi. Phòng 6 và phòng boss không có gai.	Đã chốt
+12	Gương đồng	Bẻ góc Projectile và Beam. Area không bị ảnh hưởng.	Bẻ góc như Fire.	Bẻ góc, lực đẩy theo hướng mới.	Không vỡ, đứng yên trước mọi phép.	Đã chốt
+14	Đĩa và cổng
+15	Luật	Nội dung	Trạng thái
+16	Đĩa nhận gì	Mọi vật nặng: khối đá, người chơi và địch. (Bản web hiện tại chỉ nhận đá.)	Đã chốt
+17	Rời đĩa	Cổng đóng lại.	Đã chốt
+18	Khung cổng	Cổng không đóng khi có người, địch hoặc đá đang ở trong khung.	Đã chốt
+20	Gương đồng (dụng cụ)
+21	Luật	Nội dung	Trạng thái
+22	Mang theo	Mỗi lúc tối đa một dụng cụ.	Đã chốt
+23	Đặt và nhặt (F)	Đặt vào ô ngay trước mặt theo hướng ngắm, hoặc nhặt gương ở ô kề bên.	Đã chốt
+24	Xoay (Q)	Đổi giữa hai hướng chéo / và \, khi đang mang hoặc đứng kề.	Đã chốt
+25	Chỗ đặt	Chỉ trên sàn trống. Không đặt trên nước, băng, đĩa, gai, khung cổng, lối thoát, vật thể hay nhân vật. Ô không hợp lệ hiện màu đỏ.	Đã chốt
+26	Bẻ góc	=Projectile và Beam vào ô có gương thì rời từ tâm ô theo lên, xuống, trái hoặc phải, tuỳ đường chéo của gương và trục chính của hướng bay. Cả hai mặt đều phản xạ. Đi tiếp bằng tầm còn lại, tối đa 4 lần bẻ.	Đã chốt
+27	Cản đường	Gương cản nhân vật, địch và khối đá. Riêng boss chạm vào thì gương bị hất về tay người chơi.	Đã chốt
+28	Giá treo	Phòng có thể có giá ở lối vào: gương nằm lại trên giá khi người chơi ở trong phòng và tự về tay ở lối ra. Dùng ở phòng 7.	Đã chốt
+29	Reset và qua phòng	Xem bảng Thắng, thua, reset ở thẻ Cách chơi.	Đã chốt

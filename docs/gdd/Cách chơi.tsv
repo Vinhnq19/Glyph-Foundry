@@ -1,0 +1,39 @@
+#	B	C	D	E
+1	Glyph Foundry · Cách chơi
+2	Thẻ này trả lời: người chơi làm gì, bấm gì, thắng thua ra sao · Sửa ở đây khi: đổi phím, màn hình, vòng lặp hoặc luật thua.
+4	Vòng lặp chính
+5	Bước	Người chơi làm gì	Chi tiết	Trạng thái
+6	1	Quan sát phòng	Mỗi phòng có chỗ đứng an toàn lúc vào để nhìn trước khi thử.	Đã chốt
+7	2	Ghép phép (E)	Game dừng. Gán phép vào 3 ô. Ô trống lúc đầu, phải ghép phép mới thắng được.	Đã chốt
+8	3	Di chuyển và thi triển	Chọn ô 1 đến 3, ngắm bằng chuột, bắn lên vật thể hoặc địch. Đặt gương khi cần.	Đã chốt
+9	4	Đọc phản hồi, reset hoặc đi tiếp	Xem chữ nổi và nhật ký tác động. Kẹt thì bấm R. Cổng mở thì sang phòng sau.	Đã chốt
+11	Điều khiển
+12	Phím	Tác dụng	Ghi chú	Trạng thái
+13	WASD hoặc mũi tên	Di chuyển 8 hướng	Đi chéo nhanh bằng đi thẳng. Không trượt quán tính.	Đã chốt
+14	Chuột trái	Thi triển phép ở ô đang chọn theo hướng con trỏ	Bị khóa khi bảng ghép phép đang mở.	Đã chốt
+15	1, 2, 3	Chọn ô phép	Ô đang chọn được tô sáng trên HUD.	Đã chốt
+16	E	Mở hoặc đóng bảng ghép phép	Game dừng khi bảng mở.	Đã chốt
+17	R	Reset phòng	Dùng bao nhiêu lần cũng được.	Đã chốt
+18	F	Đặt gương vào ô trước mặt, hoặc nhặt gương ở ô kề	Mới, chưa có trong bản web. Luật ở thẻ Vật thể.	Đã chốt
+19	Q	Đổi hướng gương / và \	Mới. Dùng khi đang mang hoặc đứng kề gương.	Đã chốt
+20	N	Mở sổ tay	Mới. Game dừng.	Đã chốt
+21	H	Xem gợi ý	Mới. Nút chỉ hiện sau khi đủ điều kiện ở thẻ Thông số.	Đã chốt
+22	M	Bật hoặc tắt tiếng	Có trong bản web.	Đã chốt
+23	Esc	Đóng bảng đang mở	Menu tạm dừng (âm lượng, reset, về menu) làm ở giai đoạn 4.	Đã chốt
+25	Thắng, thua, reset
+26	Tình huống	Kết quả	Ghi chú	Trạng thái
+27	Thắng Khu 1	Qua phòng 10, hiện màn tổng kết.	Bản web hiện thắng sau phòng 4. Bắt buộc phải ghép phép mới thắng được.	Đã chốt
+28	Hết máu	Reset phòng ngay.	Không mất phép đã ghép.	Đã chốt
+29	Rơi xuống nước (kể cả băng tan dưới chân)	Reset phòng ngay.	Không mất phép đã ghép.	Đã chốt
+30	Reset phòng	Đá, gỗ, nước, địch, máu về như lúc vào phòng. Phép đang chờ bị hủy, gương về trạng thái lúc vào phòng.	Phản hồi tức thì.	Đã chốt
+31	Qua phòng	Gương đang đặt trong phòng hay treo trên giá tự về tay.	Đã nhặt thì không bao giờ mất.	Đã chốt
+33	Màn hình
+34	Màn hình	Mở khi	Hiện gì	Trạng thái
+35	Màn mở đầu	Vào game	Tên game, nút Chơi, hướng dẫn điều khiển ngắn. Không kể chuyện dài.	Đề xuất
+36	HUD	Luôn hiện khi chơi	Tim máu, 3 ô phép (hình thái, nguyên tố, màu, bổ nghĩa), thanh hồi chiêu từng ô. Không che lối đi.	Đã chốt
+37	Bảng ghép phép	Phím E	Chọn hình thái, nguyên tố, bổ nghĩa cho 3 ô. Hàng Bổ nghĩa chỉ hiện sau khi nhặt glyph Trễ. Khóa di chuyển và bắn.	Đã chốt
+38	Sổ tay	Phím N	Glyph đã biết, dụng cụ, dòng khắc đã đọc. Dụng cụ chỉ có tên cho đến lần đầu một phép trúng nó, sau đó có mô tả.	Đã chốt
+39	Gợi ý	Phím H	3 mức: nhắc chú ý, nhắc luật, nói gần hết lời giải. Không bao giờ tự bật.	Đã chốt
+40	Phản hồi tác động	Khi phép trúng	Chữ nổi và nhật ký ở góc màn hình. Ít chữ, dễ đọc.	Đã chốt
+41	Báo thua	Hết máu hoặc rơi nước	Nói lý do, bấm R chơi lại phòng.	Đã chốt
+42	Màn tổng kết	Sau phòng cuối	Thời gian, số reset, số lần thi triển, nút chơi lại từ đầu.	Đề xuất

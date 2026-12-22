@@ -1,0 +1,36 @@
+#	B	C	D	E	F	G	H	I
+1	Glyph Foundry · Phép
+2	Thẻ này trả lời: phép được ghép thế nào và mỗi phép làm gì · Sửa ở đây khi: đổi hình thái, nguyên tố, bổ nghĩa, sát thương hoặc hồi chiêu.
+4	Cách ghép một phép
+5	Phần	Nội dung	Trạng thái
+6	Công thức	Phép = Hình thái (Form) + Nguyên tố (Effect) + Bổ nghĩa (Modifier, được để trống).	Đã chốt
+7	Ô phép	3 ô, trống lúc đầu. Mỗi ô hồi chiêu riêng, đổi phép không xóa hồi chiêu.	Đã chốt
+8	Lưu phép	{version: 2, form, effect, modifier: null | "delay"}. Phép version 1 đọc như modifier null. Có hàm kiểm tra dữ liệu riêng.	Đã chốt
+9	Chống trùng	Mỗi lần thi triển có một castId. Mỗi mục tiêu chỉ nhận 1 lần tác động cho một castId.	Đã chốt
+11	Hình thái (Form). Tầm ở thẻ Thông số.
+12	Hình thái	Cách đi	Trạng thái
+13	Projectile (đạn)	Bay theo hướng ngắm, trúng mục tiêu đầu tiên. Nước lỏng chặn, bay qua băng (Fire làm tan băng).	Đã chốt
+14	Beam (tia)	Trúng tức thì mọi thứ trên đường thẳng, bay qua nước, dừng ở tường.	Đã chốt
+15	Area (vùng)	Vòng tròn quanh nhân vật, tác động mọi thứ trong bán kính, kể cả thứ không muốn đẩy. Gương không bẻ được.	Đã chốt
+17	Nguyên tố (Effect). Phản ứng từng vật thể ở thẻ Vật thể, từng địch ở thẻ Kẻ địch.
+18	Nguyên tố	Tác dụng chính	Trạng thái
+19	Fire (lửa)	Nguyên tố duy nhất gây sát thương. Đốt gỗ, làm tan băng.	Đã chốt
+20	Ice (băng)	Không sát thương. Đóng băng địch, biến nước thành sàn đi được.	Đã chốt
+21	Push (đẩy)	Không sát thương. Đẩy khối đá và địch.	Đã chốt
+23	Bổ nghĩa (Modifier): Trễ. Thời gian chờ ở thẻ Thông số.
+24	Luật	Nội dung	Trạng thái
+25	Mở khóa	Nhặt ở phòng 7. Từ đó bảng ghép phép có hàng Bổ nghĩa. Được để trống.	Đã chốt
+26	Giải mã	Glyph lạ hiện ký hiệu và ???. Sau lần đầu phép có glyph đó bắn ra thật, tên và mô tả hiện trong bảng ghép và sổ tay đến hết lượt chơi. Sáu glyph gốc biết nghĩa từ đầu.	Đã chốt
+27	Cách bắn	Phép neo tại vị trí và hướng lúc bấm, hiện vòng báo trên sàn, bắn từ đó sau thời gian chờ. Va chạm, cổng, gương tính lúc bắn.	Đã chốt
+28	Hồi chiêu và hàng chờ	Hồi chiêu tính từ lúc bấm. Mỗi ô tối đa một phép đang chờ. Mở bảng ghép thì thời gian chờ cũng dừng. Reset hoặc qua phòng thì hủy.	Đã chốt
+30	9 tổ hợp. Sát thương và hồi chiêu chỉ sửa ở đây.
+31	Mã	Tên	Hình thái	Nguyên tố	Sát thương	Hồi chiêu (giây)	Dùng để	Trạng thái
+32	PF-01	Hỏa Cầu (Fireball)	Projectile	Fire	1	1.2	Đốt gỗ, đánh địch từ xa.	Cần test
+33	PI-01	Băng Tiễn (Frost Bolt)	Projectile	Ice	0	1	Đóng băng một địch hoặc một vùng nước.	Cần test
+34	PP-01	Đạn Xung Kích (Force Orb)	Projectile	Push	0	0.8	Đẩy một khối đá hoặc một địch.	Cần test
+35	BF-01	Tia Thiêu Đốt (Solar Beam)	Beam	Fire	1	1.8	Đốt nhiều mục tiêu trên một đường, qua nước.	Cần test
+36	BI-01	Tia Hàn Băng (Cryo Ray)	Beam	Ice	0	1.5	Đóng băng mọi thứ trên đường, làm cầu băng.	Cần test
+37	BP-01	Tia Đẩy Lực (Kinetic Ray)	Beam	Push	0	1.2	Đẩy đá từ xa qua nước, đẩy địch vào gai.	Cần test
+38	AF-01	Sóng Lửa (Flame Nova)	Area	Fire	1	2	Đốt gỗ, làm tan băng quanh người.	Cần test
+39	AI-01	Vòng Băng Giá (Frost Ring)	Area	Ice	0	1.8	Đóng băng nhiều địch và nước quanh người.	Cần test
+40	AP-01	Sóng Chấn Động (Shockwave)	Area	Push	0	1.5	Đẩy mọi địch và đá ra xa theo mọi hướng.	Cần test

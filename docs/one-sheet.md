@@ -1,26 +1,25 @@
 # Glyph Foundry — One Sheet Document (CV-ready)
-Tài liệu tổng quan thiết kế, định hướng nghệ thuật và kiến trúc hệ thống phục vụ hồ sơ năng lực (Portfolio / CV) cho vị trí Unity Game Developer.
+Tài liệu tổng quan thiết kế, định hướng nghệ thuật và kiến trúc hệ thống phục vụ hồ sơ năng lực (Portfolio/CV) cho vị trí Unity Game Developer.
 # 1. Tóm tắt GDD
 | Hạng mục | Thông tin chi tiết |
 | :---- | :---- |
 | Working Title | Glyph Foundry |
-| High Concept | Người chơi là thợ rèn cổ ngữ, ghép các hình thái và nguyên tố để tạo phép thuật và vượt qua các phòng thử thách cơ quan/kẻ địch trong xưởng. |
-| Narrative / Story Hook | Thợ rèn cổ ngữ tiếp quản xưởng bỏ hoang sau khi ngôn ngữ cổ bị phân tách thành các Glyph; người chơi giải mã qua từng phòng thử thách để khôi phục xưởng và mở lối thoát, không sa đà vào lore dài hay nhánh rẽ. |
-| Design Pillars | Readable (rõ ràng, dễ đọc trạng thái), Systemic (tương tác vật thể theo luật nhất quán), Fast-Iteration (thử – sai – reset nhanh). |
+| High Concept | Game giải đố hành động 2D: ghép glyph thành phép, dùng phép và dụng cụ để giải từng phòng. Bản phát hành đầu tiên là Khu 1 “Xưởng cũ”, 10 phòng, kết thúc bằng một trận boss. |
+| Narrative / Story Hook | Thợ rèn cổ ngữ học lại một ngôn ngữ đã bị bẻ gãy qua những căn phòng người thợ cũ để lại, và dần nghi ngờ rằng lính gác đang bảo vệ thế giới khỏi chính thứ mình ghép lại. |
+| Design Pillars | Phép là câu nói; Thế giới trả lời nhất quán; Khám phá là phần thưởng; Thử nhanh, sai rẻ; Mỗi phép đều đã tay. USP: giải mã một ngôn ngữ đã mất bằng cách dùng nó; phép và dụng cụ là đồ nghề giải đố; một phòng, nhiều câu trả lời. |
 | Core Loop | Ghép phép (Form + Effect) vào 3 slot (trống lúc đầu) → Thi triển & tương tác môi trường/kẻ địch → Đọc phản hồi (log, floating text) / reset phòng nhanh (R) → Mở cổng sang khu kế tiếp. |
-| Win / Lose & Controls | Win: Vượt qua cổng thoát Khu 4 (bắt buộc phải khắc phép). Lose: Hết máu hoặc rơi xuống nước tan chảy (reset phòng). Controls: WASD/Arrows di chuyển, Chuột trái thi triển, 1–3 chọn phép, E mở bảng khắc phép (pause-craft), R reset phòng, Esc đóng modal. |
-| Must-Haves (v1 / MVP) | 3 Form × 3 Effect (9 tổ hợp), bảng khắc phép pause-craft, 4 phòng thử thách (sandbox/đốt rào gỗ, đẩy đá/đĩa cảm ứng sau nước, vượt nước hoặc đốt gỗ + đẩy đá, hạ địch + đĩa cảm ứng), ít nhất 2 phòng có 2 lời giải, màn thắng và SFX synth cơ bản, chống trùng hit (castId), hook QA (window.glyphDebug.snapshot()). |
-| Nice-to-Haves (Later) | Tầng Modifier (xuyên mục tiêu, nảy tường, chia đạn), mana budget (chỉ khi playtest thấy 1 phép bị lạm dụng), đốt theo thời gian, AI địch có Patrol/Combat, export/import blueprint JSON. |
-| Out of Scope (Non-Goals) | Open world, multiplayer, skill tree lớn, physics từng pixel, lore/cốt truyện dài dòng. |
-| Art & Audio Direction | Top-down 2D Pixel Art sạch, ưu tiên readability; không khí xưởng cổ ngữ trầm ấm tương phản với VFX nguyên tố rõ màu. Tham chiếu: *Mages of Mystralia* (ghép phép), *Noita* (tương tác luật môi trường), *Opus Magnum* (thử nghiệm/tối ưu). |
-| Target Audience & Platforms | Người chơi yêu thích action-puzzle & sáng tạo build; Iteration 1 làm và playtest trên web (index.html, HTML5 Canvas); Iteration 2 port luật đã playtest sang Unity 6. |
-| Milestones & "Done" | (1) Chốt 3×3 tổ hợp & tương tác vật thể → (2) Hoàn thiện 4 phòng playable trên web + reset/log, màn thắng, SFX; playtest 3–5 người mới → (3) Port sang Unity 6, nâng cấp Pixel Art/VFX (ScriptableObject, Object Pooling, tách Simulation/View) → (4) Playtest, fix bug & đóng gói demo kèm link GitHub cho CV. |
+| Win / Lose & Controls | Win: qua phòng 10 (bản chơi được hiện thắng sau phòng 4; bắt buộc phải ghép phép). Lose: hết máu hoặc rơi xuống nước (reset phòng). Controls: WASD/mũi tên, chuột trái, 1–3, E, R, M, Esc; thiết kế mới thêm F, Q (gương), N (sổ tay), H (gợi ý). |
+| Must-Haves (v1 / MVP) | Đã chơi được (bản web): 9 tổ hợp Form × Effect, bảng ghép phép tạm dừng, phòng 1–4, chống trùng hit (castId), hook window.glyphDebug.snapshot(). Cần thêm cho Khu 1: gương đồng, glyph Trễ, Lính khiên, boss, phòng 5–10, sổ tay, gợi ý, test lời giải. |
+| Nice-to-Haves (Later) | Sau Khu 1: các khu mới, bổ nghĩa khác (nảy tường, xuyên, chia đạn), mana (chỉ khi playtest thấy một phép bị lạm dụng), đốt theo thời gian, địch tuần tra, export/import blueprint JSON. |
+| Out of Scope (Non-Goals) | Khu 2–4, mana, bổ nghĩa khác ngoài Trễ, nối hai nguyên tố trong một phép, địch tuần tra, multiplayer, tăng cấp, cutscene, hội thoại dài, open world. |
+| Art & Audio Direction | Top-down 2D Pixel Art sạch, ưu tiên readability; không khí xưởng cổ ngữ trầm ấm tương phản với VFX nguyên tố rõ màu. Tham chiếu: *Mages of Mystralia* (ghép phép), *Noita* (tương tác luật môi trường), *Opus Magnum* (thử nghiệm/tối ưu). Pixel art làm bằng LumaSprite Studio; SFX đơn giản tạo bằng AI, còn lại dùng file free có giấy phép. |
+| Target Audience & Platforms | Người chơi thích giải đố hành động và ghép phép. Phát hành trên itch.io, chơi trên trình duyệt trước; làm web trước, port sang Unity 6 sau. |
+| Milestones & "Done" | (1) Web: 10 phòng Khu 1; 3–5 người mới chơi, ít nhất 3 người xong không cần giúp → (2) Port sang Unity 6, lời giải cho kết quả như bản web → (3) Pixel art và âm thanh → (4) Phát hành trên itch.io, người lạ chơi hết trên trình duyệt. |
 ## Bối cảnh & Cốt truyện (CV-ready)
-* Premise: Ngôn ngữ cổ từng lập trình tự nhiên bị vỡ thành các Glyph rời rạc sau một biến cố.
-* Nhân vật & Mục tiêu: Thợ rèn cổ ngữ vận hành xưởng thử nghiệm và vượt 4 khu (từ bù nhìn, đẩy đá, băng/lửa đến Người Gác Đền) để mở cổng thoát.
-* Phạm vi truyện: Chỉ đóng vai trò khung dẫn dắt cơ chế chế tạo phép, tránh cutscene dài hay hội thoại rườm rà.
+* Premise: Các phòng là bài học do người thợ cũ để lại. Sự thật: người thợ đã bẻ gãy ngôn ngữ, và lính gác đang bảo vệ thế giới khỏi thứ người chơi ghép lại. Khu 1 chỉ gieo nghi ngờ.
+* Nhân vật & Mục tiêu: Thợ rèn cổ ngữ đi qua 10 phòng của xưởng cũ, giải mã ngôn ngữ bằng cách dùng nó.
+* Phạm vi truyện: Kể bằng dòng khắc ngắn trên tường, không dừng game, không cutscene hay hội thoại dài.
 # 2. Concept Art & Pixel
-* Tự đánh giá thẳng thắn: Bản prototype hiện tại có độ đọc hiểu (readability) tốt nhờ tách màu theo nguyên tố và loại thực thể rõ ràng, nhưng vẫn đang là placeholder canvas hình học thuần — chưa có texture/shading pixel art, chưa có animation frame hay ánh sáng phân tầng. Nếu đưa thẳng hình ảnh hiện tại vào portfolio mà không có quy chuẩn art, dễ tạo cảm giác bản nháp thô.
 * Định hướng kỹ thuật Pixel Art đề xuất: Dùng lưới tile thống nhất 32×32 px trong Unity (web prototype vẽ 1 cell = 40 px), giới hạn palette theo cụm màu chức năng, ưu tiên silhouette rõ ràng cho từng loại vật thể tương tác (đĩa cảm ứng, cổng đồng, gỗ, nước, đá, kẻ địch) và chỉ bổ sung hiệu ứng hạt/ánh sáng sau khi đã khóa readability.
 # 3. Art Director (Chốt sơ bộ & Nguyên tắc chỉ đạo nghệ thuật)
 * Vai trò & hướng nhận diện: Do chính tác giả đảm nhận trong phạm vi prototype/portfolio; giữ tinh thần "Xưởng khắc cổ ngữ" tinh gọn, đồng bộ ngôn ngữ thị giác giữa HUD và màn chơi.
@@ -40,19 +39,25 @@ Hệ thống kết hợp ma pháp dựa trên phép nhân tổ hợp ma trận g
 | Effect (Nguyên tố) | Fire | Thiêu đốt mục tiêu, gây 1 sát thương/đòn (hệ duy nhất gây sát thương) và triệt tiêu vật thể dễ cháy. |
 | Effect (Nguyên tố) | Ice | Làm đông cứng kẻ địch trong 3 giây (0 sát thương), biến đổi trạng thái bề mặt nước thành mặt sàn cứng. |
 | Effect (Nguyên tố) | Push | Tác động lực đẩy dịch chuyển cơ học lên vật thể (đá 1 cell) và đẩy lùi kẻ địch (2.5 cell), 0 sát thương. |
+Bổ nghĩa (Modifier) “Trễ”, thiết kế mới chưa có trong bản chơi được: nhặt ở phòng 7, cho phép hẹn giờ một phép.
 ## Core Loop
 * Ghép phép: Nhấn E để kích hoạt giao diện chế tạo tạm dừng thời gian (pause-craft) → Gán các cặp Form + Effect vào 3 ô kỹ năng linh hoạt (Slot 1–3, trống lúc đầu; cooldown riêng từng slot, đổi phép không xóa).
 * Hành động & Phản hồi: Thi triển phép vào thế giới trò chơi → Tương tác động lực học với vật thể, địa hình và kẻ địch → Nhận phản hồi tức thì qua chỉ số floating text và hệ thống nhật ký tác động (impact log).
 * Tiến trình: Người chơi có thể dùng phím R để reset phòng nhanh khi rơi vào ngõ cụt → Giải quyết các câu đố cơ quan để kích hoạt mở cổng sang khu vực kế tiếp.
-## Nội dung Prototype hiện có (4 phòng thử thách)
-* Khu 1 — Xưởng Thử Nghiệm: Sandbox làm quen tương tác nguyên tố trên bù nhìn, khối đá và nước; rào gỗ chắn lối ra, phải khắc phép Fire đầu tiên để đốt.
-* Khu 2 — Đẩy Khối Đá: Đá và đĩa cảm ứng nằm trong buồng sau vùng nước: dùng Beam + Push qua nước, hoặc đóng băng nước rồi đẩy bằng Form bất kỳ, để mở cổng đồng.
-* Khu 3 — Vượt Dòng Nước: Hai đường đi: dùng Ice đóng băng nước để qua, hoặc dùng Fire đốt rào gỗ rồi đẩy đá khỏi hành lang.
-* Khu 4 — Người Gác Đền: Thử thách phối hợp đa kỹ năng: cổng chỉ mở khi đá đè đĩa cảm ứng và Người Gác Đền bị hạ (3 đòn Fire hoặc đẩy vào bẫy gai); đóng băng chỉ câu giờ.
+## Đã chơi được: phòng 1–4 của Khu 1 (bản web)
+* Phòng 1 — Xưởng Thử Nghiệm: Sandbox làm quen tương tác nguyên tố trên bù nhìn, khối đá và nước; rào gỗ chắn lối ra, phải khắc phép Fire đầu tiên để đốt.
+* Phòng 2 — Đẩy Khối Đá: Đá và đĩa cảm ứng nằm trong buồng sau vùng nước: dùng Beam + Push qua nước, hoặc đóng băng nước rồi đẩy bằng Form bất kỳ, để mở cổng đồng.
+* Phòng 3 — Vượt Dòng Nước: Hai đường đi: dùng Ice đóng băng nước để qua, hoặc dùng Fire đốt rào gỗ rồi đẩy đá khỏi hành lang.
+* Phòng 4 — Lính gác: Thử thách phối hợp đa kỹ năng: cổng chỉ mở khi đá đè đĩa cảm ứng và Lính gác bị hạ (3 đòn Fire hoặc đẩy vào bẫy gai); đóng băng chỉ câu giờ.
+* Đang lên kế hoạch, chưa chơi được: phòng 5–10, hoàn chỉnh Khu 1 “Xưởng cũ” (khoảng 15–25 phút, ước lượng).
+* Gương đồng: dụng cụ đặt xuống và xoay để bẻ góc Projectile và Beam.
+* Glyph Trễ: phép neo tại chỗ và bắn sau một khoảng chờ.
+* Ba loại địch: Lính gác (phòng 4, đã có), Lính khiên (phòng 6), boss Người Gác Đền (phòng 9).
 ## Kiến trúc hệ thống & Điểm nhấn kỹ thuật
 ### Data-driven Spell Blueprint
 * Cấu trúc phép được chuẩn hóa và tuần tự hóa theo lược đồ dữ liệu gồm version, form, và effect.
 * Tích hợp hàm thẩm định (validation logic) độc lập và hệ thống mô tả hiệu ứng tập trung, cho phép dễ dàng tích hợp thêm các rune hoặc modifier bổ trợ mà không làm thay đổi core engine.
+* Thiết kế mới, chưa làm: blueprint version 2 thêm trường modifier cho glyph Trễ; dữ liệu version 1 vẫn đọc được.
 ### World & State Interaction
 Cơ chế tương tác môi trường được phân tách rành mạch theo từng thực thể mục tiêu:
 * Wood: Nhận diện thuộc tính nhiệt từ Fire để kích hoạt trạng thái thiêu rụi và xóa bỏ va chạm.
@@ -67,6 +72,7 @@ Cơ chế tương tác môi trường được phân tách rành mạch theo t�
 * Triển khai hệ thống phím tắt thuận tiện: E mở bảng khắc phép (pause-craft), 1–3 chọn slot, Chuột trái thi triển, R reset phòng, Esc đóng modal/tạm dừng.
 * Quản lý focus modal chặt chẽ giúp tránh xung đột nhận lệnh điều khiển nhân vật và hiển thị thanh hồi chiêu trực quan trên giao diện HUD.
 ## Lộ trình phát triển (Roadmap / Tiềm năng mở rộng)
+* Bốn giai đoạn (đã chốt): (1) Web: 10 phòng Khu 1 trong index.html; (2) Unity 6: port luật đã chốt; (3) Hình và tiếng; (4) Phát hành bản WebGL và Windows trên itch.io.
 * Mở rộng hệ thống phép: Thiết kế thêm tầng lớp Modifier (ưu tiên nảy phản xạ qua bề mặt cứng, sau đó xuyên thấu nhiều mục tiêu, chia tách đạn chùm); chỉ thêm ngân sách mana nếu playtest thấy một phép bị lạm dụng.
 * Mở rộng gameplay & công cụ: Xây dựng thêm các phòng giải đố phi tuyến tính với đa dạng phương án giải quyết; sau đó nâng cấp AI kẻ địch với các trạng thái tuần tra (Patrol), phát hiện và tấn công (Combat); hỗ trợ công cụ Import/Export cấu trúc ma pháp qua định dạng JSON.
 * Chuyển thể sang Unity 6 (Portfolio Milestone):
