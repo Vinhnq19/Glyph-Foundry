@@ -2,19 +2,24 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Start here
+
+Read `docs/HANDOFF.md` first (Vietnamese): current step, next step and owner feedback. After every finished step, update it: state, commit, next step and date.
+
 ## Working with files
 
 Whenever files need to be read or edited, delegate it to a Sonnet 5.6 subagent: call the Agent tool with `model: "sonnet"`. This is the user's standing request to use subagents here. Give each one the exact paths, the relevant rules from this file and what to report back. Never have two subagents edit the same file at once. If you are the subagent, do the work directly and do not delegate again.
 
 ## What is here
 
-Glyph Foundry is a top-down 2D spell-crafting puzzle/action game. It is a git repository (origin https://github.com/Vinhnq19/Glyph-Foundry, branch `main`). **The repository is public:** never commit secrets, and do not push unless the user asks.
+Glyph Foundry is a top-down 2D spell-crafting puzzle/action game. It is a git repository (origin https://github.com/Vinhnq19/Glyph-Foundry). Current work is on branch `khu-1-web`. **The repository is public:** never commit secrets, and do not push unless the user asks.
 
-- `index.html`: the playable game for Iteration 1 (rooms 1-4 are playable, 5-10 are planned). One self-contained file (CSS, HTML, JS on a 1280×720 canvas), with no dependencies or build step.
+- The playable web game for Iteration 1 is `index.html` (CSS, HTML, 1280×720 canvas) plus classic scripts in `web/`, with no dependencies or build step. **Rooms 1-8 are playable; rooms 9 (boss) and 10 are planned.**
+- `tests/web/`: headless Node tests of the engine.
 - `Assets/`, `Packages/`, `ProjectSettings/`: a fresh Unity 6000.7.1f1 URP template project with no game code yet.
-- `docs/`: local mirror of the live design documents (see below).
+- `docs/`: handoff, Khu 1 spec and plan, and a local mirror of the live design documents (see below).
 
-Per the GDD, Iteration 1 is built and playtested on the web in `index.html`, and Iteration 2 ports the playtested rules to Unity 6 (C#). Where `index.html` disagrees with the GDD, the GDD wins.
+Per the GDD, Iteration 1 is built and playtested on the web, and Iteration 2 ports the playtested rules to Unity 6 (C#). Where the web game disagrees with the GDD, the GDD wins.
 
 ## Design documents (Google is the source of truth)
 
@@ -26,7 +31,7 @@ Per the GDD, Iteration 1 is built and playtested on the web in `index.html`, and
 - Read only the tab you need, starting with `docs/gdd/Tổng quan.tsv`, which has a map of the tabs. Rows start with their real sheet row number and the header line holds the column letters, so `#5`, column `D` is cell `D5`.
 - Each fact has one home: tunable numbers in `Thông số`, spell damage and cooldown in `Phép`, one row per room in `Phòng`. Other tabs refer to it instead of repeating it.
 - The status column uses Đã chốt / Đề xuất / Cần test / Để sau.
-- Khu 1 has an approved design in `docs/superpowers/specs/2026-12-22-khu-1-design.md` and a plan, not started, in `docs/superpowers/plans/2026-12-22-khu-1-web.md`.
+- Khu 1 has an approved design in `docs/superpowers/specs/2026-12-22-khu-1-design.md` and a plan in `docs/superpowers/plans/2026-12-22-khu-1-web.md`, partly carried out (see `docs/HANDOFF.md`).
 - A leading `=` marks a formula result. Never overwrite those cells; change their inputs instead.
 - Never edit the mirror: the sync overwrites it. Edit the originals with the Google Sheets and Google Docs connectors, then run `python docs/sync_gdocs.py`. Send numbers as numbers, because the sheet uses decimal commas.
 - The Windows scheduled task `GlyphFoundry-SyncGDocs` runs the sync every 5 minutes while the user is signed in. Run the script yourself when you need the latest version immediately.
@@ -35,48 +40,69 @@ Per the GDD, Iteration 1 is built and playtested on the web in `index.html`, and
 
 ## Commands
 
-Run the game by opening `index.html` in a browser. There is no lint or test suite.
-
-Check the script's syntax:
+Run the game by opening `index.html` in a browser. There is no linter.
 
 ```powershell
-node -e 'const s=require("fs").readFileSync("index.html","utf8").match(/<script>([\s\S]*)<\/script>/)[1]; new Function(s); console.log("syntax ok")'
+node --test tests/web/                                   # all tests, under a minute
+node --test --test-name-pattern="room 6" tests/web/      # tests whose name matches
+node --check web/main.js                                 # syntax; tests do not load main.js or render.js
 ```
 
-The simulation code has no DOM dependency, so it can run headless in Node. Spell slots start empty, so this assigns a push beam to slot 1, casts it to the right from the spawn point of room index 1 and steps one second (the crate there is just out of beam range, so it stays put):
+Headless example (room index 1, push beam cast to the right from the spawn, one second; the crate is out of beam range and stays put):
 
 ```powershell
-node -e 'const s=require("fs").readFileSync("index.html","utf8"); const a=s.indexOf("// config.js"), b=s.indexOf("// render.js"); const g=new Function(s.slice(a,b)+"; return {createGameState,assignSpellSlot,castSpell,updateGame,getDebugSnapshot}")(); const st=g.createGameState(1); g.assignSpellSlot(st,0,{version:1,form:"beam",effect:"push"}); g.castSpell(st,0,1000,360); for(let i=0;i<60;i++) g.updateGame(st,1/60); console.log(st.reactionLogs, g.getDebugSnapshot(st))'
+node -e 'const {loadEngine,makeBot}=require("./tests/web/harness.cjs"); const bot=makeBot(loadEngine(),1,"beam-push"); bot.cast(0,1000,360); bot.wait(1); console.log(bot.st.reactionLogs.map(l=>l.text), bot.room().crates[0])'
 ```
 
-In the browser console, `glyphDebug.snapshot()` returns a read-only view of the current state. Game state is otherwise private to the script's IIFE.
+**Browser checks:** the in-app browser pane cannot load the relative `web/*.js` files. Use headless Chrome or Edge (over CDP) on the `file:///D:/Unity/Glyph%20Foundry/index.html` URL; `.superpowers/sdd/2026-12-22-khu-1-web/task-1-report.md` (local only) records how it was done. In the console, `glyphDebug.snapshot()` returns a copy of the main state.
 
 ## Prototype architecture
 
-The script is several modules concatenated into one IIFE, marked by comments such as `// config.js`, `// rooms.js`, `// engine.js`, `// render.js` and `// main.js`. The separate source files are not in this folder, so edit `index.html` directly and keep the boundaries:
+Classic scripts with shared top-level names, no modules, so the game opens from `file://`. The script tags at the end of `index.html` set the load order. A duplicate top-level name breaks loading.
 
-- **Config and rooms** are data. Tuning values live in `CONFIG`; `createRooms()` returns fresh room definitions.
-- **Engine** functions take a `state` object and change it. Keep DOM and canvas access out of them so headless runs keep working.
-- **Render** only reads `state`. **Main** owns input, sound, the crafting and victory modals, the `requestAnimationFrame` loop and `syncDOM()`.
+| File | Holds |
+|---|---|
+| `web/config.js` | `CONFIG`, `FORMS`, `EFFECTS`, `MODIFIERS`, spell descriptions, blueprint validation |
+| `web/rooms.js` | `INSCRIPTIONS` and `createRooms()`, fresh room data |
+| `web/geometry.js` | collision, rays, mirror reflection, `tracePath`, obstacle lists |
+| `web/tools.js` | the bronze mirror: place, pick up, rotate, prompt |
+| `web/enemies.js` | enemy specs, shield rule, chasing and striking |
+| `web/spells.js` | casting, delayed spells, `fireSpell`, hit rules |
+| `web/engine.js` | game state, rooms and reset, gates and plates, glyphs, notebook, projectiles, `updateGame` |
+| `web/render.js` | canvas drawing; only reads `state` |
+| `web/main.js` | input, sound, modals, HUD (`syncDOM()`), the frame loop |
 
-A spell is a versioned blueprint, `{ version: 1, form, effect }`: 3 forms (projectile, beam, area) × 3 effects (fire, ice, push). All forms converge on `applySpellEffect()`, which holds the effect × target-type rules. Beams and areas apply their hits once, at cast time; projectiles are swept every frame in `updateGame()`.
+Engine files (all but `render.js` and `main.js`) take a `state` object and must not touch DOM or canvas. The engine pushes sound names to `state.events` and Main plays them.
 
-- **Slots and cooldowns:** the three slots start as `null`. Each slot has its own timer in `state.slotCooldowns`, with the duration taken from `CONFIG.SPELL_COOLDOWNS` for the spell cast. Re-crafting a slot keeps the remaining time; entering or resetting a room clears it.
-- **Run state:** `state.stats` holds time, resets and casts. The engine stays free of audio: it pushes sound names to `state.events`, and Main drains them. `restartGame(state, keepSlots)` starts over from the first room.
+A spell is `{ version: 2, form, effect, modifier: null | 'delay' }` (version 1, without `modifier`, is still accepted): 3 forms (projectile, beam, area) × 3 effects (fire, ice, push). All forms converge on `applySpellEffect()`, which holds the effect × target-type rules. Beams and areas hit once, when fired; projectiles are swept every frame.
 
-**Room design rule:** the player cannot win without crafting. Rooms are laid out around exact ranges (area radius 140, beam 400), so after changing a range or a room, recheck the room solutions.
+- **Slots and cooldowns:** three slots, `null` at first, each with its own timer from `CONFIG.SPELL_COOLDOWNS`. Re-crafting keeps the remaining time; entering or resetting a room clears it.
+- **Rooms are data.** Array index = room number − 1. `initRoom()` replaces the room with a fresh copy. The exit's `targetRoom: null` (now room 8) ends the run.
+- **Gates** open when every condition in `requires` holds (default `['plate']`): `'plate'` (all linked plates pressed), `'enemy'` (no living enemy) or `'tool'` (mirror owned). A gate does not shut while the player, a living enemy or a stone is in its frame. Plates are pressed by the same three.
+- **Mirror:** `state.mirror = { owned, held, x, y, facing, identified }`, rules in `tools.js` (F place or pick up, Q rotate), one 40 px cell, solid to bodies. Once owned it survives reset and room change; a reset restores the entry `facing`. In a room with `hasRack` (room 7) it is not carried.
+- **Shot paths:** `tracePath()` returns the straight segments of a beam; projectiles bend in `advanceProjectile()`. Both leave the mirror's centre on an exact axis; Area ignores the mirror. A segment's end is **not** origin + direction × length for off-centre shots: draw with `getPathPoints()`.
+- **`fireSpell()`** is where immediate and delayed spells both become beams, projectiles or areas. `direct` is true only for an immediate cast, and turns false after a mirror bend.
+- **Delay:** the spell waits in `state.pending` with its cast position and aim, `CONFIG.DELAY_TIME` (2 s), one per slot. Gates, mirror and targets are judged when it fires. It fizzles if its anchor is then inside a closed gate. Panels pause it; reset or room change drops it.
+- **Glyphs:** `state.glyphs.delay = { owned, known }`. `owned` when picked up (`room.glyphPickup`, room 7); `known` after a pending spell has had its turn. Until then its name shows as `???`.
+- **Shield** (`shield` and `boss` enemies): the enemy turns to the player at once. While it is not frozen, every `direct` hit is blocked. Otherwise a hit is blocked if its origin (`fromX, fromY`; the mirror after a bend) is in the front 120° arc. Freezing fixes the facing. A blocked hit does nothing. `isShielded()` also turns an unfrozen enemy.
+- **Notebook** (N) pauses the game: `getNotebook()` lists glyphs, tools and `state.readInscriptions`. The mirror's description shows once a shot has met it. Notebook and crafting panel cannot both be open.
+- **Run state:** `state.stats` holds time, resets and casts. `restartGame(state, keepSlots)` starts over; with `keepSlots` it keeps spells, mirror, glyphs and inscriptions.
+
+**Room design rule:** the player cannot win without crafting, and Khu 1 must not be winnable without the mirror or the delay (spec section 1). Rooms are laid out around exact ranges (area radius 140, beam 400, projectile 480), so after changing a range or a room, recheck the solutions.
+
+**Tests** (`tests/web/harness.cjs`): `loadEngine()` loads the engine scripts in tag order (it only sees top-level declarations that start at column 0). `makeBot(engine, roomIndex, ...spells)` plays a room; a spell is `"form-effect"` or `"form-effect-delay"`. `reachablePoints` and `sweepShots` try shots from all over a room, `linesThroughSlit` tries to walk through a slit, `walkToPlate` bounds the walk to a plate. **A layout change in rooms 6-8 must keep the forbidden-solution sweeps empty and the slit tests passing.** The sweeps sample a grid, so they are evidence, not proof.
 
 1 cell is 40 px in the prototype and 32 px in Unity.
 
 Things that are easy to break:
 
 - `applySpellEffect()` can reset the room (melting ice under the player), which replaces the room objects. Callers compare `state.roomRevision` before and after, and stop if it changed. New callers must do the same.
-- `state.castHits[castId]` limits each cast to one hit per target `id`, so every room object needs a unique `id`.
-- Walls, crates and water use top-left `x, y, width, height`; the player, dummy and enemy use centre `x, y` with `radius`.
+- `state.castHits[castId]` limits each cast to one hit per target `id`, so every object in a room needs a unique `id`.
+- Walls, crates, water, wood, plates, gates, spikes, exit, pedestal and rack use top-left `x, y`; the player, dummy and enemy use centre `x, y` with `radius`.
 - Unfrozen water blocks crates and enemies, but the player can enter it and the room resets.
-- Liquid water stops every projectile; frozen water stops only fire ones. Beams and areas pass over water and wood; only walls and closed gates block them.
-- A gate with `requiresEnemyDead` stays shut while the enemy lives, even with its plate pressed.
-- Push moves a crate 40 px (1 cell). It moves the enemy 100 px in 5 segments, checking for spikes after each one.
-- A new effect or form also needs updating in `validateBlueprint()`, `getSpellDescription()`, `CONFIG.SPELL_COOLDOWNS`, `FORMS`/`EFFECTS` and the crafting modal's HTML buttons.
+- Liquid water stops every projectile; frozen water stops only fire ones. Beams and areas pass over water and wood; only walls and closed gates block them (`getShotBlockers`).
+- Push moves a crate 40 px (1 cell). It moves an unshielded or flanked enemy 100 px in 5 segments, checking for spikes after each one.
+- A boss cannot be placed yet: `CONFIG.ENEMIES.boss` has `speeds`, which `enemies.js` does not read, and the `'enemy'` gate condition knows only `isDead`.
+- A new effect or form also needs updating in `validateBlueprint()`, `getSpellDescription()`, `CONFIG.SPELL_COOLDOWNS`, `FORMS`/`EFFECTS`, `GLYPH_MEANINGS` and the crafting modal's HTML buttons.
 
 All player-facing text is Vietnamese.
