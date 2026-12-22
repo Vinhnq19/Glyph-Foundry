@@ -14,7 +14,7 @@ Whenever files need to be read or edited, delegate it to a Sonnet 5.6 subagent: 
 
 Glyph Foundry is a top-down 2D spell-crafting puzzle/action game. It is a git repository (origin https://github.com/Vinhnq19/Glyph-Foundry). Current work is on branch `khu-1-web`. **The repository is public:** never commit secrets, and do not push unless the user asks.
 
-- The playable web game for Iteration 1 is `index.html` (CSS, HTML, 1280×720 canvas) plus classic scripts in `web/`, with no dependencies or build step. **Rooms 1-8 are playable; rooms 9 (boss) and 10 are planned.**
+- The playable web game for Iteration 1 is `index.html` (CSS, HTML, 1280×720 canvas) plus classic scripts in `web/`, with no dependencies or build step. **All 10 rooms are playable; hints, playtest log and feedback polish are left.**
 - `tests/web/`: headless Node tests of the engine.
 - `Assets/`, `Packages/`, `ProjectSettings/`: a fresh Unity 6000.7.1f1 URP template project with no game code yet.
 - `docs/`: handoff, Khu 1 spec and plan, and a local mirror of the live design documents (see below).
