@@ -86,4 +86,57 @@ function makeBot(engine, roomIndex, ...spells) {
   return bot;
 }
 
-module.exports = { loadEngine, makeBot, plain };
+// Every floor point a player can walk to from the spawn, on a grid of `step` px.
+function reachablePoints(engine, st, step = 20) {
+  const room = st.rooms[st.currentRoomIndex];
+  const radius = st.player.radius;
+  const solids = engine.getSolidObstacles(st, true, false);
+  const free = (x, y) =>
+    !solids.some(ob => engine.circleIntersectsRect(x, y, radius, ob.x, ob.y, ob.width, ob.height)) &&
+    !room.waters.some(w => !w.isFrozen && engine.circleIntersectsRect(x, y, radius - 3, w.x, w.y, w.width, w.height));
+  const start = [Math.round(st.player.x / step) * step, Math.round(st.player.y / step) * step];
+  if (!free(...start)) throw new Error('sweep: the spawn is not on the grid');
+  const seen = new Set([start.join()]);
+  const points = [start];
+  for (let i = 0; i < points.length; i++) {
+    const [x, y] = points[i];
+    for (const [dx, dy] of [[step, 0], [-step, 0], [0, step], [0, -step]]) {
+      const key = `${x + dx},${y + dy}`;
+      if (seen.has(key) || !free(x + dx / 2, y + dy / 2) || !free(x + dx, y + dy)) continue;
+      seen.add(key);
+      points.push([x + dx, y + dy]);
+    }
+  }
+  return points;
+}
+
+// From every reachable floor point (or the given `points`) and every 5 degrees, casts once in a
+// fresh copy of the room and returns the shots after which success(state) holds. Area has no
+// direction, so it is cast once per point. A projectile is flown to its end in one sweep, so
+// nothing else in the room moves meanwhile.
+function sweepShots(engine, roomIndex, { spells, setup = () => {}, success, points }) {
+  const fresh = spell => {
+    const bot = makeBot(engine, roomIndex, spell);
+    setup(bot.st);
+    return bot.st;
+  };
+  const from = points || reachablePoints(engine, fresh(spells[0]));
+  const found = [];
+  for (const spell of spells) {
+    const step = spell.startsWith('area-') ? 360 : 5;
+    for (const [x, y] of from) {
+      for (let angle = 0; angle < 360; angle += step) {
+        const st = fresh(spell);
+        st.player.x = x;
+        st.player.y = y;
+        const rad = angle * Math.PI / 180;
+        if (!engine.castSpell(st, 0, x + Math.cos(rad) * 100, y + Math.sin(rad) * 100)) throw new Error('sweep: cast refused');
+        if (st.projectiles.length) engine.advanceProjectile(st, st.projectiles[0], 2);
+        if (success(st)) found.push({ x, y, angle, spell });
+      }
+    }
+  }
+  return found;
+}
+
+module.exports = { loadEngine, makeBot, plain, reachablePoints, sweepShots };

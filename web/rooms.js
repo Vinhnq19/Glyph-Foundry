@@ -153,15 +153,117 @@ function createRooms() {
         x: 760,
         y: 400,
         radius: 16,
-        hp: 3,
-        maxHp: 3,
-          speed: 120,
+        hp: CONFIG.ENEMIES.guard.hp,
+        maxHp: CONFIG.ENEMIES.guard.hp,
         isFrozen: false,
         freezeTimer: 0,
         isDead: false
       },
       inscription: { x: 84, y: 176, text: INSCRIPTIONS[4] },
-      exit: { id: 'exit_3', x: 1140, y: 320, width: 36, height: 80, targetRoom: null, isOpen: true }
+      exit: { id: 'exit_3', x: 1140, y: 320, width: 36, height: 80, targetRoom: 4, isOpen: true }
+    },
+    // The first thing a shot down the corridor meets is the mirror on its pedestal, which turns it
+    // up into the alcove and onto the dummy. Only holding the mirror opens the far gate.
+    {
+      id: 4,
+      titleVi: 'Khu 5: Chiếc Gương',
+      objectiveVi: 'Rào gỗ chắn lối về phía đông. Hãy bắn thử và xem phép đi đâu. (F: cầm đồ vật ở cạnh.)',
+      playerSpawn: { x: 300, y: 380 },
+      walls: [
+        { id: 'w4_top', x: 40, y: 40, width: 1200, height: 24 },
+        { id: 'w4_bottom', x: 40, y: 656, width: 1200, height: 24 },
+        { id: 'w4_left', x: 40, y: 40, width: 24, height: 640 },
+        { id: 'w4_right', x: 1216, y: 40, width: 24, height: 640 },
+        { id: 'w4_hall_top_west', x: 64, y: 296, width: 392, height: 24 },
+        { id: 'w4_hall_top_east', x: 544, y: 296, width: 136, height: 24 },
+        { id: 'w4_hall_bottom', x: 64, y: 440, width: 616, height: 24 },
+        { id: 'w4_alcove_west', x: 456, y: 170, width: 24, height: 150 },
+        { id: 'w4_alcove_east', x: 520, y: 170, width: 24, height: 150 },
+        { id: 'w4_alcove_top', x: 456, y: 146, width: 88, height: 24 },
+        { id: 'w4_fence_top', x: 680, y: 64, width: 24, height: 256 },
+        { id: 'w4_fence_bottom', x: 680, y: 440, width: 24, height: 216 },
+        { id: 'w4_part_top', x: 900, y: 64, width: 24, height: 256 },
+        { id: 'w4_part_bottom', x: 900, y: 440, width: 24, height: 216 }
+      ],
+      dummy: { id: 'dummy_r5', x: 500, y: 220, radius: CONFIG.DUMMY_RADIUS, hitCount: 0 },
+      crates: [],
+      woods: [
+        { id: 'wood_r5', x: 680, y: 320, width: 24, height: 120, hp: 1, destroyed: false }
+      ],
+      waters: [],
+      plates: [],
+      gates: [
+        { id: 'gate_r5', x: 900, y: 320, width: 24, height: 120, isOpen: false, requires: ['tool'] }
+      ],
+      spikes: [],
+      enemy: null,
+      mirrorPedestal: { x: 480, y: 360, facing: '/' },
+      inscription: { x: 420, y: 308, text: INSCRIPTIONS[5] },
+      exit: { id: 'exit_4', x: 1140, y: 340, width: 36, height: 80, targetRoom: 5, isOpen: true }
+    },
+    // The fence can only be reached through two 24 px slits, by way of the mirror in the niche
+    // between them (cell 600, 360). The guard then walks onto the plate that lets it out. The
+    // stone's own channel ends in a slit too, so the stone can always be pushed back.
+    {
+      id: 5,
+      titleVi: 'Khu 6: Góc Khuất',
+      objectiveVi: 'Rào gỗ khuất sau khe hẹp. Cổng đồng chỉ mở khi đĩa bị đè và Lính khiên đã thua.',
+      playerSpawn: { x: 140, y: 380 },
+      walls: [
+        { id: 'w5_top', x: 40, y: 40, width: 1200, height: 24 },
+        { id: 'w5_bottom', x: 40, y: 656, width: 1200, height: 24 },
+        { id: 'w5_left', x: 40, y: 40, width: 24, height: 640 },
+        { id: 'w5_right', x: 1216, y: 40, width: 24, height: 640 },
+        // The guard's pen and the passage below its fence.
+        { id: 'w5_pen_top', x: 566, y: 126, width: 108, height: 24 },
+        { id: 'w5_pen_west', x: 566, y: 150, width: 24, height: 200 },
+        { id: 'w5_pen_east', x: 650, y: 150, width: 24, height: 106 },
+        { id: 'w5_passage_top', x: 650, y: 256, width: 114, height: 24 },
+        { id: 'w5_passage_floor_west', x: 566, y: 350, width: 42, height: 10 },
+        { id: 'w5_passage_floor_east', x: 632, y: 350, width: 132, height: 10 },
+        // The niche: a slit to the west, the passage floor's slit to the north.
+        { id: 'w5_niche_west_top', x: 590, y: 360, width: 10, height: 8 },
+        { id: 'w5_niche_west_bottom', x: 590, y: 392, width: 10, height: 18 },
+        { id: 'w5_niche_east', x: 640, y: 360, width: 10, height: 50 },
+        { id: 'w5_niche_bottom', x: 600, y: 400, width: 40, height: 10 },
+        // The stone's channel and the stop behind its plate.
+        { id: 'w5_channel_top', x: 200, y: 576, width: 216, height: 24 },
+        { id: 'w5_channel_slit_top', x: 200, y: 600, width: 24, height: 16 },
+        { id: 'w5_channel_slit_bottom', x: 200, y: 640, width: 24, height: 16 },
+        { id: 'w5_crate_stop', x: 460, y: 520, width: 24, height: 136 },
+        { id: 'w5_part_top', x: 960, y: 64, width: 24, height: 236 },
+        { id: 'w5_part_bottom', x: 960, y: 420, width: 24, height: 236 }
+      ],
+      dummy: null,
+      crates: [
+        { id: 'crate_r6', x: 260, y: 608, width: 40, height: 40 }
+      ],
+      woods: [
+        { id: 'wood_r6', x: 590, y: 256, width: 60, height: 24, hp: 1, destroyed: false }
+      ],
+      waters: [],
+      plates: [
+        { id: 'plate_r6', x: 412, y: 604, width: 48, height: 48, isPressed: false, linkedGateId: 'gate_r6' },
+        { id: 'plate_r6_passage', x: 692, y: 291, width: 48, height: 48, isPressed: false, linkedGateId: 'gate_r6_passage' }
+      ],
+      gates: [
+        { id: 'gate_r6', x: 960, y: 300, width: 24, height: 120, isOpen: false, requires: ['plate', 'enemy'] },
+        { id: 'gate_r6_passage', x: 740, y: 280, width: 24, height: 70, isOpen: false, requires: ['plate'] }
+      ],
+      spikes: [],
+      enemy: {
+        id: 'shield_r6',
+        kind: 'shield',
+        x: 620,
+        y: 190,
+        radius: 16,
+        hp: CONFIG.ENEMIES.shield.hp,
+        maxHp: CONFIG.ENEMIES.shield.hp,
+        isFrozen: false,
+        freezeTimer: 0,
+        isDead: false
+      },
+      exit: { id: 'exit_5', x: 1140, y: 320, width: 36, height: 80, targetRoom: null, isOpen: true }
     }
   ];
 }

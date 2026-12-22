@@ -23,6 +23,7 @@ function faceTarget(enemy, player) {
   else if (!enemy.facing) enemy.facing = { x: 0, y: 1 };
 }
 
+// Also turns a thawed enemy to face the player, so asking is not free of side effects.
 // True when the shield stops a hit; `hit` is { fromX, fromY, direct }. A frozen shield stays
 // where it was, so only the angle counts then.
 function isShielded(enemy, player, hit) {

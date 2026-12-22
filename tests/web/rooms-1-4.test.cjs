@@ -169,7 +169,7 @@ test('room 4: killing the guard with fire and placing the stone wins', () => {
   pushStoneOntoPlate(bot);
   bot.wait(0.1);
   bot.go([640, 150], [900, 150], [930, 360], [1160, 360]);
-  assert.equal(bot.st.isCompleted, true);
+  assert.equal(bot.st.currentRoomIndex, 4);
 });
 
 for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
