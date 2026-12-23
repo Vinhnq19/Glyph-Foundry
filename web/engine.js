@@ -118,6 +118,7 @@ function resetCurrentRoom(state, reason = 'Phím R', { full = false } = {}) {
   pushEvent(state, 'reset');
   if (mark) {
     restoreCheckpoint(state, mark);
+    addFloatingText(state, 'TRỞ VỀ MỐC', state.player.x, state.player.y - 50, '#bfe8c8', 2);
     return;
   }
   state.mirror.facing = state.mirrorEntryFacing;

@@ -170,3 +170,10 @@ test('a mirror standing where the player comes back goes to their hand', () => {
   assert.deepStrictEqual(plain(at(bot)), [240, 360]);
   assert.deepStrictEqual(plain([bot.st.mirror.held, bot.st.mirror.x, bot.st.mirror.y]), [true, null, null]);
 });
+
+test('a return to the line says so on screen', () => {
+  const bot = arena();
+  cross(bot);
+  fall(bot);
+  assert.ok(bot.st.floatingTexts.some(t => t.text === 'TRỞ VỀ MỐC'));
+});
