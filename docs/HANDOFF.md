@@ -2,7 +2,7 @@
 
 Đọc file này đầu tiên khi mở phiên mới. Cập nhật lại sau mỗi bước hoàn tất.
 
-**Cập nhật lần cuối:** 2026-12-23. Cả 10 phòng chơi được. Giao diện web đã làm lại (commit `6fef7d6`, **chủ dự án chưa đánh giá**). Kế hoạch phối nhiều phép **đã duyệt**, đang làm: xong Task 1 (bảng gỡ lỗi).
+**Cập nhật lần cuối:** 2026-12-23. Cả 10 phòng chơi được. Giao diện web đã làm lại (commit `6fef7d6`, **chủ dự án chưa đánh giá**). Kế hoạch phối nhiều phép **đã duyệt**, đang làm: xong Task 1 (bảng gỡ lỗi) và Task 2 (hàm test tìm lời giải cấm).
 
 ## Đang ở đâu
 
@@ -33,7 +33,8 @@ Test: `node --test tests/web/`, 257/257 đạt (2026-12-23), khoảng 1 phút 10
 | Task | Trạng thái | Commit |
 |---|---|---|
 | 1. Bảng gỡ lỗi (phím `` ` ``) | Xong, đã kiểm tra trên Chrome headless; chủ dự án chưa dùng thử | "Add a debug panel" |
-| 2–5. Tiếp theo trong kế hoạch | Chưa làm | |
+| 2. Hàm test `searchPushes`, `dryWoodShots` (`tests/web/harness.cjs`) | Xong | "Add stone search and wood sweep helpers" |
+| 3–5. Tiếp theo trong kế hoạch | Chưa làm | |
 
 Bảng gỡ lỗi nằm trong `web/debug.js` và `web/debug-ui.js`: vào phòng bất kỳ kèm đúng trang bị, gương/chữ Trì hoãn, 3 ô phép, bất tử, không hồi chiêu, tốc độ ×0,25–×4, tiến từng khung, lớp phủ, chép trạng thái JSON, thời gian vẽ. Bản phát hành bỏ hai file này (và thẻ `script` của chúng), game vẫn chạy.
 

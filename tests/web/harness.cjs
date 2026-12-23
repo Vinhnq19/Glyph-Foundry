@@ -29,15 +29,18 @@ function loadEngine() {
 // Engine objects come from another realm; copy them before assert.deepStrictEqual.
 const plain = value => JSON.parse(JSON.stringify(value));
 
-// A spell is "form-effect" or "form-effect-modifier"; spells fill slots 0, 1, 2 in order.
+// A spell is "form-effect" or "form-effect-modifier".
+function giveSpell(engine, st, slot, spell) {
+  const [form, effect, modifier] = spell.split('-');
+  const blueprint = { version: 2, form, effect, modifier: modifier || null };
+  if (modifier && st.glyphs[modifier]) st.glyphs[modifier].owned = true;
+  if (!engine.assignSpellSlot(st, slot, blueprint)) throw new Error(`bad spell: ${spell}`);
+}
+
+// Spells fill slots 0, 1, 2 in order.
 function makeBot(engine, roomIndex, ...spells) {
   const st = engine.createGameState(roomIndex);
-  spells.forEach((spell, slot) => {
-    const [form, effect, modifier] = spell.split('-');
-    const blueprint = { version: 2, form, effect, modifier: modifier || null };
-    if (modifier && st.glyphs[modifier]) st.glyphs[modifier].owned = true;
-    if (!engine.assignSpellSlot(st, slot, blueprint)) throw new Error(`bad spell: ${spell}`);
-  });
+  spells.forEach((spell, slot) => giveSpell(engine, st, slot, spell));
 
   const step = (moveX = 0, moveY = 0) => {
     engine.updateGame(st, DT, { moveX, moveY, aimX: st.player.x + 99, aimY: st.player.y });
@@ -86,16 +89,21 @@ function makeBot(engine, roomIndex, ...spells) {
   return bot;
 }
 
-// Every floor point a player can walk to from the spawn, on a grid of `step` px.
-function reachablePoints(engine, st, step = 20) {
+// Every floor point a player can walk to from where they stand (the spawn, in a fresh room),
+// on a grid of `step` px. With `anyStart` the start may be blocked, as when a stone has just
+// been pushed onto the player.
+function reachablePoints(engine, st, step = 20, anyStart = false) {
   const room = st.rooms[st.currentRoomIndex];
   const radius = st.player.radius;
   const solids = engine.getSolidObstacles(st, true, false);
+  // The box test first only saves time: a call into the engine's vm context is slow.
+  const touches = (x, y, r, o) => x + r >= o.x && x - r <= o.x + o.width && y + r >= o.y && y - r <= o.y + o.height &&
+    engine.circleIntersectsRect(x, y, r, o.x, o.y, o.width, o.height);
   const free = (x, y) =>
-    !solids.some(ob => engine.circleIntersectsRect(x, y, radius, ob.x, ob.y, ob.width, ob.height)) &&
-    !room.waters.some(w => !w.isFrozen && engine.circleIntersectsRect(x, y, radius - 3, w.x, w.y, w.width, w.height));
+    !solids.some(ob => touches(x, y, radius, ob)) &&
+    !room.waters.some(w => !w.isFrozen && touches(x, y, radius - 3, w));
   const start = [Math.round(st.player.x / step) * step, Math.round(st.player.y / step) * step];
-  if (!free(...start)) throw new Error('sweep: the spawn is not on the grid');
+  if (!anyStart && !free(...start)) throw new Error('sweep: the spawn is not on the grid');
   const seen = new Set([start.join()]);
   const points = [start];
   for (let i = 0; i < points.length; i++) {
@@ -110,11 +118,23 @@ function reachablePoints(engine, st, step = 20) {
   return points;
 }
 
+// Casts slot 0 from where the player stands, `angle` degrees clockwise from east, and plays the
+// shot out at once: a delayed spell fires with the player still there, and a projectile flies to
+// its end. With `answerGates`, gates first answer to where the player stands.
+function castAndPlayOut(engine, st, angle, answerGates) {
+  const rad = angle * Math.PI / 180;
+  if (answerGates) engine.updateGates(st, st.rooms[st.currentRoomIndex]);
+  if (!engine.castSpell(st, 0, st.player.x + Math.cos(rad) * 100, st.player.y + Math.sin(rad) * 100)) throw new Error('sweep: cast refused');
+  if (st.pending.length) engine.updatePending(st, engine.CONFIG.DELAY_TIME);
+  if (st.projectiles.length) engine.advanceProjectile(st, st.projectiles[0], 2);
+}
+
 // From every reachable floor point (or the given `points`) and every 5 degrees, casts once in a
 // fresh copy of the room and returns the shots after which success(state) holds. Area has no
 // direction, so it is cast once per point. A projectile is flown to its end in one sweep, so
-// nothing else in the room moves meanwhile.
-function sweepShots(engine, roomIndex, { spells, setup = () => {}, success, points }) {
+// nothing else in the room moves meanwhile. Gates stay as `setup` left them unless `answerGates`,
+// so a sweep can force one open.
+function sweepShots(engine, roomIndex, { spells, setup = () => {}, success, points, answerGates = false }) {
   const fresh = spell => {
     const bot = makeBot(engine, roomIndex, spell);
     setup(bot.st);
@@ -129,14 +149,263 @@ function sweepShots(engine, roomIndex, { spells, setup = () => {}, success, poin
         const st = fresh(spell);
         st.player.x = x;
         st.player.y = y;
-        const rad = angle * Math.PI / 180;
-        if (!engine.castSpell(st, 0, x + Math.cos(rad) * 100, y + Math.sin(rad) * 100)) throw new Error('sweep: cast refused');
-        if (st.projectiles.length) engine.advanceProjectile(st, st.projectiles[0], 2);
+        castAndPlayOut(engine, st, angle, answerGates);
         if (success(st)) found.push({ x, y, angle, spell });
       }
     }
   }
   return found;
+}
+
+// Shots from anywhere in the room that burn the wood without resetting the room.
+function dryWoodShots(engine, roomIndex, woodId, spells, setup) {
+  const success = st => st.stats.resets === 0 && st.rooms[roomIndex].woods.find(w => w.id === woodId).destroyed;
+  return sweepShots(engine, roomIndex, { spells, setup, success, answerGates: true });
+}
+
+// Stone and enemy positions closer than this count as the same when searchPushes compares states.
+const PUSH_CELL = 5;
+
+// The shots from (x, y) worth casting, as [angle, ids] with the ids of what each might change.
+// Both are supersets, from the angle each thing is seen under, so only shots sure to miss are
+// left out. The ids are null for "anything": Area has no direction, and a shot that meets the
+// mirror can go anywhere. Plain arithmetic, because this runs for every point and calls into the
+// engine's vm context are slow.
+function shotCandidates(engine, st, form, effect, x, y) {
+  if (form === 'area') return [[0, null]];
+  if (engine.getMirrorCell(st)) return Array.from({ length: 72 }, (_, i) => [i * 5, null]);
+  const { CONFIG } = engine;
+  const room = st.rooms[st.currentRoomIndex];
+  const beam = form === 'beam';
+  const range = beam ? CONFIG.BEAM_RANGE : CONFIG.PROJECTILE_RANGE;
+  const byAngle = new Map();
+  const see = (id, cx, cy, halfWidth, halfHeight) => {
+    const reach = beam
+      ? CONFIG.BEAM_WIDTH / 2 + Math.max(halfWidth, halfHeight)
+      : Math.hypot(halfWidth + CONFIG.PROJECTILE_RADIUS, halfHeight + CONFIG.PROJECTILE_RADIUS);
+    const d = Math.hypot(cx - x, cy - y);
+    if (d - reach > range) return;
+    const middle = Math.atan2(cy - y, cx - x) * 180 / Math.PI;
+    const half = d <= reach ? 180 : Math.asin(reach / d) * 180 / Math.PI + 1e-4;
+    for (let i = Math.ceil((middle - half) / 5); i * 5 <= middle + half; i++) {
+      const angle = ((i % 72) + 72) % 72 * 5;
+      const ids = byAngle.get(angle);
+      if (!ids) byAngle.set(angle, [id]);
+      else if (!ids.includes(id)) ids.push(id);
+    }
+  };
+  const seeBox = b => see(b.id, b.x + b.width / 2, b.y + b.height / 2, b.width / 2, b.height / 2);
+  room.crates.forEach(seeBox);
+  if (effect === 'fire') room.woods.filter(w => !w.destroyed).forEach(seeBox);
+  const e = room.enemy;
+  if (e && !engine.isOut(e)) see(e.id, e.x, e.y, e.radius, e.radius);
+  return [...byAngle];
+}
+
+// The ids among `candidates` that a projectile or beam from (x, y) really hits, '' for none, found
+// without casting it. Two shots at the same angle that hit the same things leave the same room
+// behind, wherever each was cast from. Null when that does not hold: Area pushes away from the
+// caster, a mirror changes the direction, and an enemy's shield looks at where the shot came from.
+function shotTargets(engine, st, form, effect, x, y, angle, candidates) {
+  const room = st.rooms[st.currentRoomIndex];
+  if (!candidates || (room.enemy && !engine.isOut(room.enemy))) return null;
+  const { CONFIG } = engine;
+  const rad = angle * Math.PI / 180;
+  const dirX = Math.cos(rad);
+  const dirY = Math.sin(rad);
+  if (form === 'projectile') {
+    const hit = engine.sweepProjectile(st, { x, y, dirX, dirY, effect, radius: CONFIG.PROJECTILE_RADIUS }, CONFIG.PROJECTILE_RANGE);
+    return hit && candidates.includes(hit.target.id) ? hit.target.id : '';
+  }
+  const walls = engine.getShotBlockers(st);
+  return [...room.woods, ...room.crates]
+    .filter(t => candidates.includes(t.id) && engine.isTargetHitByBeam(x, y, dirX, dirY, CONFIG.BEAM_RANGE, CONFIG.BEAM_WIDTH, t, walls))
+    .map(t => t.id).join();
+}
+
+// The room as text. Leaves out what changes without changing what can be done next. With `cell`,
+// positions are rounded to it.
+function roomKey(room, cell) {
+  return JSON.stringify(room, (key, value) => {
+    if (key === 'hitCount' || key === 'facing' || key === 'isHeld') return undefined;
+    return cell && (key === 'x' || key === 'y') ? Math.round(value / cell) : value;
+  });
+}
+
+// Every way to pick `count` of the items.
+function combinations(items, count) {
+  if (count === 0) return [[]];
+  return items.flatMap((item, i) => combinations(items.slice(i + 1), count - 1).map(rest => [item, ...rest]));
+}
+
+// Everything reachablePoints reads with a 20 px step: rooms with the same key have the same
+// walkable regions. A stone counts only by the grid points and half steps it blocks, so the many
+// places a diagonal push leaves it in share their regions.
+function walkKey(engine, st) {
+  const room = st.rooms[st.currentRoomIndex];
+  const r = st.player.radius;
+  const stones = room.crates.map(c => {
+    const blocked = [];
+    for (let x = Math.floor((c.x - r) / 10) * 10; x <= c.x + c.width + r; x += 10) {
+      for (let y = Math.floor((c.y - r) / 10) * 10; y <= c.y + c.height + r; y += 10) {
+        if (engine.circleIntersectsRect(x, y, r, c.x, c.y, c.width, c.height)) blocked.push(x, y);
+      }
+    }
+    return blocked;
+  });
+  return JSON.stringify([engine.getSolidObstacles(st, false, false), room.waters, stones]);
+}
+
+// Looks for a way to reach success(state) by pushing things around. For every set of at most
+// `maxFrozen` of the room's water tiles, frozen from the start and kept frozen, it searches
+// breadth-first: a move casts one of `spells` from a walkable point, every 5 degrees (once for
+// Area), through the engine's own rules. success(state) is asked after every move that changes
+// the room, with the player back where the shot was cast and the gates as they stand without
+// them. Returns the moves [{ x, y, angle, spell }], with the ids of the frozen tiles as
+// `.frozen`, or null. `setup` must leave the mirror where it is to stay: no move moves it.
+//
+// null is evidence, not proof. The search does not cover: walking while a tile thaws or
+// freezing a tile partway through; walking while a shot is in the air or a delayed spell waits
+// (to stand on a plate, say); an enemy that moves on its own; casts off the 20 px grid or
+// between the 5 degree steps; more than `maxPushes` moves; and two states whose positions
+// round to the same PUSH_CELL, of which only the first is explored.
+function searchPushes(engine, roomIndex, { spells, maxFrozen, success, setup = () => {}, maxPushes = 10 }) {
+  const tiles = engine.createGameState(roomIndex).rooms[roomIndex].waters.map(w => w.id);
+  // Fewer frozen tiles too: liquid water stops a stone that ice would let through.
+  for (let count = Math.min(maxFrozen, tiles.length); count >= 0; count--) {
+    for (const frozen of combinations(tiles, count)) {
+      const path = searchFrozen(engine, roomIndex, frozen, { spells, success, setup, maxPushes });
+      if (path) return Object.assign(path, { frozen });
+    }
+  }
+  return null;
+}
+
+function searchFrozen(engine, roomIndex, frozen, { spells, success, setup, maxPushes }) {
+  const st = engine.createGameState(roomIndex);
+  setup(st);
+  const mirror = { ...st.mirror };
+  const room = () => st.rooms[roomIndex];
+  const radius = st.player.radius;
+  const keepFrozen = () => {
+    for (const water of room().waters) if (frozen.includes(water.id)) water.isFrozen = true;
+  };
+  // Leaves the gates as they are once the player has stepped away from any plate or gate.
+  const settle = () => {
+    const { x, y } = st.player;
+    st.player.x = st.player.y = -1000;
+    engine.updateGates(st, room());
+    st.player.x = x;
+    st.player.y = y;
+  };
+  // Where the player can walk from (x, y).
+  const regions = new Map(); // walkKey -> the regions found so far
+  const regionAt = (x, y) => {
+    const walk = walkKey(engine, st);
+    if (!regions.has(walk)) regions.set(walk, []);
+    let region = regions.get(walk).find(r => r.cells.has(`${x},${y}`));
+    if (!region) {
+      st.player.x = x;
+      st.player.y = y;
+      const points = reachablePoints(engine, st, 20, true);
+      const cells = new Set(points.map(p => p.join()));
+      region = { points, cells, id: points.reduce((low, p) => (p.join() < low ? p.join() : low), points[0].join()) };
+      regions.get(walk).push(region);
+    }
+    return region;
+  };
+  const stateKey = region => `${roomKey(room(), PUSH_CELL)}|${region.id}`;
+
+  keepFrozen();
+  settle();
+  if (success(st)) return [];
+  const start = regionAt(Math.round(st.player.x / 20) * 20, Math.round(st.player.y / 20) * 20);
+  const seen = new Set([stateKey(start)]);
+  const queue = [{ room: room(), region: start, path: [] }];
+
+  for (let head = 0; head < queue.length; head++) {
+    const node = queue[head];
+    queue[head] = null;
+    const restore = () => { st.rooms[roomIndex] = structuredClone(node.room); };
+    const before = roomKey(node.room);
+    const tried = new Map(); // exact room after a move -> regions it was cast from
+    const byShot = new Map(); // spell, angle and targets -> those regions, none for a shot that changes nothing
+    restore();
+    for (const spell of spells) {
+      giveSpell(engine, st, 0, spell);
+      const [form, effect] = spell.split('-');
+      for (const [x, y] of node.region.points) {
+        const onSwitch = [...node.room.plates, ...node.room.gates].some(r =>
+          engine.circleIntersectsRect(x, y, radius, r.x, r.y, r.width, r.height));
+        for (const [angle, candidates] of shotCandidates(engine, st, form, effect, x, y)) {
+          // A shot that is bound to repeat one already cast is skipped. Standing on a plate or in a
+          // gate changes the room itself, so those casts are never skipped.
+          const keyFor = targets => onSwitch || targets === null ? null : `${spell} ${angle} ${targets}`;
+          const covered = key => {
+            const done = byShot.get(key);
+            if (!done) return false;
+            for (const region of done) if (region.cells.has(`${x},${y}`)) return true;
+            return !done.size;
+          };
+          // With one thing in reach the shot either repeats that one or does nothing.
+          if (candidates?.length === 1 && covered(keyFor(candidates[0]))) continue;
+          const targets = onSwitch ? null : shotTargets(engine, st, form, effect, x, y, angle, candidates);
+          if (targets === '') continue;
+          const shot = keyFor(targets);
+          if (covered(shot)) continue;
+          st.player.x = x;
+          st.player.y = y;
+          st.slotCooldowns[0].left = 0;
+          st.pending = [];
+          st.projectiles = [];
+          st.activeBeams = [];
+          st.activeAreas = [];
+          st.floatingTexts = [];
+          st.events = [];
+          const revision = st.roomRevision;
+          castAndPlayOut(engine, st, angle, true);
+
+          // A shot that resets the room undoes everything, so it is no move.
+          if (st.roomRevision !== revision) {
+            Object.assign(st.mirror, mirror);
+            restore();
+            continue;
+          }
+          // Any event but these may mean the room has changed.
+          if (st.events.every(name => ['cast', 'block', 'reflect', 'gate'].includes(name))) {
+            if (onSwitch) restore();
+            if (shot) byShot.set(shot, new Set());
+            continue;
+          }
+          keepFrozen();
+          settle();
+          const after = roomKey(room());
+          if (after === before) {
+            if (shot) byShot.set(shot, new Set());
+          } else {
+            st.player.x = x;
+            st.player.y = y;
+            const region = regionAt(x, y);
+            if (!tried.has(after)) tried.set(after, new Set());
+            if (shot) byShot.set(shot, tried.get(after));
+            // The same room, cast from the same region, has been looked at.
+            if (!tried.get(after).has(region)) {
+              tried.get(after).add(region);
+              const path = [...node.path, { x, y, angle, spell }];
+              if (success(st)) return path;
+              const key = stateKey(region);
+              if (path.length < maxPushes && !seen.has(key)) {
+                seen.add(key);
+                queue.push({ room: structuredClone(room()), region, path });
+              }
+            }
+          }
+          restore();
+        }
+      }
+    }
+  }
+  return null;
 }
 
 // Tries to walk into a slit from every line across it, half a pixel apart, and returns the lines
@@ -239,4 +508,4 @@ function walkToPlate(engine, roomIndex, plateId, step = 5) {
   };
 }
 
-module.exports = { loadEngine, makeBot, plain, reachablePoints, sweepShots, linesThroughSlit, walkToPlate };
+module.exports = { loadEngine, makeBot, plain, reachablePoints, sweepShots, searchPushes, dryWoodShots, linesThroughSlit, walkToPlate };
