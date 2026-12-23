@@ -8,6 +8,8 @@
 
 **Tech Stack:** HTML, CSS, JavaScript không module, PixiJS 8.24.0 nhúng sẵn, `node --test`.
 
+**Trạng thái (2026-12-24):** Task 6 xong cho đoạn 2 và 6 (đoạn 5 bỏ, Task 7 bỏ). Task 9 chưa làm; danh sách ô GDD đã có ở `docs/gdd-changes-chuong-ngai.md`, chờ duyệt.
+
 **Spec:** `docs/superpowers/specs/2026-12-23-nhieu-chuong-ngai-design.md`
 
 **Trạng thái:** chủ dự án duyệt 2026-12-23; Task 1, 2, 3, 4, 5, 8 xong; Task 7 bỏ; Task 6 chờ chủ dự án chọn đoạn; Task 9 còn lại.
@@ -95,11 +97,11 @@ Không đổi. Mới: `tests/web/checkpoint.test.cjs`, `tests/web/second-obstacl
 
 Sau khi thử (Task 4): đoạn 5 bỏ; đoạn 2 và 6 đạt nháp, chờ duyệt; đoạn 6 phải sửa `noteNoWeight()` để không đếm đá ở sảnh sau cổng; đoạn 2 phải thêm bước đóng băng vào 3 bot phòng 2 trong `rooms-1-4.test.cjs`.
 
-- [ ] Mỗi đoạn một commit, theo thứ tự 2, 5, 6. Test trước: mọi lối giải trong thẻ đã duyệt, các bài quét cấm ở Task 4, và lối giải **trọn đoạn** từ chỗ xuất phát tới lối ra.
-- [ ] Mọi bài quét cũ của đoạn đó vẫn rỗng; `one run from room 1 to the summary` vẫn đạt.
-- [ ] Cập nhật mục tiêu và ba mức gợi ý theo `glyph-design`; không khóa lối nào trước mức 3.
-- [ ] Chrome: chơi thật từng đoạn bằng phím và chuột.
-- [ ] Commit: `Add a narrow stream to segment 2`, `Add a blind corner to segment 5`, `Add the stone landing to segment 6`.
+- [x] Mỗi đoạn một commit, theo thứ tự 2, 5, 6. Test trước: mọi lối giải trong thẻ đã duyệt, các bài quét cấm ở Task 4, và lối giải **trọn đoạn** từ chỗ xuất phát tới lối ra.
+- [x] Mọi bài quét cũ của đoạn đó vẫn rỗng; `one run from room 1 to the summary` vẫn đạt.
+- [x] Cập nhật mục tiêu và ba mức gợi ý theo `glyph-design`; không khóa lối nào trước mức 3.
+- [x] Chrome: chơi thật từng đoạn bằng phím và chuột.
+- [x] Commit: `Add a narrow stream to segment 2`, `Add a blind corner to segment 5`, `Add the stone landing to segment 6`.
 
 ### Task 7: Mảng đá rơi ở boss
 
