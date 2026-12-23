@@ -2,7 +2,7 @@
 
 Đọc file này đầu tiên khi mở phiên mới. Cập nhật lại sau mỗi bước hoàn tất.
 
-**Cập nhật lần cuối:** 2026-12-22, cuối ngày. Cả 10 phòng chơi được từ đầu đến hết Khu 1.
+**Cập nhật lần cuối:** 2026-12-23. Cả 10 phòng chơi được. Giao diện web đã làm lại (**chưa commit, chủ dự án chưa đánh giá**). Kế hoạch phối nhiều phép **đã duyệt**, đang làm.
 
 ## Đang ở đâu
 
@@ -22,32 +22,30 @@ Giai đoạn 1 của Khu 1: dựng 10 phòng bằng hình khối trên web. Nhá
 | 9. Phòng 7 và 8 | Xong, đã kiểm tra | `600da97` |
 | 10. Boss, phòng cuối, màn tổng kết | Xong, đã kiểm tra; lỗi boss kẹt ở góc cột đã sửa | `7cda890` và commit "Fix boss sticking" |
 | 11. Gợi ý (H) và nhật ký playtest | Xong, chỉ có người làm tự kiểm tra | `24d059b` |
-| 11b. Hiệu ứng | **Hoãn theo yêu cầu chủ dự án** | |
+| 11b. Hiệu ứng | Phần lớn đã làm cùng đợt làm lại giao diện (mục "Hiệu ứng") | chưa commit |
+| Làm lại giao diện web (`index.html`, `web/render.js`, `web/main.js`) | Xong, chủ dự án chưa đánh giá | chưa commit |
 | Rà soát toàn nhánh bằng một reviewer riêng | Bỏ qua để tiết kiệm hạn mức; mới chỉ chạy hết test | |
 
-Test: `node --test tests/web/`, 246/246 đạt, khoảng 1 phút.
+Test: `node --test tests/web/`, 246/246 đạt (2026-12-23), khoảng 1 phút 20 giây.
 
 ## Việc tiếp theo
 
-1. Chủ dự án chơi đủ 10 phòng, quyết định độ khó của boss (mục dưới).
-2. Sửa theo phản hồi. Nếu đổi luật boss, sửa cả thiết kế mục 3.5 và GDD (thẻ Kẻ địch, Phòng, Thông số).
+1. Chủ dự án duyệt kế hoạch `docs/superpowers/plans/2026-12-23-khu-1-phoi-phep.md` (thiết kế: `docs/superpowers/specs/2026-12-23-khu-1-phoi-phep-design.md`). **Đã duyệt 2026-12-23**, kèm ba luật (hồi chiêu Băng theo phép, Tia Hỏa làm tan ô băng dưới chân, đá đẩy 4 hướng). Làm Task 1–5 rồi **dừng để chủ dự án chơi thử phòng 3**. Phòng 8 thiết kế lại sau khi các phòng trước chạy được.
+2. Chủ dự án chơi thử và đánh giá giao diện mới; được thì commit.
 3. Cho 3–5 người mới chơi, dùng nút "Sao chép nhật ký" ở màn tổng kết, dán vào thẻ Kiểm thử của GDD. Ít nhất 3 người xong mà không cần giúp thì mới lập kế hoạch giai đoạn 2 (Unity).
-4. Làm phần hiệu ứng (mục "Hoãn lại").
-5. Hỏi chủ dự án trước khi merge vào `main` hoặc push. Repo GitHub đang **công khai**.
+4. Hỏi chủ dự án trước khi merge vào `main` hoặc push. Repo GitHub đang **công khai**.
 
-## Boss: cần chủ dự án quyết định
+## Boss
 
-Boss chưa đạt mức "rất khó". Bot chỉ chạy vòng quanh bốn cột và thả Vùng + Hỏa + Trễ liên tục, không cần nhìn boss, thắng 100/100 lần, trung bình 13 giây, không mất tim. Bắn thẳng thì không bao giờ thắng. Ba hướng, đều giữ luật khiên, chưa làm:
-
-1. **Không thể làm boss bị thương hai lần liên tiếp bằng cùng một cách** (Trễ, gương, đóng băng rồi đánh). Ít tốn công, buộc phải nghĩ ít nhất hai cách. Đổi điều kiện "thắng được chỉ với Trễ / chỉ với gương" trong thiết kế. **Đây là hướng được khuyên.**
-2. Sau đòn đầu, boss đi vòng tránh vòng Trễ đang chờ. Tốn công vừa phải, có thể thành quá khó.
-3. Boss giẫm tắt vòng Trễ nó đi qua. Rất ít tác dụng nếu dùng riêng.
+Mục "Boss: cần chủ dự án quyết định" (ba hướng cũ) đã được **thay bằng mục 5 của thiết kế 2026-12-23** (đã duyệt, số cần test). Hiện trạng trong code chưa đổi: bot chỉ chạy quanh cột và thả Vùng + Hỏa + Trễ thắng 100/100 lần.
 
 ## Tài liệu
 
 | Cần gì | Mở |
 |---|---|
 | Thiết kế Khu 1 đã duyệt | `docs/superpowers/specs/2026-12-22-khu-1-design.md` |
+| Thiết kế phối nhiều phép (đã duyệt 2026-12-23) | `docs/superpowers/specs/2026-12-23-khu-1-phoi-phep-design.md` |
+| Kế hoạch phối nhiều phép (đã duyệt 2026-12-23) | `docs/superpowers/plans/2026-12-23-khu-1-phoi-phep.md` |
 | Kế hoạch 11 bước | `docs/superpowers/plans/2026-12-22-khu-1-web.md` |
 | GDD (bản gốc trên Google, xem CLAUDE.md) | `docs/gdd/Tổng quan.tsv` |
 | Sổ tiến độ chi tiết, quyết định R1–R24, báo cáo từng bước | `.superpowers/sdd/2026-12-22-khu-1-web/` (chỉ có trên máy này, không vào git) |
@@ -64,17 +62,32 @@ Cách làm đang dùng: skill `superpowers:subagent-driven-development`. Mỗi b
 - Phòng 8 và boss phải khó vì **suy luận**, không vì phản xạ hay ngắm từng pixel.
 - Pixel art làm bằng LumaSprite Studio, sau khi các phòng đã chốt.
 
-## Hoãn lại: hiệu ứng
+### Phản hồi 2026-12-23
 
-- Màu nguyên tố trong code (`#ff7722`, `#3cd7ff`, `#c060ff`) khác thiết kế và GDD (Fire `#EA580C`, Ice `#0284C7`, Push `#7C3AED`).
-- Rung nhẹ khi trúng đòn; hình riêng cho từng nguyên tố; âm thanh khiên chặn khác tiếng trúng đòn (đã có âm, chưa ai nghe thử).
-- Tia hết tầm giữa khoảng trống cần có dấu hiệu, để người chơi biết là thiếu tầm.
-- Cánh cửa phòng 10 đang bị tường vẽ đè một phần.
-- Bảng gợi ý có thể che địch ở nửa màn hình đối diện (phòng 6) cho đến khi đóng.
+- Chỉ dùng Đạn Thần là qua được mọi phòng (đã xác nhận cho phòng 1–8 bằng cách chạy engine).
+- Phòng nhặt gương không có thử thách. Nước hầu như không được dùng.
+- Muốn mỗi phòng, kể cả boss, có vài cách qua, mỗi cách phải phối nhiều phép. Đã chọn thêm luật mới cho nước.
+- Chỉ dùng PixiJS. Bản phát hành là một file HTML. Cần một bảng debug.
+
+## Hiệu ứng
+
+Đã làm (chưa commit, chủ dự án chưa đánh giá):
+
+- Màu nguyên tố khi vẽ và trên HUD theo thiết kế (Fire `#EA580C`, Ice `#0284C7`, Push `#7C3AED`), mỗi nguyên tố có hình riêng.
+- Rung nhẹ khi trúng đòn (tắt khi máy đặt giảm chuyển động).
+- Tia hết tầm giữa khoảng trống có dấu hiệu.
+- Cửa phòng 10 không còn bị tường vẽ đè.
+
+Còn lại:
+
+- `web/config.js` vẫn giữ màu nguyên tố cũ (`#ff7722`, `#3cd7ff`, `#c060ff`); `render.js` và CSS dùng màu riêng.
+- Âm thanh khiên chặn đã có, vẫn chưa ai nghe thử.
+- Bảng gợi ý vẫn có thể che địch (phòng 6) cho đến khi đóng.
+- Chưa có ai chơi thử bản giao diện mới; cảm giác rung chưa được xem khi chuyển động.
 
 ## Chờ chủ dự án
 
-- Độ khó của boss: xem mục riêng ở trên.
+- Đánh giá giao diện mới.
 - Câu chữ 27 gợi ý (`hints` trong `web/rooms.js`), chưa ai chơi theo gợi ý để kiểm tra.
 - Cảm nhận về phòng 6 bản mới, phòng 7 và phòng 8.
 - Đọc lại câu chữ do agent viết: mô tả sáu glyph và gương trong sổ tay, các dòng khắc.
