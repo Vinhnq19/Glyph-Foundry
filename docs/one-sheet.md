@@ -4,21 +4,21 @@ Tài liệu tổng quan thiết kế, định hướng nghệ thuật và kiến
 | Hạng mục | Thông tin chi tiết |
 | :---- | :---- |
 | Working Title | Glyph Foundry |
-| High Concept | Game giải đố hành động 2D: ghép glyph thành phép, dùng phép và dụng cụ để giải từng phòng. Bản phát hành đầu tiên là Khu 1 “Xưởng cũ”, 10 phòng, kết thúc bằng một trận boss. |
-| Narrative / Story Hook | Thợ rèn cổ ngữ học lại một ngôn ngữ đã bị bẻ gãy qua những căn phòng người thợ cũ để lại, và dần nghi ngờ rằng lính gác đang bảo vệ thế giới khỏi chính thứ mình ghép lại. |
-| Design Pillars | Phép là câu nói; Thế giới trả lời nhất quán; Khám phá là phần thưởng; Thử nhanh, sai rẻ; Mỗi phép đều đã tay. USP: giải mã một ngôn ngữ đã mất bằng cách dùng nó; phép và dụng cụ là đồ nghề giải đố; một phòng, nhiều câu trả lời. |
-| Core Loop | Ghép phép (Form + Effect) vào 3 slot (trống lúc đầu) → Thi triển & tương tác môi trường/kẻ địch → Đọc phản hồi (log, floating text) / reset phòng nhanh (R) → Mở cổng sang khu kế tiếp. |
-| Win / Lose & Controls | Win: qua phòng 10 (bắt buộc phải ghép phép). Lose: hết máu hoặc rơi xuống nước (reset phòng). Controls: WASD/mũi tên, chuột trái, 1–3, E, R, M, Esc; thiết kế mới thêm F, Q (gương), N (sổ tay), H (gợi ý). |
-| Must-Haves (v1 / MVP) | Đã chơi được (bản web): 9 tổ hợp Form × Effect, bảng ghép phép, 10 phòng, gương đồng, glyph Trễ, Lính khiên, sổ tay, gợi ý, chống trùng hit, test lời giải. Cần thêm: playtest người mới. |
+| High Concept | Game giải đố hành động 2D: ghép glyph thành phép, dùng phép và dụng cụ để giải từng phòng, đi tìm vì sao thế giới có phép thuật. Bản phát hành đầu tiên là Khu 1 “Di Tích Ngập Nước”, 10 phòng, kết thúc bằng một trận boss. |
+| Narrative / Story Hook | Khám phá một di tích ngập nước để tìm câu trả lời: vì sao thế giới có phép thuật, vì sao các nguyên tố ghép được với nhau. Cuối khu, một boss canh giữ bí ẩn: lửa, băng và lực từng là một. |
+| Design Pillars | Phép là câu nói; Thế giới trả lời nhất quán; Khám phá là phần thưởng; Thử nhanh, sai rẻ; Mỗi phép đều đã tay. USP: khám phá vì sao thế giới có phép thuật bằng cách ghép các mảnh của nó; phép và dụng cụ là đồ nghề giải đố; một phòng, nhiều câu trả lời. |
+| Core Loop | Ghép phép (Form + Effect) vào 3 slot (trống lúc đầu) → Thi triển & tương tác môi trường/kẻ địch → Đọc phản hồi (log, floating text) / reset phòng nhanh (R) → Mở cổng sang đoạn kế tiếp. |
+| Win / Lose & Controls | Win: qua phòng 10 (bắt buộc phải ghép phép). Lose: hết máu hoặc rơi xuống nước (reset phòng). Controls: WASD/mũi tên di chuyển, chuột trái thi triển, 1–3 chọn ô phép, E khắc phép, F đặt hoặc nhặt gương, Q xoay gương, N sổ tay, H gợi ý, R làm lại đoạn, M âm thanh, Esc đóng bảng. |
+| Must-Haves (v1 / MVP) | Đã chơi được (bản web): 9 tổ hợp Form × Effect, bảng ghép phép, 10 phòng, gương đồng, glyph Trễ, Lính Mang Cửa, sổ tay, gợi ý, chống trùng hit, test lời giải. Cần thêm: playtest người mới. |
 | Nice-to-Haves (Later) | Sau Khu 1: các khu mới, bổ nghĩa khác (nảy tường, xuyên, chia đạn), mana (chỉ khi playtest thấy một phép bị lạm dụng), đốt theo thời gian, địch tuần tra, export/import blueprint JSON. |
 | Out of Scope (Non-Goals) | Khu 2–4, mana, bổ nghĩa khác ngoài Trễ, nối hai nguyên tố trong một phép, địch tuần tra, multiplayer, tăng cấp, cutscene, hội thoại dài, open world. |
-| Art & Audio Direction | Top-down 2D Pixel Art sạch, ưu tiên readability; không khí xưởng cổ ngữ trầm ấm tương phản với VFX nguyên tố rõ màu. Tham chiếu: *Mages of Mystralia* (ghép phép), *Noita* (tương tác luật môi trường), *Opus Magnum* (thử nghiệm/tối ưu). Pixel art làm bằng LumaSprite Studio; SFX đơn giản tạo bằng AI, còn lại dùng file free có giấy phép. |
+| Art & Audio Direction | Top-down 2D Pixel Art sạch, ưu tiên readability; không khí di tích ngập nước trầm ấm tương phản với VFX nguyên tố rõ màu. Tham chiếu: *Mages of Mystralia* (ghép phép), *Noita* (tương tác luật môi trường), *Opus Magnum* (thử nghiệm/tối ưu). Pixel art làm bằng LumaSprite Studio; SFX đơn giản tạo bằng AI, còn lại dùng file free có giấy phép. |
 | Target Audience & Platforms | Người chơi thích giải đố hành động và ghép phép. Phát hành trên itch.io, chơi trên trình duyệt trước; làm web trước, port sang Unity 6 sau. |
 | Milestones & "Done" | (1) Web: 10 phòng Khu 1; 3–5 người mới chơi, ít nhất 3 người xong không cần giúp → (2) Port sang Unity 6, lời giải cho kết quả như bản web → (3) Pixel art và âm thanh → (4) Phát hành trên itch.io, người lạ chơi hết trên trình duyệt. |
 ## Bối cảnh & Cốt truyện (CV-ready)
-* Premise: Các phòng là bài học do người thợ cũ để lại. Sự thật: người thợ đã bẻ gãy ngôn ngữ, và lính gác đang bảo vệ thế giới khỏi thứ người chơi ghép lại. Khu 1 chỉ gieo nghi ngờ.
-* Nhân vật & Mục tiêu: Thợ rèn cổ ngữ đi qua 10 phòng của xưởng cũ, giải mã ngôn ngữ bằng cách dùng nó.
-* Phạm vi truyện: Kể bằng dòng khắc ngắn trên tường, không dừng game, không cutscene hay hội thoại dài.
+* Premise: Thế giới từng là một khối rồi vỡ thành nhiều mảnh; các mảnh vẫn nhớ nhau nên ghép lại được: đó là phép thuật. Khu 1 chỉ cho thấy lửa, băng, lực từng là một và có kẻ dựng lính đá để chúng không nhập lại.
+* Nhân vật & Mục tiêu: Người chơi đi qua 10 đoạn đường của Di Tích Ngập Nước, tìm vì sao thế giới có phép thuật và vì sao các nguyên tố ghép được.
+* Phạm vi truyện: Kể bằng dòng khắc của một người đi trước và hình ảnh khi boss quỳ; không dừng game, không cutscene hay hội thoại dài. Qua nhiều khu mới phá đảo.
 # 2. Concept Art & Pixel
 * Định hướng kỹ thuật Pixel Art đề xuất: Dùng lưới tile thống nhất 32×32 px trong Unity (web prototype vẽ 1 cell = 40 px), giới hạn palette theo cụm màu chức năng, ưu tiên silhouette rõ ràng cho từng loại vật thể tương tác (đĩa cảm ứng, cổng đồng, gỗ, nước, đá, kẻ địch) và chỉ bổ sung hiệu ứng hạt/ánh sáng sau khi đã khóa readability.
 # 3. Art Director (Chốt sơ bộ & Nguyên tắc chỉ đạo nghệ thuật)
@@ -43,15 +43,15 @@ Bổ nghĩa (Modifier) “Trễ”: nhặt ở phòng 7, cho phép hẹn giờ m
 ## Core Loop
 * Ghép phép: Nhấn E để kích hoạt giao diện chế tạo tạm dừng thời gian (pause-craft) → Gán các cặp Form + Effect vào 3 ô kỹ năng linh hoạt (Slot 1–3, trống lúc đầu; cooldown riêng từng slot, đổi phép không xóa).
 * Hành động & Phản hồi: Thi triển phép vào thế giới trò chơi → Tương tác động lực học với vật thể, địa hình và kẻ địch → Nhận phản hồi tức thì qua chỉ số floating text và hệ thống nhật ký tác động (impact log).
-* Tiến trình: Người chơi có thể dùng phím R để reset phòng nhanh khi rơi vào ngõ cụt → Giải quyết các câu đố cơ quan để kích hoạt mở cổng sang khu vực kế tiếp.
+* Tiến trình: Người chơi có thể dùng phím R để reset phòng nhanh khi rơi vào ngõ cụt → Giải quyết các câu đố cơ quan để kích hoạt mở cổng sang đoạn kế tiếp.
 ## Đã chơi được: 10 phòng của Khu 1
-* Phòng 1 — Xưởng Thử Nghiệm: Sandbox làm quen tương tác nguyên tố trên bù nhìn, khối đá và nước; rào gỗ chắn lối ra, phải khắc phép Fire đầu tiên để đốt.
-* Phòng 2 — Đẩy Khối Đá: (a) Tia Xung Lực qua nước. (b) Đóng băng nước rồi đẩy đá trước khi băng tan.
-* Phòng 3 — Vượt Dòng Nước: (a) Đóng băng cả rãnh bằng Tia Băng rồi đẩy một phát, đá trượt lên đĩa. (b) Đốt rào gỗ qua hồ bằng Tia hoặc Sóng Lửa, đóng băng hồ rồi đi qua.
-* Phòng 4 — Lính gác: Đá trượt qua rãnh băng lên đĩa và hạ Lính gác. Hạ bằng: để nó chìm khi băng tan hoặc bị lửa làm tan, đẩy vào gai, hoặc đốt. Có thể dùng một lớp băng cho cả đá và lính, hoặc hai lớp lần lượt.
+* Phòng 1 — Cửa Di Tích: Sandbox làm quen tương tác nguyên tố trên bù nhìn, khối đá và nước; rào gỗ chắn lối ra, phải khắc phép Fire đầu tiên để đốt.
+* Phòng 2 — Khe Suối: (a) Tia Xung Lực qua nước. (b) Đóng băng nước rồi đẩy đá trước khi băng tan.
+* Phòng 3 — Ngã Ba Suối: (a) Đóng băng cả rãnh bằng Tia Băng rồi đẩy một phát, đá trượt lên đĩa. (b) Đốt rào gỗ qua hồ bằng Tia hoặc Sóng Lửa, đóng băng hồ rồi đi qua.
+* Phòng 4 — Trạm Gác Cũ: Đá trượt qua rãnh băng lên đĩa và hạ Lính Đá Rêu. Hạ bằng: để nó chìm khi băng tan hoặc bị lửa làm tan, đẩy vào gai, hoặc đốt. Có thể dùng một lớp băng cho cả đá và lính, hoặc hai lớp lần lượt.
 * Gương đồng: dụng cụ đặt xuống và xoay để bẻ góc Projectile và Beam.
 * Glyph Trễ: phép neo tại chỗ và bắn sau một khoảng chờ.
-* Ba loại địch: Lính gác (phòng 4, đã có), Lính khiên (phòng 6), boss Người Gác Đền (phòng 9).
+* Ba loại địch: Lính Đá Rêu (phòng 4), Lính Mang Cửa (phòng 6), boss Kẻ Giữ Vết Nứt (phòng 9).
 ## Kiến trúc hệ thống & Điểm nhấn kỹ thuật
 ### Data-driven Spell Blueprint
 * Cấu trúc phép được chuẩn hóa và tuần tự hóa theo lược đồ dữ liệu gồm version, form, effect và modifier.

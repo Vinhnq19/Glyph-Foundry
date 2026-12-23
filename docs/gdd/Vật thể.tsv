@@ -22,7 +22,7 @@
 24	Đá đi 4 hướng	Đá chỉ bị đẩy lên, xuống, trái hoặc phải theo trục chính của lực, hòa thì ngang.	Cần test
 25	Đá trên băng	Trượt ngay theo hướng đẩy tới khi gặp vật cứng hoặc hết băng, dừng ở ô khô đầu tiên.	Cần test
 26	Đá chìm	Vào nước lỏng, hoặc đang trên băng lúc tan, thì đá mất và ô đó thành sàn đến khi reset.	Cần test
-27	Địch chết đuối	Lính gác và Lính khiên chạm ô băng lúc nó tan thì chết, tính là đã hạ. Boss không.	Cần test
+27	Địch chết đuối	Lính Đá Rêu và Lính Mang Cửa chạm ô băng lúc nó tan thì chết, tính là đã hạ. Boss không.	Cần test
 28	Lửa dưới chân	Đạn, Tia và Sóng Lửa xuất phát từ trên băng làm tan chính ô đang đứng.	Cần test
 30	Gương đồng (dụng cụ)
 31	Luật	Nội dung	Trạng thái

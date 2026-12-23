@@ -12,29 +12,31 @@
 12	Phản hồi tối thiểu (giai đoạn 1)	Hình khối và âm tổng hợp, nhưng có rung nhẹ khi trúng, thấy rõ điểm tia bẻ góc, vòng đếm Trễ, tiếng khiên chặn khác tiếng trúng đòn.	Đã chốt
 13	Pixel art	Chỉ bắt đầu sau khi phòng đã chốt. Làm bằng LumaSprite Studio. Chủ dự án duyệt hình.	Đã chốt
 14	Âm thanh	SFX đơn giản tạo bằng AI, phần phức tạp dùng file free. Giấy phép phải cho phân phối, ưu tiên CC0, tránh NC. Ghi nguồn từng file ngay khi thêm.	Đã chốt
-15	Không khí	Xưởng khắc cổ ngữ trầm ấm, tương phản với VFX nguyên tố. Tham chiếu: Mages of Mystralia, Noita, Opus Magnum.	Đã chốt
+15	Không khí	Di tích ngập nước trầm ấm: tường đổ có rêu và rễ, sàn đá có vệt nước, càng gần đoạn 9 càng nhiều vết nứt phát sáng; tương phản với VFX nguyên tố. Tham chiếu: Mages of Mystralia, Noita, Opus Magnum.	Đã chốt
 17	Danh sách asset
 18	Tên asset	Yêu cầu	Loại	Tình trạng	Nguồn	Giấy phép	Trạng thái
-19	Nhân vật thợ rèn	Đứng, đi 4 hướng, thi triển, trúng đòn, chết.	Hình	Đang làm (Placeholder)	LumaSprite Studio	Tự tạo	Đề xuất
-20	Tileset xưởng	Sàn đá, tường, viền hồ nước, cầu băng.	Hình	Đang làm (Placeholder)	LumaSprite Studio	Tự tạo	Đã chốt
+19	Nhân vật người chơi	Đứng, đi 4 hướng, thi triển, trúng đòn, chết.	Hình	Đang làm (Placeholder)	LumaSprite Studio	Tự tạo	Đề xuất
+20	Tileset di tích	Sàn đá có vệt nước, tường đổ có rêu và rễ, viền hồ nước, cầu băng, vết nứt phát sáng. Rêu và nứt không giống nước, gai hay đĩa.	Hình	Đang làm (Placeholder)	LumaSprite Studio	Tự tạo	Đã chốt
 21	Đá, gỗ, đĩa, cổng	Thường, bị đẩy, trượt, chìm, cháy, được kích hoạt.	Hình	Đang làm (Placeholder)	LumaSprite Studio	Tự tạo	Đã chốt
-22	Bù nhìn và Lính gác	Đứng, đuổi, bị đốt, đóng băng, trúng gai, chết đuối.	Hình	Đang làm (Placeholder)	LumaSprite Studio	Tự tạo	Đã chốt
-23	Lính khiên	Khiên phía trước nhìn rõ hướng, bị chặn, đóng băng, thua.	Hình	Chưa có	LumaSprite Studio	Tự tạo	Đã chốt
-24	Người Gác Đền (boss)	Khiên, choáng, nhanh dần, quỳ khi thua, nhãn "đã quen" và âm riêng khi đòn bị lặp.	Hình	Chưa có	LumaSprite Studio	Tự tạo	Đã chốt
+22	Bù nhìn và Lính Đá Rêu	Đá xám xanh phủ rêu, mắt hổ phách. Đứng, đuổi, bị đốt, đóng băng, trúng gai, chết đuối.	Hình	Đang làm (Placeholder)	LumaSprite Studio	Tự tạo	Cần test
+23	Lính Mang Cửa	Nửa cánh cửa đá khắc nửa vòng tròn, che phía trước, nhìn rõ hướng. Bị chặn, đóng băng, thua.	Hình	Chưa có	LumaSprite Studio	Tự tạo	Cần test
+24	Kẻ Giữ Vết Nứt (boss)	Một mắt vàng, trọn cánh cửa đá; ba lõi lửa, băng, lực mở theo vết thương; nút rễ mang dấu lối đã quen. Choáng, nhanh dần, quỳ khi thua, nhãn "đã quen" và âm riêng khi đòn bị lặp.	Hình	Chưa có	LumaSprite Studio	Tự tạo	Cần test
 25	Gương đồng	Hai hướng chéo, trên sàn, trên tay, ô đặt hợp lệ và ô đỏ.	Hình	Chưa có	LumaSprite Studio	Tự tạo	Đã chốt
 26	Giá treo dụng cụ	Trống và có gương.	Hình	Chưa có	LumaSprite Studio	Tự tạo	Đã chốt
 27	Đèn và dây nối	Tắt, bùng, cháy; dây từ đèn tới cổng.	Hình	Chưa có	LumaSprite Studio	Tự tạo	Đề xuất
-28	HUD, icon phép, bảng ghép	Icon hình thái, 3 ô phép, nút ghép.	Giao diện	Đã xong (v1)	Code trong index.html	Tự tạo	Đã chốt
-29	Sổ tay và glyph Trễ	Trang sổ tay, ký hiệu Trễ, chữ ???.	Giao diện	Chưa có	LumaSprite Studio	Tự tạo	Đã chốt
-30	VFX Projectile, Beam, Area	Đạn, tia, vòng sóng theo 3 màu.	VFX	Đã xong (v1)	Code trong index.html	Tự tạo	Đã chốt
-31	VFX môi trường	Khói gỗ cháy, tinh thể băng, sóng đẩy đá.	VFX	Đang làm	Code	Tự tạo	Đề xuất
-32	VFX gương và Trễ	Điểm tia bẻ góc, vòng báo và đếm ngược Trễ.	VFX	Chưa có	Code	Tự tạo	Đã chốt
-33	SFX thi triển và va chạm	Bắn, nổ lửa, băng giòn, lực đẩy, khiên chặn.	Âm	Chưa có	AI (âm đơn giản) hoặc file free	Ghi khi thêm	Đề xuất
-34	SFX cơ quan	Đá trượt, đĩa lún, cổng mở, reset, đặt và xoay gương.	Âm	Chưa có	AI (âm đơn giản) hoặc file free	Ghi khi thêm	Đề xuất
-35	SFX giao diện	Mở bảng ghép, ghép glyph, đổi ô.	Âm	Chưa có	AI (âm đơn giản) hoặc file free	Ghi khi thêm	Đề xuất
-36	Nhạc nền xưởng	Nhẹ, trầm ấm, không làm mất tập trung.	Âm	Chưa có	File free có giấy phép	Ghi khi thêm	Đề xuất
-38	Tiến độ asset (công thức)
-39	Nhóm	Số lượng	Tỷ lệ
-40	Đã xong	=2	=0.111111
-41	Đang làm	=5	=0.277778
-42	Chưa có	=11	=0.611111
+28	Khoảnh khắc ba lõi	Boss quỳ: ba lõi bay ra, chạm nhau thành vòng sáng trắng khoảng 2 giây, tách ra bay về đoạn 10. Không dừng game.	VFX	Chưa có	Code	Tự tạo	Cần test
+29	Phù điêu đoạn 10	Bức tròn: ba ô sáng lửa, băng, lực, quanh đó nhiều ô trống; chữ Trễ hiện mờ ở một ô.	Hình	Chưa có	LumaSprite Studio	Tự tạo	Cần test
+30	HUD, icon phép, bảng ghép	Icon hình thái, 3 ô phép, nút ghép.	Giao diện	Đã xong (v1)	Code trong index.html	Tự tạo	Đã chốt
+31	Sổ tay và glyph Trễ	Trang sổ tay, ký hiệu Trễ, chữ ???.	Giao diện	Chưa có	LumaSprite Studio	Tự tạo	Đã chốt
+32	VFX Projectile, Beam, Area	Đạn, tia, vòng sóng theo 3 màu.	VFX	Đã xong (v1)	Code trong index.html	Tự tạo	Đã chốt
+33	VFX môi trường	Khói gỗ cháy, tinh thể băng, sóng đẩy đá.	VFX	Đang làm	Code	Tự tạo	Đề xuất
+34	VFX gương và Trễ	Điểm tia bẻ góc, vòng báo và đếm ngược Trễ.	VFX	Chưa có	Code	Tự tạo	Đã chốt
+35	SFX thi triển và va chạm	Bắn, nổ lửa, băng giòn, lực đẩy, khiên chặn.	Âm	Chưa có	AI (âm đơn giản) hoặc file free	Ghi khi thêm	Đề xuất
+36	SFX cơ quan	Đá trượt, đĩa lún, cổng mở, reset, đặt và xoay gương.	Âm	Chưa có	AI (âm đơn giản) hoặc file free	Ghi khi thêm	Đề xuất
+37	SFX giao diện	Mở bảng ghép, ghép glyph, đổi ô.	Âm	Chưa có	AI (âm đơn giản) hoặc file free	Ghi khi thêm	Đề xuất
+38	Nhạc nền di tích	Nhẹ, trầm ấm, không làm mất tập trung.	Âm	Chưa có	File free có giấy phép	Ghi khi thêm	Đề xuất
+40	Tiến độ asset (công thức)
+41	Nhóm	Số lượng	Tỷ lệ
+42	Đã xong	=2	=0.1
+43	Đang làm	=5	=0.25
+44	Chưa có	=13	=0.65

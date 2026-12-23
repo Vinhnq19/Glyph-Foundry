@@ -18,13 +18,13 @@
 18	Vật thể	crateClipStep	0.1	ô	Bước kiểm tra va chạm khi đẩy đá.	Đã chốt
 19	Vật thể	mirrorMaxBounces	4	lần	Số lần bẻ góc tối đa của một phép.	Cần test
 20	Vật thể	spikeTrapDamage	3	HP	Sát thương gai lên địch (chết ngay). Không hại người chơi.	Cần test
-21	Địch	guardHP	3	HP	Máu Lính gác. Mỗi đòn Fire trừ sát thương của phép.	Cần test
-22	Địch	guardMoveSpeed	3	ô/giây	Tốc độ Lính gác.	Cần test
+21	Địch	guardHP	3	HP	Máu Lính Đá Rêu. Mỗi đòn Fire trừ sát thương của phép.	Cần test
+22	Địch	guardMoveSpeed	3	ô/giây	Tốc độ Lính Đá Rêu.	Cần test
 23	Địch	enemyContactDamage	1	tim	Máu mất khi địch chạm (cả 3 loại).	Cần test
-24	Địch	enemyPushDistance	2.5	ô	Quãng lùi khi trúng Push (Lính gác, Lính khiên).	Cần test
+24	Địch	enemyPushDistance	2.5	ô	Quãng lùi khi trúng Push (Lính Đá Rêu, Lính Mang Cửa).	Cần test
 25	Địch	shieldArc	120	độ	Cung khiên phía trước.	Cần test
-26	Địch	shieldGuardHits	1	đòn	Số đòn Fire để hạ Lính khiên.	Cần test
-27	Địch	shieldGuardSpeed	2	ô/giây	Tốc độ Lính khiên.	Cần test
+26	Địch	shieldGuardHits	1	đòn	Số đòn Fire để hạ Lính Mang Cửa.	Cần test
+27	Địch	shieldGuardSpeed	2	ô/giây	Tốc độ Lính Mang Cửa.	Cần test
 28	Địch	bossHits	3	đòn	Số đòn Fire để boss thua; hai đòn liền nhau phải khác lối.	Cần test
 29	Địch	bossSpeed1	2.5	ô/giây	Tốc độ boss lúc đầu.	Cần test
 30	Địch	bossSpeed2	3	ô/giây	Tốc độ sau đòn thứ nhất.	Cần test
@@ -37,7 +37,7 @@
 37	Gợi ý	hintLevels	3	mức	Số mức gợi ý mỗi phòng.	Đã chốt
 38	Phòng	room7PlateMinDistance	6	ô	Đĩa cách điểm bắn tối thiểu (phòng 7).	Để sau
 39	Phòng	room7PlateMaxDistance	8	ô	Đĩa cách điểm bắn tối đa (phòng 7).	Để sau
-40	Phòng	roomInscriptionMaxWords	20	từ	Độ dài tối đa một dòng khắc.	Đã chốt
+40	Phòng	roomInscriptionMaxWords	22	từ	Độ dài tối đa một dòng khắc.	Đã chốt
 41	Hệ thống	tileSizePx	32	px	Cỡ ô pixel art trong Unity.	Đã chốt
 42	Hệ thống	webCellPx	40	px	Cỡ ô của bản web.	Đã chốt
 43	Hệ thống	blueprintSchemaVer	2	ver	Phiên bản dữ liệu phép. Bản web đọc được cả 1 và 2.	Đã chốt

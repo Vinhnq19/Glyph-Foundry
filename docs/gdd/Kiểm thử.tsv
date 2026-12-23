@@ -24,12 +24,12 @@
 26	Câu hỏi hoặc rủi ro	Cách xử lý	Trạng thái
 27	Phòng 8 (ba đèn) đã dựng; chưa ai chơi.	Playtest: người mới có hiểu luật "một lần" và nghĩ ra ai giữ cửa không.	Cần test
 28	Gương, Trễ và boss chưa được chứng minh là vui.	Playtest giai đoạn 1. Không vui thì sửa thiết kế trước khi sang Unity.	Cần test
-29	Số của Lính khiên và boss mới là đề xuất.	Chỉnh ở thẻ Thông số sau playtest.	Cần test
-30	=Đóng băng kéo dài 3 giây, dài hơn hồi chiêu các phép Ice nên có thể khóa Lính gác mãi. (Boss đã có 5 giây miễn băng.)	Theo dõi ở playtest; nếu cần thì thêm miễn nhiễm ngắn.	Đề xuất
+29	Số của Lính Mang Cửa và boss mới là đề xuất.	Chỉnh ở thẻ Thông số sau playtest.	Cần test
+30	=Đóng băng kéo dài 3 giây, dài hơn hồi chiêu các phép Ice nên có thể khóa Lính Đá Rêu mãi. (Boss đã có 5 giây miễn băng.)	Theo dõi ở playtest; nếu cần thì thêm miễn nhiễm ngắn.	Đề xuất
 31	Thời lượng 15 đến 25 phút là ước lượng.	Đo thời gian từng phòng.	Cần test
 32	Bù nhìn trong bản web chỉ đếm lượt trúng, không có máu (thẻ cũ ghi 3 HP).	Giữ như bản web.	Đề xuất
-34	=Thời gian hạ bằng Fire (giây, tính từ thẻ Phép và Thông số). Số đòn Fire để hạ Lính khiên: 1.
-35	Mã phép	Tên	Hồi chiêu	Hạ Lính gác	Hạ boss
+34	=Thời gian hạ bằng Fire (giây, tính từ thẻ Phép và Thông số). Số đòn Fire để hạ Lính Mang Cửa: 1.
+35	Mã phép	Tên	Hồi chiêu	Hạ Lính Đá Rêu	Hạ boss
 36	=PF-01	=Hỏa Cầu (Fireball)	=1.2	=2.4	=2.4
 37	=BF-01	=Tia Thiêu Đốt (Solar Beam)	=1.8	=3.6	=3.6
 38	=AF-01	=Sóng Lửa (Flame Nova)	=2	=4	=4
