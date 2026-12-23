@@ -1,4 +1,6 @@
-// Room 4, the slow searches: projectiles alone never win, nor does casting without looking.
+// Room 4, the slow searches: projectiles alone never win, and neither does repeating one spell or
+// running in circles. Alternating spells without looking does win now and then; nothing here
+// claims it cannot.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadEngine, makeBot, searchPushes, maxFrozenTiles } = require('./harness.cjs');

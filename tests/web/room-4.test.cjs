@@ -140,7 +140,7 @@ test('room 4: a dead guard is not enough while the plate is empty', () => {
 // The naive solve -------------------------------------------------------
 
 // Freeze, push once, then do one of the things a player might. The stone always arrives; the guard
-// may drown only now and then (measured on random play: about 1 run in 20).
+// may drown only now and then: it is alive in 40 of these 48 fixed runs.
 test('room 4: freeze and one push leaves the guard alive in at least 80% of 48 runs', () => {
   const after = {
     stay: () => {},
