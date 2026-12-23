@@ -207,14 +207,19 @@ function applySpellEffect(state, castId, effect, targetType, target, pushDirX, p
       pushEvent(state, 'burn');
       addCastLabel(state, castId, 'TAN CHẢY!', target, '#ff7722');
       addLog(state, 'Băng đã tan chảy thành nước sâu!');
-      meltWater(state, target);
+      meltWater(state, target, true);
     }
   } else if (targetType === 'crate') {
     if (effect === 'push') {
       pushEvent(state, 'push');
-      addLog(state, 'Khối đá đã bị đẩy dịch chuyển!');
+      const { x, y } = target;
       pushCrate(state, target, pushDirX, pushDirY);
-      addFloatingText(state, 'ĐẨY!', target.x + 10, target.y - 10, '#c060ff');
+      const sunk = !room.crates.includes(target);
+      // Short of a full step, a nudge included, the stone has run into something.
+      const blocked = !sunk && Math.hypot(target.x - x, target.y - y) < CONFIG.CRATE_PUSH_DISTANCE - 1e-6;
+      // A stone that sinks has logged it already.
+      if (!sunk) addLog(state, blocked ? 'Khối đá tựa vào vật cản: không đẩy được thêm về hướng này.' : 'Khối đá đã bị đẩy dịch chuyển!');
+      addFloatingText(state, blocked ? 'ĐÁ BỊ CHẶN!' : 'ĐẨY!', target.x + 10, target.y - 10, '#c060ff');
     } else {
       addLog(state, 'Khối đá quá nặng, chỉ có Xung Lực mới có thể đẩy.');
     }

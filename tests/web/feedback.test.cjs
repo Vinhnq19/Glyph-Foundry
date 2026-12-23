@@ -1,0 +1,125 @@
+// What the game says when nothing, or something unexpected, happens: a blocked push, and ice
+// lost underfoot.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { loadEngine, makeBot } = require('./harness.cjs');
+
+const engine = loadEngine();
+const rect = (id, x, y, width = 40, height = 40, extra = {}) => ({ id, x, y, width, height, ...extra });
+const BLOCKED = 'ĐÁ BỊ CHẶN!';
+const BLOCKED_LOG = 'Khối đá tựa vào vật cản: không đẩy được thêm về hướng này.';
+const PUSHED_LOG = 'Khối đá đã bị đẩy dịch chuyển!';
+
+// Room 1 emptied: the player at (160, 360) on open floor, one stone at (600, 340).
+function arena(spells = [], setup = () => {}) {
+  const bot = makeBot(engine, 0, ...spells);
+  const room = bot.room();
+  Object.assign(room, { walls: [], crates: [rect('stone', 600, 340)], woods: [], waters: [], plates: [], gates: [], spikes: [], dummy: null, enemy: null, exit: null, inscription: null });
+  setup(room, bot.st);
+  return bot;
+}
+const logged = (bot, text) => bot.st.reactionLogs.some(l => l.text === text);
+const floating = (bot, text) => bot.st.floatingTexts.filter(t => t.text === text).length;
+const push = bot => engine.applySpellEffect(bot.st, 'cast', 'push', 'crate', bot.room().crates[0], 1, 0, {});
+
+function assertBlocked(bot) {
+  assert.equal(floating(bot, BLOCKED), 1);
+  assert.equal(floating(bot, 'ĐẨY!'), 0);
+  assert.equal(logged(bot, BLOCKED_LOG), true);
+  assert.equal(logged(bot, PUSHED_LOG), false);
+}
+function assertPushed(bot) {
+  assert.equal(floating(bot, BLOCKED), 0);
+  assert.equal(logged(bot, BLOCKED_LOG), false);
+}
+
+test('a stone against a wall says it is blocked, and still makes the push sound', () => {
+  const bot = arena([], room => room.walls.push(rect('wall', 640, 340)));
+  push(bot);
+  assert.equal(bot.room().crates[0].x, 600);
+  assert.deepEqual([...bot.st.events], ['push']);
+  assertBlocked(bot);
+});
+
+test('a nudge shorter than a step counts as blocked', () => {
+  const bot = arena([], room => room.walls.push(rect('wall', 650, 340)));
+  push(bot);
+  assert.equal(bot.room().crates[0].x, 610);
+  assertBlocked(bot);
+});
+
+test('a full step is a push', () => {
+  const bot = arena();
+  push(bot);
+  assert.equal(bot.room().crates[0].x, 640);
+  assert.equal(floating(bot, 'ĐẨY!'), 1);
+  assert.equal(logged(bot, PUSHED_LOG), true);
+  assertPushed(bot);
+});
+
+test('sliding seven tiles of ice into a wall is a push', () => {
+  const bot = arena([], room => {
+    for (let i = 1; i <= 7; i++) room.waters.push(rect(`w${i}`, 600 + i * 40, 340, 40, 40, { isFrozen: true, thawLeft: 4 }));
+    room.walls.push(rect('wall', 920, 340));
+  });
+  push(bot);
+  assert.equal(bot.room().crates[0].x, 880);
+  assert.equal(floating(bot, 'ĐẨY!'), 1);
+  assertPushed(bot);
+});
+
+test('a stone that sinks says so, not that it is blocked', () => {
+  const bot = arena([], room => room.waters.push(rect('w', 640, 340, 40, 40, { isFrozen: false })));
+  push(bot);
+  assert.equal(bot.room().crates.length, 0);
+  assert.equal(floating(bot, 'ĐÁ CHÌM!'), 1);
+  assertPushed(bot);
+});
+
+// Ice underfoot -----------------------------------------------------------
+
+const OWN_FIRE = 'LỬA LÀM TAN BĂNG DƯỚI CHÂN!';
+const OWN_FIRE_LOG = 'Lửa của bạn làm tan băng dưới chân!';
+const THAWED = 'BĂNG TAN DƯỚI CHÂN!';
+const THAWED_LOG = 'Băng hết giờ và tan ngay dưới chân bạn!';
+
+// The player on a tile of ice at (160, 360); the spawn of room 1 is elsewhere.
+const onIce = spells => {
+  const bot = arena(spells, room => room.waters.push(rect('w', 140, 340, 40, 40, { isFrozen: true, thawLeft: 4 })));
+  Object.assign(bot.st.player, { x: 160, y: 360 });
+  return bot;
+};
+function assertToldAtTheSpawn(bot, text, log) {
+  assert.equal(bot.st.stats.resets, 1);
+  assert.equal(floating(bot, text), 1);
+  const shown = bot.st.floatingTexts.find(t => t.text === text);
+  assert.ok(Math.hypot(shown.x - bot.st.player.x, shown.y - bot.st.player.y) <= 60, 'by the player');
+  assert.ok(shown.life >= 2, 'long enough to read');
+  assert.equal(logged(bot, log), true);
+}
+
+for (const form of ['projectile', 'beam', 'area']) {
+  test(`${form} fire cast from ice says why the room reset, after the reset`, () => {
+    const bot = onIce([`${form}-fire`]);
+    const revision = bot.st.roomRevision;
+    assert.equal(bot.cast(0, 260, 360), true);
+    bot.wait(0.1);
+    assert.equal(bot.st.roomRevision, revision + 1);
+    assertToldAtTheSpawn(bot, OWN_FIRE, OWN_FIRE_LOG);
+    assert.equal(floating(bot, THAWED), 0);
+  });
+}
+
+test('ice that runs out underfoot says so, in other words', () => {
+  const bot = onIce();
+  bot.wait(4.1);
+  assertToldAtTheSpawn(bot, THAWED, THAWED_LOG);
+  assert.equal(floating(bot, OWN_FIRE), 0);
+});
+
+test('fire that melts ice away from the player says nothing about their feet', () => {
+  const bot = arena(['beam-fire'], room => room.waters.push(rect('w', 300, 340, 40, 40, { isFrozen: true, thawLeft: 4 })));
+  assert.equal(bot.cast(0, 400, 360), true);
+  assert.equal(bot.st.stats.resets, 0);
+  assert.equal(floating(bot, OWN_FIRE), 0);
+});

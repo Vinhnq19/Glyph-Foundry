@@ -18,13 +18,16 @@ function freezeWater(state, tile, castId) {
   addLog(state, `Mặt nước đã đóng băng thành bề mặt vững chắc trong ${CONFIG.ICE_DURATION} giây!`);
 }
 
-// Both ways ice ends: its time runs out, or fire. It can reset the room.
-function meltWater(state, tile) {
+// Both ways ice ends: its time runs out, or fire (`byFire`). It can reset the room.
+function meltWater(state, tile, byFire) {
   tile.isFrozen = false;
   tile.thawLeft = 0;
   const p = state.player;
   if (!isInvulnerable(state) && circleIntersectsRect(p.x, p.y, p.radius - 2, tile.x, tile.y, tile.width, tile.height)) {
     resetCurrentRoom(state, 'Rơi xuống nước tan chảy');
+    // Said after the reset, which clears the floating texts, so that the player can read it.
+    addFloatingText(state, byFire ? 'LỬA LÀM TAN BĂNG DƯỚI CHÂN!' : 'BĂNG TAN DƯỚI CHÂN!', p.x, p.y - 30, byFire ? '#ff7722' : '#3cd7ff', 3);
+    addLog(state, byFire ? 'Lửa của bạn làm tan băng dưới chân!' : 'Băng hết giờ và tan ngay dưới chân bạn!');
     return;
   }
   const room = state.rooms[state.currentRoomIndex];
