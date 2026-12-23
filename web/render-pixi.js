@@ -19,12 +19,12 @@ const TAU = Math.PI * 2;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 // What the renderer remembers between frames: the room on screen, and short-lived accents.
-const renderFx = { room: null, shots: new Map(), beams: new Set(), marks: [], shakeUntil: 0 };
+const renderFx = { room: null, shots: new Map(), beams: new Set(), marks: [], shakeUntil: 0, cores: null };
 
 // Draw order, bottom first. The `world` layers shake; the `ui` layers do not.
-const WORLD_LAYERS = ['floor', 'plateLinks', 'lampLinks', 'plates', 'spikes', 'sunk', 'water', 'wetWalls', 'thaw',
-  'inscription', 'exit', 'gates', 'woods', 'crates', 'clamps', 'lamps', 'rack', 'mirror', 'glyph', 'pending',
-  'dummy', 'enemy', 'areas', 'beams', 'shots', 'marks', 'player', 'prompt'];
+const WORLD_LAYERS = ['floor', 'mural', 'plateLinks', 'lampLinks', 'plates', 'spikes', 'sunk', 'water', 'wetWalls', 'thaw',
+  'inscription', 'exit', 'gates', 'woods', 'rubble', 'crates', 'clamps', 'lamps', 'rack', 'mirror', 'glyph', 'pending',
+  'dummy', 'enemy', 'areas', 'beams', 'shots', 'marks', 'player', 'cores', 'prompt'];
 const UI_LAYERS = ['reticle', 'texts', 'bossStatus', 'banner'];
 
 // Textures and text styles made once and shared; emptied by destroy().
@@ -165,6 +165,7 @@ function updateScene(scene, state) {
 
   // Floor level
   useNode(layers.floor, room, () => buildRoomLayer(room, scene.resolution));
+  if (room.mural) showMural(layers.mural, room.mural);
   if (room.plates.length) {
     const links = useNode(layers.plateLinks, 'links', shape).view;
     paintOnce(links, room.plates.map(plate => plate.isPressed).join(), g => drawPlateLinks(g, room));
@@ -207,6 +208,7 @@ function updateScene(scene, state) {
   if (room.dummy) showDummy(layers.dummy, room.dummy);
   if (room.enemy && room.enemy.kind === 'boss') showBoss(layers.enemy, room.enemy);
   else if (room.enemy && !room.enemy.isDead) showEnemy(layers.enemy, room.enemy, state.player);
+  else if (room.enemy) showRubble(layers.rubble, room, room.enemy);
 
   // Spells
   for (const area of state.activeAreas) showArea(layers.areas, area);
@@ -219,6 +221,7 @@ function updateScene(scene, state) {
   }
 
   showPlayer(layers.player, state.player);
+  showCores(layers.cores, room, now);
   const prompt = getMirrorPrompt(state);
   if (prompt) showPrompt(layers.prompt, prompt);
 
@@ -239,6 +242,7 @@ function updateRenderFx(state, room, now) {
     renderFx.beams.clear();
     renderFx.marks = [];
     renderFx.shakeUntil = 0;
+    renderFx.cores = null;
   }
   if (!reducedMotion.matches && state.events.some(name => name === 'hurt' || name === 'knock' || name === 'hit')) {
     renderFx.shakeUntil = now + 180;
@@ -480,6 +484,8 @@ function buildRoomLayer(room, resolution) {
   };
   const node = group({ floor: graphics, vignette: () => new PIXI.Sprite(vignetteTexture(box)), walls: graphics });
   paintFloor(node.floor, box);
+  paintDamp(node.floor, room, box);
+  paintCracks(node.floor, room, box);
   node.vignette.position.set(box.x, box.y);
   paintWalls(node.walls, room.walls);
   node.view.cacheAsTexture({ resolution, antialias: true });
@@ -527,7 +533,8 @@ function paintFloor(g, { x, y, right, bottom }) {
   }
 }
 
-// A lit top face and a darker front edge along the bottom, all inside the collision rectangle.
+// A lit top face of broken blocks and a darker front edge along the bottom, all inside the
+// collision rectangle, with moss and roots that have taken the joints.
 function paintWalls(g, walls) {
   const sorted = [...walls].sort((a, b) => a.y - b.y);
   for (const w of sorted) paintRect(g, w.x + 2, w.y + 4, w.width, w.height, 'rgba(6, 4, 2, 0.35)');
@@ -536,22 +543,146 @@ function paintWalls(g, walls) {
   for (const w of sorted) {
     const lip = Math.min(9, Math.floor(w.height * 0.3));
     const top = w.height - lip;
-    paintRect(g, w.x, w.y, w.width, top, '#7a6650');
     // Where another wall carries on below, there is no front edge to show.
+    const carried = [];
     for (const other of walls) {
       if (other === w || other.y > w.y + w.height || other.y + other.height <= w.y + w.height) continue;
       const left = Math.max(w.x, other.x);
       const width = Math.min(w.x + w.width, other.x + other.width) - left;
-      if (width > 0) paintRect(g, left, w.y + top, width, lip, '#7a6650');
+      if (width > 0) carried.push({ x: left, y: w.y + top, width, height: lip });
     }
-    const joints = [];
-    if (w.width >= w.height) {
-      for (let x = w.x + 40; x < w.x + w.width - 8; x += 40) joints.push([x, w.y + 1, x, w.y + top]);
-    } else {
-      for (let y = w.y + 40; y < w.y + top - 8; y += 40) joints.push([w.x + 1, y, w.x + w.width - 1, y]);
-    }
-    if (joints.length) paintLines(g, joints, 'rgba(30, 20, 12, 0.55)', 1.5);
+    for (const face of [{ x: w.x, y: w.y, width: w.width, height: top }, ...carried]) paintMasonry(g, face);
     paintLines(g, [[w.x + 1, w.y + 1, w.x + w.width - 1, w.y + 1]], '#a68e70', 1.5);
+    // Slivers that make a slit, and the jaws of a clamp, stay bare.
+    if (!w.grip && w.width >= 16 && top >= 14) paintOvergrowth(g, w, top);
+  }
+}
+
+// Courses of uneven blocks, set out from the room and not from each wall, so that walls that meet
+// share their courses. A few have lost a corner or split.
+function paintMasonry(g, { x, y, width, height }) {
+  const right = x + width, bottom = y + height;
+  paintRect(g, x, y, width, height, '#705f4b');
+  const tones = ['#746350', '#6e5e4b', '#72624f', '#6b5c4a', '#776652'];
+  const COURSE = 26;
+  for (let row = Math.floor(y / COURSE) * COURSE; row < bottom; row += COURSE) {
+    const top = Math.max(y, row), low = Math.min(bottom, row + COURSE);
+    let col = Math.floor(x / 120) * 120 - Math.floor(hashAt(row, 17) * 40);
+    while (col < right) {
+      const length = 28 + Math.floor(hashAt(col, row) * 4) * 10;
+      const left = Math.max(x, col), end = Math.min(right, col + length);
+      if (end > left && low > top) {
+        const tone = hashAt(row + 5, col);
+        paintRect(g, left, top, end - left, low - top, tones[Math.floor(tone * tones.length)]);
+        const joints = [];
+        if (col > x) joints.push([col, top, col, low]);
+        if (row > y) joints.push([left, row, end, row]);
+        if (joints.length) paintLines(g, joints, 'rgba(28, 19, 11, 0.45)', 1.5);
+        const roomy = end - left > 16 && low - top > 14;
+        if (roomy && tone > 0.86) {
+          paintPoly(g, [[end - 1, top + 1], [end - 11, top + 1], [end - 6, top + 5], [end - 1, top + 11]], '#4b3d2f');
+        } else if (roomy && tone < 0.1) {
+          const cx = left + 6 + hashAt(col, row + 9) * (end - left - 12);
+          tracePoly(g, [[cx, top + 1], [cx + 4, top + 7], [cx + 1, top + 11], [cx + 5, low - 2]], false)
+            .stroke({ color: 'rgba(22, 14, 8, 0.6)', width: 1.2 });
+        }
+      }
+      col += length;
+    }
+  }
+}
+
+// Clumps of moss on the edges and a few roots crawling in from them.
+function paintOvergrowth(g, w, top) {
+  const long = w.width >= top;
+  const length = long ? w.width : top, depth = long ? top : w.width;
+  // (along, across) on the wall's top face.
+  const at = (a, d) => (long ? [w.x + a, w.y + d] : [w.x + d, w.y + a]);
+  for (let step = 0; step * 70 < length - 20; step++) {
+    const seed = hashAt(w.x + step * 13, w.y + step * 7);
+    const size = 2.5 + hashAt(w.y + step, w.x) * 3;
+    const along = Math.min(length - size * 2.2, step * 70 + 8 + hashAt(step, w.x + w.y) * 50);
+    const far = hashAt(w.x, step + w.y) > 0.5;
+    const across = far ? depth - size * 1.6 : size * 1.4;
+    if (seed < 0.55 && along > size * 1.6 && depth > size * 3.2) {
+      for (const [da, dd, k] of [[0, 0, 1], [size * 0.9, 1, 0.65], [-size * 0.8, 0.5, 0.55]]) {
+        const [mx, my] = at(along + da, across + dd);
+        paintDisc(g, mx, my, size * k, '#525f37');
+      }
+      const [hx, hy] = at(along - 1, across - 1);
+      paintDisc(g, hx, hy, size * 0.45, '#66763f');
+    } else if (seed > 0.8 && depth >= 16 && along < length - 30) {
+      const reach = Math.min(depth - 4, 10 + seed * 26);
+      const from = far ? depth - 1 : 1, turn = far ? -1 : 1;
+      const points = [at(along, from), at(along + 6, from + turn * reach * 0.35), at(along + 4, from + turn * reach * 0.65),
+        at(along + 13, from + turn * reach)];
+      tracePoly(g, points, false).stroke({ color: '#4b3823', width: 2, cap: 'round', join: 'round' });
+      tracePoly(g, [points[1], at(along + 15, from + turn * reach * 0.4)], false).stroke({ color: '#4b3823', width: 1.2, cap: 'round' });
+    }
+  }
+}
+
+// ---------------------------------------------------------------- age on the floor
+
+// Damp patches and the faint sheen of a film of water: irregular, rimless and dim, nothing like a
+// pool.
+function paintDamp(g, room, box) {
+  const seed = (room.id + 1) * 97;
+  const spot = (i, salt) => [box.x + 30 + hashAt(seed + i, salt) * (box.right - box.x - 60),
+    box.y + 30 + hashAt(salt, seed + i) * (box.bottom - box.y - 60)];
+  for (let i = 0; i < 11; i++) {
+    const [x, y] = spot(i, 3);
+    const size = 20 + hashAt(i, seed) * 32;
+    paintPoly(g, stonePoints(x, y, size, size * 0.6, seed + i * 5, 13), 'rgba(12, 17, 13, 0.12)');
+    paintPoly(g, stonePoints(x + size * 0.15, y, size * 0.55, size * 0.35, seed + i * 9, 10), 'rgba(12, 17, 13, 0.1)');
+  }
+  for (let i = 0; i < 6; i++) {
+    const [x, y] = spot(i, 29);
+    const size = 7 + hashAt(seed, i) * 6;
+    paintPoly(g, stonePoints(x, y, size, size * 0.55, seed + i * 11, 11), 'rgba(116, 138, 128, 0.13)');
+    paintLines(g, [[x - size * 0.5, y - size * 0.12, x - size * 0.05, y - size * 0.25],
+      [x + size * 0.2, y + size * 0.2, x + size * 0.38, y + size * 0.15]], 'rgba(214, 230, 214, 0.22)', 1, 'round');
+  }
+}
+
+// Glowing hairline cracks, more of them from segment 6 on, all running towards the boss's hall,
+// where they gather.
+const CRACKS_BY_SEGMENT = { 6: 3, 7: 6, 8: 10, 9: 18 };
+
+function paintCracks(g, room, box) {
+  const count = CRACKS_BY_SEGMENT[room.id + 1] || 0;
+  const hall = room.enemy && room.enemy.kind === 'boss' ? { x: room.enemy.x, y: room.enemy.y } : null;
+  const inWall = (x, y) => room.walls.some(w => x >= w.x && x <= w.x + w.width && y >= w.y && y <= w.y + w.height);
+  const seed = (room.id + 1) * 53;
+  for (let made = 0, attempt = 0; made < count && attempt < count * 12; attempt++) {
+    let x = box.x + 40 + hashAt(seed + attempt, 1) * (box.right - box.x - 80);
+    let y = box.y + 40 + hashAt(1, seed + attempt) * (box.bottom - box.y - 80);
+    if (inWall(x, y)) continue;
+    const heading = hall ? Math.atan2(hall.y - y, hall.x - x) : (hashAt(attempt, seed) - 0.5) * 0.9;
+    const line = [[x, y]];
+    const steps = 6 + Math.floor(hashAt(seed, attempt) * 6);
+    for (let i = 0; i < steps; i++) {
+      // Sharp turns one way and the other: stone splits, it does not wander.
+      const a = heading + (i % 2 ? 1 : -1) * (0.25 + hashAt(seed + i, attempt) * 0.85);
+      const step = 5 + hashAt(attempt + i, seed) * 9;
+      x += Math.cos(a) * step;
+      y += Math.sin(a) * step;
+      if (inWall(x, y)) break;
+      line.push([x, y]);
+    }
+    if (line.length < 5) continue;
+    made++;
+    const [bx, by] = line[2];
+    const turn = heading + (hashAt(attempt, 7) > 0.5 ? 1 : -1) * 1.1;
+    const branch = [[bx, by], [bx + Math.cos(turn) * 8, by + Math.sin(turn) * 8],
+      [bx + Math.cos(turn - 0.6) * 15, by + Math.sin(turn - 0.6) * 15]];
+    // A faint light round a dark split with a bright thread in it, thinning towards its end.
+    const half = line.slice(0, Math.ceil(line.length * 0.6));
+    for (const [points, color, width] of [[line, 'rgba(255, 214, 130, 0.08)', 5], [line, 'rgba(12, 8, 4, 0.6)', 1.6],
+      [half, 'rgba(12, 8, 4, 0.6)', 2.6], [line, 'rgba(255, 236, 180, 0.45)', 0.7], [half, 'rgba(255, 236, 180, 0.6)', 1.1],
+      [branch, 'rgba(12, 8, 4, 0.6)', 1.4], [branch, 'rgba(255, 236, 180, 0.45)', 0.7]]) {
+      tracePoly(g, points, false).stroke({ color, width, cap: 'butt', join: 'miter' });
+    }
   }
 }
 
@@ -1005,6 +1136,55 @@ function drawDummy(g, r) {
 
 // ---------------------------------------------------------------- enemies
 
+// River stones bound with roots. Every rule an enemy lives by shows on the body.
+const STONE_EDGE = '#23271f';
+const CORE_COLORS = ['#fb923c', '#7dd3fc', '#c4b5fd']; // fire, ice, force: lit in this order
+const CORE_SPOTS = [[-6, -4], [6, -4], [0, 7]];
+const FROZEN_TINT = 0xbfe4f4;
+
+// An irregular stone: the same seed always gives the same outline.
+function stonePoints(cx, cy, rx, ry, seed, sides = 8) {
+  return Array.from({ length: sides }, (_, i) => {
+    const a = i * TAU / sides + (hashAt(seed, i) - 0.5) * 0.35;
+    const k = 0.86 + hashAt(i, seed) * 0.2;
+    return [cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k];
+  });
+}
+
+// One stone with its dark outline and a lit facet.
+function paintStone(g, cx, cy, rx, ry, color, seed, width = 2) {
+  paintPoly(g, stonePoints(cx, cy, rx, ry, seed), color, STONE_EDGE, width, 'round');
+  paintPoly(g, stonePoints(cx - rx * 0.14, cy - ry * 0.18, rx * 0.5, ry * 0.45, seed + 3, 6), 'rgba(255, 255, 238, 0.13)');
+}
+
+// A root cord through (start, bend, end): dark-edged bark with a thin highlight.
+function paintRoot(g, [ax, ay, bx, by, cx, cy], width = 3) {
+  for (const [color, w] of [[STONE_EDGE, width + 1.6], ['#6b4a27', width], ['#a67c46', 1]]) {
+    g.beginPath();
+    g.moveTo(ax, ay);
+    g.quadraticCurveTo(bx, by, cx, cy);
+    g.stroke({ color, width: w, cap: 'round' });
+  }
+}
+
+// A cord burnt through: two black ends curling apart.
+function paintBurntRoot(g, [ax, ay, bx, by, cx, cy]) {
+  const at = t => [(1 - t) * (1 - t) * ax + 2 * (1 - t) * t * bx + t * t * cx,
+    (1 - t) * (1 - t) * ay + 2 * (1 - t) * t * by + t * t * cy];
+  for (const [from, to] of [[0, 0.24], [1, 0.76]]) {
+    const [x1, y1] = at(from), [x2, y2] = at(to);
+    paintLines(g, [[x1, y1, x2, y2]], '#120c07', 3.6, 'round');
+    paintDisc(g, x2, y2, 1.3, '#e8743a');
+  }
+}
+
+function paintMoss(g, x, y, size) {
+  paintDisc(g, x, y, size, '#56732f');
+  paintDisc(g, x + size * 0.8, y + size * 0.4, size * 0.65, '#64853c');
+  paintDisc(g, x - size * 0.5, y + size * 0.55, size * 0.5, '#64853c');
+  paintDisc(g, x - size * 0.15, y - size * 0.2, size * 0.4, '#83a550');
+}
+
 function showEnemy(layer, enemy, player) {
   const node = useNode(layer, enemy, () => group({
     shadow: graphics, body: graphics, frost: graphics, shield: graphics, label: textPart
@@ -1012,13 +1192,19 @@ function showEnemy(layer, enemy, player) {
   const { x, y, radius: r } = enemy;
   const shielded = hasShield(enemy);
   const face = enemy.facing || { x: player.x - x, y: player.y - y };
+  const hurt = enemy.maxHp - enemy.hp;
   paintOnce(node.shadow, r, g => paintDisc(g, 0, 0, r, 'rgba(6, 4, 2, 0.4)'));
   node.shadow.position.set(x + 2, y + 4);
-  paintOnce(node.body, shielded, g => drawEnemy(g, r, shielded));
+  paintOnce(node.body, `${r} ${hurt}`, g => drawStoneGuard(g, r, hurt));
   node.body.position.set(x, y);
-  node.body.rotation = Math.atan2(face.y, face.x);
+  node.body.tint = enemy.isFrozen ? FROZEN_TINT : 0xffffff;
+  // A heavy rocking walk. The shield is left still: its arc is the rule.
+  const walking = node.last !== undefined && (node.last.x !== x || node.last.y !== y);
+  node.last = { x, y };
+  const rock = walking && !enemy.isFrozen && !reducedMotion.matches ? Math.sin(performance.now() / 110) * 0.11 : 0;
+  node.body.rotation = Math.atan2(face.y, face.x) + rock;
   node.frost.visible = Boolean(enemy.isFrozen);
-  if (enemy.isFrozen) paintOnce(node.frost, r, g => drawFrost(g, r));
+  if (enemy.isFrozen) paintOnce(node.frost, r, g => drawFrost(g, r + 1));
   node.frost.position.set(x, y);
   node.shield.visible = shielded;
   if (shielded) showShield(node.shield, enemy);
@@ -1028,58 +1214,139 @@ function showEnemy(layer, enemy, player) {
   paintLabel(node.label, getEnemyName(enemy) + status + stuck, x, y + r + 29, enemy.isFrozen ? '#bfecff' : '#f6ead2');
 }
 
-// A guard in a horned helmet; the shield guard is broader, iron-clad, with a slit visor. Drawn
-// facing right at the origin.
-function drawEnemy(g, r, shielded) {
-  if (shielded) {
-    paintPoly(g, [[r * 0.5, -r], [r, -r * 0.3], [r, r * 0.3], [r * 0.5, r], [-r * 0.6, r * 0.85], [-r, 0], [-r * 0.6, -r * 0.85]],
-      '#737a68', '#e3dcc4', 2, 'round');
-    paintDisc(g, -r * 0.1, 0, r * 0.55, '#b8b7ab', '#2f2f28', 2);
-    paintLines(g, [[r * 0.2, -r * 0.34, r * 0.2, r * 0.34]], '#14120e', 3.5);
-    paintLines(g, [[-r * 0.55, 0, r * 0.1, 0]], '#56564a', 3);
-  } else {
-    for (const side of [-1, 1]) paintPoly(g, [[-r * 0.3, side * r * 0.7], [r * 0.35, side * r], [r * 0.1, side * r * 0.4]], '#efe2c2', '#3a2a17', 1.5, 'round');
-    paintDisc(g, 0, 0, r * 0.95, '#9a352c', '#f0b7a4', 2);
-    paintPoly(g, [[r * 0.6, 0], [0, -r * 0.55], [-r * 0.65, 0], [0, r * 0.55]], '#5a1c17', '#2a0d0a', 1.5, 'round');
-    for (const side of [-1, 1]) paintDisc(g, r * 0.55, side * r * 0.3, 2.5, '#ffe08a');
-  }
+// The mossy stone guard, drawn facing right at the origin: a back stone, two shoulders and a small
+// head with amber eyes, tied by three cords. Each wound burns a cord through and cracks a stone.
+function drawStoneGuard(g, r, hurt) {
+  paintStone(g, -r * 0.48, 0, r * 0.6, r * 0.66, '#6f766a', 11);
+  // The second wound works a shoulder loose.
+  const loose = hurt > 1 ? r * 0.2 : 0;
+  paintStone(g, -r * 0.02 - loose, -r * 0.57 - loose, r * 0.52, r * 0.45, '#858d7d', 23);
+  paintStone(g, -r * 0.02, r * 0.57, r * 0.52, r * 0.45, '#7b8374', 37);
+  const cords = [
+    [-r * 0.25, -r * 0.8, r * 0.3, 0, -r * 0.25, r * 0.8],
+    [-r * 0.95, -r * 0.25, -r * 0.3, -r * 0.05, r * 0.2, -r * 0.62],
+    [-r * 0.92, r * 0.3, -r * 0.35, r * 0.1, r * 0.22, r * 0.62]
+  ];
+  cords.forEach((cord, i) => (i < hurt ? paintBurntRoot(g, cord) : paintRoot(g, cord, 2.2)));
+  paintMoss(g, -r * 0.66, -r * 0.12, r * 0.17);
+  paintMoss(g, -r * 0.12, r * 0.68, r * 0.15);
+  paintMoss(g, -r * 0.2, -r * 0.55, r * 0.11);
+  if (hurt > 0) paintLines(g, [[-r * 0.85, r * 0.15, -r * 0.55, -r * 0.02], [-r * 0.55, -r * 0.02, -r * 0.5, r * 0.3],
+    [-r * 0.55, -r * 0.02, -r * 0.3, -r * 0.2]], '#120c07', 1.8, 'round');
+  if (hurt > 1) paintLines(g, [[-r * 0.3, r * 0.4, 0, r * 0.62], [0, r * 0.62, -r * 0.05, r * 0.9],
+    [r * 0.45, -r * 0.3, r * 0.62, -r * 0.08]], '#120c07', 1.8, 'round');
+  paintStone(g, r * 0.55, 0, r * 0.43, r * 0.45, '#9aa190', 41);
+  for (const side of [-1, 1]) paintDisc(g, r * 0.7, side * r * 0.18, 2.4, '#ffd36b', '#3a2a0c', 1);
 }
 
-// An ice shell over a frozen body.
-function drawFrost(g, r) {
+// A dead guard's stones, fallen flat: low, muted and broken up, so that it is not taken for a
+// stone block. Left out wherever a heap would hide or imitate something that is played with.
+function showRubble(layer, room, enemy) {
+  const r = enemy.radius;
+  const box = { x: enemy.x - r - 4, y: enemy.y - r - 4, width: (r + 4) * 2, height: (r + 4) * 2 };
+  const doorways = room.gates.map(gate => ({ x: gate.x - 14, y: gate.y - 14, width: gate.width + 28, height: gate.height + 28 }));
+  const taken = [...room.plates, ...room.waters, ...room.spikes, ...room.lamps, ...doorways,
+    ...room.woods.filter(wood => !wood.destroyed), ...(room.exit ? [room.exit] : [])];
+  if (taken.some(other => checkAABB(box, other))) return;
+  const view = useNode(layer, enemy, shape).view;
+  paintOnce(view, 'still', g => drawRubble(g, r, hasShield(enemy)));
+  view.position.set(enemy.x, enemy.y);
+}
+
+function drawRubble(g, r, shielded) {
+  paintPoly(g, stonePoints(0, r * 0.1, r * 1.1, r * 0.85, 5, 10), 'rgba(6, 4, 2, 0.25)');
+  const stones = [[-0.55, -0.2, 0.34, '#5f665b'], [0.05, -0.45, 0.28, '#6b7265'], [0.5, -0.05, 0.3, '#767e6e'],
+    [-0.2, 0.35, 0.36, '#656c5f'], [0.4, 0.5, 0.22, '#5f665b'], [-0.75, 0.42, 0.17, '#6b7265'], [0.02, 0, 0.24, '#737a6b']];
+  stones.forEach(([u, v, size, color], i) =>
+    paintPoly(g, stonePoints(u * r, v * r, size * r, size * r * 0.75, 50 + i, 6), color, STONE_EDGE, 1, 'round'));
+  paintLines(g, [[-r * 0.8, r * 0.05, -r * 0.35, r * 0.22], [r * 0.15, r * 0.2, r * 0.45, r * 0.28]], '#5a4024', 2, 'round');
+  paintMoss(g, -r * 0.35, -r * 0.15, r * 0.13);
+  paintMoss(g, r * 0.3, r * 0.25, r * 0.11);
+  // The door it carried lies broken beside it.
+  if (shielded) paintPoly(g, [[r * 0.55, -r * 0.6], [r * 1.05, -r * 0.35], [r * 0.95, r * 0.15], [r * 0.7, -r * 0.05]],
+    '#8a8069', '#3a3427', 1, 'round');
+}
+
+// An ice shell over a frozen body. `marked` puts a crystal in the middle; the keeper's chest is
+// left clear so that its cores stay in sight.
+function drawFrost(g, r, marked = true) {
   const shell = Array.from({ length: 6 }, (_, i) => [Math.cos(i * Math.PI / 3) * r, Math.sin(i * Math.PI / 3) * r]);
-  paintPoly(g, shell, 'rgba(178, 228, 244, 0.45)', '#eefbff', 2.5);
-  paintElement(g, 'ice', 0, -r * 0.15, r * 0.45, Math.PI / 6, '#ffffff');
+  paintPoly(g, shell, 'rgba(178, 228, 244, 0.3)', '#eefbff', 2.5);
+  paintLines(g, shell.map(([x, y]) => [x * 0.96, y * 0.96, x * 0.72, y * 0.72]), '#ffffff', 1.5);
+  if (marked) paintElement(g, 'ice', -r * 0.3, -r * 0.35, r * 0.32, Math.PI / 6, '#ffffff');
 }
 
-// Người Gác Đền: its body, one eye on the player, the stars of a daze, shield and labels.
+// Kẻ Giữ Vết Nứt: warm grey stones round three cores, one yellow eye on the player, the whole
+// door as its shield. What has happened to it is read off the body.
 function showBoss(layer, boss) {
   const node = useNode(layer, boss, () => group({
-    shadow: graphics, body: graphics, light: () => glowSprite('255, 223, 122', 15), eye: graphics,
-    stars: graphics, shield: graphics, label: textPart, known: textPart, immune: textPart
+    shadow: graphics, haze: () => glowSprite('196, 236, 255', boss.radius * 2.3), mist: graphics, body: graphics,
+    glows: () => new PIXI.Container(), cores: graphics, knot: graphics, frost: graphics,
+    light: () => glowSprite('255, 223, 122', 13), eye: graphics, stars: graphics, shield: graphics,
+    label: textPart, known: textPart, immune: textPart
   }));
   const { x, y, radius: r } = boss;
   const facing = boss.facing || { x: 0, y: 1 };
   const down = Boolean(boss.isDefeated);
-  const stunned = boss.stunTimer > 0;
-  paintOnce(node.body, `${down}${boss.isFrozen}${stunned}`, g => drawBoss(g, boss));
+  const stunned = !down && boss.stunTimer > 0;
+  const immune = !down && boss.immuneTimer > 0;
+  const wounds = boss.maxHp - boss.hp;
+  // Only a kneel that is watched sends the cores out.
+  if (node.wasDown === false && down) {
+    renderFx.cores = { start: performance.now(), x, y, door: null };
+  }
+  node.wasDown = down;
+
+  paintOnce(node.body, `${down} ${wounds}`, g => (down ? drawKneeling(g, r) : drawKeeper(g, r, wounds)));
   node.body.position.set(x, y);
-  for (const part of [node.shadow, node.light, node.eye, node.shield]) part.visible = !down;
-  node.stars.visible = !down && stunned;
+  node.body.rotation = Math.atan2(facing.y, facing.x);
+  node.body.tint = boss.isFrozen ? FROZEN_TINT : 0xffffff;
+  for (const part of [node.shadow, node.cores, node.glows, node.light, node.eye, node.shield]) part.visible = !down;
+  node.stars.visible = stunned;
+  node.haze.visible = node.mist.visible = immune;
+  node.knot.visible = !down && Boolean(boss.lastWound);
   node.known.visible = !down && Boolean(boss.lastWound);
-  node.immune.visible = !down && boss.immuneTimer > 0;
+  node.immune.visible = immune;
+  node.frost.visible = !down && Boolean(boss.isFrozen);
   if (down) {
-    paintLabel(node.label, `${getEnemyName(boss)} · quỳ`, x, y + r + 21, '#ffdf7a');
+    paintLabel(node.label, `${getEnemyName(boss)} · quỳ`, x, y + r + 29, '#ffdf7a');
     return;
   }
 
   paintOnce(node.shadow, r, g => paintDisc(g, 0, 0, r, 'rgba(6, 4, 2, 0.45)'));
   node.shadow.position.set(x + 3, y + 5);
-  const eyeX = x + facing.x * r * 0.42, eyeY = y + facing.y * r * 0.42;
+  node.haze.position.set(x, y);
+  node.haze.alpha = 0.6;
+  if (immune) paintOnce(node.mist, r, g => drawColdMist(g, r));
+  node.mist.position.set(x, y);
+  node.mist.rotation = reducedMotion.matches ? 0 : performance.now() / 1400;
+
+  // Stunned, the lit cores stutter; under reduced motion they hold steady.
+  const clock = reducedMotion.matches ? 0 : performance.now() / 70;
+  const bright = CORE_SPOTS.map((_, i) => i < wounds && (!stunned || reducedMotion.matches || Math.sin(clock + i * 2.3) > -0.15));
+  paintOnce(node.cores, `${wounds} ${bright}`, g => drawCores(g, wounds, bright));
+  node.cores.position.set(x, y);
+  node.glows.position.set(x, y);
+  while (node.glows.children.length < wounds) {
+    const i = node.glows.children.length;
+    const glow = glowSprite(['251, 146, 60', '125, 211, 252', '196, 181, 253'][i], 12);
+    glow.position.set(...CORE_SPOTS[i]);
+    node.glows.addChild(glow);
+  }
+  node.glows.children.forEach((glow, i) => { glow.alpha = bright[i] ? 0.75 : 0.1; });
+
+  if (boss.lastWound) {
+    paintOnce(node.knot, boss.lastWound, g => drawKnot(g, boss.lastWound));
+    node.knot.position.set(x - facing.x * (r + 1), y - facing.y * (r + 1));
+  }
+  if (boss.isFrozen) paintOnce(node.frost, r, g => drawFrost(g, r + 3, false));
+  node.frost.position.set(x, y);
+
+  const eyeX = x + facing.x * r * 0.74, eyeY = y + facing.y * r * 0.74;
   node.light.position.set(eyeX, eyeY);
   node.light.alpha = 0.7;
   node.eye.position.set(eyeX, eyeY);
-  paintOnce(node.eye, 'still', g => paintDisc(g, 0, 0, 5.5, '#ffe68f', '#4a2f08', 1.5));
+  paintOnce(node.eye, 'still', g => paintDisc(g, 0, 0, 4.5, '#ffe68f', '#4a2f08', 1.5));
   if (stunned) {
     paintOnce(node.stars, r, g => {
       for (const dx of [-16, 0, 16]) paintPoly(g, [[dx, -r - 14], [dx + 3, -r - 9], [dx, -r - 4], [dx - 3, -r - 9]], '#fff2b0');
@@ -1089,39 +1356,166 @@ function showBoss(layer, boss) {
   showShield(node.shield, boss);
 
   const status = boss.isFrozen ? ' · BĂNG · khiên kẹt' : stunned ? ' · choáng' : '';
-  paintLabel(node.label, getEnemyName(boss) + status, x, y + r + 29, boss.isFrozen ? '#bfecff' : '#f6ead2');
-  let below = y + r + 47;
+  paintLabel(node.label, getEnemyName(boss) + status, x, y + r + 31, boss.isFrozen ? '#bfecff' : '#f6ead2');
+  let below = y + r + 49;
   if (boss.lastWound) {
     paintLabel(node.known, `đã quen: ${BOSS_METHODS[boss.lastWound].tag}`, x, below, '#ffb46a');
     below += 18;
   }
-  if (boss.immuneTimer > 0) paintLabel(node.immune, `miễn băng ${Math.ceil(boss.immuneTimer)}s`, x, below, '#bfecff');
+  if (immune) paintLabel(node.immune, `miễn băng ${Math.ceil(boss.immuneTimer)}s`, x, below, '#bfecff');
 }
 
-// A horned stone octagon, larger than the guards, drawn at the origin. Beaten, it sinks into a low
-// heap with its head bowed.
-function drawBoss(g, boss) {
-  const r = boss.radius;
-  const part = (points, fill, stroke) => paintPoly(g, points, fill, stroke, 3, 'round');
+// Drawn facing right at the origin. The three outer plates fall away one wound at a time, leaving
+// the torn roots that held them.
+function drawKeeper(g, r, wounds) {
+  paintStone(g, -r * 0.42, -r * 0.45, r * 0.6, r * 0.55, '#6d665a', 61);
+  paintStone(g, -r * 0.42, r * 0.45, r * 0.6, r * 0.55, '#6d665a', 67);
+  paintStone(g, r * 0.14, -r * 0.6, r * 0.55, r * 0.46, '#867d6d', 71);
+  paintStone(g, r * 0.14, r * 0.6, r * 0.55, r * 0.46, '#867d6d', 79);
+  const plates = [
+    [r * 0.05, -r * 0.93, r * 0.52, r * 0.3, 83],
+    [r * 0.05, r * 0.93, r * 0.52, r * 0.3, 89],
+    [-r * 0.92, 0, r * 0.3, r * 0.55, 97]
+  ];
+  plates.forEach(([px, py, rx, ry, seed], i) => {
+    if (i >= wounds) {
+      paintStone(g, px, py, rx, ry, '#a0957f', seed);
+      return;
+    }
+    paintLines(g, [[px * 0.7, py * 0.7, px - rx * 0.4, py - ry * 0.1], [px * 0.7, py * 0.7, px + rx * 0.3, py + ry * 0.2]],
+      '#3a2814', 2.5, 'round');
+  });
+  paintStone(g, r * 0.72, 0, r * 0.34, r * 0.4, '#a0957f', 101);
+  paintDisc(g, 0, 0, r * 0.58, '#4a4339', STONE_EDGE, 2);
+  paintRoot(g, [-r * 0.95, -r * 0.4, -r * 0.45, -r * 0.1, -r * 0.1, -r * 0.82], 3.5);
+  paintRoot(g, [-r * 0.95, r * 0.4, -r * 0.45, r * 0.1, -r * 0.1, r * 0.82], 3.5);
+  paintMoss(g, -r * 0.7, -r * 0.52, r * 0.14);
+  paintMoss(g, r * 0.32, r * 0.7, r * 0.12);
+  paintMoss(g, -r * 0.58, r * 0.55, r * 0.1);
+}
 
-  if (boss.isDefeated) {
-    part([[-r - 6, r], [-r * 0.7, -r * 0.1], [r * 0.7, -r * 0.1], [r + 6, r]], '#6c6252', '#c8b894');
-    // The bowed head, horns to the floor.
-    part([[-10, -r * 0.1], [-7, -r * 0.6], [7, -r * 0.6], [10, -r * 0.1], [0, r * 0.45]], '#857a66', '#d8c8a0');
-    for (const side of [-1, 1]) part([[side * 7, -r * 0.55], [side * r * 0.95, r * 0.75], [side * 12, -r * 0.1]], '#d8c8a0', '#4a4030');
+// The three cores in the chest, upright whatever way it faces. Sealed, a dull stone under crossed
+// roots; woken, its roots broken and its colour out.
+function drawCores(g, wounds, bright) {
+  CORE_SPOTS.forEach(([cx, cy], i) => {
+    if (i >= wounds) {
+      paintDisc(g, cx, cy, 4.8, '#27221d', '#8d836f', 1.2);
+      paintLines(g, [[cx - 4.2, cy - 4.2, cx + 4.2, cy + 4.2], [cx + 4.2, cy - 4.2, cx - 4.2, cy + 4.2]], '#a67c46', 1.8, 'round');
+      return;
+    }
+    paintDisc(g, cx, cy, 5.4, bright[i] ? CORE_COLORS[i] : '#4d4438', '#14100b', 1.5);
+    if (bright[i]) paintDisc(g, cx - 1.2, cy - 1.4, 1.9, '#ffffff');
+  });
+}
+
+// Roots grown thick over the way that last got through, with that way's sign on them.
+function drawKnot(g, method) {
+  paintDisc(g, 0, 0, 9, '#24170b', '#14100b', 5);
+  paintDisc(g, 0, 0, 9, null, '#8a6337', 3);
+  paintLines(g, [[-11, 4, -6, 7], [11, -4, 6, -7], [-5, -11, -8, -6], [5, 11, 8, 6]], '#a67c46', 2.5, 'round');
+  const ink = '#ffeac2';
+  if (method === 'delay') {
+    paintPoly(g, [[-4, -5.5], [4, -5.5], [-4, 5.5], [4, 5.5]], null, ink, 1.8, 'round');
+  } else if (method === 'mirror') {
+    paintPoly(g, [[-5, -5], [5, -5], [5, 5], [-5, 5]], null, ink, 1.4);
+    paintLines(g, [[-3.5, 3.5, 3.5, -3.5]], '#ffffff', 2.8, 'round');
+  } else {
+    paintElement(g, 'ice', 0, 0, 6, 0, ink);
+  }
+}
+
+// Cold leaking round a body that will not freeze again yet: broken curls, not the ice shell.
+function drawColdMist(g, r) {
+  for (let i = 0; i < 5; i++) {
+    const a = i * TAU / 5;
+    paintArc(g, 0, 0, r + 6 + (i % 2) * 4, a, a + 0.75, 'rgba(214, 243, 255, 0.85)', 2.5);
+    paintDisc(g, Math.cos(a + 1) * (r + 9), Math.sin(a + 1) * (r + 9), 1.6, 'rgba(230, 248, 255, 0.9)');
+  }
+}
+
+// On its knees: the door laid down before it, the chest parted in two halves round an empty hollow.
+function drawKneeling(g, r) {
+  paintPoly(g, stonePoints(0, 0, r * 1.35, r * 1.35, 7, 12), 'rgba(6, 4, 2, 0.3)');
+  paintSlab(g, r + 8, r + 20, '#958a72', true);
+  for (const side of [-1, 1]) paintStone(g, r * 0.55, side * r * 0.95, r * 0.4, r * 0.3, '#6d665a', 110 + side);
+  // The hollow between the halves, still warm.
+  paintPoly(g, [[-r * 0.9, -r * 0.34], [r * 0.55, -r * 0.34], [r * 0.55, r * 0.34], [-r * 0.9, r * 0.34]], '#120e0a');
+  paintDisc(g, -r * 0.15, 0, r * 0.26, 'rgba(255, 236, 176, 0.22)');
+  for (const side of [-1, 1]) {
+    paintPoly(g, [[-r * 0.95, side * r * 0.34], [-r * 0.82, side * r * 0.85], [-r * 0.15, side * r * 1.12],
+      [r * 0.55, side * r * 0.82], [r * 0.6, side * r * 0.34]], side < 0 ? '#867d6d' : '#7b7364', STONE_EDGE, 2, 'round');
+    paintLines(g, [[-r * 0.9, side * r * 0.38, r * 0.55, side * r * 0.38]], '#c4b79c', 1.5);
+    paintRoot(g, [-r * 0.75, side * r * 0.55, -r * 0.35, side * r * 0.85, r * 0.1, side * r * 0.6], 2.5);
+    // A torn cord end hanging into the hollow.
+    paintLines(g, [[-r * 0.35 * side, side * r * 0.36, -r * 0.2 * side, side * r * 0.12]], '#a67c46', 2, 'round');
+  }
+  // The head bowed low over the door, its eye shut.
+  paintStone(g, r * 0.9, 0, r * 0.3, r * 0.36, '#a0957f', 101);
+  paintLines(g, [[r * 0.98, -r * 0.14, r * 0.98, r * 0.14]], '#3a2a0c', 2, 'round');
+  paintMoss(g, -r * 0.55, -r * 0.68, r * 0.14);
+  paintMoss(g, r * 0.12, r * 0.82, r * 0.12);
+}
+
+// The three cores leaving the chest: they rise, join for two seconds as one white-gold ring, part
+// and fly to the east door. Seen on the renderer's clock only; the game goes on under it.
+function showCores(layer, room, now) {
+  const rise = renderFx.cores;
+  if (!rise) return;
+  const age = now - rise.start;
+  const still = reducedMotion.matches;
+  if (age > (still ? 2600 : 4700)) {
+    renderFx.cores = null;
     return;
   }
-
-  const body = boss.isFrozen ? '#8ccfe4' : boss.stunTimer > 0 ? '#8f7c55' : '#5e4a43';
-  const edge = boss.isFrozen ? '#eefbff' : '#e7b04a';
-  for (const side of [-1, 1]) part([[side * r * 0.85, -r * 0.4], [side * r * 1.15, -r * 1.35], [side * r * 0.3, -r * 0.85]], '#e9dcbc', '#4a3820');
-  const octagon = k => Array.from({ length: 8 }, (_, i) => {
-    const a = Math.PI / 8 + i * Math.PI / 4;
-    return [Math.cos(a) * r * k, Math.sin(a) * r * k];
+  const node = useNode(layer, rise, () => group({
+    light: () => glowSprite('255, 238, 180', 70), ring: graphics, balls: graphics
+  }));
+  const cx = rise.x, cy = Math.max(100, rise.y - 46);
+  const RING = 17;
+  const ease = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
+  // How far the three are one ring: in from 0.7 s, out from 2.7 s.
+  const joined = still ? 1 : ease((age - 700) / 300) * (1 - ease((age - 2700) / 300));
+  node.ring.position.set(cx, cy);
+  node.light.position.set(cx, cy);
+  paintOnce(node.ring, 'still', g => {
+    paintDisc(g, 0, 0, RING, null, 'rgba(255, 214, 120, 0.45)', 11);
+    paintDisc(g, 0, 0, RING, null, '#ffedb0', 5);
+    paintDisc(g, 0, 0, RING, null, '#ffffff', 2);
   });
-  part(octagon(1), body, edge);
-  part(octagon(0.68), boss.isFrozen ? '#b9e6f2' : '#3d2f2b', 'rgba(20, 12, 8, 0.6)');
-  paintLines(g, octagon(1).map(([px, py]) => [px * 0.72, py * 0.72, px * 0.94, py * 0.94]), '#c79a48', 1.5);
+  const fade = still ? Math.max(0, Math.min(1, (2600 - age) / 1200)) : 1;
+  node.ring.alpha = joined * fade;
+  node.light.alpha = joined * fade * 0.8;
+  node.balls.clear();
+  if (still) return;
+  const door = room.exit ? { x: room.exit.x + room.exit.width / 2, y: room.exit.y + room.exit.height / 2 }
+    : { x: CONFIG.CANVAS_WIDTH - 40, y: cy };
+  CORE_SPOTS.forEach(([sx, sy], i) => {
+    const a = Math.atan2(sy, sx) + Math.max(0, age - 700) / 420;
+    const spread = RING + 14 * ease((age - 2700) / 350);
+    const out = ease(age / 700);
+    const ringX = cx + Math.cos(a) * spread, ringY = cy + Math.sin(a) * spread;
+    let x = rise.x + sx + (ringX - rise.x - sx) * out;
+    let y = rise.y + sy + (ringY - rise.y - sy) * out;
+    const flight = (age - 3150 - i * 140) / 1150;
+    if (flight >= 1) return;
+    if (flight > 0) {
+      // A tail of fading motes along the arc already flown.
+      const along = t => {
+        const k = t * t;
+        return [ringX + (door.x - ringX) * k, ringY + (door.y - ringY) * k - Math.sin(k * Math.PI) * (50 - i * 22)];
+      };
+      for (let n = 5; n > 0; n--) {
+        const [tx, ty] = along(Math.max(0, flight - n * 0.035));
+        paintDisc(node.balls, tx, ty, 5 - n * 0.7, CORE_COLORS[i]);
+      }
+      [x, y] = along(flight);
+    }
+    if (joined > 0.99) paintDisc(node.balls, x, y, 4, '#fff6d6');
+    else {
+      paintDisc(node.balls, x, y, 9, `rgba(${['251, 146, 60', '125, 211, 252', '196, 181, 253'][i]}, 0.35)`);
+      paintDisc(node.balls, x, y, 5.5, CORE_COLORS[i], '#ffffff', 1.2);
+    }
+  });
 }
 
 // Its hearts and phase, in the strip above the hall.
@@ -1163,29 +1557,101 @@ function drawBossHeart(g, x, y, full) {
 // The shield turns with the facing: drawn facing right, then rotated.
 function showShield(g, enemy) {
   const facing = enemy.facing || { x: 0, y: 1 };
-  paintOnce(g, `${enemy.isFrozen}${enemy.radius}`, shield => drawShield(shield, enemy));
+  paintOnce(g, `${enemy.isFrozen} ${enemy.radius}`, shield => drawShield(shield, enemy));
   g.position.set(enemy.x, enemy.y);
   g.rotation = Math.atan2(facing.y, facing.x);
 }
 
-// The arc the shield covers. Frozen, it turns to dashed ice pinned at both ends.
+// A curved stone door slab from `inner` to `outer`, over exactly the arc the shield covers, with
+// its block joints.
+function paintSlab(g, inner, outer, fill, joints) {
+  const half = CONFIG.SHIELD_HALF_ANGLE;
+  const points = [...arcPoints(0, 0, outer, -half, half), ...arcPoints(0, 0, inner, half, -half)];
+  paintPoly(g, points, fill, '#2f2a1f', 2, 'round');
+  if (!joints) return;
+  paintArc(g, 0, 0, outer - 2.5, -half + 0.08, half - 0.08, 'rgba(255, 248, 226, 0.5)', 1.5);
+  paintLines(g, [-half * 0.55, half * 0.55].map(a => [Math.cos(a) * inner, Math.sin(a) * inner,
+    Math.cos(a) * outer, Math.sin(a) * outer]), '#6f6552', 2);
+}
+
+// The door it carries. The shield guard's half of it bears half a circle; the keeper has the whole
+// door and the whole circle, split down the middle. Frozen, it turns to ice pinned at both ends.
 function drawShield(g, enemy) {
-  // Far enough out to stand clear of the body.
-  const radius = enemy.radius + 11;
-  const ends = [-CONFIG.SHIELD_HALF_ANGLE, CONFIG.SHIELD_HALF_ANGLE];
-  const points = arcPoints(0, 0, radius, ...ends);
-  const arc = (color, width) => {
-    if (enemy.isFrozen) paintDashes(g, points, [6, 4], color, width);
-    else paintArc(g, 0, 0, radius, ...ends, color, width);
-  };
-  arc('#14100b', 10);
-  arc(enemy.isFrozen ? '#d9f5ff' : '#e9dfc0', 6);
-  if (enemy.isFrozen) {
-    paintLines(g, ends.map(a => [Math.cos(a) * (radius - 6), Math.sin(a) * (radius - 6),
-      Math.cos(a) * (radius + 8), Math.sin(a) * (radius + 8)]), '#eefbff', 3);
-  } else {
-    for (const a of [ends[0], 0, ends[1]]) paintDisc(g, Math.cos(a) * radius, Math.sin(a) * radius, 3, '#7a5a2c');
-  }
+  const inner = enemy.radius + 5.5, outer = enemy.radius + 17;
+  const half = CONFIG.SHIELD_HALF_ANGLE;
+  const frozen = enemy.isFrozen;
+  paintSlab(g, inner, outer, frozen ? '#cfeaf6' : '#b6aa90', true);
+  const whole = enemy.kind === 'boss';
+  const cx = inner + (whole ? 5.8 : 2.5);
+  const sign = whole ? arcPoints(cx, 0, 6, 0, TAU) : arcPoints(cx, 0, 7.5, -Math.PI / 2, Math.PI / 2);
+  paintDisc(g, inner + 6, 0, 9.5, 'rgba(255, 223, 122, 0.22)');
+  paintPoly(g, sign, '#4f4128', '#ffdf7a', 1.8, 'round');
+  if (whole) paintLines(g, [[cx, -6, cx, 6]], '#ffdf7a', 1.5);
+  if (!frozen) return;
+  paintDashes(g, arcPoints(0, 0, outer, -half, half), [6, 4], '#ffffff', 3);
+  paintDashes(g, arcPoints(0, 0, inner, -half, half), [6, 4], '#3f8fb5', 2);
+  paintLines(g, [-half, half].map(a => [Math.cos(a) * (inner - 6), Math.sin(a) * (inner - 6),
+    Math.cos(a) * (outer + 5), Math.sin(a) * (outer + 5)]), '#eefbff', 3);
+}
+
+// ---------------------------------------------------------------- the carved wall of segment 10
+
+// A round, weathered relief: three lit cells side by side and not touching, empty sockets round
+// them, one bearing the Delay glyph faintly. Flat and broken-rimmed, so it is not taken for a plate.
+function showMural(layer, mural) {
+  const node = useNode(layer, 'mural', () => group({ stone: graphics, lights: () => new PIXI.Container(), cells: graphics }));
+  const { x, y, radius } = mural;
+  node.view.position.set(x, y);
+  const lit = muralSpots(radius).lit;
+  paintOnce(node.stone, radius, g => drawMuralStone(g, radius));
+  paintOnce(node.cells, radius, g => drawMuralCells(g, radius));
+  if (node.radius === radius) return;
+  node.radius = radius;
+  for (const old of node.lights.removeChildren()) old.destroy();
+  lit.forEach(([lx, ly], i) => {
+    const glow = glowSprite(['251, 146, 60', '125, 211, 252', '196, 181, 253'][i], radius * 0.36);
+    glow.position.set(lx, ly);
+    glow.alpha = 0.4;
+    node.lights.addChild(glow);
+  });
+}
+
+function muralSpots(radius) {
+  const round = (count, distance, turn) => Array.from({ length: count }, (_, i) => {
+    const a = turn + i * TAU / count;
+    return [Math.cos(a) * radius * distance, Math.sin(a) * radius * distance];
+  });
+  // Fire top left, ice top right, force below: as the cores sit in the keeper's chest.
+  return { lit: round(3, 0.29, -Math.PI * 5 / 6), empty: round(6, 0.69, -Math.PI / 2) };
+}
+
+function drawMuralStone(g, radius) {
+  paintPoly(g, stonePoints(3, 5, radius * 1.05, radius * 1.05, 131, 22), 'rgba(6, 4, 2, 0.35)');
+  paintPoly(g, stonePoints(0, 0, radius * 1.05, radius * 1.05, 131, 22), '#5b5245', '#2a2218', 2.5, 'round');
+  paintDisc(g, 0, 0, radius * 0.9, '#484035', '#776c59', 2);
+  paintDisc(g, 0, 0, radius * 0.5, null, '#2f291f', 2);
+  const crack = [[-0.95, -0.2], [-0.72, -0.12], [-0.6, 0.06], [-0.42, 0.12]].map(([u, v]) => [u * radius, v * radius]);
+  tracePoly(g, crack, false).stroke({ color: '#221c14', width: 1.5 });
+  paintMoss(g, radius * 0.72, radius * 0.66, radius * 0.07);
+  paintMoss(g, -radius * 0.6, -radius * 0.76, radius * 0.05);
+}
+
+function drawMuralCells(g, radius) {
+  const { lit, empty } = muralSpots(radius);
+  empty.forEach(([x, y]) => {
+    paintDisc(g, x, y, radius * 0.15, '#2c261e', '#8a7f69', 1.5);
+    paintArc(g, x, y, radius * 0.11, Math.PI * 0.95, Math.PI * 1.7, 'rgba(6, 4, 2, 0.6)', 2);
+  });
+  const [dx, dy] = empty[1];
+  const s = radius * 0.065;
+  paintPoly(g, [[dx - s, dy - s * 1.35], [dx + s, dy - s * 1.35], [dx - s, dy + s * 1.35], [dx + s, dy + s * 1.35]],
+    null, 'rgba(255, 238, 196, 0.5)', 1.5, 'round');
+  ['fire', 'ice', 'push'].forEach((effect, i) => {
+    const [x, y] = lit[i];
+    paintDisc(g, x, y, radius * 0.19, ELEMENT_COLORS[effect].base, ELEMENT_COLORS[effect].glow, 2);
+    paintElement(g, effect, x, y, radius * (effect === 'ice' ? 0.13 : 0.09), effect === 'fire' ? -Math.PI / 2 : 0,
+      ELEMENT_COLORS[effect].pale);
+  });
 }
 
 // ---------------------------------------------------------------- spells
