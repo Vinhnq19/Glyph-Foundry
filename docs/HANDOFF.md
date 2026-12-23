@@ -59,7 +59,7 @@ Mục "Boss: cần chủ dự án quyết định" (ba hướng cũ) đã đư�
 | Kế hoạch 11 bước | `docs/superpowers/plans/2026-12-22-khu-1-web.md` |
 | GDD (bản gốc trên Google, xem CLAUDE.md) | `docs/gdd/Tổng quan.tsv` |
 | Sổ tiến độ chi tiết, quyết định R1–R24, báo cáo từng bước | `.superpowers/sdd/2026-12-22-khu-1-web/` (chỉ có trên máy này, không vào git) |
-| Skill của dự án: `glyph-plan` (lập kế hoạch), `glyph-review` (rà soát, chỉ đọc), `glyph-dream` (rút kinh nghiệm từ các phiên; ghi chú riêng nằm trong `.claude/memory/local/`, không vào git) | `.claude/skills/` |
+| Skill của dự án: `glyph-plan` (lập kế hoạch), `glyph-design` (thiết kế và đánh giá phòng, boss, độ khó, gợi ý, nhật ký chơi), `glyph-review` (rà soát, chỉ đọc), `glyph-dream` (rút kinh nghiệm từ các phiên; ghi chú riêng nằm trong `.claude/memory/local/`, không vào git) | `.claude/skills/` |
 
 Cách làm đang dùng: skill `superpowers:subagent-driven-development`. Mỗi bước một subagent Sonnet làm, một subagent Sonnet khác kiểm tra, rồi mới sang bước sau.
 
