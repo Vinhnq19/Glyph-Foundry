@@ -30,7 +30,8 @@ debugPanel.setAttribute('aria-label', 'Bảng gỡ lỗi');
 #debug-panel select { width: 210px; }
 #debug-panel button { cursor: pointer; border-color: var(--bronze); }
 #debug-panel textarea { height: 90px; resize: vertical; user-select: text; }
-#debug-status { color: var(--text-dim); }`;
+#debug-status { color: var(--text-dim); }
+#debug-skip { position: absolute; right: var(--s2); bottom: var(--s2); z-index: 5; }`;
   document.head.append(style);
 
   const picker = (id, label) => `<label>${label}<select id="${id}"></select></label>`;
@@ -57,6 +58,31 @@ debugPanel.setAttribute('aria-label', 'Bảng gỡ lỗi');
     <div id="debug-draw-time"></div>`;
   document.body.append(debugPanel);
 }
+
+// Goes to the next room with the gear it needs, so a tester need not replay the earlier ones.
+const debugSkipButton = document.createElement('button');
+debugSkipButton.type = 'button';
+debugSkipButton.id = 'debug-skip';
+debugSkipButton.className = 'action-btn';
+debugSkipButton.textContent = 'QUA MÀN ▶ [P]';
+document.getElementById('canvas-wrapper').append(debugSkipButton);
+
+function debugGoToRoom(number) {
+  if (!debugJumpToRoom(gameState, number)) return;
+  victoryModal.classList.add('hidden');
+  logBox.hidden = true;
+  logStatus.textContent = '';
+}
+
+function debugSkipRoom() {
+  if (gameState.isCraftingOpen || gameState.isNotebookOpen) return;
+  debugGoToRoom(gameState.currentRoomIndex + 2);
+}
+
+debugSkipButton.addEventListener('click', () => {
+  debugSkipButton.blur();
+  debugSkipRoom();
+});
 
 const debugEl = id => document.getElementById(`debug-${id}`);
 const debugSlotPickers = [1, 2, 3].map(n => debugEl(`slot-${n}`));
@@ -113,7 +139,9 @@ function toggleDebugPanel() {
 }
 
 window.addEventListener('keydown', (e) => {
-  if (e.code !== 'Backquote' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.code === 'KeyP' && !e.target.matches('input, textarea, select')) debugSkipRoom();
+  if (e.code !== 'Backquote') return;
   e.preventDefault();
   toggleDebugPanel();
 });
@@ -130,12 +158,7 @@ debugPanel.addEventListener('keydown', (e) => {
 });
 
 const debugHandlers = {
-  room: el => {
-    debugJumpToRoom(gameState, Number(el.value));
-    victoryModal.classList.add('hidden');
-    logBox.hidden = true;
-    logStatus.textContent = '';
-  },
+  room: el => debugGoToRoom(Number(el.value)),
   mirror: el => debugSetMirror(gameState, el.checked),
   delay: el => debugSetDelay(gameState, el.checked),
   invulnerable: el => { gameState.debug = { ...gameState.debug, invulnerable: el.checked }; },
