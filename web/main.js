@@ -45,6 +45,9 @@ function setMarkup(el, html) {
 const TONES = {
   // name: [start Hz, end Hz, seconds, wave]
   cast: [520, 760, 0.08, 'triangle'],
+  creak: [180, 130, 0.18, 'sawtooth'],
+  thaw: [500, 220, 0.2, 'sine'],
+  sink: [240, 60, 0.35, 'sine'],
   burn: [220, 90, 0.18, 'sawtooth'],
   freeze: [1200, 1700, 0.14, 'sine'],
   push: [160, 80, 0.12, 'square'],
@@ -510,10 +513,7 @@ function syncDOM() {
     }
     const cdEl = slotEl.querySelector('.slot-cooldown');
     if (cdEl) {
-      // A slot stays shaded while its delayed spell waits, even past the cooldown.
-      let { left, total } = gameState.slotCooldowns[idx];
-      const waiting = gameState.pending.find(spell => spell.slot === idx);
-      if (waiting && waiting.left > left) ({ left, total } = { left: waiting.left, total: CONFIG.DELAY_TIME });
+      const { left, total } = getSlotCooldown(gameState, idx);
       cdEl.style.height = left > 0 ? `${(left / total) * 100}%` : '0%';
       slotEl.classList.toggle('cooling', left > 0);
       const timeText = left > 0 ? `${left.toFixed(1)}s` : '';

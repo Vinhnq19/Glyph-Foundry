@@ -123,6 +123,17 @@ test('noCooldown allows two casts in a row', () => {
   assert.equal(engine.castSpell(bot.st, 0, 900, 360), true);
 });
 
+test('noCooldown also drops the shared ice cooldown', () => {
+  const engine = loadEngine();
+  const bot = makeBot(engine, 0, 'beam-ice', 'beam-ice');
+  assert.equal(engine.castSpell(bot.st, 0, 900, 360), true);
+  bot.wait(1 / 60);
+  assert.equal(engine.castSpell(bot.st, 1, 900, 360), false);
+  bot.st.debug = { noCooldown: true };
+  bot.wait(1 / 60);
+  assert.equal(engine.castSpell(bot.st, 1, 900, 360), true);
+});
+
 test('debug speed runs large steps as several of at most 1/60 s; pause and step', () => {
   const engine = loadEngine();
   const run = (speed, paused = false, step = false) => {

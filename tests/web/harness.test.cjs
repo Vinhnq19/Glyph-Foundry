@@ -131,3 +131,33 @@ test('search: rooms that differ in where a frozen enemy faces are different stat
     assert.strictEqual(roomKey(room(false, 1, 0), cell), roomKey(room(false, 0, 1), cell));
   }
 });
+
+// Room 2 with a tall tile of ice under the stone, and a wall that hides the stone, but not the
+// middle of the tile, from the only floor the caster can walk.
+function stoneOnHiddenIce(st) {
+  const room = st.rooms[1];
+  room.waters = [{ id: 'water_r1', x: 560, y: 80, width: 40, height: 320, isFrozen: false }];
+  room.walls.push({ id: 'w_screen', x: 40, y: 290, width: 1200, height: 20 });
+  Object.assign(st.player, { x: 500, y: 200 });
+}
+
+test('search: melting the ice under a stone is a move, even from where the stone cannot be hit', () => {
+  const success = st => st.rooms[1].sunk.length === 1 && st.rooms[1].crates.length === 0;
+  const path = searchPushes(engine, 1, { spells: ['beam-fire'], maxFrozen: 1, maxPushes: 1, setup: stoneOnHiddenIce, success });
+  assert.ok(path, 'no melt found');
+  assert.deepStrictEqual([...path.frozen], ['water_r1']);
+});
+
+test('search: freezing water is a move, with nothing else in the room to aim at', () => {
+  const setup = st => { st.rooms[1].crates = []; };
+  const success = st => st.rooms[1].waters.every(w => w.isFrozen);
+  for (const spell of ['beam-ice', 'beam-ice-delay']) {
+    assert.ok(searchPushes(engine, 1, { spells: [spell], maxFrozen: 0, maxPushes: 1, setup, success }), spell);
+  }
+});
+
+test('search: stones are told apart at their exact positions', () => {
+  const room = x => ({ crates: [{ x, y: 340 }], enemy: { x: 100 + x / 1000, y: 100 } });
+  assert.notStrictEqual(roomKey(room(560), 5), roomKey(room(562), 5));
+  assert.strictEqual(roomKey({ crates: [], enemy: { x: 100, y: 100 } }, 5), roomKey({ crates: [], enemy: { x: 101, y: 100 } }, 5));
+});

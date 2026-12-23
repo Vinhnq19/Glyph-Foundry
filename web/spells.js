@@ -13,9 +13,17 @@ function castSpell(state, slotIndex = state.selectedSlot, aimX = state.player.ai
   }
   const cooldown = state.slotCooldowns[slotIndex];
   if (cooldown.left > 0 || state.pending.some(spell => spell.slot === slotIndex)) return false;
+  if (isIceLocked(state, bp)) {
+    const notice = 'BĂNG CHƯA HỒI';
+    if (!state.floatingTexts.some(t => t.text === notice)) {
+      pushEvent(state, 'block');
+      addFloatingText(state, notice, state.player.x, state.player.y - 24, '#3cd7ff');
+      addLog(state, `${FORMS[bp.form].nameVi} Băng Hàn chưa hồi: các ô dùng chung hồi chiêu của phép này.`);
+    }
+    return false;
+  }
 
-  cooldown.total = CONFIG.SPELL_COOLDOWNS[`${bp.form}-${bp.effect}`];
-  cooldown.left = cooldown.total;
+  startCooldown(state, slotIndex, bp);
   state.stats.casts++;
   state.roomLog.at(-1).casts++;
   pushEvent(state, 'cast');
@@ -43,6 +51,36 @@ function castSpell(state, slotIndex = state.selectedSlot, aimX = state.player.ai
   return true;
 }
 
+const getSpellKey = spell => `${spell.form}-${spell.effect}`;
+
+// Starts the slot's timer. Ice also cools down by spell (W5), in whichever slot it is.
+function startCooldown(state, slotIndex, spell) {
+  const total = CONFIG.SPELL_COOLDOWNS[getSpellKey(spell)];
+  Object.assign(state.slotCooldowns[slotIndex], { left: total, total });
+  if (spell.effect === 'ice') state.spellCooldowns[getSpellKey(spell)] = { left: total, total };
+}
+
+// Whether `other` is the ice spell that `spell` shares its cooldown with.
+function isSameIce(spell, other) {
+  return spell.effect === 'ice' && getSpellKey(spell) === getSpellKey(other);
+}
+
+function isIceLocked(state, spell) {
+  return spell.effect === 'ice' &&
+    (state.spellCooldowns[getSpellKey(spell)]?.left > 0 || state.pending.some(other => isSameIce(spell, other)));
+}
+
+// What the slot still waits for, as { left, total }: the longest of its own timer, the shared
+// ice timer and a delayed spell in the air.
+function getSlotCooldown(state, slotIndex) {
+  const bp = state.spellSlots[slotIndex];
+  const timers = [state.slotCooldowns[slotIndex]];
+  if (bp && state.spellCooldowns[getSpellKey(bp)]) timers.push(state.spellCooldowns[getSpellKey(bp)]);
+  const waiting = state.pending.find(spell => spell.slot === slotIndex || (bp && isSameIce(bp, spell)));
+  if (waiting) timers.push({ left: waiting.left, total: CONFIG.DELAY_TIME });
+  return timers.reduce((longest, timer) => (timer.left > longest.left ? timer : longest));
+}
+
 // Counts the waiting spells down and fires those that are due. A spell that resets the room
 // drops the rest with it.
 function updatePending(state, dt) {
@@ -55,6 +93,8 @@ function updatePending(state, dt) {
       addFloatingText(state, 'BỊ CHẶN', spell.ox, spell.oy - 24);
       addLog(state, 'Cổng đã đóng đè lên điểm neo: phép bị chặn.');
     } else {
+      // Ice cools down from the moment it really goes off.
+      if (spell.effect === 'ice') startCooldown(state, spell.slot, spell);
       fireSpell(state, { ...spell, direct: false });
     }
     // Either way the spell has had its turn, so the glyph is read.
@@ -152,28 +192,20 @@ function applySpellEffect(state, castId, effect, targetType, target, pushDirX, p
       addLog(state, 'Gỗ không phản ứng với phép này (cần Hỏa Viêm).');
     }
   } else if (targetType === 'water') {
-    if (effect === 'ice' && !target.isFrozen) {
-      target.isFrozen = true;
-      pushEvent(state, 'freeze');
-      addFloatingText(state, 'ĐÓNG BĂNG!', target.x + 10, target.y + 20, '#3cd7ff');
-      addLog(state, 'Mặt nước đã đóng băng thành bề mặt vững chắc!');
+    if (effect === 'ice') {
+      freezeWater(state, target);
     } else if (effect === 'fire' && target.isFrozen) {
-      target.isFrozen = false;
       pushEvent(state, 'burn');
       addFloatingText(state, 'TAN CHẢY!', target.x + 10, target.y + 20, '#ff7722');
       addLog(state, 'Băng đã tan chảy thành nước sâu!');
-      if (!isInvulnerable(state) && circleIntersectsRect(state.player.x, state.player.y, state.player.radius - 2, target.x, target.y, target.width, target.height)) {
-        resetCurrentRoom(state, 'Rơi xuống nước tan chảy');
-        return;
-      }
+      meltWater(state, target);
     }
   } else if (targetType === 'crate') {
     if (effect === 'push') {
-      const obstacles = getSolidObstacles(state, true, true);
-      pushEntityWithClipping(target, pushDirX, pushDirY, CONFIG.CRATE_PUSH_DISTANCE, obstacles);
       pushEvent(state, 'push');
-      addFloatingText(state, 'ĐẨY!', target.x + 10, target.y - 10, '#c060ff');
       addLog(state, 'Khối đá đã bị đẩy dịch chuyển!');
+      pushCrate(state, target, pushDirX, pushDirY);
+      addFloatingText(state, 'ĐẨY!', target.x + 10, target.y - 10, '#c060ff');
     } else {
       addLog(state, 'Khối đá quá nặng, chỉ có Xung Lực mới có thể đẩy.');
     }
@@ -255,13 +287,15 @@ function applyBeamHits(state, castId, effect, ox, oy, dirX, dirY, beamReach, bea
       applySpellEffect(state, castId, effect, 'wood', w, dirX, dirY, origin);
     }
   }
-  for (const wt of room.waters) {
-    if (isTargetHitByBeam(ox, oy, dirX, dirY, beamReach, beamWidth, wt, solidWalls)) {
+  for (const wt of [...room.waters]) {
+    // Fire that starts on a tile takes it from underfoot, whatever lies ahead (W6).
+    const underfoot = effect === 'fire' && ox >= wt.x && ox <= wt.x + wt.width && oy >= wt.y && oy <= wt.y + wt.height;
+    if (underfoot || isTargetHitByBeam(ox, oy, dirX, dirY, beamReach, beamWidth, wt, solidWalls)) {
       applySpellEffect(state, castId, effect, 'water', wt, dirX, dirY, origin);
       if (state.roomRevision !== revision) return;
     }
   }
-  for (const c of room.crates) {
+  for (const c of [...room.crates]) {
     if (isTargetHitByBeam(ox, oy, dirX, dirY, beamReach, beamWidth, c, solidWalls)) {
       applySpellEffect(state, castId, effect, 'crate', c, dirX, dirY, origin);
     }
@@ -302,12 +336,12 @@ function applyAreaHits(state, castId, effect, ox, oy, radius, origin) {
       if (p) applySpellEffect(state, castId, effect, 'wood', w, p.pX, p.pY, origin);
     }
   }
-  for (const wt of room.waters) {
+  for (const wt of [...room.waters]) {
     const p = checkTargetInArea(wt);
     if (p) applySpellEffect(state, castId, effect, 'water', wt, p.pX, p.pY, origin);
     if (state.roomRevision !== revision) return;
   }
-  for (const c of room.crates) {
+  for (const c of [...room.crates]) {
     const p = checkTargetInArea(c);
     if (p) applySpellEffect(state, castId, effect, 'crate', c, p.pX, p.pY, origin);
   }

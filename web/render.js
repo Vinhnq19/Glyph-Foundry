@@ -37,7 +37,9 @@ function renderGame(ctx, state) {
   drawPlateLinks(ctx, room);
   for (const plate of room.plates) drawPlate(ctx, plate);
   for (const spike of room.spikes) drawSpikes(ctx, spike);
+  for (const tile of room.sunk) drawSunkTile(ctx, tile);
   for (const water of room.waters) drawWater(ctx, water, room.waters, time);
+  for (const water of room.waters) if (water.isFrozen && water.thawLeft <= CONFIG.ICE_WARNING) drawThaw(ctx, water);
   if (room.inscription) drawInscriptionMark(ctx, room.inscription);
   if (room.exit) (room.exit.isDoor ? drawDoor : drawExit)(ctx, room.exit);
 
@@ -400,6 +402,46 @@ function drawWater(ctx, water, waters, time) {
   if (!joined(-2, 0)) rim.push([x + 2, y, x + 2, y + height]);
   if (!joined(2, 0)) rim.push([x + width - 2, y, x + width - 2, y + height]);
   paintLines(ctx, rim, isFrozen ? '#eefbff' : '#877660', 4);
+  ctx.restore();
+}
+
+// Ice about to give way: cracks that spread from the middle and a dashed dark rim, both read
+// without colour, and a slow wash of open water (2 Hz, held still under reduced motion). The
+// clock is the ice's own, so it stops behind panels.
+function drawThaw(ctx, { x, y, width, height, thawLeft }) {
+  const worn = 1 - thawLeft / CONFIG.ICE_WARNING;
+  const wash = reducedMotion.matches ? 0.25 : 0.25 - 0.2 * Math.cos(thawLeft * TAU * 2);
+  ctx.save();
+  ctx.fillStyle = `rgba(29, 71, 83, ${wash})`;
+  ctx.fillRect(x, y, width, height);
+  const cx = x + width / 2, cy = y + height / 2;
+  const ends = [[0.05, 0.1], [0.95, 0.85], [0.9, 0.08], [0.12, 0.92], [0.5, 0.02], [0.55, 0.98]];
+  const cracks = [];
+  for (const [u, v] of ends.slice(0, 2 + Math.floor(worn * 5))) {
+    const ex = x + u * width, ey = y + v * height;
+    const bx = (cx + ex) / 2 + (hashAt(ex, ey) - 0.5) * 12, by = (cy + ey) / 2 + (hashAt(ey, ex) - 0.5) * 12;
+    cracks.push([cx, cy, bx, by], [bx, by, ex, ey]);
+  }
+  paintLines(ctx, cracks, '#0d2630', 2);
+  ctx.setLineDash([6, 4]);
+  ctx.strokeStyle = '#0d2630';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x + 4, y + 4, width - 8, height - 8);
+  ctx.restore();
+}
+
+// A tile that a stone has filled: floor again, the stone's top level with it.
+function drawSunkTile(ctx, { x, y, width, height }) {
+  ctx.save();
+  ctx.fillStyle = '#2b241d';
+  ctx.fillRect(x, y, width, height);
+  const inset = 5;
+  const left = x + inset, top = y + inset, right = x + width - inset, bottom = y + height - inset;
+  paintPoly(ctx, [[left + 5, top], [right - 5, top], [right, top + 5], [right, bottom - 5], [right - 5, bottom],
+    [left + 5, bottom], [left, bottom - 5], [left, top + 5]], '#4f473c', '#1c1712', 2);
+  const cx = x + width / 2, cy = y + height / 2;
+  paintLines(ctx, [[cx, cy - 9, cx, cy + 9], [cx, cy - 9, cx + 7, cy - 3], [cx + 7, cy - 3, cx, cy + 2], [cx, cy + 2, cx - 7, cy + 9]],
+    '#2b241d', 2.5);
   ctx.restore();
 }
 

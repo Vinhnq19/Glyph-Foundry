@@ -67,6 +67,9 @@ test('room 2: freeze the water, cross, area-push solves it', () => {
     bot.cast(1, 900, 360);
     bot.wait(0.1);
   }
+  // The ice has thawed since: freeze it again before walking back across.
+  bot.go([500, 360]);
+  bot.cast(0, 900, 360);
   bot.go(...room2Around, ...room2Exit);
   assert.equal(bot.st.currentRoomIndex, 2);
 });

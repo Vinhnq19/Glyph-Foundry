@@ -89,6 +89,28 @@ function makeBot(engine, roomIndex, ...spells) {
   return bot;
 }
 
+// The most tiles of a straight canal that projectile ice keeps frozen at once. In an emptied
+// room 1 the first bolt flies from 440 px west of the canal, the player walks to its edge and
+// casts whenever allowed. Tried with one immediate slot, and with a delayed and an immediate one.
+function maxFrozenTiles(engine, { tiles }) {
+  const canal = 600;
+  let most = 0;
+  for (const spells of [['projectile-ice'], ['projectile-ice-delay', 'projectile-ice']]) {
+    const bot = makeBot(engine, 0, ...spells);
+    Object.assign(bot.room(), {
+      walls: [], crates: [], woods: [], plates: [], gates: [], spikes: [], dummy: null, enemy: null, exit: null,
+      waters: Array.from({ length: tiles }, (_, i) => ({ id: `canal_${i}`, x: canal + i * 40, y: 340, width: 40, height: 40, isFrozen: false }))
+    });
+    bot.st.player.x = canal - 440;
+    for (let frame = 0; frame < 15 * 60; frame++) {
+      spells.forEach((_, slot) => engine.castSpell(bot.st, slot, 2000, 360));
+      engine.updateGame(bot.st, DT, { moveX: bot.st.player.x < canal - 16 ? 1 : 0, moveY: 0, aimX: 0, aimY: 0 });
+      most = Math.max(most, bot.room().waters.filter(w => w.isFrozen).length);
+    }
+  }
+  return most;
+}
+
 // Every floor point a player can walk to from where they stand (the spawn, in a fresh room),
 // on a grid of `step` px. With `anyStart` the start may be blocked, as when a stone has just
 // been pushed onto the player.
@@ -171,7 +193,8 @@ function dryWoodShots(engine, roomIndex, woodId, spells, setup) {
   return sweepShots(engine, roomIndex, { spells, setup, success, answerGates: true });
 }
 
-// Stone and enemy positions closer than this count as the same when searchPushes compares states.
+// Enemy positions closer than this count as the same when searchPushes compares states. Stones,
+// which move on straight axes only, are compared exactly.
 const PUSH_CELL = 5;
 
 // The shots from (x, y) worth casting, as [angle, ids] with the ids of what each might change.
@@ -181,9 +204,13 @@ const PUSH_CELL = 5;
 // engine's vm context are slow.
 function shotCandidates(engine, st, form, effect, x, y) {
   if (form === 'area') return [[0, null]];
-  if (engine.getMirrorCell(st)) return Array.from({ length: 72 }, (_, i) => [i * 5, null]);
   const { CONFIG } = engine;
   const room = st.rooms[st.currentRoomIndex];
+  // Fire on ice and ice on water change tiles too, and fire also melts the tile it starts on:
+  // such shots are all cast, and none is taken to repeat another.
+  const changesWater = (effect === 'fire' && room.waters.some(w => w.isFrozen)) ||
+    (effect === 'ice' && room.waters.some(w => !w.isFrozen));
+  if (changesWater || engine.getMirrorCell(st)) return Array.from({ length: 72 }, (_, i) => [i * 5, null]);
   const beam = form === 'beam';
   const range = beam ? CONFIG.BEAM_RANGE : CONFIG.PROJECTILE_RANGE;
   const byAngle = new Map();
@@ -232,17 +259,18 @@ function shotTargets(engine, st, form, effect, x, y, angle, candidates) {
 }
 
 // The room as text. Leaves out what changes without changing what can be done next: among
-// that, the facing of an unfrozen enemy, which turns to the player before every hit. With
-// `cell`, positions are rounded to it, and a frozen enemy's facing to 5 degrees.
+// that, the facing of an unfrozen enemy, which turns to the player before every hit, and the
+// time ice has left, since the search lets none pass. With `cell`, the enemy's position is
+// rounded to it, and a frozen enemy's facing to 5 degrees.
 function roomKey(room, cell) {
   return JSON.stringify(room, function (key, value) {
-    if (key === 'hitCount' || key === 'isHeld') return undefined;
+    if (key === 'hitCount' || key === 'isHeld' || key === 'thawLeft') return undefined;
     if (key === 'facing') {
       // As one string, so that the rounding of positions below leaves it alone.
       if (!this.isFrozen || !value) return undefined;
       return cell ? String(Math.round(Math.atan2(value.y, value.x) * 36 / Math.PI)) : `${value.x} ${value.y}`;
     }
-    return cell && (key === 'x' || key === 'y') ? Math.round(value / cell) : value;
+    return cell && this === room.enemy && (key === 'x' || key === 'y') ? Math.round(value / cell) : value;
   });
 }
 
@@ -292,10 +320,13 @@ function regionFrom(engine, st, x, y) {
 // them. Returns the moves [{ x, y, angle, spell }], with the ids of the frozen tiles as
 // `.frozen`, or null. `setup` must leave the mirror where it is to stay: no move moves it.
 //
-// null is evidence, not proof. The search does not cover: walking while a tile thaws or
-// freezing a tile partway through; walking while a shot is in the air or a delayed spell waits
+// The chosen tiles never thaw, and no time passes for any other ice. A stone sunk by a move
+// stays sunk and its tile filled.
+//
+// null is evidence, not proof. The search does not cover: ice running out (W1), walking while a
+// tile thaws included; walking while a shot is in the air or a delayed spell waits
 // (to stand on a plate, say); an enemy that moves on its own; casts off the 20 px grid or
-// between the 5 degree steps; more than `maxPushes` moves; and two states whose positions
+// between the 5 degree steps; more than `maxPushes` moves; and two states whose enemy positions
 // round to the same PUSH_CELL, of which only the first is explored.
 function searchPushes(engine, roomIndex, { spells, maxFrozen, success, setup = () => {}, maxPushes = 10 }) {
   const tiles = engine.createGameState(roomIndex).rooms[roomIndex].waters.map(w => w.id);
@@ -382,6 +413,7 @@ function searchFrozen(engine, roomIndex, frozen, { spells, success, setup, maxPu
           st.player.x = x;
           st.player.y = y;
           st.slotCooldowns[0].left = 0;
+          st.spellCooldowns = {};
           st.pending = [];
           st.projectiles = [];
           st.activeBeams = [];
@@ -528,4 +560,4 @@ function walkToPlate(engine, roomIndex, plateId, step = 5) {
   };
 }
 
-module.exports = { loadEngine, makeBot, plain, reachablePoints, regionFrom, roomKey, sweepShots, searchPushes, dryWoodShots, linesThroughSlit, walkToPlate };
+module.exports = { loadEngine, makeBot, plain, reachablePoints, regionFrom, roomKey, sweepShots, searchPushes, dryWoodShots, linesThroughSlit, walkToPlate, maxFrozenTiles };

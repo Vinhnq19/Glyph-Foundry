@@ -77,6 +77,7 @@ function initRoom(state, roomIndex) {
   state.currentRoomIndex = roomIndex;
   state.rooms[roomIndex] = freshRooms[roomIndex];
   const room = state.rooms[roomIndex];
+  room.sunk = []; // water tiles that a stone has filled
   // A reset keeps the entry, so the hint counters and the log carry on.
   if (state.roomLog.at(-1)?.room !== roomIndex + 1) {
     state.roomLog.push({ room: roomIndex + 1, time: 0, resets: 0, hints: 0, casts: 0 });
@@ -93,6 +94,7 @@ function initRoom(state, roomIndex) {
   state.player.hp = CONFIG.PLAYER_MAX_HP;
   state.player.graceTimer = 0;
   state.slotCooldowns = [0, 1, 2].map(() => ({ left: 0, total: 0 }));
+  state.spellCooldowns = {}; // by 'form-effect', for ice spells only
 
   state.inscriptionFade = 0;
   state.pending = [];
@@ -270,7 +272,7 @@ const GLYPH_MEANINGS = {
   beam: 'Tức thời, xuyên qua mục tiêu cho đến khi gặp tường.',
   area: 'Tỏa thành vòng tròn quanh người thi triển.',
   fire: 'Đốt gỗ, làm tan băng, gây sát thương.',
-  ice: 'Đóng băng kẻ địch, hóa nước thành băng.',
+  ice: 'Đóng băng kẻ địch, hóa nước thành băng tạm thời. Phép Băng cùng loại dùng chung hồi chiêu.',
   push: 'Đẩy vật thể và kẻ địch ra xa.'
 };
 
@@ -378,7 +380,7 @@ function updateGame(state, dt, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 })
 
   state.stats.time += dt;
   state.roomLog.at(-1).time += dt;
-  for (const c of state.slotCooldowns) c.left = Math.max(0, c.left - dt);
+  for (const c of [...state.slotCooldowns, ...Object.values(state.spellCooldowns)]) c.left = Math.max(0, c.left - dt);
   if (state.player.graceTimer > 0) {
     state.player.graceTimer = Math.max(0, state.player.graceTimer - dt);
   }
@@ -424,6 +426,10 @@ function updateGame(state, dt, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 })
     }
     if (!collideY) state.player.y = nextPy;
   }
+
+  const beforeWater = state.roomRevision;
+  updateWater(state, dt);
+  if (state.roomRevision !== beforeWater) return;
 
   for (const wt of room.waters) {
     if (!wt.isFrozen && !isInvulnerable(state) && circleIntersectsRect(state.player.x, state.player.y, state.player.radius - 3, wt.x, wt.y, wt.width, wt.height)) {

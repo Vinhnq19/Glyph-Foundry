@@ -21,6 +21,8 @@ const CONFIG = {
   BEAM_DURATION: 0.18,
   MAX_BENDS: 4,
   DELAY_TIME: 2.0,
+  ICE_DURATION: 4,
+  ICE_WARNING: 1.5, // the last seconds of ICE_DURATION
   GLYPH_RADIUS: 14,
   AREA_RADIUS: 140,
   AREA_DURATION: 0.22,
@@ -59,14 +61,14 @@ const MODIFIERS = {
 function getSpellDescription(form, effect) {
   const descriptions = {
     'projectile-fire': 'Bắn một quả cầu lửa tầm xa (480 đơn vị). Gây 1 sát thương lửa lên mục tiêu đầu tiên, thiêu rụi gỗ hoặc làm tan băng.',
-    'projectile-ice': 'Bắn một quả cầu băng tầm xa. Đóng băng mục tiêu đầu tiên: đóng băng kẻ địch 3 giây, biến nước thành băng cứng an toàn để bước qua.',
-    'projectile-push': 'Bắn luồng xung lực tầm xa. Đẩy mục tiêu đầu tiên theo hướng bắn: khối đá lùi 1 ô, kẻ địch lùi 2,5 ô.',
+    'projectile-ice': 'Bắn một quả cầu băng tầm xa. Đóng băng mục tiêu đầu tiên: đóng băng kẻ địch 3 giây, biến nước thành băng để bước qua trong 4 giây.',
+    'projectile-push': 'Bắn luồng xung lực tầm xa. Đẩy mục tiêu đầu tiên theo hướng bắn: khối đá lùi 1 ô theo 4 hướng thẳng (trên băng thì trượt), kẻ địch lùi 2,5 ô.',
     'beam-fire': 'Phóng tia lửa xuyên thấu tầm trung (400 đơn vị). Gây sát thương lửa lên mọi mục tiêu trên đường truyền trước khi gặp tường chắn.',
-    'beam-ice': 'Phóng tia băng giá tầm trung. Đóng băng tất cả kẻ địch và mặt nước dọc theo tia truyền trước khi bị tường ngăn.',
-    'beam-push': 'Phóng tia áp lực tầm trung. Đẩy mọi mục tiêu trên đường truyền theo hướng ngắm: khối đá 1 ô, kẻ địch 2,5 ô.',
+    'beam-ice': 'Phóng tia băng giá tầm trung. Đóng băng tất cả kẻ địch và mặt nước (trong 4 giây) dọc theo tia truyền trước khi bị tường ngăn.',
+    'beam-push': 'Phóng tia áp lực tầm trung. Đẩy mọi mục tiêu trên đường truyền theo hướng ngắm: khối đá 1 ô theo 4 hướng thẳng (trên băng thì trượt), kẻ địch 2,5 ô.',
     'area-fire': 'Tỏa vòng lửa tròn (bán kính 140 đơn vị) quanh cơ thể. Gây sát thương lửa lên mọi mục tiêu không bị tường che khuất.',
-    'area-ice': 'Tỏa sương băng cực lạnh quanh cơ thể (bán kính 140 đơn vị). Đóng băng nước và kẻ địch xung quanh trong tầm nhìn.',
-    'area-push': 'Bùng nổ sóng đẩy xung kích (bán kính 140 đơn vị). Đẩy mọi mục tiêu ra xa người thi triển: khối đá 1 ô, kẻ địch 2,5 ô.'
+    'area-ice': 'Tỏa sương băng cực lạnh quanh cơ thể (bán kính 140 đơn vị). Đóng băng nước (trong 4 giây) và kẻ địch xung quanh trong tầm nhìn.',
+    'area-push': 'Bùng nổ sóng đẩy xung kích (bán kính 140 đơn vị). Đẩy mọi mục tiêu ra xa người thi triển: khối đá 1 ô theo 4 hướng thẳng (trên băng thì trượt), kẻ địch 2,5 ô.'
   };
   return descriptions[`${form}-${effect}`] || 'Cổ ngữ chưa xác định.';
 }

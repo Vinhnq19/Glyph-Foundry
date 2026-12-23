@@ -48,8 +48,7 @@ function debugFillSlots(state, spells) {
 function debugApplyCheats(state) {
   if (!state.debug || !state.debug.noCooldown) return;
   for (const cooldown of state.slotCooldowns) cooldown.left = 0;
-  // Timers kept per spell, where the rules have them.
-  for (const cooldown of Object.values(state.spellCooldowns || {})) cooldown.left = 0;
+  state.spellCooldowns = {};
 }
 
 // The simulation steps for a frame of dt seconds under { speed, paused, step }. A step asked
