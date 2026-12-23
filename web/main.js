@@ -25,6 +25,22 @@ function getCanvasPointer(evt) {
   };
 }
 
+// Icons come from the SVG sprite in index.html.
+function iconMarkup(id, cls = '') {
+  return `<svg class="icon ${cls}" aria-hidden="true" focusable="false"><use href="#i-${id}"/></svg>`;
+}
+function chipMarkup(effect) {
+  return `<span class="chip ${effect}">${iconMarkup(effect)}</span>`;
+}
+
+// syncDOM runs every frame: only touch the DOM when the markup really changes.
+const shownMarkup = new WeakMap();
+function setMarkup(el, html) {
+  if (shownMarkup.get(el) === html) return;
+  shownMarkup.set(el, html);
+  el.innerHTML = html;
+}
+
 // Sound: short synth tones, no asset files.
 const TONES = {
   // name: [start Hz, end Hz, seconds, wave]
@@ -148,7 +164,7 @@ const muteBtn = document.getElementById('btn-mute');
 function toggleMute() {
   isMuted = !isMuted;
   muteBtn.setAttribute('aria-pressed', isMuted ? 'true' : 'false');
-  muteBtn.textContent = isMuted ? '🔇 ĐÃ TẮT TIẾNG [M]' : '🔊 ÂM THANH [M]';
+  muteBtn.querySelector('.btn-label').textContent = isMuted ? 'ĐÃ TẮT TIẾNG [M]' : 'ÂM THANH [M]';
 }
 muteBtn.addEventListener('click', toggleMute);
 
@@ -247,7 +263,7 @@ function updateCraftUI() {
   if (!owned) craftModifier = null;
   document.getElementById('craft-mod-group').hidden = !owned;
   document.getElementById('assign-label').textContent = `${owned ? 4 : 3}. GÁN PHÉP VÀO Ô:`;
-  document.getElementById('craft-mod-delay').textContent = `${MODIFIERS.delay.icon} ${getGlyphName(gameState, 'delay')}`;
+  setMarkup(document.getElementById('craft-mod-delay'), `${iconMarkup('delay')}<span class="opt-name">${getGlyphName(gameState, 'delay')}</span>`);
   document.getElementById('craft-mod-hint').textContent = known
     ? MODIFIERS.delay.desc
     : 'Chữ lạ chưa rõ nghĩa. Hãy gắn nó vào một phép rồi thi triển thử.';
@@ -260,8 +276,11 @@ function updateCraftUI() {
   const f = FORMS[craftForm];
   const ef = EFFECTS[craftEffect];
   const extraName = craftModifier ? ` + ${getGlyphName(gameState, craftModifier)}` : '';
-  const extraIcon = craftModifier ? ` ${MODIFIERS[craftModifier].icon}` : '';
-  craftPreview.innerHTML = `<strong>${f.nameVi} + ${ef.nameVi}${extraName}</strong> (${f.icon} ${ef.icon}${extraIcon})`;
+  craftPreview.textContent = `${f.nameVi} + ${ef.nameVi}${extraName}`;
+  const art = document.getElementById('craft-art');
+  art.className = `preview-art ${craftEffect}`;
+  setMarkup(art, iconMarkup(craftForm) + chipMarkup(craftEffect) +
+    (craftModifier ? iconMarkup(craftModifier, 'delay-mark') : ''));
   craftDesc.textContent = getSpellDescription(craftForm, craftEffect);
 }
 
@@ -361,11 +380,12 @@ let focusBeforeNotebook = null;
 // Fills a list with one item per entry, or with a plain note when there is none.
 function fillList(id, entries, emptyText) {
   const list = document.getElementById(id);
-  list.replaceChildren(...(entries.length ? entries : [[emptyText]]).map(([text, title]) => {
+  list.replaceChildren(...(entries.length ? entries : [[emptyText]]).map(([text, title, iconId]) => {
     const item = document.createElement('li');
     if (title) {
       const strong = document.createElement('strong');
       strong.textContent = title;
+      if (iconId) item.insertAdjacentHTML('beforeend', iconMarkup(iconId, iconId));
       item.append(strong, ' — ');
     }
     item.append(text);
@@ -385,7 +405,7 @@ function toggleNotebook(open) {
   }
   focusBeforeNotebook = document.activeElement;
   const { glyphs, tools, inscriptions } = getNotebook(gameState);
-  fillList('notebook-glyphs', glyphs.map(g => [g.meaning, `${g.icon} ${g.name}`]), 'Chưa biết chữ nào.');
+  fillList('notebook-glyphs', glyphs.map(g => [g.meaning, g.name, g.id]), 'Chưa biết chữ nào.');
   fillList('notebook-tools', tools.map(t => [t.description, t.name]), 'Chưa có dụng cụ nào.');
   fillList('notebook-inscriptions', inscriptions.map(i => [`“${i.text}”`, `Phòng ${i.room}`]), 'Chưa đọc dòng khắc nào.');
   notebookModal.querySelector('.modal-content').scrollTop = 0;
@@ -457,7 +477,10 @@ function syncDOM() {
   document.getElementById('room-objective').textContent = room.objectiveVi;
 
   const heartsContainer = document.getElementById('player-hp');
-  heartsContainer.innerHTML = '❤️'.repeat(Math.max(0, gameState.player.hp)) + '🖤'.repeat(Math.max(0, CONFIG.PLAYER_MAX_HP - gameState.player.hp));
+  const hp = Math.max(0, gameState.player.hp);
+  setMarkup(heartsContainer, iconMarkup('heart', 'full').repeat(hp) +
+    iconMarkup('heart', 'empty').repeat(Math.max(0, CONFIG.PLAYER_MAX_HP - hp)));
+  heartsContainer.setAttribute('aria-label', `${hp} trên ${CONFIG.PLAYER_MAX_HP}`);
 
   [0, 1, 2].forEach(idx => {
     const slotEl = document.getElementById(`spell-slot-${idx + 1}`);
@@ -468,9 +491,9 @@ function syncDOM() {
     const iconEl = slotEl.querySelector('.slot-icon');
     const nameEl = slotEl.querySelector('.slot-name');
     if (iconEl) {
-      iconEl.textContent = bp
-        ? `${FORMS[bp.form].icon} ${EFFECTS[bp.effect].icon}${bp.modifier ? ` ${MODIFIERS[bp.modifier].icon}` : ''}`
-        : '—';
+      setMarkup(iconEl, bp
+        ? iconMarkup(bp.form) + chipMarkup(bp.effect) + (bp.modifier ? iconMarkup(bp.modifier) : '')
+        : '—');
     }
     if (nameEl) {
       const extra = bp && bp.modifier ? ` - ${getGlyphName(gameState, bp.modifier)}` : '';
@@ -483,6 +506,10 @@ function syncDOM() {
       const waiting = gameState.pending.find(spell => spell.slot === idx);
       if (waiting && waiting.left > left) ({ left, total } = { left: waiting.left, total: CONFIG.DELAY_TIME });
       cdEl.style.height = left > 0 ? `${(left / total) * 100}%` : '0%';
+      slotEl.classList.toggle('cooling', left > 0);
+      const timeText = left > 0 ? `${left.toFixed(1)}s` : '';
+      const timeEl = slotEl.querySelector('.slot-time');
+      if (timeEl.textContent !== timeText) timeEl.textContent = timeText;
     }
   });
 
@@ -491,7 +518,7 @@ function syncDOM() {
   const mirror = gameState.mirror;
   document.getElementById('tool-hud').hidden = !mirror.owned;
   if (mirror.owned) {
-    document.getElementById('tool-icon').textContent = mirror.facing === '/' ? '╱' : '╲';
+    setMarkup(document.getElementById('tool-icon'), iconMarkup(mirror.facing === '/' ? 'mirror-slash' : 'mirror-back'));
     document.getElementById('tool-status').textContent =
       mirror.held ? '(đang mang)' : mirror.x !== null ? '(đang đặt)' : '(trên giá)';
   }

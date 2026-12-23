@@ -4,505 +4,576 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Xưởng Khắc Cổ Ngữ - Glyph Foundry</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='28'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l4 10 10 4-10 4-4 10-4-10-10-4 10-4z' fill='%23f2c46b'/%3E%3C/svg%3E">
   <style>
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+:root {
+  --bg: #120e0a;
+  --wall: #1a1410;
+  --surface-1: #1f1813;
+  --surface-2: #2a2119;
+  --surface-3: #382c20;
+  --line: #56432c;
+  --bronze: #a98452;
+  --gold: #f2c46b;
+  --text: #f1e4cc;
+  --text-dim: #c6b18e;
+  --danger: #ff7a68;
+  --fire: #EA580C;  --fire-hi: #fb9a52;
+  --ice: #0284C7;   --ice-hi: #7dd3fc;
+  --push: #7C3AED;  --push-hi: #c4b5fd;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px;
+  --r1: 4px; --r2: 8px; --r3: 14px;
+  --serif: "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: "Segoe UI", system-ui, sans-serif;
+  --ease: 160ms ease;
+  --header-h: 56px;
+  --slot-h: 56px;
+  --row-h: 56px;
 }
 
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
 body {
-  background-color: #0d0f13;
-  color: #eeddbb;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
   display: flex;
   justify-content: center;
-  align-items: center;
   min-height: 100vh;
   overflow-x: hidden;
   user-select: none;
 }
 
+button, input, select, textarea { font-family: var(--sans); }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: middle;
+}
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 #app-container {
   width: 100%;
-  max-width: 1280px;
+  max-width: 1680px;
+  height: 100vh;
   height: 100dvh;
-  max-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: #171a21;
-  border: 2px solid #57462e;
-  box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+  background: var(--wall);
+  border-inline: 1px solid var(--line);
   overflow: hidden;
 }
 
+/* Header */
 #game-header {
   flex-shrink: 0;
-  display: flex;
-  justify-content: space-between;
+  height: var(--header-h);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  padding: 10px 20px;
-  background: #211c15;
-  border-bottom: 2px solid #665030;
-  gap: 16px;
+  gap: var(--s4);
+  padding: 0 var(--s4);
+  background: linear-gradient(var(--surface-2), var(--surface-1));
+  border-bottom: 1px solid var(--bronze);
+  box-shadow: 0 1px 0 #000;
 }
-
-.header-left,
-.header-right {
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-
-.header-center {
-  min-width: 0;
-}
-
+.header-left, .header-right { white-space: nowrap; }
+.header-center { min-width: 0; display: flex; justify-content: center; }
 .game-title {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-family: var(--serif);
   font-size: 18px;
-  color: #ffdfa0;
+  line-height: 1.25;
   letter-spacing: 1px;
+  color: #f6deaa;
 }
-
-.room-badge {
-  font-size: 13px;
-  color: #8be0ff;
-  margin-top: 2px;
-}
+.game-title .icon { width: 14px; height: 14px; color: var(--bronze); }
+.room-badge { font-family: var(--serif); font-size: 13px; line-height: 1.3; color: var(--text-dim); text-align: center; }
 
 .objective-box {
-  background: #151310;
-  padding: 6px 14px;
-  border-radius: 4px;
-  border: 1px solid #473824;
   font-size: 13px;
+  line-height: 1.35;
+  max-width: 100%;
+  padding: var(--s1) var(--s3);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r1);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
+.obj-label { color: var(--gold); font-weight: 700; }
 
-.obj-label {
-  color: #e5b058;
-  font-weight: bold;
-}
+.hp-box { display: flex; align-items: center; gap: var(--s2); font-size: 13px; font-weight: 700; color: var(--text-dim); }
+#player-hp { display: flex; gap: 2px; color: var(--danger); }
+#player-hp .icon { width: 22px; height: 22px; }
+#player-hp .full { fill: currentColor; }
+#player-hp .empty { color: #8a7560; }
 
-.hp-box {
-  font-size: 14px;
-  font-weight: bold;
-  color: #ff6b6b;
-}
-
+/* Play area */
 #canvas-wrapper {
   position: relative;
-  width: 100%;
   flex: 1 1 auto;
   min-height: 0;
+  container-type: size;
   display: flex;
   justify-content: center;
   align-items: center;
-  background: #000;
+  background: var(--wall);
 }
-
 #game-canvas {
-  max-width: 100%;
-  max-height: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: contain;
   display: block;
+  width: min(100cqw, calc(100cqh * 16 / 9));
+  height: auto;
+  aspect-ratio: 16 / 9;
+  cursor: crosshair;
 }
 
+/* Footer: spell tablets, then actions and log */
 #game-footer {
   flex-shrink: 0;
-  padding: 10px 20px;
-  background: #1e1913;
-  border-top: 2px solid #665030;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--s2);
+  padding: var(--s2) var(--s4);
+  background: var(--surface-1);
+  border-top: 1px solid var(--bronze);
 }
-
-.spell-slots-row {
-  display: flex;
-  gap: 14px;
-  justify-content: center;
-}
+.spell-slots-row { display: flex; gap: var(--s3); height: var(--slot-h); }
 
 .spell-slot {
   position: relative;
-  flex: 1;
-  max-width: 340px;
-  background: #2a2218;
-  border: 2px solid #57452d;
-  padding: 10px 14px;
-  border-radius: 6px;
-  cursor: pointer;
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--s2);
+  padding: 0 var(--s3);
   overflow: hidden;
-  transition: all 0.15s ease;
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+  background: linear-gradient(#372c22, #2a2119);
+  border: 2px solid var(--line);
+  border-radius: var(--r3) var(--r3) var(--r1) var(--r1);
+  box-shadow: inset 0 1px 0 rgba(255, 228, 180, 0.12), inset 0 -3px 0 rgba(0, 0, 0, 0.35);
+  transition: border-color var(--ease), background var(--ease), transform var(--ease);
 }
-
-.spell-slot:hover {
-  border-color: #d19f4d;
-}
-
+.spell-slot > * { position: relative; z-index: 1; }
+.spell-slot:hover { border-color: var(--bronze); }
+.spell-slot:active { transform: translateY(1px); }
 .spell-slot.selected {
-  border-color: #ffd679;
-  background: #3d3020;
-  box-shadow: 0 0 10px rgba(255, 214, 121, 0.4);
+  border-color: var(--gold);
+  background: linear-gradient(#4a3a26, #382a1a);
+  box-shadow: inset 0 0 0 1px rgba(242, 196, 107, 0.45), inset 0 -4px 0 var(--gold);
 }
-
 .slot-num {
-  font-weight: bold;
-  color: #e8b356;
-  font-size: 15px;
+  min-width: 24px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gold);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-bottom-width: 3px;
+  border-radius: var(--r1);
 }
-
-.slot-icon {
-  font-size: 16px;
-}
-
+.slot-icon { display: flex; align-items: center; gap: var(--s1); color: var(--text-dim); }
+.slot-icon .icon { width: 26px; height: 26px; }
 .slot-name {
-  font-size: 13px;
-  font-weight: 500;
-  color: #fff0d4;
+  flex: 1;
+  min-width: 0;
+  font-family: var(--serif);
+  font-size: 14px;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
-
-.slot-cooldown {
+.slot-time { flex-shrink: 0; min-width: 34px; text-align: right; font-size: 13px; font-weight: 700; color: var(--gold); font-variant-numeric: tabular-nums; }
+.spell-slot > .slot-cooldown {
   position: absolute;
-  bottom: 0;
+  z-index: 0;
   left: 0;
+  bottom: 0;
   width: 100%;
   height: 0%;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(8, 5, 3, 0.78);
   pointer-events: none;
-  transition: height 0.05s linear;
+  transition: height 50ms linear;
 }
+.spell-slot.cooling .slot-icon { opacity: 0.55; }
 
-.actions-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+/* Element chips: filled with the element colour, the element's own shape on top. */
+.chip {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
 }
+.chip .icon, .slot-icon .chip .icon { width: 20px; height: 20px; stroke-width: 2; }
+.chip.fire { background: var(--fire); }
+.chip.ice { background: var(--ice); }
+.chip.push { background: var(--push); }
+
+.tool-slot { flex: 0 0 236px; display: flex; align-items: center; min-width: 0; }
+/* Until the mirror is owned, its place in the row is an empty carved niche. */
+.tool-slot:has(> .tool-hud[hidden]) { border: 1px dashed var(--line); border-radius: var(--r1); }
+/* The key list lies in the empty margin under the room, and lets shots through. */
+.controls-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-dim);
+  text-shadow: 0 0 3px #000, 0 0 3px #000;
+  pointer-events: none;
+}
+.tool-hud {
+  flex: 1;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: 0 var(--s2);
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: nowrap;
+  border: 1px solid var(--line);
+  border-radius: var(--r1);
+  background: var(--bg);
+}
+.tool-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: #fff6dd;
+  background: #7c5527;
+  border: 2px solid #d8a457;
+  border-radius: var(--r1);
+}
+.tool-icon .icon { width: 28px; height: 28px; stroke-width: 3; }
+
+.footer-row { display: flex; gap: var(--s3); height: var(--row-h); }
+.actions-row { display: flex; gap: var(--s2); align-items: stretch; }
 
 .action-btn {
-  background: #362c20;
-  color: #eed6b0;
-  border: 1px solid #735938;
-  padding: 8px 16px;
-  border-radius: 4px;
-  font-weight: bold;
-  font-size: 13px;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.action-btn:hover {
-  background: #4d3d2a;
-  border-color: #d19f4d;
-}
-
-.highlight-btn {
-  background: #614619;
-  border-color: #f7b445;
-  color: #fff2d1;
-}
-
-.highlight-btn:hover {
-  background: #805c21;
-}
-
-.tool-hud:not([hidden]) {
-  display: flex;
+  min-height: 40px;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  color: #eed6b0;
+  justify-content: center;
+  gap: var(--s2);
+  padding: var(--s2) var(--s3);
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+  background: var(--surface-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r1);
+  box-shadow: inset 0 1px 0 rgba(255, 228, 180, 0.1), inset 0 -2px 0 rgba(0, 0, 0, 0.3);
+  transition: background var(--ease), border-color var(--ease), transform var(--ease);
 }
-
-.tool-icon {
-  width: 24px;
-  height: 24px;
-  line-height: 22px;
-  text-align: center;
-  font-size: 18px;
-  font-weight: bold;
-  color: #fff0d4;
-  background: #8a5f2a;
-  border: 2px solid #e0a957;
-  border-radius: 3px;
-}
-
-.controls-hint {
-  font-size: 12px;
-  color: #a8947b;
-}
+.action-btn:hover { background: #48392a; border-color: var(--bronze); }
+.action-btn:active { transform: translateY(1px); }
+.highlight-btn { background: #6a4a14; border-color: var(--gold); color: #fff4d8; }
+.highlight-btn:hover { background: #805a1b; border-color: #ffd98c; }
+#btn-mute { min-width: 176px; }
+#btn-mute .i-off, #btn-mute[aria-pressed="true"] .i-on { display: none; }
+#btn-mute[aria-pressed="true"] .i-off { display: inline; }
+/* The hint button keeps its place while hidden, so the log never jumps. */
+.actions-row #btn-hint[hidden] { display: inline-flex !important; visibility: hidden; }
 
 #reaction-logs-panel {
-  background: #14120f;
-  border: 1px solid #3d3221;
-  border-radius: 4px;
-  padding: 6px 12px;
-  height: 72px;
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
+  padding: 3px var(--s3);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r1);
 }
-
-.logs-header {
-  font-size: 11px;
-  font-weight: bold;
-  color: #8c7657;
-  margin-bottom: 2px;
-}
-
-#logs-list {
-  list-style: none;
-  font-size: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  max-height: 48px;
-  overflow: hidden;
-}
+.logs-header { display: flex; justify-content: space-between; gap: var(--s3); white-space: nowrap; overflow: hidden; font-size: 12px; line-height: 16px; color: var(--text-dim); }
+.logs-title { font-weight: 700; color: var(--bronze); }
+#logs-list { list-style: none; font-size: 12px; line-height: 16px; }
+#logs-list li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#logs-list li + li { color: var(--text-dim); }
+#logs-list li:nth-child(n+3) { display: none; }
+.log-time { color: #a8906c; font-variant-numeric: tabular-nums; }
 
 @media (max-height: 780px) {
-  #game-header { padding: 6px 14px; }
-  .game-title { font-size: 15px; }
-  .objective-box { padding: 4px 8px; font-size: 12px; }
-  #game-footer { padding: 6px 14px; gap: 6px; }
-  .spell-slot { padding: 6px 10px; }
-  #reaction-logs-panel { height: 58px; padding: 4px 10px; }
+  :root { --header-h: 48px; --slot-h: 48px; --row-h: 56px; }
+  .game-title { font-size: 16px; }
+  .room-badge { font-size: 12px; }
+  .objective-box { font-size: 12px; padding: 2px var(--s3); }
+  #game-footer { gap: 6px; padding: 6px var(--s3); }
+}
+@media (max-width: 1100px) {
+  .tool-slot { flex-basis: 206px; }
+  .actions-row .action-btn { padding: var(--s2); gap: var(--s1); font-size: 12px; }
+  #btn-mute { min-width: 156px; }
+  .game-title { font-size: 14px; letter-spacing: 0; }
 }
 
 /* Only the close button takes the mouse, so a shot can be aimed through the panel. */
 #hint-panel {
   position: absolute;
-  top: 8px;
+  top: var(--s2);
   left: 50%;
   transform: translateX(-50%);
   width: min(560px, 90%);
-  padding: 8px 12px;
-  background: rgba(20, 18, 15, 0.88);
-  border: 1px solid #3d3221;
-  border-radius: 4px;
+  padding: var(--s3) var(--s4);
   font-size: 13px;
+  line-height: 1.45;
+  background: rgba(31, 24, 19, 0.93);
+  border: 1px solid var(--bronze);
+  border-radius: var(--r2);
   pointer-events: none;
 }
-#hint-panel[hidden] { display: none; }
-#hint-panel.at-bottom { top: auto; bottom: 8px; }
-#hint-panel ol { padding-left: 20px; }
-#hint-more { color: #a8947b; }
-#close-hint-btn { float: right; pointer-events: auto; }
-#log-text { width: 100%; }
+#hint-panel.at-bottom { top: auto; bottom: 26px; }
+#hint-panel strong { font-family: var(--serif); font-size: 15px; letter-spacing: 1px; color: var(--gold); }
+#hint-panel ol { padding-left: 20px; margin: var(--s2) 0; }
+#hint-more { color: var(--text-dim); font-size: 12px; }
+#close-hint-btn { float: right; pointer-events: auto; margin-left: var(--s2); }
 
-.log-time {
-  color: #78644a;
-}
-
-/* Modals */
+/* Panels */
 .modal-backdrop {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba(8, 9, 12, 0.85);
+  inset: 0;
+  z-index: 100;
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 100;
+  padding: var(--s4);
+  background: rgba(10, 7, 4, 0.82);
 }
-
-.modal-backdrop.hidden {
-  display: none;
-}
-
+.modal-backdrop.hidden { display: none; }
 .modal-content {
-  width: 680px;
-  max-height: 90vh;
+  width: min(720px, 100%);
+  max-height: 100%;
   overflow-y: auto;
-  background: #241d15;
-  border: 2px solid #8f6e3c;
-  border-radius: 8px;
-  padding: 24px;
-  box-shadow: 0 10px 50px rgba(0,0,0,0.9);
+  padding: var(--s4) var(--s5) var(--s5);
+  background: linear-gradient(var(--surface-2), var(--surface-1));
+  border: 2px solid var(--bronze);
+  border-radius: var(--r3);
+  box-shadow: inset 0 0 0 3px var(--surface-1), inset 0 0 0 4px var(--line), 0 20px 60px rgba(0, 0, 0, 0.75);
 }
-
-.reflection-box {
-  background: #19140f;
-  border: 1px solid #4a3821;
-  border-radius: 6px;
-  padding: 12px;
-  text-align: left;
-}
-
-.reflection-box h3 {
-  font-size: 13px;
-  color: #ffd679;
-  margin-bottom: 8px;
-}
-
-.reflect-input {
-  width: 100%;
-  padding: 8px 10px;
-  background: #0e0c09;
-  border: 1px solid #57452d;
-  color: #fff;
-  border-radius: 4px;
-  margin-bottom: 8px;
-}
-
-.rating-stars {
-  font-size: 18px;
-  margin-top: 4px;
-}
-
 .modal-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid #57442a;
-  padding-bottom: 12px;
-  margin-bottom: 18px;
+  gap: var(--s3);
+  padding-bottom: var(--s2);
+  margin-bottom: var(--s3);
+  border-bottom: 1px solid var(--line);
 }
-
-.modal-header h2 {
-  font-size: 16px;
-  color: #fed780;
-}
-
+h2 { display: flex; align-items: center; gap: var(--s2); font-family: var(--serif); font-size: 18px; color: #f6deaa; }
+h2 .icon { color: var(--bronze); width: 18px; height: 18px; }
 .close-btn {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text-dim);
+  cursor: pointer;
   background: transparent;
-  border: none;
-  color: #c4a984;
-  font-size: 24px;
-  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: var(--r1);
+  transition: background var(--ease), border-color var(--ease);
 }
+.close-btn:hover { background: var(--surface-3); border-color: var(--line); color: var(--text); }
+.modal-body { display: flex; flex-direction: column; gap: var(--s3); }
+.group-label { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.4px; color: var(--gold); margin-bottom: 6px; }
 
-.modal-body {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.group-label {
-  display: block;
-  font-size: 12px;
-  font-weight: bold;
-  color: #dab877;
-  margin-bottom: 6px;
-}
-
-.btn-group {
-  display: flex;
-  gap: 8px;
-}
-
+.btn-group { display: flex; gap: var(--s2); }
 .btn-group button {
-  flex: 1;
-  background: #17130e;
-  border: 1px solid #4a3922;
-  color: #dbcaa8;
-  padding: 8px 10px;
-  border-radius: 4px;
-  font-size: 12px;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: 6px var(--s3);
+  text-align: left;
+  font-size: 13px;
+  color: var(--text);
   cursor: pointer;
-  transition: all 0.15s ease;
+  background: var(--surface-1);
+  border: 2px solid var(--line);
+  border-radius: var(--r2);
+  transition: background var(--ease), border-color var(--ease), transform var(--ease);
 }
-
-.btn-group button.active {
-  background: #473419;
-  border-color: #ffbe42;
-  color: #ffffff;
-  box-shadow: 0 0 8px rgba(255,190,66,0.3);
-}
-
-.mod-hint { font-size: 12px; color: #c9b896; margin-top: 6px; }
-.notebook-list { list-style: none; display: grid; gap: 6px; font-size: 14px; line-height: 1.4; color: #eeddbb; }
-.notebook-list strong { color: #ffe2a8; }
-#notebook-glyphs { grid-template-columns: 1fr 1fr; column-gap: 16px; }
-.actions-row { gap: 8px; }
-.actions-row .action-btn, .tool-hud { white-space: nowrap; }
-@media (max-width: 1100px) { .actions-row .action-btn { padding: 8px 10px; } }
+.btn-group button:hover { border-color: var(--bronze); background: var(--surface-3); }
+.btn-group button:active { transform: translateY(1px); }
+.btn-group button.active { background: #4a3818; border-color: var(--gold); box-shadow: inset 0 -4px 0 var(--gold); }
+.btn-group button > .icon { width: 30px; height: 30px; color: var(--text); }
+.opt-name { display: block; font-family: var(--serif); font-size: 15px; font-weight: 700; }
+.opt-desc { display: block; font-size: 12px; line-height: 1.3; color: var(--text-dim); }
+.btn-group button.active .opt-desc { color: var(--text); }
+.craft-mod-btn { justify-content: center; }
+.mod-hint { font-size: 12px; color: var(--text-dim); margin-top: 6px; }
 
 .preview-card {
-  background: #19140f;
-  border: 1px solid #5e4729;
-  padding: 12px;
-  border-radius: 6px;
-}
-
-.preview-title {
-  font-size: 14px;
-  font-weight: bold;
-  color: #ffd679;
-  margin-bottom: 6px;
-}
-
-.preview-desc {
-  font-size: 13px;
-  color: #e8d7bb;
-  line-height: 1.4;
-}
-
-.assign-buttons {
   display: flex;
-  gap: 8px;
+  gap: var(--s4);
+  align-items: center;
+  min-height: 92px;
+  padding: var(--s2) var(--s3);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r2);
 }
+.preview-art {
+  position: relative;
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--line);
+  border-radius: var(--r2);
+  color: var(--text);
+}
+.preview-art.fire { border-color: var(--fire); box-shadow: inset 0 0 18px rgba(234, 88, 12, 0.55); }
+.preview-art.ice { border-color: var(--ice); box-shadow: inset 0 0 18px rgba(2, 132, 199, 0.65); }
+.preview-art.push { border-color: var(--push); box-shadow: inset 0 0 18px rgba(124, 58, 237, 0.7); }
+.preview-art > .icon { width: 44px; height: 44px; stroke-width: 1.6; }
+.preview-art .chip { position: absolute; right: -8px; bottom: -6px; }
+.preview-art .delay-mark { position: absolute; left: -8px; top: -8px; width: 24px; height: 24px; padding: 3px; border-radius: 50%; background: var(--surface-3); border: 1px solid var(--gold); color: var(--gold); }
+.preview-title { font-family: var(--serif); font-size: 16px; font-weight: 700; color: var(--gold); margin-bottom: 2px; }
+.preview-desc { font-size: 13px; line-height: 1.45; }
 
+.assign-buttons { display: flex; gap: var(--s2); }
 .assign-btn {
   flex: 1;
-  background: #4a3821;
-  color: #fff0d1;
-  border: 1px solid #94713c;
-  padding: 10px;
-  border-radius: 4px;
-  font-weight: bold;
+  min-height: 44px;
   font-size: 13px;
+  font-weight: 700;
+  color: #fff4d8;
   cursor: pointer;
+  background: #6a4a14;
+  border: 1px solid var(--gold);
+  border-radius: var(--r1);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.35);
+  transition: background var(--ease), transform var(--ease);
+}
+.assign-btn:hover { background: #855d1c; }
+.assign-btn:active { transform: translateY(1px); }
+
+.notebook-list { list-style: none; display: grid; gap: 6px; font-size: 13px; line-height: 1.45; }
+.notebook-list li { padding: 6px var(--s3); background: var(--bg); border: 1px solid var(--line); border-radius: var(--r1); }
+.notebook-list strong { font-family: var(--serif); font-size: 14px; color: #ffe2a8; }
+.notebook-list .icon { width: 18px; height: 18px; margin-right: 6px; vertical-align: -4px; color: var(--text-dim); }
+.notebook-list .icon.fire { color: var(--fire-hi); }
+.notebook-list .icon.ice { color: var(--ice-hi); }
+.notebook-list .icon.push { color: var(--push-hi); }
+#notebook-glyphs { grid-template-columns: 1fr 1fr; }
+#notebook-inscriptions { font-family: var(--serif); font-style: italic; }
+
+.victory-content { display: flex; flex-direction: column; gap: var(--s3); text-align: center; font-size: 14px; line-height: 1.45; }
+.victory-content h2 { justify-content: center; font-size: 26px; letter-spacing: 2px; }
+.victory-content > p { font-family: var(--serif); }
+.victory-content > #victory-stats { font-family: var(--sans); font-size: 13px; color: var(--gold); }
+.victory-content > * { flex-shrink: 0; }
+#log-status { font-size: 12px; color: var(--text-dim); }
+#log-status:not(:empty) { margin-top: var(--s1); }
+.reflection-box { padding: var(--s3); text-align: left; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r2); }
+.reflection-box h3 { font-family: var(--serif); font-size: 15px; color: var(--gold); margin-bottom: var(--s2); }
+.reflect-input {
+  width: 100%;
+  min-height: 40px;
+  padding: var(--s2) var(--s3);
+  margin-bottom: var(--s2);
+  font-size: 13px;
+  color: var(--text);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--r1);
+}
+.reflect-input::placeholder { color: #a8906c; }
+#log-text { width: 100%; margin-top: var(--s2); }
+.victory-actions { display: flex; justify-content: center; gap: var(--s3); }
+
+@media (max-height: 780px) {
+  .victory-content { gap: var(--s2); }
 }
 
-.assign-btn:hover {
-  background: #69502e;
-  border-color: #ffd37a;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
 }
-
-.victory-content {
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.victory-actions {
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-}
-
-
 </style>
 </head>
 <body>
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-ornament" viewBox="0 0 24 24"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20S3.5 15 3.5 9A4.6 4.6 0 0 1 12 6.6 4.6 4.6 0 0 1 20.5 9c0 6-8.5 11-8.5 11z"/></symbol>
+    <symbol id="i-craft" viewBox="0 0 24 24"><path d="M14 4l6 6-3 3-6-6zM12.5 8.5L4 17v3h3l8.5-8.5"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 4v6h6M4.5 10A8 8 0 1 1 6 17"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></symbol>
+    <symbol id="i-muted" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9.5l5 5M21.5 9.5l-5 5"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-8-1.5v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-14c-3-.5-6 0-8 1.5zM12 6v14"/></symbol>
+    <symbol id="i-hint" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M8.5 14.5A6 6 0 1 1 15.500 14.5c-.8.7-1 1.500-1 3.500h-5c0-2-.200-2.800-1-3.500z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-projectile" viewBox="0 0 24 24"><circle cx="15.500" cy="12" r="4.500"/><path d="M3 12h6M5 7.500l4.500 1.500M5 16.500l4.500-1.500"/></symbol>
+    <symbol id="i-beam" viewBox="0 0 24 24"><path d="M3 9.500h15M3 14.500h15M18 6l3 6-3 6"/><circle cx="3.500" cy="12" r="1"/></symbol>
+    <symbol id="i-area" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.500" stroke-dasharray="3 2.500"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2.500 1.500-4 2.500-5 .200 2 1 3 2 3.500C10 9 10.500 6 12 3z"/></symbol>
+    <symbol id="i-ice" viewBox="0 0 24 24"><path d="M12 2.500v19M3.800 7.200l16.400 9.600M20.200 7.200L3.800 16.800M9.500 4l2.500 2.500L14.500 4M9.500 20l2.500-2.500 2.500 2.500"/></symbol>
+    <symbol id="i-push" viewBox="0 0 24 24"><path d="M4 6l6 6-6 6M11 6l6 6-6 6M20.500 8v8"/></symbol>
+    <symbol id="i-delay" viewBox="0 0 24 24"><path d="M6 3h12M6 21h12M7.500 3c0 5 4.500 6 4.500 9s-4.500 4-4.500 9M16.500 3c0 5-4.500 6-4.500 9s4.500 4 4.500 9"/></symbol>
+    <symbol id="i-mirror-slash" viewBox="0 0 24 24"><path d="M5 19L19 5"/></symbol>
+    <symbol id="i-mirror-back" viewBox="0 0 24 24"><path d="M5 5l14 14"/></symbol>
+  </svg>
   <div id="app-container">
     <header id="game-header">
       <div class="header-left">
-        <h1 class="game-title">✦ XƯỞNG KHẮC CỔ NGỮ ✦</h1>
+        <h1 class="game-title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-ornament"/></svg>XƯỞNG KHẮC CỔ NGỮ<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-ornament"/></svg></h1>
         <div class="room-badge"><span id="room-title">Khu 1: Xưởng Thử Nghiệm</span></div>
       </div>
       <div class="header-center">
         <div class="objective-box"><span class="obj-label">MỤC TIÊU:</span> <span id="room-objective">...</span></div>
       </div>
       <div class="header-right">
-        <div class="hp-box"><span class="hp-label">SINH LỰC:</span> <span id="player-hp">❤️❤️❤️❤️❤️</span></div>
+        <div class="hp-box"><span class="hp-label">SINH LỰC:</span> <span id="player-hp" role="img" aria-label="5 trên 5"></span></div>
       </div>
     </header>
 
     <main id="canvas-wrapper">
       <canvas id="game-canvas" width="1280" height="720"></canvas>
       <aside id="hint-panel" hidden aria-live="polite">
-        <button type="button" id="close-hint-btn" class="action-btn">✕ Đóng [Esc]</button>
+        <button type="button" id="close-hint-btn" class="action-btn"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"/></svg>Đóng [Esc]</button>
         <strong>GỢI Ý</strong>
         <ol id="hint-list"></ol>
         <div id="hint-more"></div>
       </aside>
+      <p class="controls-hint">WASD / Mũi tên: Di chuyển • Chuột trái: Thi triển • 1-3: Chọn phép • M: Tắt/bật tiếng • N: Sổ tay</p>
     </main>
 
     <footer id="game-footer">
@@ -511,44 +582,46 @@ body {
           <span class="slot-num">[1]</span>
           <span class="slot-icon">—</span>
           <span class="slot-name">Trống</span>
+          <span class="slot-time" aria-hidden="true"></span>
           <span class="slot-cooldown"></span>
         </button>
         <button type="button" class="spell-slot" id="spell-slot-2" aria-pressed="false">
           <span class="slot-num">[2]</span>
           <span class="slot-icon">—</span>
           <span class="slot-name">Trống</span>
+          <span class="slot-time" aria-hidden="true"></span>
           <span class="slot-cooldown"></span>
         </button>
         <button type="button" class="spell-slot" id="spell-slot-3" aria-pressed="false">
           <span class="slot-num">[3]</span>
           <span class="slot-icon">—</span>
           <span class="slot-name">Trống</span>
+          <span class="slot-time" aria-hidden="true"></span>
           <span class="slot-cooldown"></span>
         </button>
-      </div>
-
-      <div class="actions-row">
-        <button id="btn-open-craft" class="action-btn highlight-btn" title="Phím E">🛠 KHẮC PHÉP [E]</button>
-        <button id="btn-reset-room" class="action-btn" title="Phím R">↺ ĐẶT LẠI PHÒNG [R]</button>
-        <button type="button" id="btn-mute" class="action-btn" title="Phím M" aria-pressed="false">🔊 ÂM THANH [M]</button>
-        <button type="button" id="btn-open-notebook" class="action-btn" title="Phím N">📖 SỔ TAY [N]</button>
-        <button type="button" id="btn-hint" class="action-btn" title="Phím H" hidden>GỢI Ý [H]</button>
-        <div id="tool-hud" class="tool-hud" hidden>
-          <span id="tool-icon" class="tool-icon" aria-hidden="true">╱</span>
-          <span><strong>Gương đồng</strong> <span id="tool-status"></span><br>[F] Đặt / nhặt • [Q] Xoay</span>
-        </div>
-        <div class="controls-hint">
-          <span>WASD / Mũi tên: Di chuyển</span> • 
-          <span>Chuột trái: Thi triển</span> • 
-          <span>1-3: Chọn phép</span> •
-          <span>M: Tắt/bật tiếng</span> •
-          <span>N: Sổ tay</span>
+        <div class="tool-slot">
+          <div id="tool-hud" class="tool-hud" hidden>
+            <span id="tool-icon" class="tool-icon" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mirror-slash"/></svg></span>
+            <span><strong>Gương đồng</strong> <span id="tool-status"></span><br>[F] Đặt / nhặt • [Q] Xoay</span>
+          </div>
         </div>
       </div>
 
-      <div id="reaction-logs-panel">
-        <div class="logs-header">NHẬT KÝ TÁC ĐỘNG</div>
-        <ul id="logs-list"></ul>
+      <div class="footer-row">
+        <div class="actions-row">
+          <button id="btn-open-craft" class="action-btn highlight-btn" title="Phím E"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-craft"/></svg>KHẮC PHÉP [E]</button>
+          <button id="btn-reset-room" class="action-btn" title="Phím R"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-reset"/></svg>ĐẶT LẠI PHÒNG [R]</button>
+          <button type="button" id="btn-mute" class="action-btn" title="Phím M" aria-pressed="false"><svg class="icon i-on" aria-hidden="true" focusable="false"><use href="#i-sound"/></svg><svg class="icon i-off" aria-hidden="true" focusable="false"><use href="#i-muted"/></svg><span class="btn-label">ÂM THANH [M]</span></button>
+          <button type="button" id="btn-open-notebook" class="action-btn" title="Phím N"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-book"/></svg>SỔ TAY [N]</button>
+          <button type="button" id="btn-hint" class="action-btn" title="Phím H" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-hint"/></svg>GỢI Ý [H]</button>
+        </div>
+
+        <div id="reaction-logs-panel">
+          <div class="logs-header">
+            <span class="logs-title">NHẬT KÝ TÁC ĐỘNG</span>
+          </div>
+          <ul id="logs-list"></ul>
+        </div>
       </div>
     </footer>
   </div>
@@ -557,26 +630,26 @@ body {
   <div id="craft-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="craft-title">
     <div class="modal-content">
       <div class="modal-header">
-        <h2 id="craft-title">✦ KHẮC PHÉP THUẬT (TẠM DỪNG THỜI GIAN) ✦</h2>
-        <button id="close-craft-btn" class="close-btn" title="Phím Esc" aria-label="Đóng bảng khắc phép">&times;</button>
+        <h2 id="craft-title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-ornament"/></svg>KHẮC PHÉP THUẬT (TẠM DỪNG THỜI GIAN)<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-ornament"/></svg></h2>
+        <button id="close-craft-btn" class="close-btn" title="Phím Esc" aria-label="Đóng bảng khắc phép"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button>
       </div>
 
       <div class="modal-body">
         <div class="choice-group">
           <div class="group-label">1. CHỌN HÌNH THÁI MA PHÁP (FORM):</div>
           <div class="btn-group">
-            <button class="craft-form-btn active" data-form="projectile"><span class="btn-icon">✦</span> Đạn Thần (Tầm xa)</button>
-            <button class="craft-form-btn" data-form="beam"><span class="btn-icon">━</span> Tia Năng Lượng (Xuyên thấu)</button>
-            <button class="craft-form-btn" data-form="area"><span class="btn-icon">◎</span> Sóng Chấn Động (Vòng tròn)</button>
+            <button class="craft-form-btn active" data-form="projectile"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-projectile"/></svg><span><span class="opt-name">Đạn Thần</span><span class="opt-desc">Tầm xa</span></span></button>
+            <button class="craft-form-btn" data-form="beam"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-beam"/></svg><span><span class="opt-name">Tia Năng Lượng</span><span class="opt-desc">Xuyên thấu</span></span></button>
+            <button class="craft-form-btn" data-form="area"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-area"/></svg><span><span class="opt-name">Sóng Chấn Động</span><span class="opt-desc">Vòng tròn</span></span></button>
           </div>
         </div>
 
         <div class="choice-group">
           <div class="group-label">2. CHỌN NGUYÊN TỐ TÁC ĐỘNG (EFFECT):</div>
           <div class="btn-group">
-            <button class="craft-effect-btn active" data-effect="fire"><span class="btn-icon">🔥</span> Hỏa Viêm (Đốt cháy / Sát thương)</button>
-            <button class="craft-effect-btn" data-effect="ice"><span class="btn-icon">❄</span> Băng Hàn (Đóng băng / Hóa đá nước)</button>
-            <button class="craft-effect-btn" data-effect="push"><span class="btn-icon">💨</span> Xung Lực (Đẩy lùi vật thể)</button>
+            <button class="craft-effect-btn active" data-effect="fire"><span class="chip fire"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-fire"/></svg></span><span><span class="opt-name">Hỏa Viêm</span><span class="opt-desc">Đốt cháy / Sát thương</span></span></button>
+            <button class="craft-effect-btn" data-effect="ice"><span class="chip ice"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-ice"/></svg></span><span><span class="opt-name">Băng Hàn</span><span class="opt-desc">Đóng băng / Hóa đá nước</span></span></button>
+            <button class="craft-effect-btn" data-effect="push"><span class="chip push"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-push"/></svg></span><span><span class="opt-name">Xung Lực</span><span class="opt-desc">Đẩy lùi vật thể</span></span></button>
           </div>
         </div>
 
@@ -590,8 +663,11 @@ body {
         </div>
 
         <div class="preview-card">
-          <div id="craft-preview" class="preview-title">Đạn Thần + Hỏa Viêm</div>
-          <p id="craft-desc" class="preview-desc">Mô tả phép thuật...</p>
+          <div id="craft-art" class="preview-art" aria-hidden="true"></div>
+          <div>
+            <div id="craft-preview" class="preview-title">Đạn Thần + Hỏa Viêm</div>
+            <p id="craft-desc" class="preview-desc">Mô tả phép thuật...</p>
+          </div>
         </div>
 
         <div class="assign-group">
@@ -609,8 +685,8 @@ body {
   <div id="notebook-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="notebook-title">
     <div class="modal-content" tabindex="-1">
       <div class="modal-header">
-        <h2 id="notebook-title">📖 SỔ TAY (TẠM DỪNG THỜI GIAN)</h2>
-        <button type="button" id="close-notebook-btn" class="close-btn" title="Phím Esc hoặc N" aria-label="Đóng sổ tay">&times;</button>
+        <h2 id="notebook-title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-book"/></svg>SỔ TAY (TẠM DỪNG THỜI GIAN)</h2>
+        <button type="button" id="close-notebook-btn" class="close-btn" title="Phím Esc hoặc N" aria-label="Đóng sổ tay"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button>
       </div>
       <div class="modal-body">
         <section>
@@ -632,7 +708,7 @@ body {
   <!-- Victory Modal -->
   <div id="victory-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
     <div class="modal-content victory-content">
-      <h2 id="victory-title">✦ HẾT KHU 1 ✦</h2>
+      <h2 id="victory-title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-ornament"/></svg>HẾT KHU 1<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-ornament"/></svg></h2>
       <p>Người Gác Đền đã quỳ xuống. Người thợ cũ không còn ở đây, nhưng giọng của họ vẫn còn trên đá, và cánh cửa đã hé.</p>
       <p>Khu 2 đang trên đường tới.</p>
       <p id="victory-stats"></p>
