@@ -158,6 +158,18 @@ test('room 5: a mirror left in the pocket before the pool is taken back from the
   assert.equal(bot.st.mirror.held, true);
 });
 
+// Once, standing under the pool with no mirror, area and beam fire reached the door past the nub.
+for (const form of ['area', 'beam']) {
+  test(`room 5: ${form} fire from the dry floor under the pool does not reach the door`, () => {
+    const bot = makeBot(engine, ROOM, `${form}-fire`);
+    assert.ok(bot.go([300, 540], [520, 540], [520, 600], [808, 600], [808, 535]));
+    assert.equal(bot.cast(0, door(bot).x + 12, door(bot).y + 20), true);
+    bot.wait(1);
+    assert.equal(door(bot).destroyed, false);
+    assert.equal(bot.st.mirror.owned, false);
+  });
+}
+
 // Nothing needs fine placement --------------------------------------------
 
 // The x of every standing line from `from` to `to` that passes, a pixel apart.

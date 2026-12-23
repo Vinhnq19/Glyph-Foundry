@@ -39,6 +39,8 @@ function renderGame(ctx, state) {
   for (const spike of room.spikes) drawSpikes(ctx, spike);
   for (const tile of room.sunk) drawSunkTile(ctx, tile);
   for (const water of room.waters) drawWater(ctx, water, room.waters, time);
+  // A post standing in the water is painted again, or the water would hide what blocks the way.
+  paintWalls(ctx, room.walls.filter(w => room.waters.some(tile => checkAABB(w, tile))));
   for (const water of room.waters) if (water.isFrozen && water.thawLeft <= CONFIG.ICE_WARNING) drawThaw(ctx, water);
   if (room.inscription) drawInscriptionMark(ctx, room.inscription);
   if (room.exit) (room.exit.isDoor ? drawDoor : drawExit)(ctx, room.exit);

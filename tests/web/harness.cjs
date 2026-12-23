@@ -188,6 +188,104 @@ function sweepShots(engine, roomIndex, { spells, setup = () => {}, success, poin
   return found;
 }
 
+// Every whole pixel a player can walk to from the spawn, as [x, y], by the same test as
+// reachablePoints. Plain arithmetic: hundreds of thousands of calls into the engine would be slow.
+function walkablePixels(engine, st) {
+  const room = st.rooms[st.currentRoomIndex];
+  const radius = st.player.radius;
+  const boxes = list => list.map(({ x, y, width, height }) => ({ x, y, width, height }));
+  const solids = boxes(engine.getSolidObstacles(st, true, false));
+  const liquid = boxes(room.waters.filter(w => !w.isFrozen));
+  const { CANVAS_WIDTH: columns, CANVAS_HEIGHT: rows } = engine.CONFIG;
+  const blocked = new Uint8Array(columns * rows);
+  // Marks every pixel whose circle of radius r touches the box.
+  const stamp = (o, r) => {
+    for (let y = Math.max(0, Math.ceil(o.y - r)); y <= Math.min(rows - 1, Math.floor(o.y + o.height + r)); y++) {
+      const dy = Math.max(o.y - y, 0, y - o.y - o.height);
+      const dx = Math.sqrt(r * r - dy * dy);
+      for (let x = Math.max(0, Math.ceil(o.x - dx)); x <= Math.min(columns - 1, Math.floor(o.x + o.width + dx)); x++) blocked[y * columns + x] = 1;
+    }
+  };
+  solids.forEach(o => stamp(o, radius));
+  liquid.forEach(o => stamp(o, radius - 3));
+  const start = Math.round(st.player.y) * columns + Math.round(st.player.x);
+  if (blocked[start]) throw new Error('sweep: the spawn is blocked');
+  const queue = [start];
+  blocked[start] = 1; // from here on: blocked or already queued
+  for (let i = 0; i < queue.length; i++) {
+    for (const next of [queue[i] + 1, queue[i] - 1, queue[i] + columns, queue[i] - columns]) {
+      if (next >= 0 && next < blocked.length && !blocked[next]) {
+        blocked[next] = 1;
+        queue.push(next);
+      }
+    }
+  }
+  return queue.map(i => [i % columns, Math.floor(i / columns)]);
+}
+
+// Every dry spot from which a spell of `effect` reaches one of the `targets` (boxes) without a
+// mirror: the whole floor to the pixel (every second one for projectiles), so that a slit, nub or
+// corner nobody thought of is covered too, after any layout change. A spot is tried only if the
+// engine's own rule could let the shot through (range and sight of the target's centre; for a
+// projectile, its own sweep), and then cast for real: `success(state)` decides. Area and beam are
+// aimed at the target's centre and to both sides of it, a projectile every degree across it.
+// Returns up to 10 hits per spell as { x, y, angle, spell }. `setup` must leave the mirror in hand.
+function directHits(engine, roomIndex, { effect, targets, success, setup = () => {}, forms = ['area', 'beam', 'projectile'] }) {
+  const fresh = spell => {
+    const bot = makeBot(engine, roomIndex, spell);
+    setup(bot.st);
+    return bot.st;
+  };
+  const st = fresh(`beam-${effect}`);
+  const pixels = walkablePixels(engine, st);
+  const walls = engine.getShotBlockers(st);
+  const { AREA_RADIUS, BEAM_RANGE, BEAM_WIDTH, PROJECTILE_RANGE, PROJECTILE_RADIUS } = engine.CONFIG;
+  const found = [];
+  for (const form of forms) {
+    const spell = `${form}-${effect}`;
+    let hits = 0;
+    const attempt = (x, y, angle) => {
+      const shot = fresh(spell);
+      Object.assign(shot.player, { x, y });
+      const revision = shot.roomRevision;
+      castAndPlayOut(engine, shot, angle, true);
+      if (shot.roomRevision === revision && success(shot)) {
+        found.push({ x, y, angle: Math.round(angle * 10) / 10, spell });
+        hits++;
+      }
+    };
+    for (const box of targets) {
+      const cx = box.x + box.width / 2;
+      const cy = box.y + box.height / 2;
+      const half = Math.max(box.width, box.height) / 2;
+      // The sine of the widest angle off the centre that can still touch the target.
+      const wide = form === 'beam' ? BEAM_WIDTH / 2 + half : Math.hypot(box.width, box.height) / 2 + PROJECTILE_RADIUS;
+      const range = { area: AREA_RADIUS + half, beam: BEAM_RANGE, projectile: PROJECTILE_RANGE + wide }[form];
+      for (const [x, y] of pixels) {
+        if (hits >= 10) break;
+        if (form === 'projectile' && (x % 2 || y % 2)) continue;
+        const d = Math.hypot(cx - x, cy - y);
+        if (d > range || (form !== 'projectile' && !engine.hasLineOfSight(x, y, cx, cy, walls))) continue;
+        const middle = Math.atan2(cy - y, cx - x) * 180 / Math.PI;
+        const spread = d <= wide ? 180 : Math.asin(wide / d) * 180 / Math.PI;
+        if (form === 'area') {
+          attempt(x, y, 0);
+        } else if (form === 'beam') {
+          for (const part of [0, -0.95, -0.5, 0.5, 0.95]) attempt(x, y, middle + part * spread);
+        } else {
+          for (let angle = middle - spread; angle <= middle + spread; angle++) {
+            const rad = angle * Math.PI / 180;
+            const probe = { x, y, dirX: Math.cos(rad), dirY: Math.sin(rad), effect, radius: PROJECTILE_RADIUS };
+            const hit = engine.sweepProjectile(st, probe, PROJECTILE_RANGE);
+            if (hit && hit.target.id === box.id) attempt(x, y, angle);
+          }
+        }
+      }
+    }
+  }
+  return found;
+}
+
 // Shots from anywhere in the room that burn the wood without resetting the room.
 function dryWoodShots(engine, roomIndex, woodId, spells, setup) {
   const success = st => st.stats.resets === 0 && st.rooms[roomIndex].woods.find(w => w.id === woodId).destroyed;
@@ -318,7 +416,7 @@ function regionFrom(engine, st, x, y) {
 // breadth-first: a move casts one of `spells` from a walkable point, every 5 degrees (once for
 // Area), through the engine's own rules. success(state) is asked after every move that changes
 // the room, with the player back where the shot was cast and the gates as they stand without
-// them. `freezable(id)` narrows the tiles that are tried. Returns the moves [{ x, y, angle, spell }], with the ids of the frozen tiles as
+// them. Returns the moves [{ x, y, angle, spell }], with the ids of the frozen tiles as
 // `.frozen`, or null. `setup` must leave the mirror where it is to stay: no move moves it.
 //
 // The chosen tiles never thaw, and no time passes for any other ice. A stone sunk by a move
@@ -329,8 +427,8 @@ function regionFrom(engine, st, x, y) {
 // (to stand on a plate, say); an enemy that moves on its own; casts off the 20 px grid or
 // between the 5 degree steps; more than `maxPushes` moves; and two states whose enemy positions
 // round to the same PUSH_CELL, of which only the first is explored.
-function searchPushes(engine, roomIndex, { spells, maxFrozen, success, setup = () => {}, maxPushes = 10, freezable = () => true }) {
-  const tiles = engine.createGameState(roomIndex).rooms[roomIndex].waters.map(w => w.id).filter(freezable);
+function searchPushes(engine, roomIndex, { spells, maxFrozen, success, setup = () => {}, maxPushes = 10 }) {
+  const tiles = engine.createGameState(roomIndex).rooms[roomIndex].waters.map(w => w.id);
   // Fewer frozen tiles too: liquid water stops a stone that ice would let through.
   for (let count = Math.min(maxFrozen, tiles.length); count >= 0; count--) {
     for (const frozen of combinations(tiles, count)) {
@@ -561,4 +659,4 @@ function walkToPlate(engine, roomIndex, plateId, step = 5) {
   };
 }
 
-module.exports = { loadEngine, makeBot, plain, reachablePoints, regionFrom, roomKey, sweepShots, searchPushes, dryWoodShots, linesThroughSlit, walkToPlate, maxFrozenTiles };
+module.exports = { directHits, walkablePixels, loadEngine, makeBot, plain, reachablePoints, regionFrom, roomKey, sweepShots, searchPushes, dryWoodShots, linesThroughSlit, walkToPlate, maxFrozenTiles };

@@ -236,7 +236,7 @@ function createRooms() {
       hints: [
         'Nhìn đá đã nhích về đâu khi bạn đẩy, và xem chỗ nào bạn nhìn thấy mà không đứng được.',
         'Phép đi theo hướng gương bẻ nó, kể cả lực đẩy. Lửa bắn khi đang đứng trên băng sẽ làm tan chính chỗ đứng.',
-        'Có hai cái hốc chỉ gương vào được. Một cái ở sau lưng tảng đá. Cái kia chỉ với tới được từ trên mặt hồ, nhưng không cần bắn từ đó.'
+        'Có hai cái hốc chỉ gương vào được. Một cái ở sau lưng tảng đá: đá còn cần gì để đi hết rãnh? Cái kia chỉ với tới được từ trên mặt hồ, nhưng không cần bắn từ đó.'
       ],
       playerSpawn: { x: 140, y: 500 },
       walls: [
@@ -265,7 +265,7 @@ function createRooms() {
         { id: 'w4_fire_slit_w', x: 720, y: 480, width: 44, height: 80 },
         { id: 'w4_fire_slit_e', x: 788, y: 480, width: 4, height: 80 },
         { id: 'w4_jamb_a', x: 800, y: 440, width: 4, height: 16 },
-        { id: 'w4_fire_nub', x: 856, y: 508, width: 4, height: 12 },
+        { id: 'w4_fire_nub', x: 856, y: 500, width: 4, height: 20 },
         { id: 'w4_fire_south', x: 860, y: 520, width: 60, height: 80 },
         // The partition, with the bronze gate and the wooden door.
         { id: 'w4_part_top', x: 920, y: 64, width: 24, height: 196 },
