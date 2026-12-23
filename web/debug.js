@@ -1,12 +1,17 @@
 "use strict";
 // debug.js: what the debug panel does to the state. A release build leaves this file out.
 
-function debugSetMirror(state, owned) {
+// A mirror handed out here faces as normal play leaves it: as `facing`, or as its pedestal has it.
+function debugSetMirror(state, owned, facing) {
   if (!owned) {
     state.mirror = createMirror();
     return;
   }
   const mirror = state.mirror;
+  if (facing || !mirror.owned) {
+    mirror.facing = facing || createRooms().find(room => room.mirrorPedestal).mirrorPedestal.facing;
+    state.mirrorEntryFacing = mirror.facing;
+  }
   mirror.owned = true;
   mirror.held = !state.rooms[state.currentRoomIndex].hasRack;
   mirror.x = mirror.y = null;
@@ -24,10 +29,11 @@ function debugSetDelay(state, owned) {
 function debugJumpToRoom(state, number) {
   if (!Number.isInteger(number) || number < 1 || number > state.rooms.length) return false;
   state.isCompleted = false;
+  const turned = state.mirror.owned ? state.mirror.facing : null;
   debugSetDelay(state, number >= 8);
   debugSetMirror(state, false);
   initRoom(state, number - 1);
-  if (number >= 6) debugSetMirror(state, true);
+  if (number >= 6) debugSetMirror(state, true, turned);
   return true;
 }
 

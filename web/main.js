@@ -168,7 +168,10 @@ function showLogBox() {
   logStatus.textContent = 'Không chép tự động được. Hãy nhấn Ctrl+C để sao chép khung bên dưới.';
 }
 document.getElementById('btn-copy-log').addEventListener('click', () => {
-  logBox.value = formatRoomLog(gameState);
+  logBox.value = formatRoomLog(gameState, {
+    favourite: document.getElementById('reflect-fav-spell').value,
+    rating: document.getElementById('reflect-rating').value
+  });
   if (!navigator.clipboard) return showLogBox();
   navigator.clipboard.writeText(logBox.value).then(() => {
     logStatus.textContent = 'Đã sao chép nhật ký.';

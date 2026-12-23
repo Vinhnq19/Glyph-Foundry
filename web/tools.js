@@ -139,7 +139,7 @@ function getMirrorPrompt(state) {
   if (rack) {
     const x = rack.x + CELL_SIZE / 2;
     const near = Math.hypot(x - state.player.x, rack.y + CELL_SIZE / 2 - state.player.y) <= CONFIG.INSCRIPTION_RANGE;
-    return near && state.mirror.owned ? { x, y: rack.y - 24, text: 'Gương ở lại trên giá' } : null;
+    return near && state.mirror.owned ? { x, y: rack.y - 36, text: 'Gương ở lại trên giá' } : null;
   }
   const cell = getMirrorCell(state);
   if (!cell || !isNextToPlayer(state, cell) || !canSeeCell(state, cell)) return null;

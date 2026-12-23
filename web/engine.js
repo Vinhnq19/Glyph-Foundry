@@ -265,7 +265,7 @@ function assignSpellSlot(state, slotIndex, blueprint) {
   if (spell.modifier && !state.glyphs[spell.modifier].owned) return false;
   state.spellSlots[slotIndex] = spell;
   state.selectedSlot = slotIndex;
-  addLog(state, `Đã gán [${blueprint.form}-${blueprint.effect}] vào Ô ${slotIndex + 1}.`);
+  addLog(state, `Đã gán [${FORMS[blueprint.form].nameVi} - ${EFFECTS[blueprint.effect].nameVi}] vào Ô ${slotIndex + 1}.`);
   return true;
 }
 
@@ -570,12 +570,16 @@ function nextHint(state) {
 }
 
 // The playtest log as plain text, for the player to copy by hand.
-function formatRoomLog(state) {
+function formatRoomLog(state, { favourite = '', rating = '' } = {}) {
   const lines = state.roomLog.map(({ room, time, resets, hints, casts }) => {
     const seconds = Math.floor(time + 1e-6);
     const clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
     return `Phòng ${room}: ${clock}, đặt lại ${resets}, gợi ý ${hints}, thi triển ${casts}`;
   });
+  // One line per answer; a tab or line break typed by the player would split it.
+  const oneLine = text => text.replace(/\s+/g, ' ').trim();
+  if (oneLine(favourite)) lines.push(`Kết hợp thích nhất: ${oneLine(favourite)}`);
+  if (rating) lines.push(`Đánh giá thử thách: ${rating}/5`);
   return ['Nhật ký chơi thử, Khu 1', ...lines].join('\n');
 }
 

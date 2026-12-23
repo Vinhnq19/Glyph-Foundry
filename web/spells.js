@@ -150,7 +150,7 @@ function fireSpell(state, { castId, form, effect, ox, oy, dirX, dirY, direct, de
       radius: CONFIG.PROJECTILE_RADIUS,
       alive: true
     });
-    addLog(state, `Thi triển Đạn Thần (${effect}).`);
+    addLog(state, `Thi triển Đạn Thần (${EFFECTS[effect].nameVi}).`);
   } else if (form === 'beam') {
     const path = tracePath(ox, oy, dirX, dirY, CONFIG.BEAM_RANGE, getShotBlockers(state), getMirrorCell(state));
     if (path.length > 1) noteReflection(state);
@@ -168,7 +168,7 @@ function fireSpell(state, { castId, form, effect, ox, oy, dirX, dirY, direct, de
       if (state.roomRevision !== revision) break;
     }
     const reach = path.reduce((sum, seg) => sum + seg.length, 0);
-    addLog(state, `Phóng Tia Năng Lượng (${effect}) tầm xa ${Math.round(reach)}.`);
+    addLog(state, `Phóng Tia Năng Lượng (${EFFECTS[effect].nameVi}) tầm xa ${Math.round(reach)}.`);
   } else if (form === 'area') {
     state.activeAreas.push({
       castId,
@@ -179,7 +179,7 @@ function fireSpell(state, { castId, form, effect, ox, oy, dirX, dirY, direct, de
       timer: CONFIG.AREA_DURATION
     });
     applyAreaHits(state, castId, effect, ox, oy, CONFIG.AREA_RADIUS, { fromX: ox, fromY: oy, direct, delayed, bent: false });
-    addLog(state, `Bộc phát Sóng Chấn Động (${effect}).`);
+    addLog(state, `Bộc phát Sóng Chấn Động (${EFFECTS[effect].nameVi}).`);
   }
 }
 
