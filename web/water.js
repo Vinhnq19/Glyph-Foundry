@@ -27,7 +27,7 @@ function meltWater(state, tile, byFire) {
     resetCurrentRoom(state, 'Rơi xuống nước tan chảy');
     // Said after the reset, which clears the floating texts, so that the player can read it.
     addFloatingText(state, byFire ? 'LỬA NỔ KHI BẠN CÒN ĐỨNG ĐÓ!' : 'BĂNG TAN DƯỚI CHÂN!', p.x, p.y - 30, byFire ? '#ff7722' : '#3cd7ff', 3);
-    addLog(state, byFire ? 'Lửa làm tan băng ngay dưới chân bạn. Giá như lúc nó nổ, bạn đã ở chỗ khác.' : 'Băng hết giờ và tan ngay dưới chân bạn!');
+    addLog(state, byFire ? 'Lửa làm tan băng dưới chân. Giá như lúc nó nổ, bạn ở chỗ khác.' : 'Băng hết giờ và tan ngay dưới chân bạn!');
     return;
   }
   const room = state.rooms[state.currentRoomIndex];

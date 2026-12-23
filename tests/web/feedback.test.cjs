@@ -79,7 +79,7 @@ test('a stone that sinks says so, not that it is blocked', () => {
 // Ice underfoot -----------------------------------------------------------
 
 const OWN_FIRE = 'LỬA NỔ KHI BẠN CÒN ĐỨNG ĐÓ!';
-const OWN_FIRE_LOG = 'Lửa làm tan băng ngay dưới chân bạn. Giá như lúc nó nổ, bạn đã ở chỗ khác.';
+const OWN_FIRE_LOG = 'Lửa làm tan băng dưới chân. Giá như lúc nó nổ, bạn ở chỗ khác.';
 const THAWED = 'BĂNG TAN DƯỚI CHÂN!';
 const THAWED_LOG = 'Băng hết giờ và tan ngay dưới chân bạn!';
 
