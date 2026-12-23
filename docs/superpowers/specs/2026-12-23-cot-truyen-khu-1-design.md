@@ -1,6 +1,6 @@
 # Cốt truyện mới và lính canh, boss của Khu 1
 
-**Trạng thái:** chờ chủ dự án duyệt. Chưa đổi gì trong game hay GDD.
+**Trạng thái:** chủ dự án đã duyệt 2026-12-23 ("Duyệt, dựng đi").
 
 Nhãn: **[CDA]** chủ dự án quyết (2026-12-23). **[Đề xuất]** do Claude viết, sửa được.
 
@@ -25,18 +25,20 @@ Một người đi trước cũng đuổi theo câu hỏi này và để lại d
 
 Giao diện ghi "Khu 1 · Di Tích Ngập Nước" và "Đoạn 8: Sân Đèn". "Khu" từ nay chỉ dùng cho cả vùng đất.
 
+Dòng khắc do chủ dự án chốt **[CDA]**, 2026-12-23. Câu dài nhất 22 từ.
+
 | Đoạn | Tên | Dòng khắc |
 |---|---|---|
-| 1 | Cửa Di Tích | Gửi người đến sau: Chớ chỉ học thuộc lời xưa. Hãy cất lời hỏi, rồi lắng nghe vạn vật hồi đáp. **[CDA]** |
-| 2 | Khe Suối | Cùng một ý, nước nuốt lời này mà để lời kia lướt qua. Hãy chọn dáng cho lời. |
-| 3 | Ngã Ba Suối | Trăm con suối nói trăm giọng, vẫn tìm về một biển. Phải chăng lửa và băng cũng thế? |
-| 4 | Trạm Gác Cũ | Chúng không có máu, chỉ có đá và rễ. Ai đã dựng chúng dậy, và để canh điều gì? |
-| 5 | Hang Gương | Gương không giữ lại ánh sáng, chỉ trao nó sang hướng khác. Có lẽ phép cũng chỉ mượn đường ta. |
-| 6 | Lối Canh | Có cánh cửa chỉ mở chừng nào còn người ở lại. Bạn đồng hành của tôi đã ở lại. |
-| 7 | Hồ Cụt | Có những lời nói ra chưa vang ngay. Hãy gieo xuống, bước đi, rồi chúng sẽ nở sau lưng bạn. |
-| 8 | Sân Đèn | Xưa kia, một lời đủ thắp sáng mọi ngọn đèn. Nay chỉ còn những mảnh vỡ không nghe nhau. |
-| 9 | Vết Nứt | Tôi đã thấy thứ nó canh giữ. Giờ tôi hiểu vì sao nó không cho ai qua. |
-| 10 | Điều Được Giấu | Lửa, băng và lực từng là một. Vậy ai đã chia chúng ra, và vì sao? |
+| 1 | Cửa Di Tích | Gửi người đến sau: Chớ chỉ ghi nhớ lời tiền nhân. Hãy tự mình vấn thế, lắng nghe vạn vật hồi âm. |
+| 2 | Khe Suối | Thủy giữ được đá, nhưng chẳng thể giữ nổi ánh sáng. |
+| 3 | Ngã Ba Suối | Vạn dòng phân nhánh, chung một cội nguồn. |
+| 4 | Trạm Gác Cũ | Đá vốn vô tri, nay lại đứng canh lối về. |
+| 5 | Hang Gương | Gương không sinh quang, chỉ dẫn quang sang lối khác. |
+| 6 | Lối Canh | Cửa mở khi có người ở lại. Bạn ta đã chọn ở lại nơi này. |
+| 7 | Hồ Cụt | Gieo lời nơi đây, đơm hoa nơi khác. |
+| 8 | Sân Đèn | Đơn đăng rồi tắt, quần đăng nhớ nhau. |
+| 9 | Vết Nứt | Nó không giữ báu vật, mà canh giữ vết thương của thế gian. |
+| 10 | Điều Được Giấu | Hỏa, Băng, Lực, vốn đồng nhất thể. Vậy những mảnh còn lại đang ở phương nào? |
 
 Nút "Trở về Xưởng thử nghiệm" thành "Trở về Cửa Di Tích". Tên game giữ nguyên.
 
