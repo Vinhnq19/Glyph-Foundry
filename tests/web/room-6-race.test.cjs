@@ -8,8 +8,9 @@ const engine = loadEngine();
 const ROOM = 5;
 
 // The race. The guard can only be left where it is by geometry, so: put it anywhere it presses
-// the plate, the player anywhere no further east than that, and run for the gate. This takes in
-// more states than play can reach. `iced` first tiles stay frozen for the whole run: with none
+// the plate, the player anywhere no further east than that, and run for the gate. It is a sample,
+// not all of play: no start is further east than the guard and only three fixed paths are run.
+// Some of the starts may also be out of reach in play. `iced` first tiles stay frozen for the whole run: with none
 // the guard is walled in by the water, with one it has all the room the plate allows (more ice
 // only lets it further off the plate).
 const bot = makeBot(engine, ROOM);

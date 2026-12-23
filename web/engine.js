@@ -224,16 +224,17 @@ function updateGates(state, room) {
 }
 
 // Tells the player, once a visit, that a shut plate gate has nothing left that could stay on its
-// plate: no stone and no enemy, in a room that had one. It claims no more than that, because a
-// room may have another way out.
+// plate: no stone and no enemy, in a room that had one. An enemy that the gate wants dead is no
+// weight. It claims no more than that, because a room may have another way out.
 function noteNoWeight(state, room) {
-  if (room.crates.length || (room.enemy && !isOut(room.enemy))) {
-    room.hadWeight = true;
-    return;
-  }
-  if (!room.hadWeight || room.toldNoWeight) return;
-  const starved = gate => !gate.isOpen && (gate.requires || ['plate']).includes('plate') &&
-    room.plates.some(plate => plate.linkedGateId === gate.id);
+  const enemy = Boolean(room.enemy && !isOut(room.enemy));
+  if (room.crates.length || enemy) room.hadWeight = true;
+  if (room.crates.length || !room.hadWeight || room.toldNoWeight) return;
+  const starved = gate => {
+    const requires = gate.requires || ['plate'];
+    return !gate.isOpen && requires.includes('plate') && (!enemy || requires.includes('enemy')) &&
+      room.plates.some(plate => plate.linkedGateId === gate.id);
+  };
   if (!room.gates.some(starved)) return;
   room.toldNoWeight = true;
   const p = state.player;

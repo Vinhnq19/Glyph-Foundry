@@ -155,12 +155,22 @@ test('a shut plate gate with nothing left for its plate says so once, and names 
 });
 
 test('a living enemy still counts as a weight; its death takes the last one', () => {
-  const bot = makeBot(engine, 3);
+  const bot = makeBot(engine, 5);
   bot.wait(0.1);
   loseStone(bot);
   bot.wait(0.1);
   assert.equal(toldLogs(bot), 0);
   bot.room().enemy.isDead = true;
+  bot.wait(0.1);
+  assert.equal(toldLogs(bot), 1);
+});
+
+test('where the gate also wants the enemy dead, a living one is no weight', () => {
+  const bot = makeBot(engine, 3);
+  bot.wait(0.1);
+  assert.equal(toldLogs(bot), 0);
+  loseStone(bot);
+  assert.equal(bot.room().enemy.isDead, false);
   bot.wait(0.1);
   assert.equal(toldLogs(bot), 1);
 });
