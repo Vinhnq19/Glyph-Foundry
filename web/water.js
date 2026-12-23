@@ -1,13 +1,20 @@
 "use strict";
 // water.js: ice and what it does to the player, stones and enemies (rules W1-W4).
 
+// One label for everything a cast does to the water, however many tiles it reaches.
+function addCastLabel(state, castId, text, tile, color) {
+  if (state.floatingTexts.some(t => t.text === text && t.castId === castId)) return;
+  addFloatingText(state, text, tile.x + tile.width / 2, tile.y - 6, color);
+  state.floatingTexts.at(-1).castId = castId;
+}
+
 // Ice lasts ICE_DURATION. Freezing a tile that is already ice leaves its clock alone.
-function freezeWater(state, tile) {
+function freezeWater(state, tile, castId) {
   if (tile.isFrozen) return;
   tile.isFrozen = true;
   tile.thawLeft = CONFIG.ICE_DURATION;
   pushEvent(state, 'freeze');
-  addFloatingText(state, 'ĐÓNG BĂNG!', tile.x + 10, tile.y + 20, '#3cd7ff');
+  addCastLabel(state, castId, 'ĐÓNG BĂNG!', tile, '#3cd7ff');
   addLog(state, `Mặt nước đã đóng băng thành bề mặt vững chắc trong ${CONFIG.ICE_DURATION} giây!`);
 }
 

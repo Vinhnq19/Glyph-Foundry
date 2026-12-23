@@ -373,3 +373,22 @@ test('a delayed ice spell does not time a slot that was re-crafted', () => {
 test('projectile ice never holds more than 5 tiles at once', () => {
   assert.strictEqual(maxFrozenTiles(loadEngine(), { tiles: 8 }), 5);
 });
+
+// Labels -----------------------------------------------------------------
+
+test('one cast that freezes several tiles shows one label, and the next cast its own', () => {
+  const bot = arena(['area-ice', 'beam-ice'], room => room.waters.push(water('a', 200, 340), water('b', 240, 340), water('c', 200, 380)));
+  bot.cast(0, 300, 360);
+  assert.equal(bot.room().waters.filter(w => w.isFrozen).length, 3);
+  assert.equal(floating(bot, 'ĐÓNG BĂNG'), 1);
+  bot.room().waters.push(water('d', 320, 340));
+  bot.cast(1, 900, 360);
+  assert.equal(floating(bot, 'ĐÓNG BĂNG'), 2);
+});
+
+test('one cast that melts several tiles shows one label', () => {
+  const bot = arena(['beam-fire'], room => room.waters.push(ice('a', 300, 340), ice('b', 340, 340), ice('c', 380, 340)));
+  bot.cast(0, 900, 360);
+  assert.equal(bot.room().waters.filter(w => !w.isFrozen).length, 3);
+  assert.equal(floating(bot, 'TAN CHẢY'), 1);
+});

@@ -1,7 +1,7 @@
 // Room 3, the slow searches: projectiles alone open neither way.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { loadEngine, searchPushes, dryWoodShots } = require('./harness.cjs');
+const { loadEngine, searchPushes, dryWoodShots, sweepShots, reachablePoints } = require('./harness.cjs');
 
 const engine = loadEngine();
 const ROOM = 2;
@@ -28,6 +28,14 @@ const withoutPool = {
 
 test('room 3: with 5 tiles frozen, no push brings the stone to the plate', () => {
   assert.equal(searchPushes(withoutPool, ROOM, { spells: PUSHES, maxFrozen: 5, success: onPlate }), null);
+});
+
+// Through the gaps beside stone and water too: from anywhere, the lane's mouth included.
+test('room 3: no projectile ice reaches the canal past the stone', () => {
+  const froze = st => st.rooms[ROOM].waters.some(w => w.id.startsWith('canal') && w.isFrozen);
+  const points = reachablePoints(engine, engine.createGameState(ROOM));
+  for (let x = 300; x <= 386; x += 2) for (let y = 166; y <= 194; y += 2) points.push([x, y]);
+  assert.deepEqual(sweepShots(engine, ROOM, { spells: ['projectile-ice'], success: froze, points }), []);
 });
 
 // The search can find the route it is meant to rule out.

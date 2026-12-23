@@ -17,7 +17,7 @@ function createRooms() {
     {
       id: 0,
       titleVi: 'Khu 1: Xưởng Thử Nghiệm',
-      objectiveVi: 'Nhấn E để khắc phép đầu tiên, rồi dùng Hỏa Viêm đốt rào gỗ chắn cổng phía đông. Rảnh tay thì thử đẩy khối đá xuống vũng nước, trước và sau khi đóng băng.',
+      objectiveVi: 'Nhấn E để khắc phép đầu tiên, rồi dùng Hỏa Viêm đốt rào gỗ chắn cổng phía đông. Thử thêm: đẩy khối đá xuống vũng nước (R lấy lại), rồi đóng băng và đẩy lại.',
       hints: [
         'Nhìn cổng phía đông: thứ đang chắn lối là một rào gỗ.',
         'Gỗ cháy được. Nhấn E để khắc một phép mang Hỏa Viêm.',
@@ -101,7 +101,7 @@ function createRooms() {
       hints: [
         'Có hai lối sang đông, lối nào cũng vướng nước. Hãy bắn thử và để ý thứ bạn bắn ra dừng lại ở đâu.',
         'Đạn Thần bị nước chặn, còn Tia Năng Lượng và Sóng Chấn Động lướt qua được.',
-        'Lối trên: đóng băng cả dòng nước một lượt bằng Tia Băng rồi đẩy khối đá. Lối dưới: đốt rào gỗ qua hồ bằng Tia hoặc Sóng Lửa, rồi tìm cách đi qua mặt nước.'
+        'Lối trên: khối đá chỉ tới đĩa khi cả dòng nước đóng băng cùng một lúc; Tia đi xuyên được khối đá. Lối dưới: đốt rào gỗ qua hồ bằng Tia hoặc Sóng Lửa, rồi tìm cách đi qua mặt nước.'
       ],
       playerSpawn: { x: 140, y: 360 },
       walls: [
@@ -113,9 +113,12 @@ function createRooms() {
         { id: 'w2_part_middle', x: 960, y: 220, width: 24, height: 220 },
         { id: 'w2_part_bottom', x: 960, y: 560, width: 24, height: 96 },
         // The stone's lane and the stop behind its plate.
-        { id: 'w2_lane_top', x: 360, y: 136, width: 400, height: 24 },
-        { id: 'w2_lane_bottom', x: 360, y: 200, width: 400, height: 24 },
-        { id: 'w2_lane_stop', x: 760, y: 136, width: 24, height: 88 },
+        { id: 'w2_lane_top', x: 360, y: 128, width: 400, height: 24 },
+        { id: 'w2_lane_bottom', x: 360, y: 208, width: 400, height: 24 },
+        { id: 'w2_lane_stop', x: 760, y: 128, width: 24, height: 104 },
+        // The stone's seat: a push aimed steeply cannot nudge it off its row.
+        { id: 'w2_seat_top', x: 400, y: 152, width: 40, height: 8 },
+        { id: 'w2_seat_bottom', x: 400, y: 200, width: 40, height: 8 },
         // The pocket around the pool.
         { id: 'w2_pool_top', x: 840, y: 416, width: 120, height: 24 },
         { id: 'w2_pool_bottom', x: 840, y: 560, width: 120, height: 24 }

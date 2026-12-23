@@ -38,11 +38,51 @@ test('room 3: the exit cannot be walked to on entry', () => {
 test('room 3: the stone blocks the lane, frozen canal or not', () => {
   for (const frozen of [false, true]) {
     const through = linesThroughSlit(engine, ROOM, {
-      from: 340, dir: [1, 0], across: [150, 210], face: 400,
+      from: 340, dir: [1, 0], across: [140, 220], face: 400,
       setup: st => { if (frozen) for (const w of st.rooms[ROOM].waters) w.isFrozen = true; }
     });
     assert.deepEqual(through, []);
   }
+});
+
+test('room 3: the lane walls stand 8 px clear of stone and water', () => {
+  const walls = engine.createRooms()[ROOM].walls;
+  const wallIds = id => walls.find(w => w.id === id);
+  assert.equal(wallIds('w2_lane_top').y + wallIds('w2_lane_top').height, 152);
+  assert.equal(wallIds('w2_lane_bottom').y, 208);
+});
+
+// No pixel aiming: the ice beam may be well off the lane's axis and still freeze all 7 tiles.
+test('room 3: the ice beam freezes the whole canal over an 8 degree window', () => {
+  for (const [x, y] of [[386, 180], [340, 180], [300, 180]]) {
+    let wide = 0;
+    for (let a = -15; a <= 15; a += 0.5) {
+      const bot = makeBot(engine, ROOM, 'beam-ice');
+      Object.assign(bot.st.player, { x, y });
+      engine.castSpell(bot.st, 0, x + 100 * Math.cos(a * Math.PI / 180), y + 100 * Math.sin(a * Math.PI / 180));
+      if (bot.room().waters.filter(w => w.id.startsWith('canal') && w.isFrozen).length === 7) wide += 0.5;
+    }
+    assert.ok(wide >= 8, `from ${x}: ${wide} degrees`);
+  }
+});
+
+// A push aimed steeply would slide the stone into the gap and leave it off its row.
+test('room 3: no push moves the stone off its row', () => {
+  const off = [];
+  for (const form of FORMS) {
+    for (const x of [340, 370, 386]) {
+      for (const y of [166, 180, 194]) {
+        for (let angle = -80; angle <= 80; angle += 2) {
+          const bot = makeBot(engine, ROOM, `${form}-push`);
+          Object.assign(bot.st.player, { x, y });
+          engine.castSpell(bot.st, 0, x + 100 * Math.cos(angle * Math.PI / 180), y + 100 * Math.sin(angle * Math.PI / 180));
+          bot.wait(0.3);
+          if (bot.room().crates.length && stone(bot).y !== 160) off.push([form, x, y, angle, stone(bot).y]);
+        }
+      }
+    }
+  }
+  assert.deepEqual(plain(off.slice(0, 3)), []);
 });
 
 // Route A: the whole canal frozen at once, one push, the stone slides onto the plate.
@@ -232,4 +272,9 @@ test('room 3: the hints and the objective name both ways out', () => {
   const room = engine.createRooms()[ROOM];
   assert.equal(room.objectiveVi, 'Hai cánh cửa: một cổng đồng chờ khối đá, một rào gỗ sau hồ nước. Mở cửa nào cũng được.');
   assert.doesNotMatch(room.hints[0], /Băng|Hỏa|Xung Lực|Tia|Sóng|Đạn Thần/);
+});
+
+test('room 3: the third hint leaves the push to the player', () => {
+  const [upper] = engine.createRooms()[ROOM].hints[2].split('Lối dưới');
+  assert.doesNotMatch(upper, /đẩy|Xung Lực/);
 });

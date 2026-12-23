@@ -26,7 +26,7 @@ Giai đoạn 1 của Khu 1: dựng 10 phòng bằng hình khối trên web. Nhá
 | Làm lại giao diện web (`index.html`, `web/render.js`, `web/main.js`) | Xong, chủ dự án chưa đánh giá | `6fef7d6` |
 | Rà soát toàn nhánh bằng một reviewer riêng | Bỏ qua để tiết kiệm hạn mức; mới chỉ chạy hết test | |
 
-Test: `node --test tests/web/`, 345/345 đạt (2026-12-23), khoảng 1 phút 20 giây.
+Test: `node --test tests/web/`, 352/352 đạt (2026-12-23), khoảng 1 phút 20 giây.
 
 ### Kế hoạch phối nhiều phép (`docs/superpowers/plans/2026-12-23-khu-1-phoi-phep.md`)
 
@@ -43,7 +43,7 @@ Bảng gỡ lỗi nằm trong `web/debug.js` và `web/debug-ui.js`: vào phòng 
 
 ## Việc tiếp theo
 
-1. **Chủ dự án chơi phòng 1–3** (mở `index.html`, hoặc nhảy phòng bằng phím `` ` ``) và đánh giá luật nước trước khi làm phòng 4. Cần xem ở phòng 3: có tự nghĩ ra được mỗi cách không; ngắm Tia Băng dọc rãnh có khó chịu không (lệch quá khoảng 3° thì ô xa không đóng băng); đứng cách khối đá quá xa (x < 300) thì tia không tới ô cuối; chữ "ĐÓNG BĂNG!" chồng nhau trên rãnh. Vùng Băng không còn là một cách qua rãnh (từ sau khối đá chỉ đóng được 3/7 ô). Phòng 8 thiết kế lại sau khi các phòng trước chạy được.
+1. **Chủ dự án chơi phòng 1–3** (mở `index.html`, hoặc nhảy phòng bằng phím `` ` ``) và đánh giá luật nước trước khi làm phòng 4. Cần xem ở phòng 3: có tự nghĩ ra được mỗi cách không; ngắm Tia Băng dọc rãnh có khó chịu không (đã nới rãnh: lệch quá khoảng 4–5° thì ô xa không đóng băng); đứng cách khối đá quá xa (x < 300) thì tia không tới ô cuối. Vùng Băng không còn là một cách qua rãnh (từ sau khối đá chỉ đóng được 3/7 ô). Phòng 8 thiết kế lại sau khi các phòng trước chạy được.
 2. Chủ dự án chơi thử và đánh giá giao diện mới (đã commit ở `6fef7d6`).
 3. Cho 3–5 người mới chơi, dùng nút "Sao chép nhật ký" ở màn tổng kết, dán vào thẻ Kiểm thử của GDD. Ít nhất 3 người xong mà không cần giúp thì mới lập kế hoạch giai đoạn 2 (Unity).
 4. Hỏi chủ dự án trước khi merge vào `main` hoặc push. Repo GitHub đang **công khai**.

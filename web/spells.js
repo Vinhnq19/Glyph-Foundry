@@ -202,10 +202,10 @@ function applySpellEffect(state, castId, effect, targetType, target, pushDirX, p
     }
   } else if (targetType === 'water') {
     if (effect === 'ice') {
-      freezeWater(state, target);
+      freezeWater(state, target, castId);
     } else if (effect === 'fire' && target.isFrozen) {
       pushEvent(state, 'burn');
-      addFloatingText(state, 'TAN CHẢY!', target.x + 10, target.y + 20, '#ff7722');
+      addCastLabel(state, castId, 'TAN CHẢY!', target, '#ff7722');
       addLog(state, 'Băng đã tan chảy thành nước sâu!');
       meltWater(state, target);
     }
