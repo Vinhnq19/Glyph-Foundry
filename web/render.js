@@ -974,6 +974,19 @@ function drawPendingSpell(ctx, spell) {
     ctx.stroke();
   };
   ctx.save();
+  // A wave fills a circle from here: shown faintly while it waits, so that its reach can be judged
+  // before walking away from it.
+  if (spell.form === 'area') {
+    ctx.save();
+    ctx.globalAlpha = 0.4;
+    ctx.strokeStyle = base;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 10]);
+    ctx.beginPath();
+    ctx.arc(ox, oy, CONFIG.AREA_RADIUS, 0, TAU);
+    ctx.stroke();
+    ctx.restore();
+  }
   ring('rgba(10, 7, 4, 0.75)', 9, from + TAU);
   ring(base, 5, from + sweep);
   ring(pale, 1.5, from + sweep);

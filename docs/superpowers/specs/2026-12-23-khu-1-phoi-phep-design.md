@@ -49,13 +49,15 @@ Số phòng = chỉ số mảng + 1. Từ phòng 3: ít nhất hai cách **khác
 | 5 | Gương trong hốc sau lưng đá: đóng băng rãnh, đẩy qua gương cho đá về đĩa (cổng đồng) | Từ trên băng đặt gương vào hốc trước hồ, về chỗ khô bắn Tia Lửa vào rào gỗ, đóng băng lại rồi qua | Không đặt gương; chỉ Đạn Thần | Trung bình |
 | 6 | "Sức nặng": đóng băng cả dòng 6 ô, gương làm bức tường còn thiếu ở lối ra duy nhất, đứng phía tây cho Lính khiên đi lên đĩa | Gương dưới lối ra: dụ Lính khiên lên đĩa rồi bắn Băng ngang vào gương cho đi vào sườn nó, chạy qua cổng trong 3 giây | Không gương; chỉ Đạn Thần; lính chết (không còn gì giữ đĩa) | Trung bình |
 | 7 | "Ở hai nơi cùng một lúc": để **Đẩy Trễ** (Tia/Sóng) trước ngách, lên đĩa giữ cổng nhỏ; đá kẹt chặn Đạn, đá sau lên đĩa mở cổng đồng | Đóng băng hồ cụt, **neo Tia/Sóng Lửa Trễ trên băng** rồi lên bờ; rào gỗ cao cháy (đứng trên sàn khô không thấy), đóng băng tiếp mà qua | Không Trễ; chỉ Đạn Thần | Trung bình |
-| 8 | Gương bẻ Tia Băng qua khe, neo Đẩy Trễ qua gương, chạy tới đĩa | Neo Tia Băng Trễ từ đầu tây, rồi mang gương ra khe và neo Đẩy Trễ | Không gương; không Trễ; chỉ Đạn Thần; phép tức thời từ đĩa chỉ bẻ một lần mà tới đích | **Thấp** |
+| 8 | "Đèn chung lời": neo Sóng Lửa + Trễ trên băng giữa ba đèn, chính mình chạy lên đĩa giữ cửa chớp | Đẩy đá lên đĩa trước, neo Sóng Lửa + Trễ giữa hồ rồi lùi lên bờ | Không Sóng; không Trễ; chỉ Đạn Thần; thắp lần lượt (không còn bắt buộc gương) |
 
 Cập nhật 2026-12-23: hàng 4, 5, 6, 7 ghi theo bản đã dựng. Chủ dự án đã duyệt hướng phòng 6 (Lính khiên là vật nặng, không phải hạ); sẽ đánh giá phòng 4 và 5 sau (đã có phản hồi ngắn "phòng 1-4 vẫn ổn", không nêu chi tiết).
 
 **Phòng 9** (boss): xem mục 5. **Phòng 10** không có thử thách.
 
-**Phòng 8 chưa đạt trọn điều kiện:** hai cách chỉ khác ở chỗ tạo băng và thứ tự, không khác tương tác rõ rệt. Phương án "lửa Trễ qua gương vào cửa gỗ" bị hỏng vì người chơi đứng trên hồ có thể neo lửa thẳng vào gỗ, không cần gương. Đề xuất gần nhất: chấp nhận hai cách bố trí (đúng yêu cầu GDD hiện tại) và xem lại sau playtest.
+**Phòng 8 (chủ dự án duyệt bản V0, 2026-12-23):** thay "Đồng hồ câm"; bỏ yêu cầu phòng 8 phải cần gương. Điểm yếu đã biết: hai cách gần như chỉ khác ở ai giữ cửa; "để lửa trên băng rồi đi" lặp phòng 7.
+
+**Luật đèn:** các đèn cùng một cổng nối bằng dây; chỉ Lửa thắp; cả bộ chỉ sáng hẳn khi **một lần thi triển** chạm đủ mọi đèn, nếu không đèn bùng 0,8 giây rồi tắt và báo số đèn đã tới. Đèn là vật đặc; Đạn dừng ở đèn đầu tiên, Tia và Sóng đi qua.
 
 **Câu chữ mới** (mục tiêu và ba mức gợi ý) nằm trong từng bước của kế hoạch.
 
@@ -96,5 +98,5 @@ Boss gần như không nguy hiểm (chạy vòng mất chưa tới 1 tim trên 5
 
 - Phòng 3, 5 dùng cùng cặp khóa A/B, người chơi có thể thấy lặp. Cần playtest.
 - Bốn giây có thể gắt với người chậm ở phòng 7–8. Chỉnh `ICE_DURATION` thì phải tính lại độ dài kênh: số ô ≥ (ICE_DURATION + 0,96) / hồi chiêu Đạn Băng + 2.
-- Chiều dài tia ở phòng 8 rất sát (khoảng 10 px dư).
+- Phòng 8: chạy lên đĩa sau khi neo chỉ dư khoảng 1 giây.
 - Mọi lời giải cấm ở mục 4 là suy luận trên code, trừ chỗ ghi "đã thử". Test trong kế hoạch mới quyết định.

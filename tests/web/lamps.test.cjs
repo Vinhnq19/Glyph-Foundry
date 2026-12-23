@@ -364,12 +364,12 @@ test('a lamp stops a body and a stone, and takes no mirror', () => {
   assert.equal(engine.isFloorFree(bot.st, { x: 400, y: 340, width: 40, height: 40 }), true);
 });
 
-test('every room starts with a list of lamps, empty in the real ones', () => {
+test('every room starts with a list of lamps, empty in the real ones but room 8', () => {
   const real = loadEngine();
   const st = real.createGameState(0);
   for (let i = 0; i < st.rooms.length; i++) {
     real.initRoom(st, i);
-    assert.deepEqual(plain(st.rooms[i].lamps), [], `room ${i + 1}`);
+    assert.equal(st.rooms[i].lamps.length, i === 7 ? 5 : 0, `room ${i + 1}`);
   }
 });
 

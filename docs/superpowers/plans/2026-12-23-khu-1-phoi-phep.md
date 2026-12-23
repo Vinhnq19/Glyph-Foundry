@@ -231,6 +231,8 @@ Hints: `'Đá cần cả rãnh đóng băng VÀ cổng cuối rãnh mở. Còn r
 
 ### Task 10: Room 8, delay, mirror and water
 
+> **Thay thế (2026-12-23):** phòng 8 đã dựng theo `.superpowers/sdd/2026-12-23-khu-1-phoi-phep/room-8-design.md` bản V0 (ba ngọn đèn, không còn bắt buộc gương); công thức, lời gợi ý và điều kiện cấm dưới đây không còn hiệu lực.
+
 **Files:** Modify `web/rooms.js`, `tests/web/rooms-7-8.test.cjs`, `tests/web/rooms-8-sweep*.test.cjs`, `tests/web/boss.test.cjs`. Create `tests/web/room-8.test.cjs`.
 
 **Recipe (Chưa kiểm tra, the tightest one):** the lane as today with the slit moved to x 408–432; mirror cell `{400,120}` above it; stone `{440,120}`; 7 water tiles x 480…720; gate `{760,116,24,48}` held by P; stone plate `{788,120}`; stop at x 828. P about 5 cells from the spot below the slit, behind a wall, more than 11 cells from the lane's west end. The beam from below the slit to the last tile is about 394 of 400 px; if that is too tight, shorten the tiles to 36 px (still 7 tiles).
@@ -367,6 +369,12 @@ Cell addresses come from the mirror of 2026-12-23; re-read each cell first. Cell
 | Phòng | C11 | Nhặt glyph Trễ và học hẹn giờ. | Nhặt glyph Trễ: để phép lại một chỗ còn mình đứng chỗ khác. |
 | Phòng | D11 | Glyph, đĩa, cổng, giá treo gương. | Glyph, giá gương, đĩa người, ngách có cổng nhỏ và hai khối đá (hòn đầu bị 4 chốt kẹp), đĩa đá, hồ cụt, rào gỗ cao, cổng đồng. |
 | Phòng | H9, I9 (**Chưa kiểm tra**) | (trống hoặc số cũ) | Thời gian mục tiêu chưa có người chơi; I9: Cần test |
+| Phòng | C12 (phòng 8) | 8 · Đồng hồ câm | 8 · Đèn chung lời |
+| Phòng | D12, E12 | đĩa, cổng, gương, đích sau cổng; tia Trễ qua cổng rồi bẻ góc | Ba đèn một dây, hồ giữa, đèn Bắc sau cửa chớp có đĩa, một hòn đá, cặp đèn dạy ở lối vào. Sóng Lửa + Trễ neo trên băng giữa hồ; người (A) hoặc đá (B) giữ đĩa. |
+| Phòng | F12 | Giải mà thiếu gương hoặc Trễ. Phép tức thời từ đĩa tới đích. | Thắp bộ ba mà thiếu Sóng hoặc Trễ, hoặc thắp lần lượt. (Bỏ luật "phải cần gương", chủ dự án duyệt 2026-12-23.) |
+| Vật thể | dòng mới | | Đèn: chậu 40 × 40, đặc. Chỉ Lửa thắp. Đèn cùng dây chỉ sáng hẳn khi một lần thi triển chạm đủ cả bộ, nếu không thì bùng rồi tắt. Đạn dừng ở đèn đầu tiên; Tia và Sóng đi qua. |
+| Hình và tiếng | dòng mới | | Đèn tắt: chậu rỗng, sợi bấc. Bùng: lửa nhỏ, vòng đứt. Cả bộ sáng: lửa cao, bốn vạch hào quang. Tiếng: bùng, tắt, sáng cả bộ. Phép Sóng Trễ đang chờ: vòng mờ cho thấy tầm. |
+| Thông số | dòng 49 (mới) | | Vật thể, lampFlare, 0,8, giây, Đèn lẻ bùng rồi tắt, Cần test |
 | Phòng | B10 (**Chưa kiểm tra**) | 6 · Góc khuất | 6 · Sức nặng |
 | Phòng | C10 (**Chưa kiểm tra**) | Học luật khiên, dùng gương đánh vào sườn. | Lính khiên là vật nặng: không cần thắng nó, chỉ cần nó đứng đúng chỗ. |
 | Phòng | D10 (**Chưa kiểm tra**) | Rào gỗ sau góc tường, Lính khiên, gương, đá trong hốc ngang, đĩa, cổng. | Lính khiên, gương, hành lang có dòng nước 6 ô, đĩa, cổng đồng. Không có đá. |

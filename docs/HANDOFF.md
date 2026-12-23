@@ -2,7 +2,7 @@
 
 Đọc file này đầu tiên khi mở phiên mới. Cập nhật lại sau mỗi bước hoàn tất.
 
-**Cập nhật lần cuối:** 2026-12-23. Cả 10 phòng chơi được. Giao diện web đã làm lại (commit `6fef7d6`, **chủ dự án chưa đánh giá**). Kế hoạch phối nhiều phép **đã duyệt**, đang làm: xong Task 1–9. Chủ dự án bảo **làm tiếp, sẽ đánh giá sau**. Bước tiếp theo: phòng 8 (đang thử, chờ chủ dự án).
+**Cập nhật lần cuối:** 2026-12-23. Cả 10 phòng chơi được. Giao diện web đã làm lại (commit `6fef7d6`, **chủ dự án chưa đánh giá**). Kế hoạch phối nhiều phép **đã duyệt**, đang làm: xong Task 1–10. Chủ dự án bảo **làm tiếp, sẽ đánh giá sau**. Bước tiếp theo: boss (Task 11).
 
 ## Đang ở đâu
 
@@ -26,7 +26,7 @@ Giai đoạn 1 của Khu 1: dựng 10 phòng bằng hình khối trên web. Nhá
 | Làm lại giao diện web (`index.html`, `web/render.js`, `web/main.js`) | Xong, chủ dự án chưa đánh giá | `6fef7d6` |
 | Rà soát toàn nhánh bằng một reviewer riêng | Bỏ qua để tiết kiệm hạn mức; mới chỉ chạy hết test | |
 
-Test: `node --test tests/web/`, 475/475 đạt (2026-12-23), khoảng 3 phút 10 giây với `--test-concurrency=8`.
+Test: `node --test tests/web/`, 506/506 đạt (2026-12-23), khoảng 3 phút 10 giây với `--test-concurrency=8`.
 
 ### Kế hoạch phối nhiều phép (`docs/superpowers/plans/2026-12-23-khu-1-phoi-phep.md`)
 
@@ -41,12 +41,13 @@ Test: `node --test tests/web/`, 475/475 đạt (2026-12-23), khoảng 3 phút 10
 | 7. Phòng 5 mới, "gương cho đẩy một vật về phía mình": đĩa gần, đá xa, đẩy thẳng thì đá chỉ nhích ra xa (chữ "ĐÁ BỊ CHẶN!"); gương vào hốc sau lưng đá thì đẩy được về. Lối kia: đặt gương vào hốc trước hồ từ trên băng, về chỗ khô bắn Tia Lửa vào rào gỗ (bắn từ trên băng thì rơi, chữ "LỬA LÀM TAN BĂNG DƯỚI CHÂN!") | Xong, đã kiểm tra bằng test và Chrome headless; chủ dự án chưa chơi thử. Điểm yếu đã biết: gương đã đúng hốc thì tuyến lửa chỉ còn một phát; người đoán mò ở hai hốc vẫn qua trong 60 giây 8/20 lần; đạn Xung Lực qua khe là phát hẹp nhất (khoảng 9 px khi áp sát, 25 px khi lùi lại); khi chơi lại có Trễ, lửa neo trên hồ đốt được rào không cần gương; gương trao ở hướng `\` nên vào phòng 6 có thể phải nhấn Q | "Make room 5 ask for a placed mirror" |
 | 8. Phòng 6 mới, "Sức nặng": cổng chỉ cần đĩa bị đè, phòng không có đá, **Lính khiên là vật nặng, không phải hạ nó** (chủ dự án quyết 2026-12-23). Đóng băng dòng 6 ô, dụ lính lên đĩa, rồi giữ nó: gương chặn lối ra duy nhất, hoặc đặt gương dưới lối ra và bắn Băng vòng vào sườn nó. Thêm luật chung: hết vật đè được đĩa thì báo "Không còn gì giữ được đĩa / R: làm lại phòng" | Xong, đã kiểm tra bằng test và Chrome headless; chưa ai chơi thử. Điểm yếu đã biết: đứng lệch (nhất là ngay dưới gương hay phía đông nam) thì lính đi chậm và chết đuối; đường gương chặn phải đợi băng tan (khoảng 2–3,5 giây) rồi mới đi; chơi lại có Trễ thì Tia Băng Trễ từ dưới lối ra thắng được không cần gương | "Say when nothing is left to hold a plate" và "Make the shield guard the weight in room 6" |
 | 9. Phòng 7 mới: "Trễ cho mình ở hai nơi cùng một lúc". Lối bắc: để Đẩy Trễ (Tia hoặc Sóng) trước ngách rồi lên đĩa giữ cổng nhỏ; hòn đá kẹt bằng 4 chốt chặn Đạn, hòn sau lên đĩa. Lối đông nam: đóng băng hồ cụt, neo Lửa Trễ trên băng rồi lên bờ, rào gỗ cao cháy, đóng băng tiếp mà đi qua | Xong, đã kiểm tra bằng test và Chrome headless; chủ dự án đã duyệt bản mẫu 1 (2026-12-23), chưa chơi bản dựng. Điểm yếu đã biết: chưa biết người thật có tìm ra lối đông nam không (bot ngây thơ không tìm ra); lối bắc vẫn nhanh hơn (khoảng 9 s so với 12–16 s); neo Đẩy từ x ≤ 314 thì dư chưa tới 1 s (tệ nhất khoảng 0,7 s); neo lửa phải ở hàng dưới của hồ (y ≥ 502), đứng hàng trên thì tia vướng tường | "Rebuild room 7 around being in two places" |
+| 10. Phòng 8 mới, "Đèn chung lời": vật mới là **đèn** (`web/lamps.js`): đèn cùng dây phải bén lửa trong cùng một lần thi triển. Ba đèn ba hướng nên chỉ Sóng Lửa với tới; chỗ đó là hồ, nên phải neo Sóng Trễ trên băng rồi đi giữ đĩa mở cửa chớp trước đèn Bắc (cách A: thân, dư 1,0 s; cách B: đá, dư 1,7 s). Cặp đèn ở lối vào dạy luật. Phép Sóng Trễ đang chờ có vòng mờ cho thấy tầm (mọi phòng) | Xong, đã kiểm tra bằng test và Chrome headless; chưa ai chơi bản dựng. Điểm yếu đã biết: hai cách gần như chỉ khác ở ai giữ cửa; "để lửa trên băng rồi đi" lặp phòng 7; sau khi thấy "2/3" thì đổi sang Sóng gần như là loại trừ; không dùng gương. Đá lỡ chìm xuống hồ không báo "hết vật đè đĩa" (cửa chớp đánh dấu `byHand`) | "Rebuild room 8 around three lamps" |
 
 Bảng gỡ lỗi nằm trong `web/debug.js` và `web/debug-ui.js`: vào phòng bất kỳ kèm đúng trang bị, gương/chữ Trễ, 3 ô phép, bất tử, không hồi chiêu, tốc độ ×0,25–×4, tiến từng khung, lớp phủ, chép trạng thái JSON, thời gian vẽ. Bản phát hành bỏ hai file này (và thẻ `script` của chúng), game vẫn chạy.
 
 ## Việc tiếp theo
 
-1. **Phòng 8 đang được thử nghiệm với một vật mới là cái đèn; chờ chủ dự án.** Song song, khi rảnh chủ dự án chơi phòng 4–7 (mở `index.html`, hoặc nhảy phòng bằng phím `` ` ``) và đánh giá. Cần xem ở phòng 7: có nhận ra hòn đá kẹt không; có nghĩ tới để phép lại rồi đi chỗ khác không; có tìm ra rào gỗ cuối hồ không. Cần xem ở phòng 6: có nhận ra lính chính là vật nặng không; khi lính chết đuối có hiểu vì sao không; có tự nghĩ ra một trong hai cách giữ nó không. Cần xem ở phòng 4: lần thử đầu có thấy lính đi đúng lớp băng của mình không; có nhận ra bức tường chắn giữ nó trên băng không; đứng cạnh đá ở trần hốc, lính đôi khi tựa vào góc tường cho tới khi bạn bước đi. Cần xem ở phòng 3: có tự nghĩ ra được mỗi cách không; ngắm Tia Băng dọc rãnh có khó chịu không (đã nới rãnh: lệch quá khoảng 4–5° thì ô xa không đóng băng); đứng cách khối đá quá xa (x < 300) thì tia không tới ô cuối. Vùng Băng không còn là một cách qua rãnh (từ sau khối đá chỉ đóng được 3/7 ô).
+1. **Làm boss (Task 11 của kế hoạch phối nhiều phép).** Song song, khi rảnh chủ dự án chơi phòng 4–8 (mở `index.html`, hoặc nhảy phòng bằng phím `` ` ``) và đánh giá. Cần xem ở phòng 8: cặp đèn lối vào có đủ dạy luật "một lần" không; thấy "2/3" rồi có nghĩ ra ai giữ cửa không; vòng mờ có giúp đoán tầm Sóng không. Cần xem ở phòng 7: có nhận ra hòn đá kẹt không; có nghĩ tới để phép lại rồi đi chỗ khác không; có tìm ra rào gỗ cuối hồ không. Cần xem ở phòng 6: có nhận ra lính chính là vật nặng không; khi lính chết đuối có hiểu vì sao không; có tự nghĩ ra một trong hai cách giữ nó không. Cần xem ở phòng 4: lần thử đầu có thấy lính đi đúng lớp băng của mình không; có nhận ra bức tường chắn giữ nó trên băng không; đứng cạnh đá ở trần hốc, lính đôi khi tựa vào góc tường cho tới khi bạn bước đi. Cần xem ở phòng 3: có tự nghĩ ra được mỗi cách không; ngắm Tia Băng dọc rãnh có khó chịu không (đã nới rãnh: lệch quá khoảng 4–5° thì ô xa không đóng băng); đứng cách khối đá quá xa (x < 300) thì tia không tới ô cuối. Vùng Băng không còn là một cách qua rãnh (từ sau khối đá chỉ đóng được 3/7 ô).
 2. Chủ dự án chơi thử và đánh giá giao diện mới (đã commit ở `6fef7d6`).
 3. Cho 3–5 người mới chơi, dùng nút "Sao chép nhật ký" ở màn tổng kết, dán vào thẻ Kiểm thử của GDD. Ít nhất 3 người xong mà không cần giúp thì mới lập kế hoạch giai đoạn 2 (Unity).
 4. Hỏi chủ dự án trước khi merge vào `main` hoặc push. Repo GitHub đang **công khai**.
@@ -75,6 +76,7 @@ Cách làm đang dùng: skill `superpowers:subagent-driven-development`. Mỗi b
 - Niềm vui chính: tự giải mã phòng chơi. Cuối khu phải có thử thách rất khó.
 - Đã chơi phòng 5 và 6: không lỗi, "vẫn khá dễ". Họ hạ Lính khiên bằng cách để gương trong hốc rồi bắn qua khe phía tây, nên lối đó đã bị bịt.
 - Phòng 8 và boss phải khó vì **suy luận**, không vì phản xạ hay ngắm từng pixel.
+- 2026-12-23: duyệt phòng 8 bản ba ngọn đèn (V0 trong `room-8-design.md`) và **bỏ** yêu cầu cũ "phòng 8 không qua được nếu thiếu gương". Muốn có một phòng bắt buộc Sóng Chấn Động: phòng 8.
 - Pixel art làm bằng LumaSprite Studio, sau khi các phòng đã chốt.
 
 ### Phản hồi 2026-12-23

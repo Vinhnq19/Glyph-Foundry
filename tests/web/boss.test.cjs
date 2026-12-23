@@ -300,7 +300,7 @@ test('one run from room 1 to the summary', () => {
   bot.go([780, 270], [880, 320], [980, 320], [1160, 360]);
 
   inRoom(6);
-  // Room 5's pedestal hands the mirror over as '\\'; room 8 is played with '/'.
+  // Room 5's pedestal hands the mirror over as '\\'; the boss player takes it as '/'.
   assert.ok(engine.rotateMirror(st));
   // The mirror in the gallery's only way out holds the guard on the plate.
   arm('beam-ice');
@@ -321,14 +321,18 @@ test('one run from room 1 to the summary', () => {
   bot.wait(2.2);
   bot.go([880, 360], [1160, 360]);
 
+  // The wave lights the two entrance lamps, then is left over the pool while the plate is held.
   inRoom(8);
-  bot.go([150, 380], [150, 140], [580, 140]);
-  mirror(620, st.player.y);
-  bot.go([150, 140], [150, 260], [620, 230]);
-  shoot(0, 620, 140, 0.7);
-  bot.go([850, 260]);
-  bot.wait(2);
-  bot.go([900, 260], [900, 360], [1160, 360]);
+  arm('area-fire-delay', 'beam-ice');
+  bot.go([255, 200]);
+  shoot(0, 400, 200, 2.1);
+  bot.go([290, 360], [370, 360], [520, 360]);
+  shoot(1, 700, 360, 0);
+  bot.go([660, 360]);
+  shoot(0, 900, 360, 0);
+  bot.go([752, 345], [775, 262], [800, 260]);
+  bot.wait(1.5);
+  bot.go([720, 280], [720, 540], [900, 540], [900, 360], [1160, 360]);
 
   inRoom(9);
   arm('area-fire-delay');

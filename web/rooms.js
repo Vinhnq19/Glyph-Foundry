@@ -410,46 +410,58 @@ function createRooms() {
       inscription: { x: 180, y: 316, text: INSCRIPTIONS[7] },
       exit: { id: 'exit_6', x: 1140, y: 320, width: 36, height: 80, targetRoom: 7, isOpen: true }
     },
-    // The stone sits at the end of a lane whose only door is far to the west, so whoever can
-    // shoot straight at it is too far from the plate. A 24 px slit under the lane (36 px deep, so
-    // that nobody below can reach through it to set the mirror in the lane) lets a shot,
-    // but not the player, in from beside the plate: a mirror above it (cell 600, 120) turns the
-    // shot towards the stone.
+    // Room 8, the lamps: one place, one word, every direction. Three lamps on one cord stand too
+    // far apart for a line to take all three, so it has to be the wave, from between them; that is
+    // over the pool, where fire takes the ice from underfoot, so the wave is left there to go off.
+    // The north lamp is in a niche whose shutter a plate holds up: the player's weight or the
+    // stone's. The two lamps at the entrance teach that lamps on one cord light together.
     {
       id: 7,
-      titleVi: 'Khu 8: Đồng Hồ Câm',
-      objectiveVi: 'Khối đá chưa nằm đúng chỗ.',
+      titleVi: 'Khu 8: Đèn Chung Lời',
+      objectiveVi: 'Đèn chung một sợi dây phải bén lửa trong cùng một lời.',
       hints: [
-        'Khối đá ở cuối một rãnh có cổng chắn, đĩa mở cổng nằm phía nam. Để ý khe nhỏ dưới rãnh.',
-        'Phép lọt qua khe còn bạn thì không. Cần gương để bẻ phép trong rãnh và Trễ để bạn kịp tới đĩa.',
-        'Vào rãnh từ đầu tây, đặt gương ngay trên khe. Ra đứng dưới khe, bắn Xung Lực + Trễ lên phía bắc rồi chạy tới đĩa.'
+        'Xem sợi dây nối những đèn nào, và con số hiện lên khi đèn tắt. Có chỗ nào gần cả ba ngọn như nhau không?',
+        'Một lời đi theo một đường không tới được cả ba: cần lời tỏa ra mọi phía từ một chỗ. Chữ lạ giữ lời ở lại chỗ đó khi bạn đã đi.',
+        'Để Sóng Lửa chờ giữa ba đèn, rồi tính xem lúc nó nổ ai đang giữ cánh cửa trước ngọn đèn thứ ba.'
       ],
-      playerSpawn: { x: 140, y: 380 },
+      playerSpawn: { x: 140, y: 360 },
       walls: [
         { id: 'w7_top', x: 40, y: 40, width: 1200, height: 24 },
         { id: 'w7_bottom', x: 40, y: 656, width: 1200, height: 24 },
         { id: 'w7_left', x: 40, y: 40, width: 24, height: 640 },
         { id: 'w7_right', x: 1216, y: 40, width: 24, height: 640 },
-        { id: 'w7_lane_north', x: 200, y: 64, width: 652, height: 52 },
-        { id: 'w7_lane_south_west', x: 200, y: 164, width: 408, height: 36 },
-        { id: 'w7_lane_south_east', x: 632, y: 164, width: 220, height: 36 },
-        { id: 'w7_lane_stop', x: 828, y: 116, width: 24, height: 48 },
+        { id: 'w7_entry_top', x: 320, y: 64, width: 24, height: 256 },
+        { id: 'w7_entry_bottom', x: 320, y: 400, width: 24, height: 256 },
+        { id: 'w7_niche_top', x: 616, y: 176, width: 88, height: 24 },
+        { id: 'w7_niche_w', x: 616, y: 200, width: 24, height: 80 },
+        { id: 'w7_niche_e', x: 680, y: 200, width: 24, height: 80 },
         { id: 'w7_part_top', x: 960, y: 64, width: 24, height: 236 },
         { id: 'w7_part_bottom', x: 960, y: 420, width: 24, height: 236 }
       ],
       dummy: null,
-      crates: [
-        { id: 'crate_r8', x: 748, y: 120, width: 40, height: 40 }
-      ],
+      crates: [{ id: 'crate_r8', x: 780, y: 280, width: 40, height: 40 }],
       woods: [],
-      waters: [],
+      waters: [
+        { id: 'water_r8_a', x: 620, y: 320, width: 40, height: 40, isFrozen: false },
+        { id: 'water_r8_b', x: 660, y: 320, width: 40, height: 40, isFrozen: false },
+        { id: 'water_r8_c', x: 620, y: 360, width: 40, height: 40, isFrozen: false },
+        { id: 'water_r8_d', x: 660, y: 360, width: 40, height: 40, isFrozen: false }
+      ],
+      lamps: [
+        { id: 'lamp_in_a', x: 200, y: 140, width: 40, height: 40, linkedGateId: 'gate_r8_in', isLit: false },
+        { id: 'lamp_in_b', x: 200, y: 220, width: 40, height: 40, linkedGateId: 'gate_r8_in', isLit: false },
+        { id: 'lamp_n', x: 640, y: 200, width: 40, height: 40, linkedGateId: 'gate_r8_exit', isLit: false },
+        { id: 'lamp_sw', x: 520, y: 400, width: 40, height: 40, linkedGateId: 'gate_r8_exit', isLit: false },
+        { id: 'lamp_se', x: 760, y: 400, width: 40, height: 40, linkedGateId: 'gate_r8_exit', isLit: false }
+      ],
       plates: [
-        { id: 'plate_r8', x: 826, y: 236, width: 48, height: 48, isPressed: false, linkedGateId: 'gate_r8' },
-        { id: 'plate_r8_stone', x: 788, y: 120, width: 40, height: 40, isPressed: false, linkedGateId: 'gate_r8_exit' }
+        { id: 'plate_r8', x: 780, y: 240, width: 40, height: 40, isPressed: false, linkedGateId: 'gate_r8_shutter' }
       ],
       gates: [
-        { id: 'gate_r8', x: 720, y: 116, width: 24, height: 48, isOpen: false, requires: ['plate'] },
-        { id: 'gate_r8_exit', x: 960, y: 300, width: 24, height: 120, isOpen: false, requires: ['plate'] }
+        { id: 'gate_r8_in', x: 320, y: 320, width: 24, height: 80, isOpen: false, requires: ['lamps'] },
+        // byHand: the player on the plate serves as well as a stone, so losing the stone is no dead end.
+        { id: 'gate_r8_shutter', x: 640, y: 264, width: 40, height: 16, isOpen: false, requires: ['plate'], byHand: true },
+        { id: 'gate_r8_exit', x: 960, y: 300, width: 24, height: 120, isOpen: false, requires: ['lamps'] }
       ],
       spikes: [],
       enemy: null,

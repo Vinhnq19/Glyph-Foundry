@@ -582,92 +582,16 @@ function linesThroughSlit(engine, roomIndex, { from, dir, across, face, dt = DT,
   return through;
 }
 
-// A lower bound on the walk from any point to standing on `plate`: shortest paths on a grid
-// with the 8 neighbours, every gate open and a body 1 px thin, then shortened by the 8 % such a
-// grid can overshoot and by one grid step.
-function walkToPlate(engine, roomIndex, plateId, step = 5) {
-  const st = engine.createGameState(roomIndex);
-  const room = st.rooms[roomIndex];
-  for (const gate of room.gates) gate.isOpen = true;
-  const radius = st.player.radius - 1;
-  const solids = engine.getSolidObstacles(st, true, false);
-  const plate = room.plates.find(p => p.id === plateId);
-  const columns = Math.floor(engine.CONFIG.CANVAS_WIDTH / step) + 1;
-  const rows = Math.floor(engine.CONFIG.CANVAS_HEIGHT / step) + 1;
-  const free = new Uint8Array(columns * rows);
-  const dist = new Float64Array(columns * rows).fill(Infinity);
-  const queue = []; // a binary heap of [distance, index]
-  const push = item => {
-    let i = queue.push(item) - 1;
-    for (; i > 0 && queue[(i - 1) >> 1][0] > item[0]; i = (i - 1) >> 1) queue[i] = queue[(i - 1) >> 1];
-    queue[i] = item;
-  };
-  const pop = () => {
-    const top = queue[0];
-    const last = queue.pop();
-    if (queue.length) {
-      let i = 0;
-      for (;;) {
-        let c = 2 * i + 1;
-        if (c >= queue.length) break;
-        if (c + 1 < queue.length && queue[c + 1][0] < queue[c][0]) c++;
-        if (queue[c][0] >= last[0]) break;
-        queue[i] = queue[c];
-        i = c;
-      }
-      queue[i] = last;
-    }
-    return top;
-  };
-  for (let cy = 0; cy < rows; cy++) {
-    for (let cx = 0; cx < columns; cx++) {
-      const x = cx * step;
-      const y = cy * step;
-      if (x < 40 || y < 40 || x > 1240 || y > 680) continue;
-      if (solids.some(o => engine.circleIntersectsRect(x, y, radius, o.x, o.y, o.width, o.height))) continue;
-      const i = cy * columns + cx;
-      free[i] = 1;
-      if (engine.circleIntersectsRect(x, y, st.player.radius, plate.x, plate.y, plate.width, plate.height)) {
-        dist[i] = 0;
-        push([0, i]);
-      }
-    }
-  }
-  while (queue.length) {
-    const [d, i] = pop();
-    if (d > dist[i]) continue;
-    for (const dx of [-1, 0, 1]) {
-      for (const dy of [-1, 0, 1]) {
-        const j = i + dy * columns + dx;
-        const next = d + step * Math.hypot(dx, dy);
-        if (free[j] && next < dist[j]) {
-          dist[j] = next;
-          push([next, j]);
-        }
-      }
-    }
-  }
-  return (x, y) => {
-    if (engine.circleIntersectsRect(x, y, st.player.radius, plate.x, plate.y, plate.width, plate.height)) return 0;
-    let best = Infinity;
-    for (const gx of [Math.floor(x / step), Math.ceil(x / step)]) {
-      for (const gy of [Math.floor(y / step), Math.ceil(y / step)]) {
-        best = Math.min(best, dist[gy * columns + gx] - Math.hypot(gx * step - x, gy * step - y));
-      }
-    }
-    return Math.max(0, best / 1.09 - step);
-  };
-}
-
 // The most lamps of one gate's group that a single cast can light, for each form, from every
 // walkable pixel (every `step`th one, or the given `points`), in the room as `st` has it: gates
 // and water stay as they are, so open or freeze them first to ask about that case. With `mirror`,
 // only shots that bend count, off the mirror in any of `cells` (by default every cell that takes
 // one; leave it in hand); Area ignores it. Returns { count, witness: { x, y, angle, mirror } }
-// per form, the angle in radians. Area and the range and sight of each lamp are exact. The beam's
+// per form, the angle in radians. With `need`, only casts lighting that many or more are looked
+// for, which is much faster: a count of need - 1 then only says that none was found. Area and the range and sight of each lamp are exact. The beam's
 // angles are sampled between the edges at which a lamp, the mirror or its axis comes or goes, and a
 // projectile (which stops at the first lamp) is aimed at centres only: evidence, not proof.
-function lampReach(engine, st, { gateId, forms = ['area', 'beam', 'projectile'], step = 1, mirror = false, cells, points }) {
+function lampReach(engine, st, { gateId, forms = ['area', 'beam', 'projectile'], step = 1, mirror = false, cells, points, facings = ['/', '\\'], need = 0 }) {
   const { CONFIG } = engine;
   const { AREA_RADIUS, BEAM_RANGE, BEAM_WIDTH, PROJECTILE_RANGE, PROJECTILE_RADIUS, PLAYER_RADIUS } = CONFIG;
   const room = st.rooms[st.currentRoomIndex];
@@ -686,7 +610,7 @@ function lampReach(engine, st, { gateId, forms = ['area', 'beam', 'projectile'],
     }
     return found;
   };
-  const mirrors = mirror ? (cells || allCells()).flatMap(c => ['/', '\\'].map(facing => ({ x: c.x, y: c.y, width: 40, height: 40, facing }))) : [null];
+  const mirrors = mirror ? (cells || allCells()).flatMap(c => facings.map(facing => ({ x: c.x, y: c.y, width: 40, height: 40, facing }))) : [null];
   const litBy = (path, mask = 0) => {
     for (const seg of path) {
       lamps.forEach((lamp, i) => {
@@ -718,7 +642,7 @@ function lampReach(engine, st, { gateId, forms = ['area', 'beam', 'projectile'],
 
   const result = {};
   for (const form of forms) {
-    const best = { count: 0, witness: null };
+    const best = { count: Math.max(0, need - 1), witness: null };
     const offer = (mask, witness) => {
       if (size(mask) > best.count) Object.assign(best, { count: size(mask), witness });
     };
@@ -763,23 +687,28 @@ function lampReach(engine, st, { gateId, forms = ['area', 'beam', 'projectile'],
           }
         } else {
           const arcs = cachedArcs(x, y);
-          let bound = arcs.reduce((mask, a) => mask | a.bit, 0);
+          let bound = 0;
+          let spans = arcs;
+          let middle;
           if (m) {
             // The way to the mirror is at least the straight line to its centre, so a lamp further
             // from it than what is left of the range cannot be reached after the bend.
             const d = Math.hypot(mx - x, my - y);
             if (d > BEAM_RANGE + 29) continue;
             for (const b of afterBend) if (b.along <= BEAM_RANGE - d) bound |= b.bit;
+            // A bent shot leaves towards the mirror's cell, so only a lamp whose arc meets that
+            // span can be on the way there.
+            middle = Math.atan2(my - y, mx - x);
+            const corners = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => Math.atan2(m.y + j * 40 - y, m.x + i * 40 - x));
+            const half = Math.max(...corners.map(c => Math.abs(turn(c - middle))));
+            for (const a of arcs) if (Math.abs(turn(a.middle - middle)) < a.half + half) bound |= a.bit;
+            spans = [{ middle, half, corners }];
+          } else {
+            for (const a of arcs) bound |= a.bit;
           }
           if (size(bound) <= best.count) continue;
           const edges = arcs.flatMap(a => [a.middle - a.half, a.middle + a.half]);
-          let spans = arcs;
-          if (m) {
-            const middle = Math.atan2(my - y, mx - x);
-            const corners = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => Math.atan2(m.y + j * 40 - y, m.x + i * 40 - x));
-            edges.push(...corners, ...[-3, -1, 1, 3].map(k => k * Math.PI / 4));
-            spans = [{ middle, half: Math.max(...corners.map(c => Math.abs(turn(c - middle)))) }];
-          }
+          if (m) edges.push(...spans[0].corners, ...[-3, -1, 1, 3].map(k => k * Math.PI / 4));
           for (const span of spans) {
             for (const angle of anglesIn(span, edges)) {
               const path = engine.tracePath(x, y, Math.cos(angle), Math.sin(angle), BEAM_RANGE, walls, m);
@@ -794,4 +723,4 @@ function lampReach(engine, st, { gateId, forms = ['area', 'beam', 'projectile'],
   return result;
 }
 
-module.exports = { directHits, walkablePixels, loadEngine, makeBot, plain, reachablePoints, regionFrom, roomKey, sweepShots, searchPushes, dryWoodShots, linesThroughSlit, walkToPlate, maxFrozenTiles, lampReach };
+module.exports = { directHits, walkablePixels, loadEngine, makeBot, plain, reachablePoints, regionFrom, roomKey, sweepShots, searchPushes, dryWoodShots, linesThroughSlit, maxFrozenTiles, lampReach };

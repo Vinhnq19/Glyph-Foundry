@@ -88,6 +88,14 @@ for (const [name, add] of Object.entries(forbidden)) {
   });
 }
 
+test('placing is refused on the far side of a thin wall', () => {
+  const { room, use, cell, where } = setup();
+  room.walls.push(rect(435, 320, 4, 120));
+  assert.equal(cell().valid, false);
+  assert.equal(use(), false);
+  assert.deepStrictEqual(where(), [true, null, null]);
+});
+
 test('burnt wood and a dead enemy leave the floor free', () => {
   const { room, cell } = setup();
   room.woods.push(rect(440, 360, 40, 40, { destroyed: true }));
