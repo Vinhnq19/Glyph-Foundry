@@ -2,7 +2,8 @@
 // main.js
 
 const canvas = document.getElementById('game-canvas');
-const ctx = canvas.getContext('2d');
+// Set once PixiJS has started; see the end of this file.
+let renderer = null;
 
 const gameState = createGameState(0);
 
@@ -17,8 +18,8 @@ let isMouseDown = false;
 
 function getCanvasPointer(evt) {
   const rect = canvas.getBoundingClientRect();
-  const scaleX = canvas.width / rect.width;
-  const scaleY = canvas.height / rect.height;
+  const scaleX = CONFIG.CANVAS_WIDTH / rect.width;
+  const scaleY = CONFIG.CANVAS_HEIGHT / rect.height;
   return {
     x: (evt.clientX - rect.left) * scaleX,
     y: (evt.clientY - rect.top) * scaleY
@@ -147,7 +148,7 @@ function syncHints() {
   }
   hintBtn.hidden = !isHintAvailable(gameState);
   // Keep to the half of the room the player is not in.
-  hintPanel.classList.toggle('at-bottom', gameState.player.y < canvas.height / 2);
+  hintPanel.classList.toggle('at-bottom', gameState.player.y < CONFIG.CANVAS_HEIGHT / 2);
 }
 
 // The playtest log stays on this machine: the clipboard, or a box to copy from.
@@ -445,7 +446,9 @@ window.glyphDebug = {
 let lastTime = performance.now();
 
 function loop(now) {
-  const dt = Math.min(0.1, (now - lastTime) / 1000);
+  // `now` is the start of the frame, which can lie before lastTime when the renderer was slow to
+  // start; time never runs backwards.
+  const dt = Math.max(0, Math.min(0.1, (now - lastTime) / 1000));
   lastTime = now;
 
   let moveX = 0;
@@ -467,10 +470,10 @@ function loop(now) {
   }
 
   const drawStart = performance.now();
-  renderGame(ctx, gameState);
+  renderer.render(gameState);
   if (debugging) {
     debugRecordDraw(performance.now() - drawStart);
-    drawDebugOverlay(ctx, gameState);
+    drawDebugOverlay(gameState);
   }
   syncDOM();
   playEvents();
@@ -544,4 +547,23 @@ function syncDOM() {
   }
 }
 
-requestAnimationFrame(loop);
+// The game starts once the renderer is up. It draws with WebGL only.
+function showRendererError() {
+  const message = document.createElement('p');
+  message.id = 'renderer-error';
+  message.setAttribute('role', 'alert');
+  message.textContent = 'Không vẽ được trò chơi vì trình duyệt không chạy được WebGL. ' +
+    'Hãy bật tăng tốc phần cứng, hoặc mở bằng Chrome, Edge hay Firefox bản mới.';
+  message.style.cssText = 'position: absolute; max-width: 34em; margin: 0; padding: 20px; text-align: center; ' +
+    'color: #fff1cf; background: #1f1812; border: 2px solid #a98452; border-radius: 8px;';
+  canvas.parentElement.append(message);
+}
+
+createRenderer(canvas).then(created => {
+  renderer = created;
+  lastTime = performance.now();
+  requestAnimationFrame(loop);
+}, error => {
+  console.warn(error);
+  showRendererError();
+});

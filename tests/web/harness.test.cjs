@@ -161,3 +161,20 @@ test('search: stones are told apart at their exact positions', () => {
   assert.notStrictEqual(roomKey(room(560), 5), roomKey(room(562), 5));
   assert.strictEqual(roomKey({ crates: [], enemy: { x: 100, y: 100 } }, 5), roomKey({ crates: [], enemy: { x: 101, y: 100 } }, 5));
 });
+
+// The UI scripts are not loaded above, so a name of theirs could silently replace an engine one.
+test('no two scripts of the page declare the same top-level name', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..', '..');
+  const owner = new Map();
+  for (const [, file] of fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/<script\s+src="([^"]+)"/g)) {
+    if (file.startsWith('web/vendor/')) continue;
+    const source = fs.readFileSync(path.join(root, file), 'utf8');
+    for (const [, name] of source.matchAll(/^(?:(?:async\s+)?function|const|let|class)\s+([A-Za-z_$][\w$]*)/gm)) {
+      assert.strictEqual(owner.get(name), undefined, `${name} is in both ${owner.get(name)} and ${file}`);
+      owner.set(name, file);
+    }
+  }
+  assert.ok(!owner.has('PIXI'));
+});
