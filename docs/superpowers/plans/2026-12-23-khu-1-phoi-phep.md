@@ -62,7 +62,7 @@
 - `isInvulnerable(state) -> boolean` in `engine.js`: `Boolean(state.debug && state.debug.invulnerable)`. Checked where water resets the player and where an enemy strikes.
 - `debug-ui.js`: `debugControl = { speed: 1, paused: false, step: false }`, `drawDebugOverlay(ctx, state)`. `main.js` uses both only when `typeof debugControl !== 'undefined'`, and runs speeds above 1 as several steps of at most 1/60 s.
 
-- [ ] **Step 1:** Write failing tests:
+- [x] **Step 1:** Write failing tests:
 
 ```js
 test('jumping to a room gives the gear normally owned there', () => {
@@ -76,10 +76,10 @@ test('jumping to a room gives the gear normally owned there', () => {
 });
 ```
 Also: an invulnerable player stands in water and beside the guard for 5 s with 5 hearts and no reset; without `state.debug` both behave as today; `noCooldown` allows two casts in a row.
-- [ ] **Step 2:** Run `node --test --test-name-pattern="invulnerable|jumping|noCooldown" tests/web/`. Expected: FAIL, `debugJumpToRoom is not a function`.
-- [ ] **Step 3:** Implement. Backquote (`e.code === 'Backquote'`) toggles the panel: room list, mirror and delay, three slot pickers, invulnerable, no cooldown, speed 0.25/0.5/1/2/4, step one frame, overlay (hitboxes, spell ranges, ice timers, boss hp, stun, immunity and last wound), copy `getDebugSnapshot` as JSON, and the mean and 95th percentile of the drawing time over the last 600 frames.
-- [ ] **Step 4:** `node --test tests/web/` passes; `node --check web/main.js web/debug-ui.js`. Browser: open by double-click, press `` ` ``, jump to room 8, try each control, console empty; close the panel and play room 1 normally.
-- [ ] **Step 5:** Commit: `Add a debug panel`.
+- [x] **Step 2:** Run `node --test --test-name-pattern="invulnerable|jumping|noCooldown" tests/web/`. Expected: FAIL, `debugJumpToRoom is not a function`.
+- [x] **Step 3:** Implement. Backquote (`e.code === 'Backquote'`) toggles the panel: room list, mirror and delay, three slot pickers, invulnerable, no cooldown, speed 0.25/0.5/1/2/4, step one frame, overlay (hitboxes, spell ranges, ice timers, boss hp, stun, immunity and last wound), copy `getDebugSnapshot` as JSON, and the mean and 95th percentile of the drawing time over the last 600 frames.
+- [x] **Step 4:** `node --test tests/web/` passes; `node --check web/main.js web/debug-ui.js`. Browser: open by double-click, press `` ` ``, jump to room 8, try each control, console empty; close the panel and play room 1 normally.
+- [x] **Step 5:** Commit: `Add a debug panel`.
 
 **Affected tests:** none. **Out of scope:** saving debug settings, editing rooms.
 
@@ -91,10 +91,10 @@ Also: an invulnerable player stands in water and beside the guard for 5 s with 5
 - `searchPushes(engine, roomIndex, { spells, maxFrozen, success, setup, maxPushes = 10 }) -> path | null`: for every set of `maxFrozen` of the room's water tiles (frozen and kept frozen), breadth-first search over stone positions. A move is one push shot from a reachable point, every 5 degrees, or one per point for Area. States are deduplicated by stone positions, mirror cell, burnt wood and enemy death. Freezing is granted for free, so an empty result is stronger than what a player can do.
 - `dryWoodShots(engine, roomIndex, woodId, spells, setup) -> shots[]`: a wrapper of `sweepShots` whose success is "that wood is destroyed and the room did not reset".
 
-- [ ] **Step 1:** Failing tests on today's rooms: in room 2 (index 1) with `maxFrozen: 1` and `projectile-push` the search finds the stone on the plate; with `maxFrozen: 0` it returns `null`; `dryWoodShots` on room 1 `wood_exit` with `projectile-fire` is not empty.
-- [ ] **Step 2:** Run `node --test --test-name-pattern="search|dryWood" tests/web/`. Expected: FAIL, helpers not exported.
-- [ ] **Step 3:** Implement with `makeBot`, `reachablePoints` and `advanceProjectile`. Each search stays under 20 s.
-- [ ] **Step 4:** `node --test tests/web/` passes, about a minute. Commit: `Add stone search and wood sweep helpers`.
+- [x] **Step 1:** Failing tests on today's rooms: in room 2 (index 1) with `maxFrozen: 1` and `projectile-push` the search finds the stone on the plate; with `maxFrozen: 0` it returns `null`; `dryWoodShots` on room 1 `wood_exit` with `projectile-fire` is not empty.
+- [x] **Step 2:** Run `node --test --test-name-pattern="search|dryWood" tests/web/`. Expected: FAIL, helpers not exported.
+- [x] **Step 3:** Implement with `makeBot`, `reachablePoints` and `advanceProjectile`. Each search stays under 20 s.
+- [x] **Step 4:** `node --test tests/web/` passes, about a minute. Commit: `Add stone search and wood sweep helpers`.
 
 **Affected tests:** none. **Out of scope:** searching walking paths during a thaw.
 
@@ -109,7 +109,7 @@ Also: an invulnerable player stands in water and beside the guard for 5 s with 5
 - `state.spellCooldowns`: `{ 'form-ice': { left, total } }`, for ice spells only. An ice cast needs the slot timer and the spell timer at 0 and no pending spell of the same form and effect. A delayed ice spell restarts both timers when it fires. `initRoom` clears them. Fire and push are unchanged.
 - W6 in `applyBeamHits`: a water tile containing the beam's origin counts as hit by fire.
 
-- [ ] **Step 1:** Write failing tests in `water.test.cjs`: ice is solid at 3.9 s and liquid at 4.0 s; thaw under the player resets with a new `roomRevision`; time stops behind panels; a push slides a stone over 7 frozen tiles to the first dry cell; a stone pushed into liquid water, or standing on ice at the thaw, disappears and leaves floor the player walks on; a wall, gate or second stone stops the slide; a guard on ice that thaws or burns is out, a boss is not; re-crafting Ice Bolt into another slot is refused for 1 s; delayed then immediate Ice Bolt fire at least one cooldown apart; standing in the far half of a tile, Beam fire resets the room.
+- [x] **Step 1:** Write failing tests in `water.test.cjs`: ice is solid at 3.9 s and liquid at 4.0 s; thaw under the player resets with a new `roomRevision`; time stops behind panels; a push slides a stone over 7 frozen tiles to the first dry cell; a stone pushed into liquid water, or standing on ice at the thaw, disappears and leaves floor the player walks on; a wall, gate or second stone stops the slide; a guard on ice that thaws or burns is out, a boss is not; re-crafting Ice Bolt into another slot is refused for 1 s; delayed then immediate Ice Bolt fire at least one cooldown apart; standing in the far half of a tile, Beam fire resets the room.
 
 ```js
 test('projectile ice never holds more than 5 tiles at once', () => {
@@ -117,13 +117,13 @@ test('projectile ice never holds more than 5 tiles at once', () => {
 });
 ```
 `maxFrozenTiles` (add to `harness.cjs`): in an emptied copy of room 1 with a straight canal, fire the first bolt from 440 px away, walk up to the edge, then cast whenever allowed; also try one delayed plus one immediate slot; return the largest number of frozen tiles seen.
-- [ ] **Step 2:** Run `node --test --test-name-pattern="ice|stone|thaw" tests/web/`. Expected: FAIL.
-- [ ] **Step 3:** Implement. Render: a thawing tile blinks and shows cracks in the last 1.5 s; sunk tiles draw as stone floor. The slot shade shows the larger of the slot and spell timers.
-- [ ] **Step 4:** Old tests change only with the rule they encode:
+- [x] **Step 2:** Run `node --test --test-name-pattern="ice|stone|thaw" tests/web/`. Expected: FAIL.
+- [x] **Step 3:** Implement. Render: a thawing tile blinks and shows cracks in the last 1.5 s; sunk tiles draw as stone floor. The slot shade shows the larger of the slot and spell timers.
+- [x] **Step 4:** Old tests change only with the rule they encode:
   - `rooms-1-4.test` "room 2: freeze the water, cross, area-push solves it": the ice behind now thaws (W1); re-freeze before walking back if the run needs it.
   - `mirror-place` "a placed mirror blocks a pushed crate" (**Chưa kiểm tra**): changes only if it pushes diagonally (four-direction push).
   - Any other failure is a bug unless a rule above explains it. `delay.test` and `boss.test` use fire and push timings, which do not change.
-- [ ] **Step 5:** `node --test tests/web/` passes. Browser: room 2, freeze, watch the warning and the thaw, push the stone into water. Commit: `Make ice thaw and stones slide and sink`.
+- [x] **Step 5:** `node --test tests/web/` passes. Browser: room 2, freeze, watch the warning and the thaw, push the stone into water. Commit: `Make ice thaw and stones slide and sink`.
 
 **Out of scope:** room layouts, a sliding animation.
 
@@ -133,8 +133,8 @@ test('projectile ice never holds more than 5 tiles at once', () => {
 
 Layouts unchanged. Room 2 hint 2 becomes: `'Nước chặn Đạn Thần, còn Tia Năng Lượng lướt qua được. Băng Hàn làm nước đóng thành lối đi, nhưng băng sẽ tan.'`
 
-- [ ] **Step 1:** Add tests: room 2 is solved by one Ice bolt and three push bolts inside 4 s; after a thaw with the player inside the cell, re-freezing lets them out; the room 1 sandbox stone sinks into the sandbox water and a reset brings both back.
-- [ ] **Step 2:** `node --test --test-name-pattern="room [12]" tests/web/` passes. Commit: `Check the teaching rooms under thawing ice`.
+- [x] **Step 1:** Add tests: room 2 is solved by one Ice bolt and three push bolts inside 4 s; after a thaw with the player inside the cell, re-freezing lets them out; the room 1 sandbox stone sinks into the sandbox water and a reset brings both back.
+- [x] **Step 2:** `node --test --test-name-pattern="room [12]" tests/web/` passes. Commit: `Check the teaching rooms under thawing ice`.
 
 **Out of scope:** relayout.
 
@@ -150,9 +150,9 @@ Layouts unchanged. Room 2 hint 2 becomes: `'Nước chặn Đạn Thần, còn T
 `objectiveVi: 'Hai cánh cửa: một cổng đồng chờ khối đá, một rào gỗ sau hồ nước. Mở cửa nào cũng được.'`
 Hints: `'Khối đá chỉ trượt xa khi cả dòng nước phía trước đã đóng băng. Lửa nào qua được hồ?'` · `'Đạn Thần đóng từng ô một, ô đầu tan trước khi ô cuối đóng. Đạn lửa không bao giờ qua được nước.'` · `'Đứng sau khối đá, bắn Tia Băng dọc rãnh rồi đẩy một phát. Hoặc bắn Tia Lửa qua hồ vào rào gỗ, đóng băng hồ rồi bước qua.'`
 
-- [ ] **Step 1:** Failing tests: solved with `beam-ice` + `projectile-push`; solved with `area-ice` + `beam-push` (second wave from on the ice; if no schedule works, drop this variant and say so); solved with `beam-fire` + `projectile-ice`; `searchPushes` with `maxFrozen: 5` and all three push forms never reaches the plate; `dryWoodShots(..., ['projectile-fire'])` is empty, also with every pool tile pre-frozen; the player cannot walk past the stone in the lane (`linesThroughSlit`).
-- [ ] **Step 2:** Run `node --test --test-name-pattern="room 3" tests/web/`. Expected: FAIL. Build the layout until all pass.
-- [ ] **Step 3:** Update the room 3 part of "one run from room 1 to the summary" (it walks the old corridors). Run all tests, play both ways in the browser. Commit: `Rebuild room 3 around the canal and the burning door`.
+- [x] **Step 1:** Failing tests: solved with `beam-ice` + `projectile-push`; solved with `area-ice` + `beam-push` (second wave from on the ice; if no schedule works, drop this variant and say so); solved with `beam-fire` + `projectile-ice`; `searchPushes` with `maxFrozen: 5` and all three push forms never reaches the plate; `dryWoodShots(..., ['projectile-fire'])` is empty, also with every pool tile pre-frozen; the player cannot walk past the stone in the lane (`linesThroughSlit`).
+- [x] **Step 2:** Run `node --test --test-name-pattern="room 3" tests/web/`. Expected: FAIL. Build the layout until all pass.
+- [x] **Step 3:** Update the room 3 part of "one run from room 1 to the summary" (it walks the old corridors). Run all tests, play both ways in the browser. Commit: `Rebuild room 3 around the canal and the burning door`.
 
 **Out of scope:** other rooms.
 
@@ -167,9 +167,9 @@ Hints: `'Khối đá chỉ trượt xa khi cả dòng nước phía trước đ�
 `objectiveVi: 'Cổng cần khối đá trên đĩa VÀ Lính gác bị hạ.'`
 Hints: `'Lính gác đi thẳng về phía bạn, kể cả lên mặt băng.'` · `'Băng rồi sẽ tan. Ai đang đứng trên đó sẽ chìm. Gai và lửa vẫn dùng được.'` · `'Đưa đá qua rãnh bằng Tia Băng và Xung Lực. Đóng băng ao, đứng bên kia cho lính bước lên, rồi bắn Sóng Lửa hoặc chờ băng tan.'`
 
-- [ ] **Step 1:** Failing tests: won by spikes; won by drowning at the thaw; won by drowning with a fire melt; won by fire damage; in each the stone goes by `beam-ice` + push. Forbidden: `searchPushes` with `maxFrozen: 5` never presses the plate; gate shut with the guard alive and the player on the plate; gate shut with the guard dead and the plate empty.
-- [ ] **Step 2:** Run `node --test --test-name-pattern="room 4" tests/web/`. Expected: FAIL. Build until pass.
-- [ ] **Step 3:** Rewrite the three old room 4 tests in `rooms-1-4` and the one in `gates` for the new positions (same rules), and room 4 in the full run. All tests pass; browser check. Commit: `Rebuild room 4 with the canal and the pond`.
+- [x] **Step 1:** Failing tests: won by spikes; won by drowning at the thaw; won by drowning with a fire melt; won by fire damage; in each the stone goes by `beam-ice` + push. Forbidden: `searchPushes` with `maxFrozen: 5` never presses the plate; gate shut with the guard alive and the player on the plate; gate shut with the guard dead and the plate empty.
+- [x] **Step 2:** Run `node --test --test-name-pattern="room 4" tests/web/`. Expected: FAIL. Build until pass.
+- [x] **Step 3:** Rewrite the three old room 4 tests in `rooms-1-4` and the one in `gates` for the new positions (same rules), and room 4 in the full run. All tests pass; browser check. Commit: `Rebuild room 4 with the canal and the pond`.
 
 **Out of scope:** guard pathfinding.
 
@@ -184,9 +184,9 @@ Hints: `'Lính gác đi thẳng về phía bạn, kể cả lên mặt băng.'` 
 `objectiveVi: 'Nhặt gương, rồi tự tìm chỗ đặt nó để mở đường.'`
 Hints: `'Có hai hốc bạn không bước vào được. Gương thì đặt vào được.'` · `'Gương trong hốc bẻ tia sang hướng bạn không đứng được. Tia Lửa qua được nước, Đạn Lửa thì không.'` · `'Đặt gương vào hốc dưới hồ rồi bắn Tia Lửa qua khe vào rào gỗ. Hoặc đặt ở cuối rãnh đá, bắn Tia Băng rồi Xung Lực qua khe.'`
 
-- [ ] **Step 1:** Failing tests: both ways solve it. Forbidden: without the mirror, `dryWoodShots` with all 9 spells is empty (also with pool tiles frozen) and `searchPushes` with every water tile frozen never presses the plate; with the mirror and projectile spells only, over every placeable mirror cell, the wood survives and `searchPushes` with `maxFrozen: 5` fails; neither niche can be entered.
-- [ ] **Step 2:** Run `node --test --test-name-pattern="room 5" tests/web/`. Expected: FAIL. Build until pass.
-- [ ] **Step 3:** Update the tests that encode the old room: "room 5 cannot be left without the mirror" (now by wood and plate, not ownership), "the rooms run 4 to 8…", pedestal cases in `mirror-place`, and room 5 in the full run. All pass; browser check. Commit: `Make room 5 ask for a placed mirror`.
+- [x] **Step 1:** Failing tests: both ways solve it. Forbidden: without the mirror, `dryWoodShots` with all 9 spells is empty (also with pool tiles frozen) and `searchPushes` with every water tile frozen never presses the plate; with the mirror and projectile spells only, over every placeable mirror cell, the wood survives and `searchPushes` with `maxFrozen: 5` fails; neither niche can be entered.
+- [x] **Step 2:** Run `node --test --test-name-pattern="room 5" tests/web/`. Expected: FAIL. Build until pass.
+- [x] **Step 3:** Update the tests that encode the old room: "room 5 cannot be left without the mirror" (now by wood and plate, not ownership), "the rooms run 4 to 8…", pedestal cases in `mirror-place`, and room 5 in the full run. All pass; browser check. Commit: `Make room 5 ask for a placed mirror`.
 
 **Out of scope:** changing the mirror rules.
 
@@ -203,9 +203,9 @@ Hints: `'Có hai hốc bạn không bước vào được. Gương thì đặt v
 `objectiveVi: 'Rào gỗ khuất sau khe hẹp. Cổng đồng cần khối đá trên đĩa và Lính khiên đã thua.'`
 Hint 3: `'Đặt gương vào hốc, đốt rào. Đánh sườn Lính khiên bằng gương, hoặc dụ nó lên ao băng rồi để tan. Sau cùng bắn Tia Băng qua khe cuối rãnh và đẩy đá.'`
 
-- [ ] **Step 1:** Failing tests: won by a mirror side hit; won by drowning; both move the stone with `beam-ice` + push. Forbidden: `searchPushes` with `maxFrozen: 5` never presses `plate_r6`; the existing niche and tool sweeps stay empty; the guard cannot be drowned before the fence burns; luring it onto the plate does not open the gate.
-- [ ] **Step 2:** Run `node --test --test-name-pattern="room 6" tests/web/`. Expected: FAIL. Build until pass.
-- [ ] **Step 3:** Update "a stone pushed the wrong way stops at the slit and comes back" for the canal, and room 6 in the full run. All pass; browser check. Commit: `Add the canal and the pond to room 6`.
+- [x] **Step 1:** Failing tests: won by a mirror side hit; won by drowning; both move the stone with `beam-ice` + push. Forbidden: `searchPushes` with `maxFrozen: 5` never presses `plate_r6`; the existing niche and tool sweeps stay empty; the guard cannot be drowned before the fence burns; luring it onto the plate does not open the gate.
+- [x] **Step 2:** Run `node --test --test-name-pattern="room 6" tests/web/`. Expected: FAIL. Build until pass.
+- [x] **Step 3:** Update "a stone pushed the wrong way stops at the slit and comes back" for the canal, and room 6 in the full run. All pass; browser check. Commit: `Add the canal and the pond to room 6`.
 
 **Out of scope:** shortening `w5_guard_wall` (waits for owner feedback).
 
@@ -223,9 +223,9 @@ Hint 3: `'Đặt gương vào hốc, đốt rào. Đánh sườn Lính khiên b�
 `objectiveVi: 'Lời nói chậm lại cho bạn kịp ở chỗ khác.'`
 Hints: `'Đá cần cả rãnh đóng băng VÀ cổng cuối rãnh mở. Còn rào gỗ kia chỉ thấy được khi đứng trên hồ.'` · `'Đốt lửa ngay khi đứng trên băng thì tự làm mình rơi. Chữ lạ cho bạn thời gian bước ra.'` · `'Bắn Tia Băng dọc rãnh, neo Xung Lực + Trễ, chạy tới đĩa. Hoặc đóng băng hồ, đứng trên đó neo Tia Lửa + Trễ rồi bước ra.'`
 
-- [ ] **Step 1:** Failing tests: way A (`beam-ice`, `beam-push-delay`) and way B (`projectile-ice`, `beam-fire-delay`). Forbidden: without the delay, neither way (sweep the gate and P on a fine grid; `dryWoodShots` for undelayed spells empty); with projectile spells including delayed ones, `searchPushes` with `maxFrozen: 5` fails and the wood survives; P-to-lane-mouth distance checked with `walkToPlate`; nobody can be both on P and in the gate frame.
-- [ ] **Step 2:** Run `node --test --test-name-pattern="room 7" tests/web/`. Expected: FAIL. Build until pass.
-- [ ] **Step 3:** Replace the old room 7 tests (the single-cell push no longer exists) and room 7 in the full run. All pass; browser check, timing the run to P by hand. Commit: `Rebuild room 7 around delay and thaw`.
+- [x] **Step 1:** Failing tests: way A (`beam-ice`, `beam-push-delay`) and way B (`projectile-ice`, `beam-fire-delay`). Forbidden: without the delay, neither way (sweep the gate and P on a fine grid; `dryWoodShots` for undelayed spells empty); with projectile spells including delayed ones, `searchPushes` with `maxFrozen: 5` fails and the wood survives; P-to-lane-mouth distance checked with `walkToPlate`; nobody can be both on P and in the gate frame.
+- [x] **Step 2:** Run `node --test --test-name-pattern="room 7" tests/web/`. Expected: FAIL. Build until pass.
+- [x] **Step 3:** Replace the old room 7 tests (the single-cell push no longer exists) and room 7 in the full run. All pass; browser check, timing the run to P by hand. Commit: `Rebuild room 7 around delay and thaw`.
 
 **Out of scope:** new delay rules.
 
@@ -240,9 +240,9 @@ Hints: `'Đá cần cả rãnh đóng băng VÀ cổng cuối rãnh mở. Còn r
 `objectiveVi: 'Khối đá chưa nằm đúng chỗ.'`
 Hints: `'Cổng cuối rãnh chỉ mở khi có người trên đĩa, và từ đĩa không thấy rãnh.'` · `'Gương trên khe cho phép rẽ vào rãnh. Băng phải còn khi phép đẩy nổ.'` · `'Đặt gương trên khe, đứng dưới khe bắn Tia Băng lên, neo Xung Lực + Trễ rồi chạy tới đĩa.'`
 
-- [ ] **Step 1:** Failing tests: way A (mirror, `beam-ice` through the slit, `beam-push-delay`); way B (`beam-ice-delay` anchored in the west end, then the mirror, then `beam-push-delay` at the slit). Forbidden: no mirror; no delay (including shots from P with the mirror in every valid cell); projectile spells only (`searchPushes`, `maxFrozen: 5`); from P no immediate spell reaches the stone with a single bend.
-- [ ] **Step 2:** Run `node --test --test-name-pattern="room 8" tests/web/`. Expected: FAIL. Build until pass. If way B cannot be built, stop and tell the owner; do not weaken a forbidden test.
-- [ ] **Step 3:** Update the old room 8 tests and the full run. All pass; browser check. Commit: `Rebuild room 8 with water`.
+- [x] **Step 1:** Failing tests: way A (mirror, `beam-ice` through the slit, `beam-push-delay`); way B (`beam-ice-delay` anchored in the west end, then the mirror, then `beam-push-delay` at the slit). Forbidden: no mirror; no delay (including shots from P with the mirror in every valid cell); projectile spells only (`searchPushes`, `maxFrozen: 5`); from P no immediate spell reaches the stone with a single bend.
+- [x] **Step 2:** Run `node --test --test-name-pattern="room 8" tests/web/`. Expected: FAIL. Build until pass. If way B cannot be built, stop and tell the owner; do not weaken a forbidden test.
+- [x] **Step 3:** Update the old room 8 tests and the full run. All pass; browser check. Commit: `Rebuild room 8 with water`.
 
 **Out of scope:** an enemy in room 8.
 
