@@ -158,3 +158,25 @@ test('draw times give their mean and 95th percentile', () => {
   const samples = Array.from({ length: 100 }, (_, i) => 100 - i);
   assert.deepStrictEqual(plain(engine.debugDrawStats(samples)), { mean: 50.5, p95: 95 });
 });
+
+// Paused, no frame runs between two casts.
+test('noCooldown holds with no frame in between, as while paused', () => {
+  const engine = loadEngine();
+  const st = makeBot(engine, 0, 'beam-ice').st;
+  assert.equal(engine.castSpell(st, 0, 900, 360), true);
+  assert.equal(engine.castSpell(st, 0, 900, 360), false);
+  st.debug = { noCooldown: true };
+  assert.equal(engine.castSpell(st, 0, 900, 360), true);
+  assert.equal(engine.castSpell(st, 0, 900, 360), true);
+});
+
+test('jumping to an earlier room drops a waiting spell', () => {
+  const engine = loadEngine();
+  const st = engine.createGameState(0);
+  engine.debugJumpToRoom(st, 8);
+  engine.debugFillSlots(st, ['area-fire-delay']);
+  assert.equal(engine.castSpell(st, 0, 900, 360), true);
+  assert.equal(st.pending.length, 1);
+  engine.debugJumpToRoom(st, 2);
+  assert.equal(st.pending.length, 0);
+});

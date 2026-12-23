@@ -40,7 +40,7 @@ debugPanel.setAttribute('aria-label', 'Bảng gỡ lỗi');
     ${picker('debug-room', 'Phòng')}
     <div class="debug-checks">
       ${check('debug-mirror', 'Có gương')}
-      ${check('debug-delay', 'Có chữ Trì hoãn')}
+      ${check('debug-delay', `Có chữ ${MODIFIERS.delay.nameVi}`)}
       ${check('debug-invulnerable', 'Bất tử')}
       ${check('debug-no-cooldown', 'Không hồi chiêu')}
       ${check('debug-overlay', 'Lớp phủ')}
@@ -118,9 +118,15 @@ window.addEventListener('keydown', (e) => {
   toggleDebugPanel();
 });
 
-// Keys typed into the panel stay in it.
+// Keys typed into the panel stay in it. A dropdown closed without a choice keeps the focus, so any
+// key but Tab drops that focus and changes nothing; the game has the keys again.
 debugPanel.addEventListener('keydown', (e) => {
-  if (e.code !== 'Backquote') e.stopPropagation();
+  if (e.code === 'Backquote') return;
+  e.stopPropagation();
+  if (e.target.tagName === 'SELECT' && e.code !== 'Tab') {
+    e.preventDefault();
+    e.target.blur();
+  }
 });
 
 const debugHandlers = {

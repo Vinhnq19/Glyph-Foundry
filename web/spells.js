@@ -11,6 +11,8 @@ function castSpell(state, slotIndex = state.selectedSlot, aimX = state.player.ai
     }
     return false;
   }
+  // Also here: while the debug panel pauses the game, no frame runs to apply them.
+  if (typeof debugApplyCheats === 'function') debugApplyCheats(state);
   const cooldown = state.slotCooldowns[slotIndex];
   if (cooldown.left > 0 || state.pending.some(spell => spell.slot === slotIndex)) return false;
   if (isIceLocked(state, bp)) {
