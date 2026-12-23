@@ -1,5 +1,5 @@
-// What the game says when nothing, or something unexpected, happens: a blocked push, and ice
-// lost underfoot.
+// What the game says when nothing, or something unexpected, happens: a blocked push, ice lost
+// underfoot, and a plate that nothing can weigh down any more.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadEngine, makeBot } = require('./harness.cjs');
@@ -122,4 +122,89 @@ test('fire that melts ice away from the player says nothing about their feet', (
   assert.equal(bot.cast(0, 400, 360), true);
   assert.equal(bot.st.stats.resets, 0);
   assert.equal(floating(bot, OWN_FIRE), 0);
+});
+
+// A shut plate gate with nothing left to weigh the plate down --------------
+
+const NO_WEIGHT = 'KHÔNG CÒN GÌ GIỮ ĐƯỢC ĐĨA';
+const floats = (bot, text) => bot.st.floatingTexts.filter(t => t.text === text).length;
+const toldLogs = bot => bot.st.reactionLogs.filter(l => l.text.includes('giữ được đĩa')).length;
+const loseStone = bot => bot.room().crates.splice(0);
+
+test('a shut plate gate with nothing left for its plate says so once, and names R', () => {
+  const bot = makeBot(engine, 1);
+  bot.wait(0.1);
+  assert.equal(floats(bot, NO_WEIGHT), 0);
+  loseStone(bot);
+  bot.wait(0.1);
+  assert.equal(floats(bot, NO_WEIGHT), 1);
+  assert.equal(floats(bot, 'R: làm lại phòng'), 1);
+  assert.equal(toldLogs(bot), 1);
+  bot.wait(10);
+  assert.equal(floats(bot, NO_WEIGHT), 0);
+  assert.equal(toldLogs(bot), 1, 'once a visit');
+  engine.resetCurrentRoom(bot.st);
+  loseStone(bot);
+  bot.wait(0.1);
+  assert.equal(toldLogs(bot), 1, 'a fresh room that never had a weight in play says nothing');
+  engine.resetCurrentRoom(bot.st);
+  bot.wait(0.1);
+  loseStone(bot);
+  bot.wait(0.1);
+  assert.equal(toldLogs(bot), 2, 'told again on the next visit');
+});
+
+test('a living enemy still counts as a weight; its death takes the last one', () => {
+  const bot = makeBot(engine, 3);
+  bot.wait(0.1);
+  loseStone(bot);
+  bot.wait(0.1);
+  assert.equal(toldLogs(bot), 0);
+  bot.room().enemy.isDead = true;
+  bot.wait(0.1);
+  assert.equal(toldLogs(bot), 1);
+});
+
+test('standing on the plate, the player is told only once they step off and the gate shuts', () => {
+  const bot = makeBot(engine, 1);
+  bot.wait(0.1);
+  const plate = bot.room().plates[0];
+  const { x, y } = bot.st.player;
+  Object.assign(bot.st.player, { x: plate.x + plate.width / 2, y: plate.y + plate.height / 2 });
+  loseStone(bot);
+  bot.wait(0.5);
+  assert.equal(bot.room().gates[0].isOpen, true);
+  assert.equal(toldLogs(bot), 0);
+  Object.assign(bot.st.player, { x, y });
+  bot.wait(0.1);
+  assert.equal(toldLogs(bot), 1);
+});
+
+test('no plate, or no weight from the start: nothing is said', () => {
+  for (const room of [0, 8, 9]) {
+    const bot = makeBot(engine, room);
+    bot.wait(0.1);
+    loseStone(bot);
+    if (bot.room().enemy) bot.room().enemy.isDead = true;
+    bot.wait(0.1);
+    assert.equal(toldLogs(bot), 0, `room ${room + 1}`);
+  }
+  const bot = makeBot(engine, 1);
+  loseStone(bot);
+  bot.wait(0.5);
+  assert.equal(toldLogs(bot), 0);
+});
+
+test('rooms 7 and 8 say nothing while the player stands on a plate and leaves it', () => {
+  for (const room of [6, 7]) {
+    const bot = makeBot(engine, room);
+    const { x, y } = bot.st.player;
+    for (const plate of bot.room().plates) {
+      Object.assign(bot.st.player, { x: plate.x + plate.width / 2, y: plate.y + plate.height / 2 });
+      bot.wait(0.5);
+      Object.assign(bot.st.player, { x, y });
+      bot.wait(0.5);
+    }
+    assert.equal(toldLogs(bot), 0, `room ${room + 1}`);
+  }
 });

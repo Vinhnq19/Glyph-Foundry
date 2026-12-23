@@ -220,6 +220,26 @@ function updateGates(state, room) {
     pushEvent(state, 'gate');
     addLog(state, open ? 'Cổng đồng đã mở ra!' : 'Cổng đồng đã sập xuống!');
   }
+  noteNoWeight(state, room);
+}
+
+// Tells the player, once a visit, that a shut plate gate has nothing left that could stay on its
+// plate: no stone and no enemy, in a room that had one. It claims no more than that, because a
+// room may have another way out.
+function noteNoWeight(state, room) {
+  if (room.crates.length || (room.enemy && !isOut(room.enemy))) {
+    room.hadWeight = true;
+    return;
+  }
+  if (!room.hadWeight || room.toldNoWeight) return;
+  const starved = gate => !gate.isOpen && (gate.requires || ['plate']).includes('plate') &&
+    room.plates.some(plate => plate.linkedGateId === gate.id);
+  if (!room.gates.some(starved)) return;
+  room.toldNoWeight = true;
+  const p = state.player;
+  addFloatingText(state, 'KHÔNG CÒN GÌ GIỮ ĐƯỢC ĐĨA', p.x, p.y - 44, '#ffdf7a', 3);
+  addFloatingText(state, 'R: làm lại phòng', p.x, p.y - 24, '#ffdf7a', 3);
+  addLog(state, 'Không còn gì trong phòng giữ được đĩa. R: làm lại phòng.');
 }
 
 function assignSpellSlot(state, slotIndex, blueprint) {
