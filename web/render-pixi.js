@@ -488,6 +488,7 @@ function buildRoomLayer(room, resolution) {
   paintCracks(node.floor, room, box);
   node.vignette.position.set(box.x, box.y);
   paintWalls(node.walls, room.walls);
+  paintDeepStone(node.walls, room.walls, box);
   node.view.cacheAsTexture({ resolution, antialias: true });
   return node;
 }
@@ -618,6 +619,43 @@ function paintOvergrowth(g, w, top) {
         at(along + 13, from + turn * reach)];
       tracePoly(g, points, false).stroke({ color: '#4b3823', width: 2, cap: 'round', join: 'round' });
       tracePoly(g, [points[1], at(along + 15, from + turn * reach * 0.4)], false).stroke({ color: '#4b3823', width: 1.2, cap: 'round' });
+    }
+  }
+}
+
+// Deep inside a thick mass the blocks fade into dark, plain stone: the stonework stays on the band
+// next to open floor, where it marks the edge, and a large mass does not compete with the play.
+function paintDeepStone(g, walls, box) {
+  const CELL = 8, BAND = 36, FADE = 28, STEPS = 6;
+  const cols = Math.ceil((box.right - box.x) / CELL), rows = Math.ceil((box.bottom - box.y) / CELL);
+  // Distance in pixels from each cell to open floor: two chamfer passes over the grid.
+  const far = new Float32Array(cols * rows);
+  for (let j = 0; j < rows; j++) {
+    for (let i = 0; i < cols; i++) {
+      const x = box.x + i * CELL + CELL / 2, y = box.y + j * CELL + CELL / 2;
+      far[j * cols + i] = walls.some(w => x >= w.x && x < w.x + w.width && y >= w.y && y < w.y + w.height) ? 1e6 : 0;
+    }
+  }
+  for (const turn of [1, -1]) {
+    for (let n = 0; n < far.length; n++) {
+      const at = turn > 0 ? n : far.length - 1 - n;
+      const i = at % cols, j = (at - i) / cols;
+      for (const [di, dj] of [[-turn, 0], [0, -turn], [-turn, -turn], [turn, -turn]]) {
+        const a = i + di, b = j + dj;
+        if (a < 0 || b < 0 || a >= cols || b >= rows) continue;
+        far[at] = Math.min(far[at], far[b * cols + a] + CELL * (di && dj ? Math.SQRT2 : 1));
+      }
+    }
+  }
+  const shade = at => Math.round(Math.max(0, Math.min(1, (far[at] - BAND) / FADE)) * STEPS);
+  for (let j = 0; j < rows; j++) {
+    for (let i = 0, end; i < cols; i = end) {
+      const level = shade(j * cols + i);
+      for (end = i + 1; end < cols && shade(j * cols + end) === level; end++);
+      if (!level) continue;
+      const left = box.x + i * CELL, top = box.y + j * CELL;
+      paintRect(g, left, top, Math.min(box.right, box.x + end * CELL) - left, Math.min(box.bottom, top + CELL) - top,
+        `rgba(70, 58, 45, ${0.94 * level / STEPS})`);
     }
   }
 }
@@ -1193,7 +1231,7 @@ function showEnemy(layer, enemy, player) {
   const shielded = hasShield(enemy);
   const face = enemy.facing || { x: player.x - x, y: player.y - y };
   const hurt = enemy.maxHp - enemy.hp;
-  paintOnce(node.shadow, r, g => paintDisc(g, 0, 0, r, 'rgba(6, 4, 2, 0.4)'));
+  paintOnce(node.shadow, `${r} ${hurt}`, g => drawGuardShadow(g, r, hurt));
   node.shadow.position.set(x + 2, y + 4);
   paintOnce(node.body, `${r} ${hurt}`, g => drawStoneGuard(g, r, hurt));
   node.body.position.set(x, y);
@@ -1203,6 +1241,7 @@ function showEnemy(layer, enemy, player) {
   node.last = { x, y };
   const rock = walking && !enemy.isFrozen && !reducedMotion.matches ? Math.sin(performance.now() / 110) * 0.11 : 0;
   node.body.rotation = Math.atan2(face.y, face.x) + rock;
+  node.shadow.rotation = node.body.rotation;
   node.frost.visible = Boolean(enemy.isFrozen);
   if (enemy.isFrozen) paintOnce(node.frost, r, g => drawFrost(g, r + 1));
   node.frost.position.set(x, y);
@@ -1215,28 +1254,43 @@ function showEnemy(layer, enemy, player) {
 }
 
 // The mossy stone guard, drawn facing right at the origin: a back stone, two shoulders and a small
-// head with amber eyes, tied by three cords. Each wound burns a cord through and cracks a stone.
+// head with amber eyes, tied by three cords. Each wound burns a shoulder off, so the health shows
+// in the outline alone, and leaves its cord ends smouldering.
 function drawStoneGuard(g, r, hurt) {
   paintStone(g, -r * 0.48, 0, r * 0.6, r * 0.66, '#6f766a', 11);
-  // The second wound works a shoulder loose.
-  const loose = hurt > 1 ? r * 0.2 : 0;
-  paintStone(g, -r * 0.02 - loose, -r * 0.57 - loose, r * 0.52, r * 0.45, '#858d7d', 23);
-  paintStone(g, -r * 0.02, r * 0.57, r * 0.52, r * 0.45, '#7b8374', 37);
-  const cords = [
-    [-r * 0.25, -r * 0.8, r * 0.3, 0, -r * 0.25, r * 0.8],
-    [-r * 0.95, -r * 0.25, -r * 0.3, -r * 0.05, r * 0.2, -r * 0.62],
-    [-r * 0.92, r * 0.3, -r * 0.35, r * 0.1, r * 0.22, r * 0.62]
-  ];
-  cords.forEach((cord, i) => (i < hurt ? paintBurntRoot(g, cord) : paintRoot(g, cord, 2.2)));
+  if (hurt < 1) paintStone(g, -r * 0.02, -r * 0.57, r * 0.52, r * 0.45, '#858d7d', 23);
+  if (hurt < 2) paintStone(g, -r * 0.02, r * 0.57, r * 0.52, r * 0.45, '#7b8374', 37);
+  const across = [-r * 0.25, -r * 0.8, r * 0.3, 0, -r * 0.25, r * 0.8];
+  const upper = [-r * 0.95, -r * 0.25, -r * 0.3, -r * 0.05, r * 0.2, -r * 0.62];
+  const lower = [-r * 0.92, r * 0.3, -r * 0.35, r * 0.1, r * 0.22, r * 0.62];
+  if (hurt < 1) for (const cord of [across, upper, lower]) paintRoot(g, cord, 2.2);
+  else if (hurt < 2) paintRoot(g, lower, 2.2);
   paintMoss(g, -r * 0.66, -r * 0.12, r * 0.17);
-  paintMoss(g, -r * 0.12, r * 0.68, r * 0.15);
-  paintMoss(g, -r * 0.2, -r * 0.55, r * 0.11);
-  if (hurt > 0) paintLines(g, [[-r * 0.85, r * 0.15, -r * 0.55, -r * 0.02], [-r * 0.55, -r * 0.02, -r * 0.5, r * 0.3],
-    [-r * 0.55, -r * 0.02, -r * 0.3, -r * 0.2]], '#120c07', 1.8, 'round');
-  if (hurt > 1) paintLines(g, [[-r * 0.3, r * 0.4, 0, r * 0.62], [0, r * 0.62, -r * 0.05, r * 0.9],
-    [r * 0.45, -r * 0.3, r * 0.62, -r * 0.08]], '#120c07', 1.8, 'round');
+  if (hurt < 2) paintMoss(g, -r * 0.12, r * 0.68, r * 0.15);
+  if (hurt < 1) paintMoss(g, -r * 0.2, -r * 0.55, r * 0.11);
+  if (hurt > 0) {
+    // The heart of it laid open, paler the nearer it is to falling apart.
+    paintDisc(g, -r * 0.12, 0, r * 0.34, hurt > 1 ? '#ffb45c' : '#b4501c', '#1a0f07', 1.5);
+    paintDisc(g, -r * 0.12, 0, r * 0.15, hurt > 1 ? '#fff0c4' : '#ff9a45');
+    for (const side of hurt > 1 ? [-1, 1] : [-1]) {
+      for (const [ex, ey] of [[r * 0.12, side * r * 0.56], [-r * 0.5, side * r * 0.72]]) {
+        paintLines(g, [[-r * 0.2, side * r * 0.3, ex, ey]], '#120c07', 3, 'round');
+        paintDisc(g, ex, ey, 4.2, 'rgba(251, 146, 60, 0.35)');
+        paintDisc(g, ex, ey, 2.2, '#ff8c2e');
+        paintDisc(g, ex, ey, 0.9, '#fff0c4');
+      }
+    }
+  }
   paintStone(g, r * 0.55, 0, r * 0.43, r * 0.45, '#9aa190', 41);
   for (const side of [-1, 1]) paintDisc(g, r * 0.7, side * r * 0.18, 2.4, '#ffd36b', '#3a2a0c', 1);
+}
+
+// The shadow of the stones still on it: a round one would hide what has been lost.
+function drawGuardShadow(g, r, hurt) {
+  const stones = [[-0.48, 0, 0.66, 0.72], [0.55, 0, 0.48, 0.5]];
+  if (hurt < 1) stones.push([-0.02, -0.57, 0.57, 0.5]);
+  if (hurt < 2) stones.push([-0.02, 0.57, 0.57, 0.5]);
+  for (const [u, v, a, b] of stones) paintPoly(g, stonePoints(u * r, v * r, a * r, b * r, 13), 'rgba(6, 4, 2, 0.28)');
 }
 
 // A dead guard's stones, fallen flat: low, muted and broken up, so that it is not taken for a
@@ -1373,17 +1427,17 @@ function drawKeeper(g, r, wounds) {
   paintStone(g, r * 0.14, -r * 0.6, r * 0.55, r * 0.46, '#867d6d', 71);
   paintStone(g, r * 0.14, r * 0.6, r * 0.55, r * 0.46, '#867d6d', 79);
   const plates = [
-    [r * 0.05, -r * 0.93, r * 0.52, r * 0.3, 83],
-    [r * 0.05, r * 0.93, r * 0.52, r * 0.3, 89],
-    [-r * 0.92, 0, r * 0.3, r * 0.55, 97]
+    [0, -r * 1.02, r * 0.64, r * 0.4, 83],
+    [0, r * 1.02, r * 0.64, r * 0.4, 89],
+    [-r * 1.02, 0, r * 0.4, r * 0.64, 97]
   ];
   plates.forEach(([px, py, rx, ry, seed], i) => {
     if (i >= wounds) {
-      paintStone(g, px, py, rx, ry, '#a0957f', seed);
+      paintStone(g, px, py, rx, ry, '#b4a88e', seed, 2.5);
       return;
     }
     paintLines(g, [[px * 0.7, py * 0.7, px - rx * 0.4, py - ry * 0.1], [px * 0.7, py * 0.7, px + rx * 0.3, py + ry * 0.2]],
-      '#3a2814', 2.5, 'round');
+      '#c0915a', 2.5, 'round');
   });
   paintStone(g, r * 0.72, 0, r * 0.34, r * 0.4, '#a0957f', 101);
   paintDisc(g, 0, 0, r * 0.58, '#4a4339', STONE_EDGE, 2);
@@ -1626,8 +1680,8 @@ function muralSpots(radius) {
 }
 
 function drawMuralStone(g, radius) {
-  paintPoly(g, stonePoints(3, 5, radius * 1.05, radius * 1.05, 131, 22), 'rgba(6, 4, 2, 0.35)');
-  paintPoly(g, stonePoints(0, 0, radius * 1.05, radius * 1.05, 131, 22), '#5b5245', '#2a2218', 2.5, 'round');
+  paintPoly(g, stonePoints(3, 5, radius * 0.98, radius * 0.98, 131, 22), 'rgba(6, 4, 2, 0.35)');
+  paintPoly(g, stonePoints(0, 0, radius * 0.98, radius * 0.98, 131, 22), '#5b5245', '#2a2218', 2.5, 'round');
   paintDisc(g, 0, 0, radius * 0.9, '#484035', '#776c59', 2);
   paintDisc(g, 0, 0, radius * 0.5, null, '#2f291f', 2);
   const crack = [[-0.95, -0.2], [-0.72, -0.12], [-0.6, 0.06], [-0.42, 0.12]].map(([u, v]) => [u * radius, v * radius]);
