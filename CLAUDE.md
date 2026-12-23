@@ -46,7 +46,7 @@ Run the game by opening `index.html` in a browser. There is no linter.
 node --test tests/web/                                   # all tests, several minutes
 node --test --test-name-pattern="room 6" tests/web/      # tests whose name matches
 node --check web/main.js                                 # syntax; tests skip main.js, render-pixi.js, debug-ui.js, vendor
-node tools/build.cjs                                     # dist/glyph-foundry.html: one offline file, no debug panel
+node tools/build.cjs                                     # dist/glyph-foundry.html: one offline file, debug panel included
 ```
 
 Headless example (room index 1, push beam cast to the right from the spawn, one second; the crate is out of beam range and stays put):
@@ -72,7 +72,7 @@ Classic scripts with shared top-level names, no modules, so the game opens from 
 | `web/enemies.js` | enemy specs, shield rule, chasing and striking |
 | `web/spells.js` | casting, delayed spells, `fireSpell`, hit rules |
 | `web/engine.js` | game state, rooms and reset, gates and plates, glyphs, notebook, projectiles, `updateGame` |
-| `web/debug.js`, `web/debug-ui.js` | debug panel (backquote key): room jump, loadout, cheats; left out of the release |
+| `web/debug.js`, `web/debug-ui.js` | debug panel (backquote key): room jump, loadout, cheats; in the release too |
 | `web/render-pixi.js`, `web/vendor/` | PixiJS drawing, which only reads `state`; the library and its licence |
 | `tools/build.cjs` | the one-file release build |
 | `web/main.js` | input, sound, modals, HUD (`syncDOM()`), the frame loop |

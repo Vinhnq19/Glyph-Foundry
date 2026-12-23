@@ -469,7 +469,7 @@ function loop(now) {
   if (keys.KeyA || keys.ArrowLeft) moveX -= 1;
   if (keys.KeyD || keys.ArrowRight) moveX += 1;
 
-  // debug.js and debug-ui.js are left out of a release build.
+  // debug.js and debug-ui.js are optional: the game also runs without them.
   const debugging = typeof debugControl !== 'undefined';
   for (const step of debugging ? debugSteps(debugControl, dt) : [dt]) {
     updateGame(gameState, step, {
