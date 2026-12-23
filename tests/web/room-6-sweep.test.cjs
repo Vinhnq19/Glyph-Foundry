@@ -33,7 +33,7 @@ for (const [x, y] of [[376, 380], [380, 412], [540, 380], [656, 380]]) {
 // The guard has to cross six tiles of water, and projectiles cannot hold six at once, mirror or
 // no mirror: a bolt freezes the first open water it meets, and only comes from the west.
 test('room 6: projectile ice never holds the whole gallery frozen', () => {
-  assert.equal(engine.createRooms()[ROOM].waters.length, 6);
+  assert.equal(engine.createRooms()[ROOM].waters.filter(w => w.y === 360 && w.x < 640).length, 6);
   const most = maxFrozenTiles(engine, { tiles: 6 });
   assert.ok(most >= 2 && most < 6, `${most} tiles`);
 });

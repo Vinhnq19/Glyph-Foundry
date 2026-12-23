@@ -162,3 +162,11 @@ test('every mark is well formed: line and spawn inside the room, the spawn on op
     }
   });
 });
+
+test('a mirror standing where the player comes back goes to their hand', () => {
+  const bot = arena((room, st) => { Object.assign(st.mirror, { owned: true, held: false, x: 240, y: 360 }); });
+  cross(bot);
+  fall(bot);
+  assert.deepStrictEqual(plain(at(bot)), [240, 360]);
+  assert.deepStrictEqual(plain([bot.st.mirror.held, bot.st.mirror.x, bot.st.mirror.y]), [true, null, null]);
+});

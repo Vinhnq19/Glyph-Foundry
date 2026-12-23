@@ -11,7 +11,8 @@ const guard = bot => bot.room().enemy;
 const gate = bot => bot.room().gates[0];
 const floating = (bot, text) => bot.st.floatingTexts.some(t => t.text === text);
 const logs = (bot, part) => bot.st.reactionLogs.filter(l => l.text.includes(part)).length;
-const frozen = bot => bot.room().waters.filter(w => w.isFrozen).length;
+// The gallery's six; the pond's tiles come after them.
+const frozen = bot => bot.room().waters.slice(0, 6).filter(w => w.isFrozen).length;
 
 function entered(...spells) {
   const bot = makeBot(engine, ROOM, ...spells);
@@ -27,11 +28,12 @@ function freezeGallery(bot) {
   assert.equal(frozen(bot), 6);
 }
 // Past the gate and into the way out.
-const OUT = [[330, 500], [420, 500], [720, 485], [1158, 500]];
+const OUT = [[330, 500], [420, 500], [720, 485]];
 function leaves(bot, ...path) {
   assert.equal(gate(bot).isOpen, true, 'the guard is on the plate');
   assert.ok(bot.go(...path, ...OUT));
-  assert.equal(bot.st.currentRoomIndex, ROOM + 1);
+  // Through the gate; the rest of the segment is in second-obstacles.test.cjs.
+  assert.ok(bot.st.player.x > 700);
   assert.equal(bot.st.stats.resets, 0);
 }
 // The mirror on the cell aimed at, from where the bot stands.
@@ -46,10 +48,11 @@ const turnTo = (bot, facing) => {
 test('room 6: the gate wants only the plate, and only the guard can stay on it', () => {
   const room = engine.createRooms()[ROOM];
   assert.equal(room.titleVi, 'Đoạn 6: Lối Canh');
-  assert.equal(room.objectiveVi, 'Cổng đồng không tin lời hứa: nó chỉ mở chừng nào trên đĩa trong hành lang còn có sức nặng.');
+  assert.equal(room.objectiveVi, 'Cổng đồng không tin lời hứa: nó chỉ mở chừng nào trên đĩa trong hành lang còn có sức nặng. Qua cổng, rễ già chắn lối ra bên kia hồ.');
   assert.equal(room.gates.length, 1);
   assert.deepEqual(plain(room.gates[0].requires), ['plate']);
-  assert.deepEqual(plain([room.plates.length, room.crates, room.woods, room.enemy.kind, room.exit.targetRoom]), [1, [], [], 'shield', 6]);
+  assert.deepEqual(plain([room.plates.length, room.crates.map(c => c.id), room.woods.map(w => w.id), room.enemy.kind, room.exit.targetRoom]),
+    [1, ['stone_r6'], ['root_r6'], 'shield', 6]);
   assert.equal(room.hints.length, 3);
   // Nothing before the last hint puts the guard together with the plate or the gate.
   for (const hint of room.hints.slice(0, 2)) assert.ok(!(/lính/i.test(hint) && /đĩa|cổng|đè/i.test(hint)), hint);

@@ -149,6 +149,13 @@ function restoreCheckpoint(state, mark) {
   state.rooms[mark.roomIndex] = room;
   state.player.x = room.checkpoint.spawn.x;
   state.player.y = room.checkpoint.spawn.y;
+  // A mirror standing where the player comes back would hold them fast: it goes to their hand.
+  const cell = getMirrorCell(state);
+  const p = state.player;
+  if (state.mirror.owned && cell && circleIntersectsRect(p.x, p.y, p.radius, cell.x, cell.y, 40, 40)) {
+    state.mirror.held = !room.hasRack;
+    state.mirror.x = state.mirror.y = null;
+  }
   // Spell ice is gone, so whatever rested on it goes in, as when it thaws.
   for (const tile of [...room.waters]) {
     if (tile.isFrozen && tile.thawLeft !== undefined) meltWater(state, tile);
@@ -273,8 +280,9 @@ function updateGates(state, room) {
 // `byHand` is left out: the player on its plate serves as well as a stone.
 function noteNoWeight(state, room) {
   const enemy = Boolean(room.enemy && !isOut(room.enemy));
-  if (room.crates.length || enemy) room.hadWeight = true;
-  if (room.crates.length || !room.hadWeight || room.toldNoWeight) return;
+  const stones = room.crates.some(crate => !(crate.x >= crate.noPlateFrom));
+  if (stones || enemy) room.hadWeight = true;
+  if (stones || !room.hadWeight || room.toldNoWeight) return;
   const starved = gate => {
     const requires = gate.requires || ['plate'];
     return !gate.byHand && !gate.isOpen && requires.includes('plate') && (!enemy || requires.includes('enemy')) &&

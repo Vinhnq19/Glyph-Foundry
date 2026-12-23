@@ -326,7 +326,19 @@ test('one run from room 1 to the summary', () => {
   mirror(380, 420);
   bot.go([320, 470], [250, 450]);
   bot.wait(3.2);
-  bot.go([330, 500], [420, 500], [720, 485], [1158, 500]);
+  bot.go([330, 500], [420, 500], [720, 485]);
+  // The dock: sink the stone, stand on it, burn the root, ice the way north.
+  arm('beam-push');
+  bot.go([730, 500]);
+  shoot(0, 1000, 500, 0.5);
+  bot.go([770, 500]);
+  shoot(0, 1000, 500, 2);
+  arm('beam-fire', 'beam-ice');
+  bot.go([860, 500]);
+  shoot(0, 860, 250, 0.5);
+  bot.wait(2);
+  shoot(1, 860, 300, 0.8);
+  bot.go([860, 260], [920, 150]);
 
   // Way A: leave the push before the alcove, then take the plate.
   inRoom(7);
