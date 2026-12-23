@@ -77,7 +77,7 @@ Worktree cũ và nhánh của nó đã xóa (nội dung đã nằm trong nhánh)
 
 **Đã kiểm tra:** 598/598 test đạt ở bản code cuối; `dist/glyph-foundry.html` dựng lại từ `44c5fac` (không vào git). Nút debug, phím P và `` ` `` đã thử trên chính bản cuối bằng Chrome headless, tắt mạng; đi đủ 10 đoạn bằng nút QUA MÀN, không lỗi. Phần hình lính/tường và phần cảnh đều đã qua một lượt rà soát độc lập: không lỗi nặng. Còn một lỗi nhỏ: tốc độ debug ×4 khi dưới khoảng 27 khung/giây có thể hiện hơi nước lúc băng chỉ hết giờ.
 
-**Chưa kiểm tra:** Edge, Firefox, mở bằng nhấp đúp, âm thanh, giảm chuyển động khi đánh thật.
+**Chưa kiểm tra:** Firefox, mở bằng nhấp đúp, âm thanh, giảm chuyển động khi đánh thật. Edge headless đã đạt 2026-12-24: đủ 10 đoạn, cảnh báo băng tan, rơi về mốc, giảm chuyển động ở đoạn 3.
 
 **Thử bốn chướng ngại** (kết quả chỉ từ bot, chưa người nào chơi). Thẻ, ảnh và bản nháp chỉ có trên máy này, không vào git: `.superpowers/sdd/2026-12-23-mot-file-va-chuong-ngai/` (`doan-N-design.md`, `doan-N.png`, `proto-N/`, ảnh ghép trong `anh/`).
 
@@ -171,5 +171,5 @@ Còn lại:
 ## Giới hạn đã biết
 
 - Máy không có tăng tốc GPU: khoảng 23 khung/giây (đo bằng Chrome dựng hình phần mềm); có GPU thì như cũ.
-- Chưa thử trên Edge, Firefox, chưa thử mở bằng nhấp đúp thật, chưa thử trên itch.io.
+- Chưa thử trên Firefox, chưa thử mở bằng nhấp đúp thật, chưa thử trên itch.io.
 - Âm thanh chưa ai nghe thử.
