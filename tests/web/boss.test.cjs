@@ -300,26 +300,17 @@ test('one run from room 1 to the summary', () => {
   bot.go([780, 270], [880, 320], [980, 320], [1160, 360]);
 
   inRoom(6);
-  // Room 5's pedestal hands the mirror over as '\\'; room 6 is played with '/'.
+  // Room 5's pedestal hands the mirror over as '\\'; room 8 is played with '/'.
   assert.ok(engine.rotateMirror(st));
-  arm('beam-fire', 'beam-push');
-  bot.go([570, 380]);
-  mirror(620, 380);
-  shoot(0, 620, 380, 1.2);
-  mirror(620, 380);
-  bot.go([500, 380], [500, 520], [740, 520], [740, 380], [900, 380], [900, 600]);
-  bot.wait(1);
-  bot.go([940, 600], [940, 380], [720, 380], [720, 500]);
-  bot.wait(1);
-  bot.go([740, 580], [780, 580]);
-  mirror(820, 580);
-  bot.go([640, 580]);
-  bot.wait(2);
-  shoot(0, 820, 580, 1.5);
-  assert.ok(bot.room().enemy.isDead);
-  bot.go([640, 480], [170, 480], [170, 628]);
-  for (let i = 0; i < 4; i++) shoot(1, 900, 628, 1.3);
-  bot.go([170, 440], [700, 440], [700, 380], [900, 380], [900, 360], [1160, 360]);
+  // The mirror in the gallery's only way out holds the guard on the plate.
+  arm('beam-ice');
+  bot.go([300, 470], [380, 470], [380, 380]);
+  shoot(0, 900, 380, 0.1);
+  bot.go([380, 460]);
+  mirror(380, 420);
+  bot.go([320, 470], [250, 450]);
+  bot.wait(3.2);
+  bot.go([330, 500], [420, 500], [720, 485], [1158, 500]);
 
   inRoom(7);
   bot.go([220, 360], [260, 360], [480, 360]);

@@ -45,11 +45,13 @@ Số phòng = chỉ số mảng + 1. Từ phòng 3: ít nhất hai cách **khác
 | 1 | Đốt rào (giữ nguyên) | | Không khắc phép | Cao |
 | 2 | Tia Đẩy qua nước (giữ) | Đóng băng rồi đẩy trong 4 s | Đá chưa lên đĩa mà cổng mở | Cao |
 | 3 | Tia/Vùng Băng đóng kênh, đẩy một phát cho đá trượt lên đĩa | Tia/Vùng Lửa đốt cửa gỗ qua hồ, đóng băng hồ để đi qua | Chỉ Đạn Thần | Cao |
-| 4 | Kênh đá + đẩy lính vào gai | Kênh đá + dụ lính lên ao băng rồi để tan hoặc đốt (W4). Cách thứ ba: đốt lính | Chỉ Đạn Thần; cổng mở khi lính còn sống | Khá |
-| 5 | Gương trong hốc bẻ Tia Lửa qua hồ vào cửa gỗ | Gương trong hốc bẻ Tia Băng dọc kênh, rồi bẻ phép đẩy | Không gương; chỉ Đạn Thần | Trung bình |
-| 6 | Gương đốt rào, đánh sườn Lính khiên bằng gương, Tia Băng + đẩy đá qua kênh | Gương đốt rào, **dìm** Lính khiên ở ao, Tia Băng + đẩy đá | Không gương; bắn qua khe tây; dụ lính lên đĩa; chỉ Đạn Thần | Trung bình |
+| 4 | Một cầu cho cả hai: đóng băng rãnh 7 ô, đẩy đá lên đĩa, đứng sau tường chắn cho Lính gác kẹt trên cầu rồi chìm | Để lính qua rồi hạ (đốt, đẩy vào gai, đẩy xuống nước), hoặc dùng hai lớp băng: đá giữ lính trên cầu trước, lớp sau chở đá | Chỉ Đạn Thần; cổng mở khi lính còn sống | Khá |
+| 5 | Gương trong hốc sau lưng đá: đóng băng rãnh, đẩy qua gương cho đá về đĩa (cổng đồng) | Từ trên băng đặt gương vào hốc trước hồ, về chỗ khô bắn Tia Lửa vào rào gỗ, đóng băng lại rồi qua | Không đặt gương; chỉ Đạn Thần | Trung bình |
+| 6 | "Sức nặng": đóng băng cả dòng 6 ô, gương làm bức tường còn thiếu ở lối ra duy nhất, đứng phía tây cho Lính khiên đi lên đĩa | Gương dưới lối ra: dụ Lính khiên lên đĩa rồi bắn Băng ngang vào gương cho đi vào sườn nó, chạy qua cổng trong 3 giây | Không gương; chỉ Đạn Thần; lính chết (không còn gì giữ đĩa) | Trung bình |
 | 7 | Tia Băng đóng kênh, **neo phép Đẩy Trễ**, chạy tới đĩa để cổng cuối kênh mở | **Đứng trên băng neo Tia/Vùng Lửa Trễ** rồi bước ra; lửa đốt cửa gỗ mà đứng trên sàn khô không thấy được | Không Trễ; chỉ Đạn Thần | Trung bình |
 | 8 | Gương bẻ Tia Băng qua khe, neo Đẩy Trễ qua gương, chạy tới đĩa | Neo Tia Băng Trễ từ đầu tây, rồi mang gương ra khe và neo Đẩy Trễ | Không gương; không Trễ; chỉ Đạn Thần; phép tức thời từ đĩa chỉ bẻ một lần mà tới đích | **Thấp** |
+
+Cập nhật 2026-12-23: hàng 4, 5, 6 ghi theo bản đã dựng. Chủ dự án đã duyệt hướng phòng 6 (Lính khiên là vật nặng, không phải hạ); sẽ đánh giá phòng 4 và 5 sau (đã có phản hồi ngắn "phòng 1-4 vẫn ổn", không nêu chi tiết).
 
 **Phòng 9** (boss): xem mục 5. **Phòng 10** không có thử thách.
 

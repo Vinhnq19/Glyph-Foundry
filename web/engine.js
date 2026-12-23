@@ -242,6 +242,15 @@ function noteNoWeight(state, room) {
   addLog(state, 'Không còn gì trong phòng giữ được đĩa. R: làm lại phòng.');
 }
 
+// A room that cannot be passed without the mirror says so, once a visit, to a player who has
+// none. Normal play never gets there without it; the debug panel can.
+function noteMissingMirror(state, room) {
+  if (!room.needsMirror || state.mirror.owned || room.toldNoMirror) return;
+  room.toldNoMirror = true;
+  addFloatingText(state, 'BẠN CHƯA CÓ GƯƠNG ĐỒNG', state.player.x, state.player.y - 24, '#ffdf7a', 3);
+  addLog(state, 'Phòng này cần Gương đồng, lấy ở Khu 5.');
+}
+
 function assignSpellSlot(state, slotIndex, blueprint) {
   if (!validateBlueprint(blueprint)) return false;
   if (slotIndex < 0 || slotIndex > 2) return false;
@@ -466,6 +475,7 @@ function updateGame(state, dt, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 })
   pickUpGlyph(state, room);
   updateInscription(state, room, dt);
   updateGates(state, room);
+  noteMissingMirror(state, room);
 
   const beforeEnemy = state.roomRevision;
   updateEnemy(state, dt);

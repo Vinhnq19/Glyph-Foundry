@@ -287,81 +287,58 @@ function createRooms() {
       inscription: { x: 200, y: 620, text: INSCRIPTIONS[5] },
       exit: { id: 'exit_4', x: 1140, y: 320, width: 36, height: 80, targetRoom: 5, isOpen: true }
     },
-    // The fence can only be reached through two narrow openings, by way of the mirror in the niche
-    // between them (cell 600, 360). The guard then walks onto the plate that lets it out. The
-    // stone's own channel ends in a slit too, so the stone can always be pushed back.
+    // The gate wants only the plate, and the room has one thing that can stay on it: the shield
+    // guard. It does not have to be beaten, it has to stand in the right place. It walks west to
+    // the player over the frozen gallery, and is kept there by the mirror in the gallery's only
+    // way out (cell 360, 400), or by ice the mirror turns into its side.
     {
       id: 5,
-      titleVi: 'Khu 6: Góc Khuất',
-      objectiveVi: 'Rào gỗ khuất sau khe hẹp. Cổng đồng chỉ mở khi đĩa bị đè và Lính khiên đã thua.',
+      titleVi: 'Khu 6: Sức nặng',
+      needsMirror: true,
+      objectiveVi: 'Cổng đồng chỉ mở chừng nào đĩa đá trong hành lang còn bị đè.',
       hints: [
-        'Rào gỗ nằm trên đầu một giếng hẹp. Hãy nhìn cái hốc dưới đáy giếng, có khe mở về phía tây.',
-        'Gương đặt trong hốc bẻ phép lên trên. Khiên của Lính khiên luôn quay về bạn, nên phải đánh vào sườn nó.',
-        'Đặt gương vào hốc qua khe tây, bắn Hỏa Viêm vào đốt rào, lấy lại gương. Dụ lính ra chỗ trống, đặt gương ngay trên cột nó đứng rồi bắn dọc hàng vào gương. Sau đó đẩy đá từ khe cuối rãnh lên đĩa.'
+        'Bước lên đĩa rồi bước ra, và nhìn cổng.',
+        'Lính đi thẳng về phía bạn, kể cả trên băng. Chỗ bạn đứng quyết định nó ở trên băng bao lâu, và băng tan khi nó chưa qua hết thì nó chìm.',
+        'Đóng băng cả dòng, đứng ở phía tây cho Lính khiên đi hết lớp băng lên đĩa. Rồi giữ nó ở đó: gương chặn lối ra, hoặc Băng đi vòng qua gương vào sườn nó.'
       ],
-      playerSpawn: { x: 140, y: 380 },
+      playerSpawn: { x: 200, y: 520 },
       walls: [
         { id: 'w5_top', x: 40, y: 40, width: 1200, height: 24 },
         { id: 'w5_bottom', x: 40, y: 656, width: 1200, height: 24 },
         { id: 'w5_left', x: 40, y: 40, width: 24, height: 640 },
         { id: 'w5_right', x: 1216, y: 40, width: 24, height: 640 },
-        // The guard's pen and the passage below its fence, both well east of the niche. The fence
-        // reaches west over the niche's shaft in a slot too low for the guard or the player.
-        { id: 'w5_pen_block', x: 520, y: 126, width: 120, height: 130 },
-        { id: 'w5_pen_top', x: 640, y: 126, width: 80, height: 24 },
-        { id: 'w5_pen_east', x: 696, y: 150, width: 24, height: 106 },
-        { id: 'w5_fence_end', x: 520, y: 256, width: 24, height: 24 },
-        { id: 'w5_passage_top', x: 696, y: 256, width: 68, height: 24 },
-        { id: 'w5_passage_floor', x: 632, y: 350, width: 132, height: 10 },
-        // The niche: a slit to the west, a long shaft up to the fence.
-        { id: 'w5_shaft_west', x: 520, y: 280, width: 88, height: 80 },
-        { id: 'w5_shaft_east', x: 632, y: 280, width: 8, height: 70 },
-        // A porch before the west slit: no shot can come in steeply enough to leave the mirror sideways.
-        { id: 'w5_porch', x: 520, y: 400, width: 70, height: 10 },
-        { id: 'w5_niche_west_top', x: 590, y: 360, width: 10, height: 8 },
-        { id: 'w5_niche_west_bottom', x: 590, y: 392, width: 10, height: 18 },
-        { id: 'w5_niche_east', x: 640, y: 360, width: 10, height: 50 },
-        { id: 'w5_niche_bottom', x: 600, y: 400, width: 40, height: 10 },
-        // A wall in the open. A guard east of it, chasing west, is held in the column beside it.
-        { id: 'w5_guard_wall', x: 776, y: 400, width: 24, height: 160 },
-        // The stone's channel and the stop behind its plate.
-        { id: 'w5_channel_top', x: 200, y: 576, width: 216, height: 24 },
-        { id: 'w5_channel_slit_top', x: 200, y: 600, width: 24, height: 16 },
-        { id: 'w5_channel_slit_bottom', x: 200, y: 640, width: 24, height: 16 },
-        { id: 'w5_crate_stop', x: 460, y: 520, width: 24, height: 136 },
-        { id: 'w5_part_top', x: 960, y: 64, width: 24, height: 236 },
-        { id: 'w5_part_bottom', x: 960, y: 420, width: 24, height: 236 }
+        // The floor is kept narrow. A player waiting far south draws the guard along the gallery
+        // so slowly that it drowns; one far west cannot reach the gate before the ice in its side
+        // lets it go.
+        { id: 'w5_west_fill', x: 64, y: 64, width: 116, height: 496 },
+        { id: 'w5_south_fill', x: 64, y: 560, width: 600, height: 96 },
+        // The gallery: one cell high, the plate at its west end, the guard at its east end.
+        { id: 'w5_gallery_north', x: 320, y: 64, width: 384, height: 296 },
+        { id: 'w5_gallery_west', x: 320, y: 360, width: 40, height: 40 },
+        { id: 'w5_gallery_east', x: 680, y: 360, width: 24, height: 40 },
+        { id: 'w5_gallery_south', x: 400, y: 400, width: 304, height: 40 },
+        { id: 'w5_part_bottom', x: 664, y: 530, width: 24, height: 126 }
       ],
       dummy: null,
-      crates: [
-        { id: 'crate_r6', x: 260, y: 608, width: 40, height: 40 }
+      crates: [],
+      woods: [],
+      waters: [
+        { id: 'water_r6_1', x: 400, y: 360, width: 40, height: 40, isFrozen: false },
+        { id: 'water_r6_2', x: 440, y: 360, width: 40, height: 40, isFrozen: false },
+        { id: 'water_r6_3', x: 480, y: 360, width: 40, height: 40, isFrozen: false },
+        { id: 'water_r6_4', x: 520, y: 360, width: 40, height: 40, isFrozen: false },
+        { id: 'water_r6_5', x: 560, y: 360, width: 40, height: 40, isFrozen: false },
+        { id: 'water_r6_6', x: 600, y: 360, width: 40, height: 40, isFrozen: false }
       ],
-      woods: [
-        { id: 'wood_r6', x: 544, y: 256, width: 152, height: 24, hp: 1, destroyed: false }
-      ],
-      waters: [],
-      plates: [
-        { id: 'plate_r6', x: 412, y: 604, width: 48, height: 48, isPressed: false, linkedGateId: 'gate_r6' },
-        { id: 'plate_r6_passage', x: 692, y: 291, width: 48, height: 48, isPressed: false, linkedGateId: 'gate_r6_passage' }
-      ],
-      gates: [
-        { id: 'gate_r6', x: 960, y: 300, width: 24, height: 120, isOpen: false, requires: ['plate', 'enemy'] },
-        { id: 'gate_r6_passage', x: 740, y: 280, width: 24, height: 70, isOpen: false, requires: ['plate'] }
-      ],
+      plates: [{ id: 'plate_r6', x: 360, y: 360, width: 40, height: 40, isPressed: false, linkedGateId: 'gate_r6' }],
+      gates: [{ id: 'gate_r6', x: 664, y: 440, width: 24, height: 90, isOpen: false, requires: ['plate'] }],
       spikes: [],
       enemy: {
-        id: 'shield_r6',
-        kind: 'shield',
-        x: 668,
-        y: 190,
-        radius: 16,
-        hp: CONFIG.ENEMIES.shield.hp,
-        maxHp: CONFIG.ENEMIES.shield.hp,
-        isFrozen: false,
-        freezeTimer: 0,
-        isDead: false
+        id: 'shield_r6', kind: 'shield', x: 656, y: 380, radius: 16,
+        hp: CONFIG.ENEMIES.shield.hp, maxHp: CONFIG.ENEMIES.shield.hp,
+        isFrozen: false, freezeTimer: 0, isDead: false
       },
-      exit: { id: 'exit_5', x: 1140, y: 320, width: 36, height: 80, targetRoom: 6, isOpen: true }
+      exit: { id: 'exit_5', x: 1140, y: 470, width: 36, height: 80, targetRoom: 6, isOpen: true }
     },
     // The delay glyph lies in the entrance corridor, where nothing can cover it. The plate is
     // behind a wall: from it there is no line into the gate, and it is a long way round from

@@ -2,7 +2,7 @@
 
 Đọc file này đầu tiên khi mở phiên mới. Cập nhật lại sau mỗi bước hoàn tất.
 
-**Cập nhật lần cuối:** 2026-12-23. Cả 10 phòng chơi được. Giao diện web đã làm lại (commit `6fef7d6`, **chủ dự án chưa đánh giá**). Kế hoạch phối nhiều phép **đã duyệt**, đang làm: xong Task 1–7. Chủ dự án bảo **làm tiếp, sẽ đánh giá sau**; chưa ai chơi thử phòng 1–5. Bước tiếp theo: phòng 6.
+**Cập nhật lần cuối:** 2026-12-23. Cả 10 phòng chơi được. Giao diện web đã làm lại (commit `6fef7d6`, **chủ dự án chưa đánh giá**). Kế hoạch phối nhiều phép **đã duyệt**, đang làm: xong Task 1–8. Chủ dự án bảo **làm tiếp, sẽ đánh giá sau**. Bước tiếp theo: phòng 7.
 
 ## Đang ở đâu
 
@@ -26,7 +26,7 @@ Giai đoạn 1 của Khu 1: dựng 10 phòng bằng hình khối trên web. Nhá
 | Làm lại giao diện web (`index.html`, `web/render.js`, `web/main.js`) | Xong, chủ dự án chưa đánh giá | `6fef7d6` |
 | Rà soát toàn nhánh bằng một reviewer riêng | Bỏ qua để tiết kiệm hạn mức; mới chỉ chạy hết test | |
 
-Test: `node --test tests/web/`, 441/441 đạt (2026-12-23), khoảng 2 phút 45 giây với 4 tiến trình.
+Test: `node --test tests/web/`, 450/450 đạt (2026-12-23), khoảng 2 phút 40 giây với số tiến trình mặc định của node.
 
 ### Kế hoạch phối nhiều phép (`docs/superpowers/plans/2026-12-23-khu-1-phoi-phep.md`)
 
@@ -39,13 +39,13 @@ Test: `node --test tests/web/`, 441/441 đạt (2026-12-23), khoảng 2 phút 45
 | 5. Phòng 3 mới: kênh đá 7 ô (Tia Băng + đẩy) hoặc rào gỗ sau hồ (Tia/Sóng Lửa + băng); khối đá hộp cát phòng 1 dời cạnh vũng nước | Xong, đã kiểm tra bằng test và Chrome headless; chủ dự án chưa chơi thử | "Rebuild room 3 around the canal and the burning door" |
 | 6. Phòng 4 mới, "cây cầu băng": một rãnh 7 ô vừa chở đá tới đĩa vừa là lối ra duy nhất của Lính gác; đứng phía tường chắn thì lính kẹt trên băng và chìm, đứng ở đầu đẩy đá thì nó đi ra. Khác công thức trong kế hoạch (không còn ao) | Xong, đã kiểm tra bằng test và Chrome headless; chủ dự án chưa chơi thử. Điểm yếu đã chấp nhận: đóng băng mà không đẩy thì lính chìm; đẩy liên tục cũng dìm nó; nửa "lính" dễ hơn nửa "đá"; còn một chỗ đốt lười ở góc đông nam | "Rebuild room 4 around the ice bridge" |
 | 7. Phòng 5 mới, "gương cho đẩy một vật về phía mình": đĩa gần, đá xa, đẩy thẳng thì đá chỉ nhích ra xa (chữ "ĐÁ BỊ CHẶN!"); gương vào hốc sau lưng đá thì đẩy được về. Lối kia: đặt gương vào hốc trước hồ từ trên băng, về chỗ khô bắn Tia Lửa vào rào gỗ (bắn từ trên băng thì rơi, chữ "LỬA LÀM TAN BĂNG DƯỚI CHÂN!") | Xong, đã kiểm tra bằng test và Chrome headless; chủ dự án chưa chơi thử. Điểm yếu đã biết: gương đã đúng hốc thì tuyến lửa chỉ còn một phát; người đoán mò ở hai hốc vẫn qua trong 60 giây 8/20 lần; đạn Xung Lực qua khe là phát hẹp nhất (khoảng 9 px khi áp sát, 25 px khi lùi lại); khi chơi lại có Trễ, lửa neo trên hồ đốt được rào không cần gương; gương trao ở hướng `\` nên vào phòng 6 có thể phải nhấn Q | "Make room 5 ask for a placed mirror" |
-| 8. Phòng 6 (tiếp theo) | Chưa làm | |
+| 8. Phòng 6 mới, "Sức nặng": cổng chỉ cần đĩa bị đè, phòng không có đá, **Lính khiên là vật nặng, không phải hạ nó** (chủ dự án quyết 2026-12-23). Đóng băng dòng 6 ô, dụ lính lên đĩa, rồi giữ nó: gương chặn lối ra duy nhất, hoặc đặt gương dưới lối ra và bắn Băng vòng vào sườn nó. Thêm luật chung: hết vật đè được đĩa thì báo "Không còn gì giữ được đĩa / R: làm lại phòng" | Xong, đã kiểm tra bằng test và Chrome headless; chưa ai chơi thử. Điểm yếu đã biết: đứng lệch (nhất là ngay dưới gương hay phía đông nam) thì lính đi chậm và chết đuối; đường gương chặn phải đợi băng tan (khoảng 2–3,5 giây) rồi mới đi; chơi lại có Trễ thì Tia Băng Trễ từ dưới lối ra thắng được không cần gương | "Say when nothing is left to hold a plate" và "Make the shield guard the weight in room 6" |
 
 Bảng gỡ lỗi nằm trong `web/debug.js` và `web/debug-ui.js`: vào phòng bất kỳ kèm đúng trang bị, gương/chữ Trễ, 3 ô phép, bất tử, không hồi chiêu, tốc độ ×0,25–×4, tiến từng khung, lớp phủ, chép trạng thái JSON, thời gian vẽ. Bản phát hành bỏ hai file này (và thẻ `script` của chúng), game vẫn chạy.
 
 ## Việc tiếp theo
 
-1. **Làm phòng 6** (Task 8 trong kế hoạch). Nhớ: gương vào phòng 6 có thể đang ở hướng `\` (tuỳ người chơi có xoay ở phòng 5). Song song, khi rảnh chủ dự án chơi phòng 1–5 (mở `index.html`, hoặc nhảy phòng bằng phím `` ` ``) và đánh giá luật nước. Cần xem ở phòng 4: lần thử đầu có thấy lính đi đúng lớp băng của mình không; có nhận ra bức tường chắn giữ nó trên băng không; đứng cạnh đá ở trần hốc, lính đôi khi tựa vào góc tường cho tới khi bạn bước đi. Cần xem ở phòng 3: có tự nghĩ ra được mỗi cách không; ngắm Tia Băng dọc rãnh có khó chịu không (đã nới rãnh: lệch quá khoảng 4–5° thì ô xa không đóng băng); đứng cách khối đá quá xa (x < 300) thì tia không tới ô cuối. Vùng Băng không còn là một cách qua rãnh (từ sau khối đá chỉ đóng được 3/7 ô). Phòng 8 thiết kế lại sau khi các phòng trước chạy được.
+1. **Làm phòng 7** (Task 9 trong kế hoạch phối nhiều phép). Song song, khi rảnh chủ dự án chơi phòng 4–6 (mở `index.html`, hoặc nhảy phòng bằng phím `` ` ``) và đánh giá. Cần xem ở phòng 6: có nhận ra lính chính là vật nặng không; khi lính chết đuối có hiểu vì sao không; có tự nghĩ ra một trong hai cách giữ nó không. Cần xem ở phòng 4: lần thử đầu có thấy lính đi đúng lớp băng của mình không; có nhận ra bức tường chắn giữ nó trên băng không; đứng cạnh đá ở trần hốc, lính đôi khi tựa vào góc tường cho tới khi bạn bước đi. Cần xem ở phòng 3: có tự nghĩ ra được mỗi cách không; ngắm Tia Băng dọc rãnh có khó chịu không (đã nới rãnh: lệch quá khoảng 4–5° thì ô xa không đóng băng); đứng cách khối đá quá xa (x < 300) thì tia không tới ô cuối. Vùng Băng không còn là một cách qua rãnh (từ sau khối đá chỉ đóng được 3/7 ô). Phòng 8 thiết kế lại sau khi các phòng trước chạy được.
 2. Chủ dự án chơi thử và đánh giá giao diện mới (đã commit ở `6fef7d6`).
 3. Cho 3–5 người mới chơi, dùng nút "Sao chép nhật ký" ở màn tổng kết, dán vào thẻ Kiểm thử của GDD. Ít nhất 3 người xong mà không cần giúp thì mới lập kế hoạch giai đoạn 2 (Unity).
 4. Hỏi chủ dự án trước khi merge vào `main` hoặc push. Repo GitHub đang **công khai**.
@@ -73,7 +73,6 @@ Cách làm đang dùng: skill `superpowers:subagent-driven-development`. Mỗi b
 - Mục tiêu: phát hành Khu 1 trên itch.io, có thể đưa vào CV. Web trước, Unity 6 sau.
 - Niềm vui chính: tự giải mã phòng chơi. Cuối khu phải có thử thách rất khó.
 - Đã chơi phòng 5 và 6: không lỗi, "vẫn khá dễ". Họ hạ Lính khiên bằng cách để gương trong hốc rồi bắn qua khe phía tây, nên lối đó đã bị bịt.
-- Phòng 6 bản mới: nếu chủ dự án vẫn thấy dễ, rút ngắn tường `w5_guard_wall` để thêm áp lực thời gian.
 - Phòng 8 và boss phải khó vì **suy luận**, không vì phản xạ hay ngắm từng pixel.
 - Pixel art làm bằng LumaSprite Studio, sau khi các phòng đã chốt.
 
@@ -83,6 +82,8 @@ Cách làm đang dùng: skill `superpowers:subagent-driven-development`. Mỗi b
 - Phòng nhặt gương không có thử thách. Nước hầu như không được dùng.
 - Muốn mỗi phòng, kể cả boss, có vài cách qua, mỗi cách phải phối nhiều phép. Đã chọn thêm luật mới cho nước.
 - Chỉ dùng PixiJS. Bản phát hành là một file HTML. Cần một bảng debug.
+- "phòng 1-4 vẫn ổn" (không nêu chi tiết).
+- Phòng 6 đi theo hướng "không cần thắng Lính khiên, chỉ cần nó đứng đúng chỗ" (hướng C); hợp đồng cũ "Lính khiên phải bị hạ" bỏ.
 
 ## Hiệu ứng
 
@@ -97,14 +98,14 @@ Còn lại:
 
 - `web/config.js` vẫn giữ màu nguyên tố cũ (`#ff7722`, `#3cd7ff`, `#c060ff`); `render.js` và CSS dùng màu riêng.
 - Âm thanh khiên chặn đã có, vẫn chưa ai nghe thử.
-- Bảng gợi ý vẫn có thể che địch (phòng 6) cho đến khi đóng.
+- Bảng gợi ý vẫn có thể che phần trên của phòng cho đến khi đóng.
 - Chưa có ai chơi thử bản giao diện mới; cảm giác rung chưa được xem khi chuyển động.
 
 ## Chờ chủ dự án
 
 - Đánh giá giao diện mới.
 - Câu chữ 27 gợi ý (`hints` trong `web/rooms.js`), chưa ai chơi theo gợi ý để kiểm tra.
-- Cảm nhận về phòng 6 bản mới, phòng 7 và phòng 8.
+- Cảm nhận về phòng 5, phòng 6 bản "Sức nặng", phòng 7 và phòng 8.
 - Đọc lại câu chữ do agent viết: mô tả sáu glyph và gương trong sổ tay, các dòng khắc.
 - Thẻ "Bảng Điều phối…" trong Google Sheet đã hỏng: tạo lại bằng Gemini hoặc xóa.
 - GF-01 đến GF-07 trong thẻ Lộ trình vẫn ghi "Not Yet"; chỉ chủ dự án đổi trạng thái.

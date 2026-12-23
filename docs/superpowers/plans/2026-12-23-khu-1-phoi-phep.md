@@ -194,6 +194,8 @@ Hints: `'Có hai hốc bạn không bước vào được. Gương thì đặt v
 
 ### Task 8: Room 6, side hit or drowning
 
+> 2026-12-23: replaced by "Sức nặng" (owner's decision: the shield guard is the weight on the plate and does not have to fall; `.superpowers/sdd/2026-12-23-khu-1-phoi-phep/room-6-design.md`, prototype 2). The recipe, texts and solution list below are no longer used.
+
 **Files:** Modify `web/rooms.js`, `tests/web/rooms-5-6.test.cjs`, `tests/web/rooms-6-sweep*.test.cjs`, `tests/web/boss.test.cjs`. Create `tests/web/room-6-water.test.cjs`.
 
 **Recipe (Chưa kiểm tra):** keep the niche, pen, porch and passage exactly (the owner's west-slit fix stays). Change only the stone channel: widen `w5_channel_top` to `{200,576,400,24}`, move the stop to x 600, stone `{232,608}`, 7 water tiles x 272…552 (40×56), plate at x 552. Add a 2×2 pond in the open just outside the passage gate, around `{800,300}`.
@@ -361,7 +363,13 @@ Cell addresses come from the mirror of 2026-12-23; re-read each cell first. Cell
 | Phòng | E9 | Bắn thẳng bị bẻ sang hốc bên, bù nhìn bốc cháy. Nhặt gương rồi đốt rào. | (a) Gương vào hốc sau lưng đá, đóng băng rãnh, đẩy qua gương để đá về đĩa. (b) Đóng băng hồ, từ trên băng đặt gương vào hốc trước hồ, về chỗ khô bắn Tia Lửa vào rào, đóng băng lại rồi qua. |
 | Phòng | F9 | Rời phòng khi chưa nhặt gương. Đi tắt bằng Area (phải dùng tường hoặc khoảng cách để chặn). | Qua phòng mà không đặt gương. Chỉ dùng Đạn Thần. |
 | Phòng | H9, I9 (**Chưa kiểm tra**) | (trống hoặc số cũ) | Thời gian mục tiêu chưa có người chơi; I9: Cần test |
-| Phòng | E10 | Đốt rào để thả Lính khiên, dùng gương bẻ phép vào sườn nó, rồi đẩy đá ra đĩa. | Đốt rào qua gương; đánh sườn hoặc dìm Lính khiên; đóng băng rãnh và đẩy đá. |
+| Phòng | B10 (**Chưa kiểm tra**) | 6 · Góc khuất | 6 · Sức nặng |
+| Phòng | C10 (**Chưa kiểm tra**) | Học luật khiên, dùng gương đánh vào sườn. | Lính khiên là vật nặng: không cần thắng nó, chỉ cần nó đứng đúng chỗ. |
+| Phòng | D10 (**Chưa kiểm tra**) | Rào gỗ sau góc tường, Lính khiên, gương, đá trong hốc ngang, đĩa, cổng. | Lính khiên, gương, hành lang có dòng nước 6 ô, đĩa, cổng đồng. Không có đá. |
+| Phòng | E10 (**Chưa kiểm tra**) | Đốt rào để thả Lính khiên, dùng gương bẻ phép vào sườn nó, rồi đẩy đá ra đĩa. | (a) Đóng băng cả dòng, gương chặn lối ra, dụ lính lên đĩa. (b) Gương dưới lối ra, Băng đi qua gương vào sườn lính trên đĩa rồi chạy qua cổng. |
+| Phòng | F10 (**Chưa kiểm tra**) | Giải mà không cần gương. Dụ Lính khiên lên đĩa để mở cổng (cổng còn đòi nó đã thua). Area đi tắt. Phòng không có gai. | Qua phòng không gương hoặc chỉ Đạn Thần. Lính chết mà cổng vẫn mở. |
+| Kiểm thử | C20 (**Chưa kiểm tra**) | Thử giải không dùng gương; dụ Lính khiên lên đĩa; chạy vòng ra sau rồi bắn thẳng. | Thử giải không dùng gương; chỉ Đạn Thần; tự đè đĩa rồi chạy; dụ lính lên đĩa rồi đua tới cổng; hạ lính. |
+| Kẻ địch | D6, D7 (**Chưa kiểm tra**; công thức, không ghi đè) | | thêm ghi chú: Lính khiên đè được đĩa đá; ở phòng 6 không cần hạ nó, hạ nó thì mất vật nặng |
 | Phòng | E11 | Đặt phép Trễ rồi chạy tới đĩa để mở cổng cho phép bay qua. Gương nằm lại trên giá. | (a) Đóng băng rãnh, neo Đẩy Trễ, chạy tới đĩa. (b) Đứng trên băng neo Lửa Trễ đốt rào khuất. Gương nằm lại trên giá. |
 | Phòng | F11 (công thức) | | không sửa |
 | Phòng | E12 | Tia bắn trễ qua cổng rồi bẻ góc tới đích. Có ít nhất hai cách bố trí. | Đóng băng rãnh và đẩy Trễ qua gương; hai cách tạo băng. |
