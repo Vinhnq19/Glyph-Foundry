@@ -1,5 +1,5 @@
 "use strict";
-// debug-ui.js: the debug panel ([`]) and the canvas overlay. A release build leaves this file out.
+// debug-ui.js: the debug panel ([`]) and the overlay, a canvas of its own over the game's. A release build leaves this file out.
 
 const debugControl = { speed: 1, paused: false, step: false };
 const DEBUG_DRAW_SAMPLES = 600;
@@ -31,7 +31,9 @@ debugPanel.setAttribute('aria-label', 'Bảng gỡ lỗi');
 #debug-panel button { cursor: pointer; border-color: var(--bronze); }
 #debug-panel textarea { height: 90px; resize: vertical; user-select: text; }
 #debug-status { color: var(--text-dim); }
-#debug-skip { position: absolute; right: var(--s2); bottom: var(--s2); z-index: 5; }`;
+#debug-skip { position: absolute; right: var(--s2); bottom: var(--s2); z-index: 5; }
+#debug-overlay-canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none;
+  width: min(100cqw, calc(100cqh * 16 / 9)); aspect-ratio: 16 / 9; }`;
   document.head.append(style);
 
   const picker = (id, label) => `<label>${label}<select id="${id}"></select></label>`;
@@ -58,6 +60,14 @@ debugPanel.setAttribute('aria-label', 'Bảng gỡ lỗi');
     <div id="debug-draw-time"></div>`;
   document.body.append(debugPanel);
 }
+
+// Laid exactly over the game canvas, and sized like it (see #game-canvas).
+const debugCanvas = document.createElement('canvas');
+debugCanvas.id = 'debug-overlay-canvas';
+debugCanvas.width = CONFIG.CANVAS_WIDTH;
+debugCanvas.height = CONFIG.CANVAS_HEIGHT;
+debugCanvas.hidden = true;
+document.getElementById('canvas-wrapper').append(debugCanvas);
 
 // Goes to the next room with the gear it needs, so a tester need not replay the earlier ones.
 const debugSkipButton = document.createElement('button');
@@ -202,8 +212,11 @@ debugEl('copy').addEventListener('click', (e) => {
 });
 
 // Hitboxes, spell ranges and the timers the eye cannot see, drawn over the finished frame.
-function drawDebugOverlay(ctx, state) {
+function drawDebugOverlay(state) {
+  debugCanvas.hidden = !debugOverlayOn;
   if (!debugOverlayOn) return;
+  const ctx = debugCanvas.getContext('2d');
+  ctx.clearRect(0, 0, debugCanvas.width, debugCanvas.height);
   const room = state.rooms[state.currentRoomIndex];
   const p = state.player;
 

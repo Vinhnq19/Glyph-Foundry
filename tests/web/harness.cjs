@@ -4,7 +4,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const ROOT = path.join(__dirname, '..', '..');
-const UI_SCRIPTS = ['web/render.js', 'web/main.js', 'web/debug-ui.js'];
+const UI_SCRIPTS = ['web/vendor/pixi.min.js', 'web/render-pixi.js', 'web/main.js', 'web/debug-ui.js'];
 const DT = 1 / 60;
 
 // Every call gets its own vm context, with one script per file in index.html order. So a
