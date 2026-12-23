@@ -2,7 +2,10 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadEngine, makeBot, plain, reachablePoints } = require('./harness.cjs');
-const { play, delayThink, delayPlayer, mirrorPlayer, directPlayer } = require('./boss-players.cjs');
+const {
+  play, delayPlayer, mirrorPlayer, directPlayer, DELAY_FREEZE, delayFreezeThink, delayFreezePlayer, delayMirrorPlayer,
+  mirrorFreezePlayer
+} = require('./boss-players.cjs');
 
 const engine = loadEngine();
 const DT = 1 / 60;
@@ -17,8 +20,8 @@ function arena({ spells = [], px = 420, py = 360 } = {}) {
   Object.assign(st.player, { x: px, y: py });
   engine.faceTarget(boss, st.player);
   // A hit that does not come straight from the player, from (fromX, fromY); behind by default.
-  const hit = (effect, fromX = 600, fromY = 360, pushX = 0) =>
-    engine.applySpellEffect(st, st.nextCastId++, effect, 'enemy', boss, pushX, 0, { fromX, fromY, direct: false });
+  const hit = (effect, fromX = 600, fromY = 360, pushX = 0, way = {}) =>
+    engine.applySpellEffect(st, st.nextCastId++, effect, 'enemy', boss, pushX, 0, { fromX, fromY, direct: false, ...way });
   // Steps the boss alone, so that the player cannot be in the way of anything else.
   const step = seconds => {
     for (let i = 0; i < Math.round(seconds / DT); i++) engine.updateGame(st, DT);
@@ -59,7 +62,8 @@ test('boss: a hit stuns it for a second, and it takes no other then', () => {
   assert.equal(st.player.hp, 5, 'and does no harm');
   step(0.2);
   assert.equal(st.player.hp, 4);
-  hit('fire', 500, 260);
+  // The second wound has to come another way.
+  hit('fire', 500, 260, 0, { bent: true });
   assert.equal(boss.hp, 1);
 });
 
@@ -82,7 +86,7 @@ test('boss: faster with each hit taken', () => {
     const { boss, hit, step } = arena({ px: 120 });
     for (let i = 0; i < hits; i++) {
       boss.stunTimer = 0;
-      hit('fire');
+      hit('fire', 600, 360, 0, { bent: i % 2 === 1 });
     }
     boss.stunTimer = 0;
     const x = boss.x;
@@ -142,7 +146,7 @@ test('boss: on its knees it is out of the fight, and the gate opens', () => {
   const { bot, st, room, boss, hit, step } = arena({ px: 560 });
   for (let i = 0; i < 3; i++) {
     boss.stunTimer = 0;
-    hit('fire', 500, 260);
+    hit('fire', 500, 260, 0, { bent: i % 2 === 1 });
   }
   assert.deepEqual([boss.hp, boss.isDefeated, boss.isDead], [0, true, false]);
   const texts = [...st.reactionLogs, ...st.floatingTexts].map(t => t.text).join(' ');
@@ -233,19 +237,35 @@ test('boss: straight casts never hurt it, not in 60 s', () => {
   }
 });
 
-// Simulated players who see 0.3 s late; `node tests/web/boss-players.cjs` runs many more.
-test('boss: beaten with the delay alone', () => {
-  for (const seed of [1, 2, 3]) {
-    const run = delayPlayer(engine, seed);
-    assert.ok(run.won, `seed ${seed}: ${JSON.stringify(run)}`);
+// Simulated players who see 0.3 s late; `node tests/web/boss-players.cjs` runs many more. One
+// method alone lands a single wound; any two of the three win.
+test('boss: the delay alone wounds it once', () => {
+  for (const seed of [1, 2]) {
+    const run = delayPlayer(engine, seed, 45);
+    assert.deepEqual([run.won, run.hp], [false, 2], `seed ${seed}`);
   }
 });
 
-// This player is clumsy with the mirror, so it need not win every time.
-test('boss: beaten with the mirror alone', () => {
-  const wins = [1, 2, 3, 4, 5, 6, 7, 8].filter(seed => mirrorPlayer(engine, seed).won);
-  assert.ok(wins.length >= 3, `won seeds ${wins}`);
+test('boss: the mirror alone wounds it once', () => {
+  for (const seed of [1, 2]) {
+    const run = mirrorPlayer(engine, seed, 60);
+    assert.equal(run.won, false, `seed ${seed}`);
+    assert.ok(run.hp >= 2, `seed ${seed}: ${run.hp}`);
+  }
 });
+
+// Out of `seeds` runs, at least `floor` win. The players are clumsy, the mirror ones most of all.
+function informedWins(player, seeds, floor) {
+  let wins = 0;
+  for (let seed = 1; seed <= seeds; seed++) wins += player(engine, seed).won ? 1 : 0;
+  assert.ok(wins >= floor, `${wins} of ${seeds}`);
+}
+
+test('boss: delay with freeze wins', () => informedWins(delayFreezePlayer, 8, 5));
+
+test('boss: delay with the mirror wins', () => informedWins(delayMirrorPlayer, 6, 4));
+
+test('boss: the mirror with freeze wins', () => informedWins(mirrorFreezePlayer, 6, 2));
 
 test('one run from room 1 to the summary', () => {
   const bot = makeBot(engine, 0);
@@ -335,8 +355,12 @@ test('one run from room 1 to the summary', () => {
   bot.go([720, 280], [720, 540], [900, 540], [900, 360], [1160, 360]);
 
   inRoom(9);
-  arm('area-fire-delay');
-  const fight = play(engine, { bot, st }, delayThink(engine, st), 90);
+  // Delayed fire, delayed ice, a straight shot into its back, delayed fire again.
+  arm(...DELAY_FREEZE);
+  // The simulated player is not sure to make it; this stretch of luck is one that does.
+  let seed = 0;
+  const rnd = () => ((seed = (seed * 16807 + 1) % 2147483647) / 2147483647);
+  const fight = play(engine, { bot, st }, delayFreezeThink(engine, st, rnd), 150);
   assert.ok(fight.won, JSON.stringify(fight));
   bot.wait(0.1);
   bot.go([900, 130], [900, 360], [1160, 360]);

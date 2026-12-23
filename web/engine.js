@@ -385,7 +385,7 @@ function advanceProjectile(state, p, dt) {
       p.x += p.dirX * hit.t;
       p.y += p.dirY * hit.t;
       if (hit.type !== 'wall') {
-        const origin = { fromX: p.fromX, fromY: p.fromY, direct: p.direct };
+        const origin = { fromX: p.fromX, fromY: p.fromY, direct: p.direct, delayed: p.delayed, bent: p.bends > 0 };
         applySpellEffect(state, p.castId, p.effect, hit.type, hit.target, p.dirX, p.dirY, origin);
       }
       return false;

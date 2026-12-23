@@ -894,25 +894,37 @@ function drawBoss(ctx, boss) {
 
   const status = boss.isFrozen ? ' · BĂNG · khiên kẹt' : boss.stunTimer > 0 ? ' · choáng' : '';
   paintLabel(ctx, getEnemyName(boss) + status, x, y + r + 29, boss.isFrozen ? '#bfecff' : '#f6ead2');
-  if (boss.immuneTimer > 0) paintLabel(ctx, `miễn băng ${Math.ceil(boss.immuneTimer)}s`, x, y + r + 47, '#bfecff');
+  let below = y + r + 47;
+  if (boss.lastWound) {
+    paintLabel(ctx, `đã quen: ${BOSS_METHODS[boss.lastWound].tag}`, x, below, '#ffb46a');
+    below += 18;
+  }
+  if (boss.immuneTimer > 0) paintLabel(ctx, `miễn băng ${Math.ceil(boss.immuneTimer)}s`, x, below, '#bfecff');
 }
 
 // Its hearts and phase, in the strip above the hall.
 function drawBossStatus(ctx, boss) {
   const phase = boss.isDefeated ? 'đã quỳ xuống' : `Giai đoạn ${boss.maxHp - boss.hp + 1}/${boss.maxHp}`;
   const name = getEnemyName(boss).toUpperCase();
+  // The method it now refuses, so that the next hit can be planned.
+  const known = !boss.isDefeated && boss.lastWound ? `đã quen: ${BOSS_METHODS[boss.lastWound].tag}` : '';
   ctx.save();
   ctx.font = `700 19px ${SERIF_FACE}`;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#ffdf7a';
   const hearts = boss.maxHp * 26;
-  let x = (CONFIG.CANVAS_WIDTH - ctx.measureText(name).width - ctx.measureText(phase).width - hearts - 48) / 2;
+  const knownWidth = known ? ctx.measureText(known).width + 36 : 0;
+  let x = (CONFIG.CANVAS_WIDTH - ctx.measureText(name).width - ctx.measureText(phase).width - hearts - 48 - knownWidth) / 2;
   ctx.fillText(name, x, 23);
   x += ctx.measureText(name).width + 24;
   for (let i = 0; i < boss.maxHp; i++) drawBossHeart(ctx, x + 11 + i * 26, 22, i < boss.hp);
   ctx.fillStyle = '#ffdf7a';
   ctx.fillText(phase, x + hearts + 24, 23);
+  if (known) {
+    ctx.fillStyle = '#ffb46a';
+    ctx.fillText(known, x + hearts + 60 + ctx.measureText(phase).width, 23);
+  }
   ctx.restore();
 }
 
