@@ -687,27 +687,31 @@ function drawCrate(ctx, { x, y, width, height }) {
 }
 
 // The wooden stand that keeps the mirror at the entrance of a room, with its name over it.
-// An iron jaw, far larger than the sliver of wall it stands for: an L over the corner of the stone
-// it holds. `grip` points from the wall into that stone.
+// An iron jaw, far larger than the sliver of wall it stands for: bolted into the alcove's wall and
+// hooked over the corner of the stone it holds. `grip` points from the wall into that stone.
 function drawClamp(ctx, { x, y, width, height, grip: [sx, sy] }) {
   ctx.save();
   ctx.translate(sx > 0 ? x + width : x, sy > 0 ? y : y + height);
   ctx.scale(sx, sy);
-  ctx.beginPath();
-  ctx.moveTo(-4, -4);
-  for (const point of [[17, -4], [17, 5], [5, 5], [5, 17], [-4, 17]]) ctx.lineTo(...point);
-  ctx.closePath();
-  ctx.fillStyle = '#4a515c';
-  ctx.fill();
-  ctx.strokeStyle = '#0f1013';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  ctx.fillStyle = '#c9d1dc';
-  ctx.fillRect(-1, -2, 17, 2);
-  ctx.fillRect(-2, -1, 2, 17);
-  ctx.beginPath();
-  ctx.arc(1.5, 1.5, 2.5, 0, Math.PI * 2);
-  ctx.fill();
+  const iron = points => {
+    ctx.beginPath();
+    ctx.moveTo(...points[0]);
+    for (const point of points.slice(1)) ctx.lineTo(...point);
+    ctx.closePath();
+    ctx.fillStyle = '#2b2f36';
+    ctx.fill();
+    ctx.strokeStyle = '#0b0c0e';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  };
+  iron([[-9, -13], [7, -13], [7, -2], [-9, -2]]);
+  iron([[-5, -4], [17, -4], [17, 5], [5, 5], [5, 17], [-5, 17]]);
+  ctx.fillStyle = '#6b737f';
+  for (const [bx, by] of [[-1, -8], [0, 1]]) {
+    ctx.beginPath();
+    ctx.arc(bx, by, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
   ctx.restore();
 }
 
@@ -1153,7 +1157,11 @@ function drawReticle(ctx, { aimX: x, aimY: y }) {
 }
 
 function drawFloatingText(ctx, { text, x, y, color }) {
-  paintLabel(ctx, text, x, y, TEXT_COLORS[color] || color, 16);
+  // Kept inside the canvas: the text is centred, and near an edge it would lose letters.
+  ctx.font = `700 16px ${UI_FACE}`;
+  const half = ctx.measureText(text).width / 2 + 4;
+  const cx = Math.max(half, Math.min(x, CONFIG.CANVAS_WIDTH - half));
+  paintLabel(ctx, text, cx, y, TEXT_COLORS[color] || color, 16);
 }
 
 // A short line on a dark plate, centred on (x, y) and kept on the canvas.

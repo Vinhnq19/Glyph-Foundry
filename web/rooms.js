@@ -368,10 +368,10 @@ function createRooms() {
         { id: 'w6_alcove_south', x: 520, y: 240, width: 176, height: 40 },
         { id: 'w6_alcove_stop', x: 672, y: 200, width: 24, height: 40 },
         // The clamps: small iron jaws on the corners of the first stone. `grip` points into it.
-        { id: 'w6_clamp_wn', x: 544, y: 200, width: 4, height: 8, grip: [1, 1] },
-        { id: 'w6_clamp_ws', x: 544, y: 232, width: 4, height: 8, grip: [1, -1] },
-        { id: 'w6_clamp_en', x: 588, y: 200, width: 4, height: 8, grip: [-1, 1] },
-        { id: 'w6_clamp_es', x: 588, y: 232, width: 4, height: 8, grip: [-1, -1] },
+        { id: 'w6_clamp_wn', x: 544, y: 200, width: 4, height: 4, grip: [1, 1] },
+        { id: 'w6_clamp_ws', x: 544, y: 236, width: 4, height: 4, grip: [1, -1] },
+        { id: 'w6_clamp_en', x: 588, y: 200, width: 4, height: 4, grip: [-1, 1] },
+        { id: 'w6_clamp_es', x: 588, y: 236, width: 4, height: 4, grip: [-1, -1] },
         // The pool's neck is deep enough that no dry spot sees the door.
         { id: 'w6_neck_west', x: 720, y: 420, width: 40, height: 120 },
         { id: 'w6_neck_east', x: 840, y: 420, width: 80, height: 80 },
