@@ -224,49 +224,68 @@ function createRooms() {
       inscription: { x: 84, y: 500, text: INSCRIPTIONS[4] },
       exit: { id: 'exit_3', x: 1140, y: 320, width: 36, height: 80, targetRoom: 4, isOpen: true }
     },
-    // The first thing a shot down the corridor meets is the mirror on its pedestal, which turns it
-    // up into the alcove and onto the dummy. Only holding the mirror opens the far gate.
+    // A stone canal runs along the north, behind walls with a slit: the plate is at its near end, the
+    // stone at its far end, so a push from anywhere the player can stand drives the stone away.
+    // Only the mirror in the pocket behind the stone sends a push towards the player. The other way
+    // out is a wooden door behind a pool: a second pocket faces it across the water, too far from
+    // any dry floor to reach, so the mirror goes in from the ice and the fire is fired from outside.
     {
       id: 4,
       titleVi: 'Khu 5: Chiếc Gương',
-      objectiveVi: 'Rào gỗ chắn lối về phía đông. Hãy bắn thử và xem phép đi đâu.',
+      objectiveVi: 'Mở một trong hai lối sang phía đông. Chiếc gương là của bạn.',
       hints: [
-        'Bắn về phía đông mà phép không tới rào gỗ. Hãy nhìn vật đứng trên bệ giữa hành lang.',
-        'Gương đồng bẻ hướng Đạn Thần và Tia Năng Lượng. Khi gương còn trên bệ, cổng phía đông vẫn đóng.',
-        'Lại gần bệ, nhấn F nhặt gương, rồi bắn Hỏa Viêm thẳng về phía đông vào rào gỗ.'
+        'Nhìn đá đã nhích về đâu khi bạn đẩy, và xem chỗ nào bạn nhìn thấy mà không đứng được.',
+        'Phép đi theo hướng gương bẻ nó, kể cả lực đẩy. Lửa bắn khi đang đứng trên băng sẽ làm tan chính chỗ đứng.',
+        'Có hai cái hốc chỉ gương vào được. Một cái ở sau lưng tảng đá. Cái kia chỉ với tới được từ trên mặt hồ, nhưng không cần bắn từ đó.'
       ],
-      playerSpawn: { x: 300, y: 380 },
+      playerSpawn: { x: 140, y: 500 },
       walls: [
         { id: 'w4_top', x: 40, y: 40, width: 1200, height: 24 },
         { id: 'w4_bottom', x: 40, y: 656, width: 1200, height: 24 },
         { id: 'w4_left', x: 40, y: 40, width: 24, height: 640 },
         { id: 'w4_right', x: 1216, y: 40, width: 24, height: 640 },
-        { id: 'w4_hall_top_west', x: 64, y: 296, width: 392, height: 24 },
-        { id: 'w4_hall_top_east', x: 544, y: 296, width: 136, height: 24 },
-        { id: 'w4_hall_bottom', x: 64, y: 440, width: 616, height: 24 },
-        { id: 'w4_alcove_west', x: 456, y: 170, width: 24, height: 150 },
-        { id: 'w4_alcove_east', x: 520, y: 170, width: 24, height: 150 },
-        { id: 'w4_alcove_top', x: 456, y: 146, width: 88, height: 24 },
-        { id: 'w4_fence_top', x: 680, y: 64, width: 24, height: 256 },
-        { id: 'w4_fence_bottom', x: 680, y: 440, width: 24, height: 216 },
-        { id: 'w4_part_top', x: 900, y: 64, width: 24, height: 256 },
-        { id: 'w4_part_bottom', x: 900, y: 440, width: 24, height: 216 }
+        // The canal's strip: the narrow windows at both ends let a shot and sight in, never a body.
+        { id: 'w4_north', x: 376, y: 64, width: 544, height: 96 },
+        { id: 'w4_canal_end', x: 800, y: 160, width: 120, height: 40 },
+        { id: 'w4_near_a', x: 396, y: 160, width: 4, height: 8 },
+        { id: 'w4_near_b', x: 396, y: 192, width: 4, height: 8 },
+        // Jambs a direct push drives the stone against, 10 px from where it lies.
+        { id: 'w4_stop_a', x: 756, y: 160, width: 4, height: 8 },
+        { id: 'w4_stop_b', x: 756, y: 192, width: 4, height: 8 },
+        { id: 'w4_band_a', x: 400, y: 200, width: 368, height: 16 },
+        { id: 'w4_band_e', x: 792, y: 200, width: 128, height: 16 },
+        { id: 'w4_post', x: 724, y: 200, width: 24, height: 40 },
+        // The corridor from the entry to the mirror's pedestal.
+        { id: 'w4_hall_top', x: 64, y: 440, width: 416, height: 24 },
+        { id: 'w4_hall_bottom_west', x: 64, y: 560, width: 256, height: 24 },
+        { id: 'w4_hall_bottom_east', x: 360, y: 560, width: 120, height: 24 },
+        // The pocket before the pool, its slit to the south.
+        { id: 'w4_fire_top', x: 720, y: 400, width: 200, height: 40 },
+        { id: 'w4_fire_end', x: 720, y: 440, width: 40, height: 40 },
+        { id: 'w4_fire_slit_w', x: 720, y: 480, width: 44, height: 80 },
+        { id: 'w4_fire_slit_e', x: 788, y: 480, width: 4, height: 80 },
+        { id: 'w4_jamb_a', x: 800, y: 440, width: 4, height: 16 },
+        { id: 'w4_fire_nub', x: 856, y: 508, width: 4, height: 12 },
+        { id: 'w4_fire_south', x: 860, y: 520, width: 60, height: 80 },
+        // The partition, with the bronze gate and the wooden door.
+        { id: 'w4_part_top', x: 920, y: 64, width: 24, height: 196 },
+        { id: 'w4_part_mid', x: 920, y: 380, width: 24, height: 60 },
+        { id: 'w4_part_bottom', x: 920, y: 480, width: 24, height: 176 }
       ],
-      dummy: { id: 'dummy_r5', x: 500, y: 220, radius: CONFIG.DUMMY_RADIUS, hitCount: 0 },
-      crates: [],
-      woods: [
-        { id: 'wood_r5', x: 680, y: 320, width: 24, height: 120, hp: 1, destroyed: false }
+      dummy: { id: 'dummy_r5', x: 340, y: 615, radius: CONFIG.DUMMY_RADIUS, hitCount: 0 },
+      crates: [{ id: 'stone_r5', x: 704, y: 160, width: 40, height: 40 }],
+      woods: [{ id: 'wood_r5', x: 920, y: 440, width: 24, height: 40, hp: 1, destroyed: false }],
+      waters: [
+        ...[0, 1, 2, 3, 4, 5, 6].map(i => ({ id: `canal_r5_${i}`, x: 440 + i * 40, y: 160, width: 40, height: 40, isFrozen: false })),
+        ...[0, 1, 2].flatMap(i => [0, 1].map(j => ({ id: `pool_r5_${i}_${j}`, x: 800 + i * 40, y: 440 + j * 40, width: 40, height: 40, isFrozen: false })))
       ],
-      waters: [],
-      plates: [],
-      gates: [
-        { id: 'gate_r5', x: 900, y: 320, width: 24, height: 120, isOpen: false, requires: ['tool'] }
-      ],
+      plates: [{ id: 'plate_r5', x: 400, y: 160, width: 40, height: 40, isPressed: false, linkedGateId: 'gate_r5' }],
+      gates: [{ id: 'gate_r5', x: 920, y: 260, width: 24, height: 120, isOpen: false, requires: ['plate'] }],
       spikes: [],
       enemy: null,
-      mirrorPedestal: { x: 480, y: 360, facing: '/' },
-      inscription: { x: 420, y: 308, text: INSCRIPTIONS[5] },
-      exit: { id: 'exit_4', x: 1140, y: 340, width: 36, height: 80, targetRoom: 5, isOpen: true }
+      mirrorPedestal: { x: 320, y: 480, facing: '\\' },
+      inscription: { x: 200, y: 620, text: INSCRIPTIONS[5] },
+      exit: { id: 'exit_4', x: 1140, y: 320, width: 36, height: 80, targetRoom: 5, isOpen: true }
     },
     // The fence can only be reached through two narrow openings, by way of the mirror in the niche
     // between them (cell 600, 360). The guard then walks onto the plate that lets it out. The

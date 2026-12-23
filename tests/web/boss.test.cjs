@@ -290,14 +290,19 @@ test('one run from room 1 to the summary', () => {
   bot.go([600, 520], [930, 520], [940, 390], [1160, 360]);
 
   inRoom(5);
-  arm('beam-fire', 'beam-push');
-  bot.go([450, 380]);
-  mirror(480, 380);
-  bot.wait(2);
-  shoot(0, 900, 380, 1.5);
-  bot.go([640, 380], [960, 380], [1160, 380]);
+  arm('beam-ice', 'beam-push');
+  bot.go([300, 500]);
+  mirror(340, 500);
+  bot.go([520, 500], [520, 300], [780, 270], [780, 230]);
+  mirror(780, 180);
+  shoot(0, 780, 0, 0.3);
+  shoot(1, 780, 0, 0.8);
+  bot.go([780, 270], [880, 320], [980, 320], [1160, 360]);
 
   inRoom(6);
+  // Room 5's pedestal hands the mirror over as '\\'; room 6 is played with '/'.
+  assert.ok(engine.rotateMirror(st));
+  arm('beam-fire', 'beam-push');
   bot.go([570, 380]);
   mirror(620, 380);
   shoot(0, 620, 380, 1.2);

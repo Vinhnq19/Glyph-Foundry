@@ -190,6 +190,8 @@ Hints: `'Có hai hốc bạn không bước vào được. Gương thì đặt v
 
 **Out of scope:** changing the mirror rules.
 
+**Built (2026-12-23), replacing the recipe, objective and hints above:** prototype 3 in `.superpowers/sdd/2026-12-23-khu-1-phoi-phep/room-5-design.md` (local only): stone canal with a pocket behind the stone, and a pocket before a pool that is loaded from the ice. See `web/rooms.js` and `tests/web/room-5*.test.cjs`.
+
 ### Task 8: Room 6, side hit or drowning
 
 **Files:** Modify `web/rooms.js`, `tests/web/rooms-5-6.test.cjs`, `tests/web/rooms-6-sweep*.test.cjs`, `tests/web/boss.test.cjs`. Create `tests/web/room-6-water.test.cjs`.
@@ -354,9 +356,11 @@ Cell addresses come from the mirror of 2026-12-23; re-read each cell first. Cell
 | Phòng | F7 | Qua phòng mà không dùng phép. | Qua phòng chỉ bằng Đạn Thần. |
 | Phòng | E8 | Đá đè đĩa và hạ Lính gác: (a) bằng Fire, (b) đẩy vào gai. | Đá trượt qua rãnh băng lên đĩa và hạ Lính gác: (a) Fire, (b) gai, (c) chết đuối khi băng tan (GDD chưa ghi cách này). |
 | Phòng | F8 | Cổng mở khi Lính gác còn sống. Đóng băng không thay được việc hạ. | Như cũ, thêm: qua phòng chỉ bằng Đạn Thần. |
-| Phòng | C9 | Phát hiện gương bẻ phép. Nhặt gương thì thông đường bắn. | Phát hiện gương bẻ phép, rồi tự chọn chỗ đặt để mở đường. |
-| Phòng | E9 | Bắn thẳng bị bẻ sang hốc bên, bù nhìn bốc cháy. Nhặt gương rồi đốt rào. | (a) Gương bẻ Tia Lửa qua hồ vào rào. (b) Gương bẻ Tia Băng và phép đẩy để đưa đá lên đĩa. |
-| Phòng | F9 | Rời phòng khi chưa nhặt gương. Đi tắt bằng Area (phải dùng tường hoặc khoảng cách để chặn). | Rời phòng mà không đặt gương. Chỉ dùng Đạn Thần. Đi tắt bằng Area. |
+| Phòng | C9 | Phát hiện gương bẻ phép. Nhặt gương thì thông đường bắn. | Phát hiện gương bẻ phép, rồi tự đặt nó vào chỗ mình không đứng được. |
+| Phòng | D9 (**Chưa kiểm tra**: ô mirror cũ khác) | Gương trên bệ, rào gỗ thẳng sau gương, bù nhìn ở hốc bên. | Gương trên bệ, bù nhìn, rãnh 7 ô với đá ở đầu xa và đĩa ở đầu gần, hồ 3 × 2 ô, hai hốc chỉ gương vào được, rào gỗ, cổng đồng. |
+| Phòng | E9 | Bắn thẳng bị bẻ sang hốc bên, bù nhìn bốc cháy. Nhặt gương rồi đốt rào. | (a) Gương vào hốc sau lưng đá, đóng băng rãnh, đẩy qua gương để đá về đĩa. (b) Đóng băng hồ, từ trên băng đặt gương vào hốc trước hồ, về chỗ khô bắn Tia Lửa vào rào, đóng băng lại rồi qua. |
+| Phòng | F9 | Rời phòng khi chưa nhặt gương. Đi tắt bằng Area (phải dùng tường hoặc khoảng cách để chặn). | Qua phòng mà không đặt gương. Chỉ dùng Đạn Thần. |
+| Phòng | H9, I9 (**Chưa kiểm tra**) | (trống hoặc số cũ) | Thời gian mục tiêu chưa có người chơi; I9: Cần test |
 | Phòng | E10 | Đốt rào để thả Lính khiên, dùng gương bẻ phép vào sườn nó, rồi đẩy đá ra đĩa. | Đốt rào qua gương; đánh sườn hoặc dìm Lính khiên; đóng băng rãnh và đẩy đá. |
 | Phòng | E11 | Đặt phép Trễ rồi chạy tới đĩa để mở cổng cho phép bay qua. Gương nằm lại trên giá. | (a) Đóng băng rãnh, neo Đẩy Trễ, chạy tới đĩa. (b) Đứng trên băng neo Lửa Trễ đốt rào khuất. Gương nằm lại trên giá. |
 | Phòng | F11 (công thức) | | không sửa |

@@ -18,26 +18,6 @@ test('the rooms run 4 to 8 and the last one ends the run', () => {
 });
 
 for (const form of FORMS) {
-  test(`room 5 solution with ${form}: the shot finds the dummy, the mirror opens the way`, () => {
-    const bot = makeBot(engine, 4, `${form}-fire`);
-    bot.cast(0, 900, 380);
-    bot.wait(1.5);
-    assert.equal(bot.room().dummy.hitCount, 1);
-    assert.equal(bot.room().woods[0].destroyed, false);
-
-    assert.ok(bot.go([450, 380]));
-    assert.ok(engine.useMirror(bot.st, 480, 380));
-    assert.ok(bot.st.mirror.owned);
-    bot.wait(2);
-    assert.ok(gate(bot, 'gate_r5').isOpen);
-    bot.cast(0, 900, 380);
-    bot.wait(1.5);
-    assert.ok(bot.room().woods[0].destroyed);
-    bot.go([640, 380], [960, 380], [1160, 380]);
-    assert.equal(bot.st.currentRoomIndex, 5);
-    assert.ok(bot.st.mirror.held);
-  });
-
   test(`room 6 solution with ${form}: niche, lure, hold the guard at the wall, side hit, stone`, () => {
     const bot = makeBot(engine, 5, `${form}-fire`, 'beam-push');
     bot.st.mirror.owned = bot.st.mirror.held = true;
@@ -105,16 +85,13 @@ for (const form of FORMS) {
 
 test('room 5 cannot be left without the mirror', () => {
   const bot = makeBot(engine, 4, 'area-fire');
-  assert.ok(bot.go([450, 344], [560, 344], [640, 380]));
-  bot.cast(0, 700, 380);
+  bot.cast(0, 900, 500);
   bot.wait(0.5);
-  assert.ok(bot.room().woods[0].destroyed, 'Area may burn the fence');
   assert.equal(bot.st.mirror.owned, false);
+  assert.equal(bot.room().woods[0].destroyed, false);
   assert.equal(gate(bot, 'gate_r5').isOpen, false);
-  assert.equal(bot.go([1160, 380]), false);
-  assert.equal(bot.st.currentRoomIndex, 4);
   const points = reachablePoints(engine, bot.st);
-  assert.ok(points.every(([x]) => x < 900), 'nothing past the gate is reachable');
+  assert.ok(points.every(([x]) => x < 920), 'nothing past the partition is reachable');
 });
 
 test('room 6: the guard cannot leave its pen while the fence stands', () => {
@@ -186,7 +163,7 @@ test('room 6: a real delayed shot from behind gets past the shield', () => {
   assert.ok(guard.isDead);
 });
 
-// Room 6's narrow openings: two slits and the slot the fence sits in. Room 5 has none: its alcove is open to the player.
+// Room 6's narrow openings: two slits and the slot the fence sits in. Room 5's are in room-5.test.cjs.
 // The guard is taken out and the stone moved, so only the walls can stop the walk.
 const clearFloor = st => {
   const room = st.rooms[5];

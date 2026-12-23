@@ -163,8 +163,8 @@ function castAndPlayOut(engine, st, angle, answerGates) {
 // fresh copy of the room and returns the shots after which success(state) holds. Area has no
 // direction, so it is cast once per point. A projectile is flown to its end in one sweep, so
 // nothing else in the room moves meanwhile. Gates stay as `setup` left them unless `answerGates`,
-// so a sweep can force one open.
-function sweepShots(engine, roomIndex, { spells, setup = () => {}, success, points, answerGates = false }) {
+// so a sweep can force one open. `aim(x, y)` leaves only the angles worth casting from a point.
+function sweepShots(engine, roomIndex, { spells, setup = () => {}, success, points, answerGates = false, aim }) {
   const fresh = spell => {
     const bot = makeBot(engine, roomIndex, spell);
     setup(bot.st);
@@ -176,6 +176,7 @@ function sweepShots(engine, roomIndex, { spells, setup = () => {}, success, poin
     const step = spell.startsWith('area-') ? 360 : 5;
     for (const [x, y] of from) {
       for (let angle = 0; angle < 360; angle += step) {
+        if (aim && !aim(x, y, angle)) continue;
         const st = fresh(spell);
         st.player.x = x;
         st.player.y = y;
@@ -317,7 +318,7 @@ function regionFrom(engine, st, x, y) {
 // breadth-first: a move casts one of `spells` from a walkable point, every 5 degrees (once for
 // Area), through the engine's own rules. success(state) is asked after every move that changes
 // the room, with the player back where the shot was cast and the gates as they stand without
-// them. Returns the moves [{ x, y, angle, spell }], with the ids of the frozen tiles as
+// them. `freezable(id)` narrows the tiles that are tried. Returns the moves [{ x, y, angle, spell }], with the ids of the frozen tiles as
 // `.frozen`, or null. `setup` must leave the mirror where it is to stay: no move moves it.
 //
 // The chosen tiles never thaw, and no time passes for any other ice. A stone sunk by a move
@@ -328,8 +329,8 @@ function regionFrom(engine, st, x, y) {
 // (to stand on a plate, say); an enemy that moves on its own; casts off the 20 px grid or
 // between the 5 degree steps; more than `maxPushes` moves; and two states whose enemy positions
 // round to the same PUSH_CELL, of which only the first is explored.
-function searchPushes(engine, roomIndex, { spells, maxFrozen, success, setup = () => {}, maxPushes = 10 }) {
-  const tiles = engine.createGameState(roomIndex).rooms[roomIndex].waters.map(w => w.id);
+function searchPushes(engine, roomIndex, { spells, maxFrozen, success, setup = () => {}, maxPushes = 10, freezable = () => true }) {
+  const tiles = engine.createGameState(roomIndex).rooms[roomIndex].waters.map(w => w.id).filter(freezable);
   // Fewer frozen tiles too: liquid water stops a stone that ice would let through.
   for (let count = Math.min(maxFrozen, tiles.length); count >= 0; count--) {
     for (const frozen of combinations(tiles, count)) {

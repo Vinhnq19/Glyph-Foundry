@@ -212,7 +212,7 @@ for (const [name, slit] of Object.entries(SLITS)) {
 test('the mirror prompt shows by a mirror within reach, and by the rack', () => {
   const room5 = makeBot(engine, 4);
   assert.equal(engine.getMirrorPrompt(room5.st), null);
-  room5.st.player.x = 450;
+  Object.assign(room5.st.player, { x: 300, y: 500 });
   assert.equal(engine.getMirrorPrompt(room5.st).text, 'F: lấy gương');
 
   const placed = makeBot(engine, 7);
