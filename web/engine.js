@@ -1,0 +1,621 @@
+"use strict";
+// engine.js
+
+function createGameState(initialRoomIndex = 0) {
+  const rooms = createRooms();
+  const state = {
+    rooms,
+    currentRoomIndex: initialRoomIndex,
+    player: {
+      x: 0,
+      y: 0,
+      radius: CONFIG.PLAYER_RADIUS,
+      hp: CONFIG.PLAYER_MAX_HP,
+      maxHp: CONFIG.PLAYER_MAX_HP,
+      graceTimer: 0,
+      aimX: 0,
+      aimY: 0
+    },
+    spellSlots: [null, null, null],
+    slotCooldowns: [],
+    mirror: createMirror(),
+    mirrorEntryFacing: '/',
+    glyphs: createGlyphs(),
+    pending: [],
+    selectedSlot: 0,
+    stats: { time: 0, resets: 0, casts: 0, hints: 0 },
+    roomLog: [], // one entry per room played; the last one is the current room
+    events: [],
+    projectiles: [],
+    activeBeams: [],
+    activeAreas: [],
+    floatingTexts: [],
+    isCraftingOpen: false,
+    isNotebookOpen: false,
+    readInscriptions: [], // room numbers, in the order read
+    inscriptionFade: 0,
+    inscriptionAtBottom: false,
+    isCompleted: false,
+    nextCastId: 1,
+    castHits: {},
+    reactionLogs: [],
+    lastResetReason: null,
+    roomRevision: 0
+  };
+
+  initRoom(state, initialRoomIndex);
+  return state;
+}
+
+function addLog(state, message) {
+  state.reactionLogs.unshift({
+    id: Date.now() + Math.random(),
+    text: message,
+    time: new Date().toLocaleTimeString('vi-VN')
+  });
+  if (state.reactionLogs.length > 8) {
+    state.reactionLogs.pop();
+  }
+}
+
+function addFloatingText(state, text, x, y, color = '#ffdf7a', life = 1.0) {
+  state.floatingTexts.push({ text, x, y, color, life });
+}
+
+function pushEvent(state, name) {
+  if (state.events.length < 32) state.events.push(name);
+}
+
+// A debug cheat: water does not reset the player and enemies do not strike.
+function isInvulnerable(state) {
+  return Boolean(state.debug && state.debug.invulnerable);
+}
+
+function initRoom(state, roomIndex) {
+  state.roomRevision = (state.roomRevision || 0) + 1;
+  const freshRooms = createRooms();
+  state.currentRoomIndex = roomIndex;
+  state.rooms[roomIndex] = freshRooms[roomIndex];
+  const room = state.rooms[roomIndex];
+  room.sunk = []; // water tiles that a stone has filled
+  room.lamps = room.lamps || [];
+  // A reset keeps the entry, so the hint counters and the log carry on.
+  if (state.roomLog.at(-1)?.room !== roomIndex + 1) {
+    state.roomLog.push({ room: roomIndex + 1, time: 0, resets: 0, hints: 0, casts: 0 });
+  }
+
+  // The mirror comes back to hand, unless the room has a rack that keeps it at the entrance.
+  const mirror = state.mirror;
+  mirror.held = mirror.owned && !room.hasRack;
+  mirror.x = mirror.y = null;
+  state.mirrorEntryFacing = mirror.facing;
+
+  state.player.x = room.playerSpawn.x;
+  state.player.y = room.playerSpawn.y;
+  state.player.hp = CONFIG.PLAYER_MAX_HP;
+  state.player.graceTimer = 0;
+  state.slotCooldowns = [0, 1, 2].map(() => ({ left: 0, total: 0 }));
+  state.spellCooldowns = {}; // by 'form-effect', for ice spells only
+
+  state.inscriptionFade = 0;
+  state.pending = [];
+  state.projectiles = [];
+  state.activeBeams = [];
+  state.activeAreas = [];
+  state.floatingTexts = [];
+  state.castHits = {};
+}
+
+function resetCurrentRoom(state, reason = 'Phím R') {
+  state.lastResetReason = reason;
+  addLog(state, `Đặt lại đoạn (${reason}).`);
+  state.stats.resets++;
+  state.roomLog.at(-1).resets++;
+  pushEvent(state, 'reset');
+  state.mirror.facing = state.mirrorEntryFacing;
+  initRoom(state, state.currentRoomIndex);
+}
+
+// Start a new run from room 0. Not counted as a room reset.
+function restartGame(state, keepSlots) {
+  state.isCompleted = false;
+  state.stats = { time: 0, resets: 0, casts: 0, hints: 0 };
+  state.lastResetReason = null;
+  state.roomLog = [];
+  state.reactionLogs = [];
+  state.events = [];
+  if (!keepSlots) {
+    state.spellSlots = [null, null, null];
+    state.selectedSlot = 0;
+    state.mirror = createMirror();
+    state.glyphs = createGlyphs();
+    state.readInscriptions = [];
+  }
+  initRoom(state, 0);
+}
+
+// The strange glyphs: `owned` once picked up, `known` once a spell carrying it has fired.
+function createGlyphs() {
+  return { delay: { owned: false, known: false } };
+}
+
+// Its name as the player knows it.
+function getGlyphName(state, id) {
+  return state.glyphs[id].known ? MODIFIERS[id].nameVi : '???';
+}
+
+function decodeGlyph(state, id) {
+  if (state.glyphs[id].known) return;
+  state.glyphs[id].known = true;
+  const notice = `GIẢI MÃ CHỮ LẠ: ${MODIFIERS[id].nameVi.toUpperCase()}`;
+  addFloatingText(state, notice, state.player.x, state.player.y - 30, '#ffdf7a', 2.5);
+  addLog(state, `Đã giải mã chữ lạ. ${MODIFIERS[id].desc}`);
+}
+
+// Walking over the glyph lying in the room takes it for the rest of the run.
+function pickUpGlyph(state, room) {
+  const glyph = room.glyphPickup;
+  const p = state.player;
+  if (!glyph || state.glyphs[glyph.id].owned) return;
+  if (Math.hypot(glyph.x - p.x, glyph.y - p.y) > p.radius + CONFIG.GLYPH_RADIUS) return;
+  state.glyphs[glyph.id].owned = true;
+  pushEvent(state, 'glyph');
+  addFloatingText(state, 'NHẶT ĐƯỢC CHỮ LẠ', p.x, p.y - 24);
+  addLog(state, 'Nhặt được chữ lạ. Mở bảng khắc phép để gắn thử.');
+}
+
+// True while the player, an enemy still in the fight (unless left out) or a crate overlaps the rectangle.
+function isRectOccupied(state, room, rect, withEnemy = true) {
+  const p = state.player;
+  if (circleIntersectsRect(p.x, p.y, p.radius, rect.x, rect.y, rect.width, rect.height)) return true;
+  const e = room.enemy;
+  // The enemy moves as a square box, so it is measured the same way here.
+  if (withEnemy && e && !isOut(e) && checkAABB(rect, { x: e.x - e.radius, y: e.y - e.radius, width: e.radius * 2, height: e.radius * 2 })) return true;
+  return room.crates.some(crate => checkAABB(rect, crate));
+}
+
+function isPlatePressed(state, room, plate) {
+  return isRectOccupied(state, room, plate);
+}
+
+function isGateBlocked(state, room, gate) {
+  return isRectOccupied(state, room, gate);
+}
+
+// What the 'enemy' gate condition asks for.
+function isRoomCleared(room) {
+  return !room.enemy || isOut(room.enemy);
+}
+
+function isGateConditionMet(state, room, gate, condition) {
+  if (condition === 'plate') {
+    const linked = room.plates.filter(plate => plate.linkedGateId === gate.id);
+    return linked.length > 0 && linked.every(plate => plate.isPressed);
+  }
+  if (condition === 'enemy') return isRoomCleared(room);
+  if (condition === 'tool') return Boolean(state.mirror && state.mirror.owned);
+  if (condition === 'lamps') {
+    const linked = getLampGroup(room, gate.id);
+    return linked.length > 0 && linked.every(lamp => lamp.isLit);
+  }
+  return false;
+}
+
+function updateGates(state, room) {
+  for (const plate of room.plates) {
+    const pressed = isPlatePressed(state, room, plate);
+    // The player or a stone: the enemy stepping on a plate says nothing about its lock.
+    const held = isRectOccupied(state, room, plate, false);
+    if (held && !plate.isHeld) {
+      const gate = room.gates.find(g => g.id === plate.linkedGateId);
+      if (gate && gate.requires && gate.requires.includes('enemy') && !isRoomCleared(room)) {
+        addLog(state, `Đĩa đã lún nhưng cổng vẫn bị ${getEnemyName(room.enemy)} khóa!`);
+      }
+    }
+    plate.isPressed = pressed;
+    plate.isHeld = held;
+  }
+
+  for (const gate of room.gates) {
+    // A gate with neither conditions nor a plate keeps whatever the room gave it.
+    if (!gate.requires && !room.plates.some(plate => plate.linkedGateId === gate.id)) continue;
+    const open = (gate.requires || ['plate']).every(condition => isGateConditionMet(state, room, gate, condition));
+    if (gate.isOpen === open || (!open && isGateBlocked(state, room, gate))) continue;
+    gate.isOpen = open;
+    pushEvent(state, 'gate');
+    addLog(state, open ? 'Cổng đồng đã mở ra!' : 'Cổng đồng đã sập xuống!');
+  }
+  noteNoWeight(state, room);
+}
+
+// Tells the player, once a visit, that a shut plate gate has nothing left that could stay on its
+// plate: no stone and no enemy, in a room that had one. An enemy that the gate wants dead is no
+// weight. It claims no more than that, because a room may have another way out. A gate marked
+// `byHand` is left out: the player on its plate serves as well as a stone.
+function noteNoWeight(state, room) {
+  const enemy = Boolean(room.enemy && !isOut(room.enemy));
+  if (room.crates.length || enemy) room.hadWeight = true;
+  if (room.crates.length || !room.hadWeight || room.toldNoWeight) return;
+  const starved = gate => {
+    const requires = gate.requires || ['plate'];
+    return !gate.byHand && !gate.isOpen && requires.includes('plate') && (!enemy || requires.includes('enemy')) &&
+      room.plates.some(plate => plate.linkedGateId === gate.id);
+  };
+  if (!room.gates.some(starved)) return;
+  room.toldNoWeight = true;
+  const p = state.player;
+  addFloatingText(state, 'KHÔNG CÒN GÌ GIỮ ĐƯỢC ĐĨA', p.x, p.y - 44, '#ffdf7a', 3);
+  addFloatingText(state, 'R: làm lại phòng', p.x, p.y - 24, '#ffdf7a', 3);
+  addLog(state, 'Không còn gì trong đoạn giữ được đĩa. R: làm lại phòng.');
+}
+
+// A room that cannot be passed without the mirror says so, once a visit, to a player who has
+// none. Normal play never gets there without it; the debug panel can.
+function noteMissingMirror(state, room) {
+  if (!room.needsMirror || state.mirror.owned || room.toldNoMirror) return;
+  room.toldNoMirror = true;
+  addFloatingText(state, 'BẠN CHƯA CÓ GƯƠNG ĐỒNG', state.player.x, state.player.y - 24, '#ffdf7a', 3);
+  addLog(state, 'Đoạn này cần Gương đồng, lấy ở Đoạn 5.');
+}
+
+function assignSpellSlot(state, slotIndex, blueprint) {
+  if (!validateBlueprint(blueprint)) return false;
+  if (slotIndex < 0 || slotIndex > 2) return false;
+  const spell = normalizeBlueprint(blueprint);
+  if (spell.modifier && !state.glyphs[spell.modifier].owned) return false;
+  state.spellSlots[slotIndex] = spell;
+  state.selectedSlot = slotIndex;
+  addLog(state, `Đã gán [${FORMS[blueprint.form].nameVi} - ${EFFECTS[blueprint.effect].nameVi}] vào Ô ${slotIndex + 1}.`);
+  return true;
+}
+
+function selectSpellSlot(state, slotIndex) {
+  if (slotIndex >= 0 && slotIndex <= 2) {
+    state.selectedSlot = slotIndex;
+  }
+}
+
+// Only one panel is open at a time.
+function setCraftingOpen(state, isOpen) {
+  if (isOpen && state.isNotebookOpen) return;
+  state.isCraftingOpen = isOpen;
+}
+
+function setNotebookOpen(state, isOpen) {
+  if (isOpen && (state.isCraftingOpen || state.isCompleted)) return;
+  state.isNotebookOpen = isOpen;
+}
+
+// Shows the room's inscription while the player is near it and notes it as read.
+function updateInscription(state, room, dt) {
+  const insc = room.inscription;
+  const p = state.player;
+  const near = Boolean(insc) && Math.hypot(insc.x - p.x, insc.y - p.y) <= CONFIG.INSCRIPTION_RANGE;
+  if (near) {
+    const number = state.currentRoomIndex + 1;
+    if (!state.readInscriptions.includes(number)) state.readInscriptions.push(number);
+    // The banner takes the half of the screen away from the player, and moves only if they reach it.
+    if (state.inscriptionFade === 0) state.inscriptionAtBottom = p.y < CONFIG.CANVAS_HEIGHT / 2;
+  }
+  if (p.y < 160) state.inscriptionAtBottom = true;
+  else if (p.y > CONFIG.CANVAS_HEIGHT - 160) state.inscriptionAtBottom = false;
+  const change = dt / CONFIG.INSCRIPTION_FADE;
+  state.inscriptionFade = Math.max(0, Math.min(1, state.inscriptionFade + (near ? change : -change)));
+}
+
+const GLYPH_MEANINGS = {
+  projectile: 'Bay thẳng, dừng ở vật đầu tiên chạm phải.',
+  beam: 'Tức thời, xuyên qua mục tiêu cho đến khi gặp tường.',
+  area: 'Tỏa thành vòng tròn quanh người thi triển.',
+  fire: 'Đốt gỗ, làm tan băng, gây sát thương.',
+  ice: 'Đóng băng kẻ địch, hóa nước thành băng tạm thời. Phép Băng cùng loại dùng chung hồi chiêu.',
+  push: 'Đẩy vật thể và kẻ địch ra xa.'
+};
+
+// What the notebook shows. Unknown entries read '???'.
+function getNotebook(state) {
+  const glyphs = [...Object.values(FORMS), ...Object.values(EFFECTS)].map(g => ({
+    id: g.id, icon: g.icon, name: g.nameVi, meaning: GLYPH_MEANINGS[g.id]
+  }));
+  for (const [id, glyph] of Object.entries(state.glyphs)) {
+    if (!glyph.owned) continue;
+    glyphs.push({
+      id,
+      icon: MODIFIERS[id].icon,
+      name: getGlyphName(state, id),
+      meaning: glyph.known ? MODIFIERS[id].desc : '???'
+    });
+  }
+  const tools = state.mirror.owned ? [{
+    id: 'mirror',
+    name: 'Gương đồng',
+    description: state.mirror.identified
+      ? 'Bẻ Đạn Thần và Tia Năng Lượng một góc vuông. [F] đặt hoặc nhặt, [Q] xoay.'
+      : '???'
+  }] : [];
+  const inscriptions = state.readInscriptions.map(room => ({ room, text: INSCRIPTIONS[room] }));
+  return { glyphs, tools, inscriptions };
+}
+
+// The first thing a projectile touches within `reach` along its direction, or null.
+function sweepProjectile(state, p, reach) {
+  const room = state.rooms[state.currentRoomIndex];
+  // Fire that starts on ice takes it from underfoot, before anything on the muzzle (W6).
+  if (p.effect === 'fire' && p.traveled === 0) {
+    const under = room.waters.find(wt => wt.isFrozen && isPointOn(p.x, p.y, wt));
+    if (under) return { t: 0, type: 'water', target: under };
+  }
+  let hit = null;
+  const test = (target, type, shape) => {
+    const t = sweepSegmentAgainstTarget(p.x, p.y, p.dirX, p.dirY, hit ? hit.t : reach, p.radius, target, shape);
+    if (t !== null && t <= (hit ? hit.t : reach)) hit = { t, type, target };
+  };
+
+  for (const w of getShotBlockers(state)) test(w, 'wall', 'rect');
+  for (const wd of room.woods) {
+    if (!wd.destroyed) test(wd, 'wood', 'rect');
+  }
+  // Ice and push fly over frozen water; fire still hits it and melts it.
+  for (const wt of room.waters) {
+    if (!wt.isFrozen || p.effect === 'fire') test(wt, 'water', 'rect');
+  }
+  for (const cr of room.crates) test(cr, 'crate', 'rect');
+  for (const lamp of room.lamps) test(lamp, 'lamp', 'rect');
+  if (room.dummy) test(room.dummy, 'dummy', 'circle');
+  if (room.enemy && !isOut(room.enemy)) test(room.enemy, 'enemy', 'circle');
+  return hit;
+}
+
+// Flies one projectile for dt, bending at the mirror on the way. False once it is spent.
+function advanceProjectile(state, p, dt) {
+  let step = Math.hypot(p.vx * dt, p.vy * dt);
+  for (;;) {
+    const reach = Math.min(step, p.maxRange - p.traveled);
+    if (reach <= 0) return step <= 0 && p.traveled < p.maxRange;
+
+    // Looked up every frame: the mirror can be moved while the shot is in the air.
+    const mirror = getMirrorCell(state);
+    const passed = mirror && p.bentAt && p.bentAt.x === mirror.x && p.bentAt.y === mirror.y;
+    const entry = mirror && !passed && p.bends < CONFIG.MAX_BENDS
+      ? findMirrorEntry(p.x, p.y, p.dirX, p.dirY, reach, mirror)
+      : null;
+
+    const hit = sweepProjectile(state, p, entry ? entry.t : reach);
+    if (hit) {
+      p.x += p.dirX * hit.t;
+      p.y += p.dirY * hit.t;
+      if (hit.type !== 'wall') {
+        const origin = { fromX: p.fromX, fromY: p.fromY, direct: p.direct, delayed: p.delayed, bent: p.bends > 0 };
+        applySpellEffect(state, p.castId, p.effect, hit.type, hit.target, p.dirX, p.dirY, origin);
+      }
+      return false;
+    }
+    if (!entry) {
+      p.x += p.dirX * reach;
+      p.y += p.dirY * reach;
+      p.traveled += reach;
+      return p.traveled < p.maxRange;
+    }
+
+    const out = reflect(p.dirX, p.dirY, mirror.facing);
+    p.x = p.fromX = entry.x;
+    p.y = p.fromY = entry.y;
+    p.dirX = out.x;
+    p.dirY = out.y;
+    p.vx = out.x * CONFIG.PROJECTILE_SPEED;
+    p.vy = out.y * CONFIG.PROJECTILE_SPEED;
+    p.direct = false;
+    p.bends++;
+    p.bentAt = { x: mirror.x, y: mirror.y };
+    p.traveled += entry.used;
+    step -= entry.used;
+    noteReflection(state);
+    if (step <= 0) return p.traveled < p.maxRange;
+  }
+}
+
+function updateGame(state, dt, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 }) {
+  if (state.isCraftingOpen || state.isNotebookOpen || state.isCompleted) return;
+
+  // debug.js is left out of a release build.
+  if (typeof debugApplyCheats === 'function') debugApplyCheats(state);
+
+  state.stats.time += dt;
+  state.roomLog.at(-1).time += dt;
+  for (const c of [...state.slotCooldowns, ...Object.values(state.spellCooldowns)]) c.left = Math.max(0, c.left - dt);
+  if (state.player.graceTimer > 0) {
+    state.player.graceTimer = Math.max(0, state.player.graceTimer - dt);
+  }
+
+  state.player.aimX = input.aimX;
+  state.player.aimY = input.aimY;
+
+  const room = state.rooms[state.currentRoomIndex];
+
+  let moveX = input.moveX || 0;
+  let moveY = input.moveY || 0;
+  const moveLen = Math.hypot(moveX, moveY);
+  if (moveLen > 1) {
+    moveX /= moveLen;
+    moveY /= moveLen;
+  }
+
+  if (moveLen > 0) {
+    const speed = CONFIG.PLAYER_SPEED;
+    const dx = moveX * speed * dt;
+    const dy = moveY * speed * dt;
+
+    const obstacles = getSolidObstacles(state, true, false);
+    const pr = state.player.radius;
+
+    const nextPx = state.player.x + dx;
+    let collideX = false;
+    for (const ob of obstacles) {
+      if (circleIntersectsRect(nextPx, state.player.y, pr, ob.x, ob.y, ob.width, ob.height)) {
+        collideX = true;
+        break;
+      }
+    }
+    if (!collideX) state.player.x = nextPx;
+
+    const nextPy = state.player.y + dy;
+    let collideY = false;
+    for (const ob of obstacles) {
+      if (circleIntersectsRect(state.player.x, nextPy, pr, ob.x, ob.y, ob.width, ob.height)) {
+        collideY = true;
+        break;
+      }
+    }
+    if (!collideY) state.player.y = nextPy;
+  }
+
+  const beforeWater = state.roomRevision;
+  updateWater(state, dt);
+  if (state.roomRevision !== beforeWater) return;
+
+  for (const wt of room.waters) {
+    if (!wt.isFrozen && !isInvulnerable(state) && circleIntersectsRect(state.player.x, state.player.y, state.player.radius - 3, wt.x, wt.y, wt.width, wt.height)) {
+      resetCurrentRoom(state, 'Rơi xuống nước');
+      return;
+    }
+  }
+
+  pickUpGlyph(state, room);
+  updateInscription(state, room, dt);
+  updateGates(state, room);
+  noteMissingMirror(state, room);
+
+  const beforeEnemy = state.roomRevision;
+  updateEnemy(state, dt);
+  if (state.roomRevision !== beforeEnemy) return;
+
+  const beforePending = state.roomRevision;
+  updatePending(state, dt);
+  if (state.roomRevision !== beforePending) return;
+
+  for (let i = state.projectiles.length - 1; i >= 0; i--) {
+    const revision = state.roomRevision;
+    const flying = advanceProjectile(state, state.projectiles[i], dt);
+    if (state.roomRevision !== revision) return;
+    if (!flying) state.projectiles.splice(i, 1);
+  }
+
+  updateLamps(state, room, dt);
+
+  // Clean finished castHits memory
+  const activeCastIds = new Set();
+  for (const p of state.projectiles) activeCastIds.add(p.castId);
+  for (const b of state.activeBeams) activeCastIds.add(b.castId);
+  for (const a of state.activeAreas) activeCastIds.add(a.castId);
+  for (const cid in state.castHits) {
+    if (!activeCastIds.has(Number(cid))) {
+      delete state.castHits[cid];
+    }
+  }
+
+  for (let i = state.activeBeams.length - 1; i >= 0; i--) {
+    const b = state.activeBeams[i];
+    b.timer -= dt;
+    if (b.timer <= 0) state.activeBeams.splice(i, 1);
+  }
+
+  for (let i = state.activeAreas.length - 1; i >= 0; i--) {
+    const a = state.activeAreas[i];
+    a.timer -= dt;
+    if (a.timer <= 0) state.activeAreas.splice(i, 1);
+  }
+
+  for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+    const ft = state.floatingTexts[i];
+    ft.life -= dt;
+    ft.y -= 18 * dt;
+    if (ft.life <= 0) state.floatingTexts.splice(i, 1);
+  }
+
+  const exit = room.exit;
+  if (exit && circleIntersectsRect(state.player.x, state.player.y, state.player.radius, exit.x, exit.y, exit.width, exit.height)) {
+    let canPass = true;
+    for (const g of room.gates) {
+      if (!g.isOpen && checkAABB(g, exit)) canPass = false;
+    }
+    if (canPass) {
+      if (exit.targetRoom !== null && exit.targetRoom < state.rooms.length) {
+        addLog(state, `Chuyển sang ${state.rooms[exit.targetRoom].titleVi}.`);
+        initRoom(state, exit.targetRoom);
+      } else {
+        state.isCompleted = true;
+        pushEvent(state, 'win');
+        addLog(state, 'Chúc mừng! Bạn đã hoàn thành toàn bộ thử thách!');
+      }
+    }
+  }
+}
+
+// Hints open after three minutes in a room or four resets in it, and are only shown when asked for.
+function isHintAvailable(state) {
+  const entry = state.roomLog.at(-1);
+  // Summed frame times fall a hair short of the whole second.
+  return Boolean(state.rooms[state.currentRoomIndex].hints) && (entry.time >= 180 - 1e-6 || entry.resets >= 4);
+}
+
+// The next unseen hint of this room, or null.
+function nextHint(state) {
+  if (!isHintAvailable(state)) return null;
+  const entry = state.roomLog.at(-1);
+  const hint = state.rooms[state.currentRoomIndex].hints[entry.hints];
+  if (!hint) return null;
+  entry.hints++;
+  state.stats.hints++;
+  return hint;
+}
+
+// The playtest log as plain text, for the player to copy by hand.
+function formatRoomLog(state, { favourite = '', rating = '' } = {}) {
+  const lines = state.roomLog.map(({ room, time, resets, hints, casts }) => {
+    const seconds = Math.floor(time + 1e-6);
+    const clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+    return `Đoạn ${room}: ${clock}, đặt lại ${resets}, gợi ý ${hints}, thi triển ${casts}`;
+  });
+  // One line per answer; a tab or line break typed by the player would split it.
+  const oneLine = text => text.replace(/\s+/g, ' ').trim();
+  if (oneLine(favourite)) lines.push(`Kết hợp thích nhất: ${oneLine(favourite)}`);
+  if (rating) lines.push(`Đánh giá thử thách: ${rating}/5`);
+  return ['Nhật ký chơi thử, Khu 1', ...lines].join('\n');
+}
+
+function getDebugSnapshot(state) {
+  const room = state.rooms[state.currentRoomIndex];
+  return {
+    currentRoomIndex: state.currentRoomIndex,
+    roomTitle: room.titleVi,
+    player: {
+      x: Math.round(state.player.x),
+      y: Math.round(state.player.y),
+      hp: state.player.hp,
+      graceTimer: Number(state.player.graceTimer.toFixed(2))
+    },
+    spellSlots: state.spellSlots.map(s => (s ? { ...s } : null)),
+    slotCooldowns: state.slotCooldowns.map(c => Number(c.left.toFixed(2))),
+    stats: { ...state.stats, time: Number(state.stats.time.toFixed(2)) },
+    selectedSlot: state.selectedSlot,
+    isCraftingOpen: state.isCraftingOpen,
+    isNotebookOpen: state.isNotebookOpen,
+    readInscriptions: [...state.readInscriptions],
+    isCompleted: state.isCompleted,
+    gates: room.gates.map(g => ({ id: g.id, isOpen: g.isOpen })),
+    plates: room.plates.map(p => ({ id: p.id, isPressed: p.isPressed })),
+    lamps: room.lamps.map(l => ({ id: l.id, isLit: Boolean(l.isLit), flare: Number((l.flare || 0).toFixed(2)) })),
+    enemy: room.enemy ? {
+      hp: room.enemy.hp,
+      isDead: room.enemy.isDead,
+      isDefeated: Boolean(room.enemy.isDefeated),
+      isFrozen: room.enemy.isFrozen,
+      freezeTimer: Number(room.enemy.freezeTimer.toFixed(2))
+    } : null,
+    activeProjectilesCount: state.projectiles.length,
+    pending: state.pending.map(spell => ({ ...spell, left: Number(spell.left.toFixed(2)) })),
+    glyphs: Object.fromEntries(Object.entries(state.glyphs).map(([id, glyph]) => [id, { ...glyph }])),
+    mirror: { ...state.mirror },
+    lastResetReason: state.lastResetReason
+  };
+}

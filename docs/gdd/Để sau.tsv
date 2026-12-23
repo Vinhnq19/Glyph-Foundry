@@ -1,0 +1,17 @@
+#	B	C	D	E
+1	Glyph Foundry · Để sau
+2	Thẻ này trả lời: ý tưởng nào chưa làm trong Khu 1 · Sửa ở đây khi: cất thêm hoặc lấy lại một ý tưởng.
+4	Mục	Nội dung	Ghi chú	Trạng thái
+5	Khu 2 đến 4	Chưa thiết kế. Khu 4 giữ sự thật và lựa chọn cuối (thẻ Cốt truyện).	Làm sau khi Khu 1 đã phát hành.	Để sau
+6	Bổ nghĩa Nảy	Phản xạ tia hoặc đạn khi chạm tường cứng 1 đến 2 lần.	Ưu tiên làm đầu tiên. Ý cũ: +6 mana, +0,3 giây hồi chiêu.	Để sau
+7	Bổ nghĩa Xuyên	Projectile xuyên tối đa 2 mục tiêu mềm.	Ý cũ: +8 mana, +0,4 giây.	Để sau
+8	Bổ nghĩa Chia	Tách đạn thành 3 tia góc 30 độ khi va chạm hoặc cuối tầm.	Ý cũ: +12 mana, +0,6 giây.	Để sau
+9	Bổ nghĩa Giữ	Chưa định nghĩa.	Cần viết luật trước khi làm.	Để sau
+10	Dụng cụ khác	Ngoài gương đồng, chưa thiết kế dụng cụ nào.	=Vẫn giữ giới hạn mang 1 dụng cụ.	Để sau
+11	Mana	100 mana tối đa, hồi 12 mỗi giây, mỗi phép tốn 10 đến 22. Ý cũ theo PF, PI, PP, BF, BI, BP, AF, AI, AP: 15, 12, 10, 20, 18, 15, 22, 20, 16. Hệ số mana và hồi chiêu: Beam ×1,3 và ×1,4; Area ×1,5 và ×1,6.	Chỉ thêm nếu playtest thấy một phép bị lạm dụng.	Để sau
+12	Đốt theo thời gian	Fire gây sát thương duy trì (burnTickDamage, ý cũ 10 HP mỗi giây).	Đang tắt.	Để sau
+13	Địch tuần tra	Tuần tra, phát hiện và tấn công.	Sau khi có phòng mới.	Để sau
+14	Nối hiệu ứng	Nối hai nguyên tố trong một phép.		Để sau
+15	Biến thể phòng	Bia tập di động, 2 đĩa cùng lúc.		Để sau
+16	Chia sẻ phép	Xuất và nhập blueprint dạng JSON.		Để sau
+17	Lưu giải mã qua lần mở	Tên glyph đã giải mã được giữ khi mở lại game.	Giai đoạn 4, cùng tự lưu.	Để sau

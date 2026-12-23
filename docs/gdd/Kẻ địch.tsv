@@ -1,0 +1,23 @@
+#	B	C	D	E	F	G
+1	Glyph Foundry · Kẻ địch
+2	Thẻ này trả lời: có những địch nào, hạ bằng cách nào · Sửa ở đây khi: đổi hành vi địch hoặc luật khiên. Con số sửa ở thẻ Thông số.
+4	Mục	Lính Đá Rêu	Lính Mang Cửa	Kẻ Giữ Vết Nứt (boss)	Bù nhìn	Trạng thái
+5	Phòng	4	6	9	1 và 5	Đã chốt
+6	Hạ bằng	=Đánh Fire cho hết 3 máu, hoặc đẩy vào bẫy gai.	=1 đòn Fire trúng ngoài cung khiên.	=3 đòn Fire trúng ngoài cung khiên. Thua thì quỳ xuống và mở cửa, không chết.	Không hạ được. Dùng để thử phép.	Đã chốt
+7	Di chuyển	=Đuổi theo, 3 ô/giây.	=Đuổi theo, 2 ô/giây. Gương cản được.	=Đuổi theo, nhanh dần sau mỗi đòn (2,5 → 3 → 3,5 ô/giây). Hất gương khi chạm nên không ghim được.	Đứng yên.	Đã chốt
+8	Chạm người chơi	=Mất 1 tim.	Như Lính Đá Rêu.	Như Lính Đá Rêu.	Không gây hại.	Đã chốt
+9	Khiên	Không.	Có, theo luật khiên.	Có, theo luật khiên. Quay ngay cả khi đang choáng.	Không.	Đã chốt
+10	Gặp Fire	Mất máu.	Ngoài cung khiên thì thua. Trong cung thì bị chặn.	=Ngoài cung khiên thì mất một đòn và choáng 1 giây. Đang choáng không nhận sát thương, nhiều phép Trễ nổ cùng lúc chỉ tính một.	Bốc cháy, đếm lượt trúng.	Đã chốt
+11	Gặp Ice	=Đứng yên 3 giây. Chỉ câu giờ.	=Ngoài cung khiên thì đứng yên và ngừng quay trong 3 giây.	=Như Lính Mang Cửa, sau đó miễn nhiễm băng 5 giây.	Phủ băng, đếm lượt trúng.	Đã chốt
+12	Gặp Push	=Lùi 2,5 ô.	Ngoài cung khiên thì lùi như Lính Đá Rêu.	=Ngoài cung khiên thì lùi 1 ô.	Rung, đếm lượt trúng.	Đã chốt
+13	Băng tan dưới chân	Chết đuối, tính là đã hạ.	Chết đuối. Ở phòng 6 là mất vật nặng.	Không áp dụng; phòng boss không có nước.	Không áp dụng.	Cần test
+14	Đè đĩa	Được.	Được. Phòng 6 dùng nó làm vật nặng, không cần hạ.	Phòng boss không có đĩa.	Không.	Cần test
+15	Hình dáng	Đống đá xám xanh phủ rêu, buộc bằng rễ cây; hai vai đá, đầu nhỏ, mắt hổ phách. Bước lắc nặng nề.	Cùng thân đá, vác nửa cánh cửa đá che cung trước; trên cửa khắc nửa vòng tròn.	To gấp rưỡi lính, một mắt vàng, vác trọn cánh cửa; ngực có ba lõi lửa, băng, lực bị rễ niêm phong, mỗi vết thương lộ một lõi. Nút rễ mang dấu lối đã quen (đồng hồ cát, gương, bông tuyết).	Không đổi.	Cần test
+16	Lý do trong truyện	Lính đá canh để các mảnh không nhập lại. Rễ cháy thì đá rời, băng làm cứng khớp rễ, thân đá nên chìm và đè được đĩa.	Nửa vòng tròn trên cửa là manh mối đầu tiên: từng là một. Khiên chính là cánh cửa đá.	Giữ ba mảnh trong ngực, cạnh nhau mà không chạm. Khi quỳ, ba lõi chạm nhau thành vòng sáng trắng rồi bay về đoạn 10.	Không có.	Đề xuất
+18	Luật khiên (dùng chung cho Lính Mang Cửa và boss)
+19	Luật	Nội dung	Trạng thái
+20	Quay mặt	Luôn quay về người chơi ngay tức thì. Chỉ đóng băng từ ngoài cung khiên mới làm nó đứng yên.	Đã chốt
+21	Chặn	=Chặn mọi phép đến từ cung 120 độ phía trước, kể cả Area. Hướng tính từ điểm phép phát ra, hoặc từ gương nếu đã bẻ góc.	Đã chốt
+22	Bắn thẳng	Khi địch chưa đóng băng, phép bắn thẳng từ người chơi (không qua gương, không Trễ) luôn tính là phía trước, kể cả khi đã chạy vòng ra sau lúc bắn hoặc đang đứng chồng lên địch.	Đã chốt
+23	Boss: không lặp lối	Lối của một đòn: qua gương; nếu không thì Trễ; nếu không thì đóng băng. Đang choáng không nhận đòn. Đòn trùng lối với vết thương trước không đổi gì, kể cả đóng băng. Màn hình ghi lối boss đã quen. Reset thì xóa.	Cần test
+24	Boss: bắn vào khiên	Phép bắn thẳng bị khiên chặn làm boss miễn băng bossFreezeImmune giây.	Cần test

@@ -1,0 +1,49 @@
+#	B	C	D	E	F	G	H
+1	Glyph Foundry · Lộ trình
+2	Thẻ này trả lời: làm gì, theo thứ tự nào, bao giờ sang bước sau · Sửa ở đây khi: thêm việc, đổi trạng thái việc hoặc đổi giai đoạn.
+4	Bốn giai đoạn (mỗi giai đoạn có kế hoạch riêng, kế hoạch đầu chỉ gồm giai đoạn 1)
+5	Số	Giai đoạn	Kết quả	Điều kiện sang bước sau	Trạng thái
+6	1	Web	10 phòng bằng hình khối trong index.html.	3 đến 5 người mới chơi, ít nhất 3 người xong mà không cần giúp.	Đã chốt
+7	2	Unity	Port luật đã chốt sang Unity 6, tách Simulation và View, chuyển bộ test lời giải thành unit test.	Mọi lời giải và lời giải cấm cho kết quả như bản web.	Đã chốt
+8	3	Hình và tiếng	Pixel art từ LumaSprite Studio. SFX đơn giản tạo bằng AI, còn lại dùng đồ free.	Chủ dự án duyệt hình.	Đã chốt
+9	4	Phát hành	Menu, tạm dừng, âm lượng, tự lưu. Bản WebGL và Windows trên itch.io.	Người lạ chơi hết trên trình duyệt.	Đã chốt
+11	Vì sao web trước (nếu playtest thấy gương hoặc Trễ không vui thì sửa thiết kế trước khi sang Unity)
+12	Cách	Nội dung	Đánh đổi	Lựa chọn	Trạng thái
+13	A	Web trước, Unity sau	Sửa luật nhanh nhất. Phải viết lại code một lần.	Chọn	Đã chốt
+14	B	Unity ngay	Không viết lại phần mới. Thử ý tưởng chậm hơn.	Không chọn	Đã chốt
+15	C	Phát hành luôn bản web	Nhanh nhất. Không có sản phẩm Unity cho CV.	Không chọn	Đã chốt
+17	Việc cần làm (cột cuối là trạng thái công việc)
+18	ID	Giai đoạn	Công việc	Xong khi	Ưu tiên	Người làm	Trạng thái việc
+19	GF-01	1 · Web	Kiến trúc lõi: SpellBlueprint và hàm kiểm tra dữ liệu (version, form, effect).	Dữ liệu blueprint tách rõ, hàm validate không lỗi. Làm và chơi thử trên web (index.html).	P0	Vinh	Not Yet
+20	GF-02	1 · Web	Phép: ma trận 3 Form × 3 Effect.	Thi triển đủ 9 tổ hợp.	P0	Vinh	Not Yet
+21	GF-03	1 · Web	Chống trùng hit theo castId và kiểm tra đường ngắm.	Một lần thi triển không gây sát thương lặp. Tia dừng đúng tường.	P0	Vinh	Not Yet
+22	GF-04	1 · Web	Bảng ghép phép tạm dừng game (E) và 3 ô phép.	Đổi phép mượt, không giành phím với WASD. Đúng luật ô phép ở thẻ Phép.	P0	Vinh	Not Yet
+23	GF-05	1 · Web	Phòng 1 và phòng 2.	Đạt cột lời giải ở thẻ Phòng. Đá không kẹt tường.	P0	Vinh	Not Yet
+24	GF-06	1 · Web	Phòng 3 và phòng 4.	Đạt cột lời giải ở thẻ Phòng.	P0	Vinh	Not Yet
+25	GF-07	1 · Web	Reset nhanh, nhật ký tác động, window.glyphDebug.snapshot(), màn tổng kết, SFX tổng hợp cơ bản.	Reset tức thì, xuất được JSON. Màn tổng kết hiện thời gian, số reset, số lần thi triển.	P0	Vinh	Not Yet
+26	GF-08	2 · Unity	Port luật đã chơi thử sang Unity 6: SpellBlueprint thành ScriptableObject, Object Pooling.	Ít cấp phát bộ nhớ khi bắn đạn, tia và hiệu ứng hạt.	P1	Vinh	Not Yet
+27	GF-09	2 · Unity	Tách Simulation khỏi View, chuyển test lời giải thành unit test.	Logic chạy không cần MonoBehaviour, test qua.	P1	Vinh	Not Yet
+28	GF-10	3 · Hình và tiếng	Pixel art và VFX thay hình khối.	Hình thật vẫn dễ đọc, chủ dự án duyệt.	P1	Vinh	Not Yet
+29	GF-11	Để sau	Bổ nghĩa thêm: Nảy tường (làm trước), Xuyên, Chia. Mana chỉ khi playtest thấy một phép bị lạm dụng.	Ghép được bổ nghĩa mà không sửa lõi.	P2	Vinh	Not Yet
+30	GF-12	Để sau	Phòng mới ngoài Khu 1, địch tuần tra và tấn công, xuất nhập blueprint JSON.	Địch tuần tra được, chia sẻ được blueprint.	P2	Vinh	Not Yet
+31	GF-13	4 · Phát hành	Playtest tổng thể, sửa lỗi, đóng gói bản Web và Windows.	Không còn lỗi chặn, có video demo và link GitHub cho CV.	P0	Vinh	Not Yet
+32	GF-14	1 · Web	Viết test cho hành vi hiện tại của phòng 1 đến 4, trước khi sửa luật.	Test headless qua.	P0	Vinh	Not Yet
+33	GF-15	1 · Web	Luật đĩa mới: đá, người chơi và địch đều đè được.	Đúng luật ở thẻ Vật thể, test cũ vẫn qua trừ chỗ cố ý đổi.	P0	Vinh	Not Yet
+34	GF-16	1 · Web	Gương đồng và giá treo dụng cụ.	Đúng luật gương ở thẻ Vật thể.	P0	Vinh	Not Yet
+35	GF-17	1 · Web	Glyph Trễ, blueprint version 2.	Đúng luật Trễ ở thẻ Phép, blueprint cũ vẫn đọc được.	P0	Vinh	Not Yet
+36	GF-18	1 · Web	Giải mã glyph lạ và sổ tay (N).	Đúng mục sổ tay ở thẻ Cách chơi.	P1	Vinh	Not Yet
+37	GF-19	1 · Web	Lính Mang Cửa và luật khiên.	Đúng thẻ Kẻ địch.	P0	Vinh	Not Yet
+38	GF-20	1 · Web	Phòng 5 và phòng 6.	Lời giải chạy được, lời giải cấm thất bại.	P0	Vinh	Not Yet
+39	GF-21	1 · Web	Phòng 7 và phòng 8.	Lời giải chạy được, lời giải cấm thất bại.	P0	Vinh	Not Yet
+40	GF-22	1 · Web	Boss Kẻ Giữ Vết Nứt (phòng 9).	Thắng được bằng ba cặp lối; không thắng được bằng một lối hay bắn trực diện.	P0	Vinh	Not Yet
+41	GF-23	1 · Web	Phòng 10, dòng khắc, màn tổng kết.	Chơi liền mạch 10 phòng đến màn tổng kết.	P1	Vinh	Not Yet
+42	GF-24	1 · Web	Nút gợi ý (H), 3 mức mỗi phòng.	Đúng số ở thẻ Thông số, không bao giờ tự bật.	P1	Vinh	Not Yet
+43	GF-25	1 · Web	Phản hồi tối thiểu: rung khi trúng, thấy điểm bẻ góc, vòng đếm Trễ, tiếng khiên chặn khác tiếng trúng.	Đủ 4 phản hồi.	P1	Vinh	Not Yet
+44	GF-26	1 · Web	Playtest 3 đến 5 người mới.	Có nhật ký ở thẻ Kiểm thử, đạt điều kiện giai đoạn 1.	P0	Vinh	Not Yet
+46	Ghi chú kiến trúc Unity (giai đoạn 2)
+47	Thành phần	Công nghệ	Trách nhiệm	Lợi ích cho CV	Trạng thái
+48	SpellBlueprint	ScriptableObject hoặc JSON	Lưu dữ liệu phép, hàm Validate tách riêng.	Tư duy thiết kế hệ thống mở rộng được.	Đã chốt
+49	Chống trùng hit	HashSet, CastContext	Mỗi lần thi triển một castId, mỗi mục tiêu nhận 1 lần.	Xử lý lỗi quen thuộc của Beam và Area.	Đã chốt
+50	Object Pooling	UnityEngine.Pool	Tái dùng đạn, tia và hạt VFX.	Tối ưu hiệu năng.	Đã chốt
+51	Simulation / View	C# thuần và MonoBehaviour	Tách luật di chuyển, va chạm, sát thương khỏi hiển thị.	Test tự động không cần Scene.	Đã chốt
+52	QA hook	window.glyphDebug.snapshot()	Xuất JSON phòng, thực thể, HP, hồi chiêu, castId.	Kiểm thử và sửa lỗi nhanh.	Đã chốt
