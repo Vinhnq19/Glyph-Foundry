@@ -13,26 +13,28 @@ const standAt = (st, x, y) => { st.player.x = x; st.player.y = y; };
 const inscriptionOf = st => st.rooms[st.currentRoomIndex].inscription;
 const readTexts = st => plain(engine.getNotebook(st).inscriptions.map(i => i.text));
 
-test('the texts are the ones in spec section 5, at most 22 words each', () => {
+test('the texts are the ones in the story design, at most 22 words each', () => {
   assert.deepStrictEqual(plain(INSCRIPTIONS), {
-    1: 'Gửi người đến sau: Chớ chỉ học thuộc lời xưa. Hãy cất lời hỏi, rồi lắng nghe vạn vật hồi đáp.',
-    3: 'Trăm con suối nói trăm giọng, vẫn tìm về một biển. Đừng tin rằng chỉ một lời là đúng.',
-    4: 'Xin đừng oán kẻ đứng canh. Chính tôi đã đặt họ nơi ấy, và dặn họ chớ để ai qua.',
-    5: 'Ánh sáng gặp gương thì cúi đầu đổi hướng. Riêng tôi, soi cả đời, vẫn không chịu nghe.',
-    7: 'Có những lời nói ra chưa vang ngay. Hãy gieo xuống, bước đi, rồi chúng sẽ nở sau lưng bạn.',
-    9: 'Nếu bạn vượt được người này, ấy là tôi đã dạy quá khéo. Tha lỗi cho tôi.',
-    10: 'Thứ tiếng này không hề thất lạc. Chính tay tôi đã bẻ gãy nó, từng chữ một.'
+    1: 'Gửi người đến sau: Chớ chỉ ghi nhớ lời tiền nhân. Hãy tự mình vấn thế, lắng nghe vạn vật hồi âm.',
+    2: 'Thủy giữ được đá, nhưng chẳng thể giữ nổi ánh sáng.',
+    3: 'Vạn dòng phân nhánh, chung một cội nguồn.',
+    4: 'Đá vốn vô tri, nay lại đứng canh lối về.',
+    5: 'Gương không sinh quang, chỉ dẫn quang sang lối khác.',
+    6: 'Cửa mở khi có người ở lại. Bạn ta đã chọn ở lại nơi này.',
+    7: 'Gieo lời nơi đây, đơm hoa nơi khác.',
+    8: 'Đơn đăng rồi tắt, quần đăng nhớ nhau.',
+    9: 'Nó không giữ báu vật, mà canh giữ vết thương của thế gian.',
+    10: 'Hỏa, Băng, Lực, vốn đồng nhất thể. Vậy những mảnh còn lại đang ở phương nào?'
   });
   for (const text of Object.values(plain(INSCRIPTIONS))) {
-    // 22, not 20: inscription 1 is the owner's own wording and has 21 words.
+    // 22: the cap the story design gives for the owner's own lines.
     assert.ok(text.split(/\s+/).length <= 22, text);
   }
 });
 
-test('rooms 1, 3 and 4 carry their inscription and room 2 has none', () => {
+test('every room carries its own inscription', () => {
   const rooms = engine.createRooms();
-  for (const n of [1, 3, 4]) assert.equal(rooms[n - 1].inscription.text, INSCRIPTIONS[n]);
-  assert.ok(!rooms[1].inscription);
+  for (let n = 1; n <= 10; n++) assert.equal(rooms[n - 1].inscription.text, INSCRIPTIONS[n]);
 });
 
 test('coming within 80 px records an inscription once; farther does not', () => {

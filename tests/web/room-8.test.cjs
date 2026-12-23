@@ -64,12 +64,12 @@ function play(name, { iceLag = 0, lag = 0, bot = makeBot(engine, ROOM, 'area-fir
 
 test('room 8: what lies in it', () => {
   const room = engine.createRooms()[ROOM];
-  assert.equal(room.titleVi, 'Khu 8: Đèn Chung Lời');
+  assert.equal(room.titleVi, 'Đoạn 8: Sân Đèn');
   assert.equal(room.objectiveVi, 'Những ngọn đèn chung một sợi dây chỉ chịu bén lửa khi cùng nghe một lời.');
   assert.equal(room.exit.targetRoom, ROOM + 1);
   assert.equal(room.enemy, null);
   assert.equal(room.hasRack, undefined);
-  assert.equal(room.inscription, undefined);
+  assert.equal(room.inscription.text, engine.INSCRIPTIONS[8]);
   assert.equal(room.lamps.filter(l => l.linkedGateId === 'gate_r8_in').length, 2);
   assert.equal(room.lamps.filter(l => l.linkedGateId === 'gate_r8_exit').length, 3);
   assert.equal(room.crates.length, 1);

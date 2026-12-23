@@ -30,9 +30,9 @@ const CONFIG = {
   CRATE_PUSH_DISTANCE: 40,
   // Speeds in px/s, push in px, boss times in seconds.
   ENEMIES: {
-    guard: { name: 'Lính gác', hp: 3, speed: 120, push: 100 },
-    shield: { name: 'Lính khiên', hp: 1, speed: 80, push: 100 },
-    boss: { name: 'Người Gác Đền', hp: 3, speeds: [100, 120, 140], push: 40, stun: 1.0, freezeImmunity: 5.0 }
+    guard: { name: 'Lính Đá Rêu', hp: 3, speed: 120, push: 100 },
+    shield: { name: 'Lính Mang Cửa', hp: 1, speed: 80, push: 100 },
+    boss: { name: 'Kẻ Giữ Vết Nứt', hp: 3, speeds: [100, 120, 140], push: 40, stun: 1.0, freezeImmunity: 5.0 }
   },
   SHIELD_HALF_ANGLE: Math.PI / 3,
   FIRE_DAMAGE: 1,

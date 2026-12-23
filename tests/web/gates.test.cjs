@@ -28,7 +28,7 @@ function setup(roomIndex) {
 // A frozen guard stays where it is put.
 const frozenGuard = ([x, y]) => ({ x, y, radius: 16, hp: 3, maxHp: 3, kind: 'guard', isFrozen: true, freezeTimer: 99, isDead: false });
 
-const lockedLogs = bot => bot.st.reactionLogs.filter(l => l.text.includes('Lính gác khóa')).length;
+const lockedLogs = bot => bot.st.reactionLogs.filter(l => l.text.includes('Lính Đá Rêu khóa')).length;
 
 test('the player on a plate opens the gate and leaving closes it', () => {
   const { bot, plate, gate, stand } = setup(1);

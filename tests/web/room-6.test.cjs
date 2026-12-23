@@ -45,7 +45,7 @@ const turnTo = (bot, facing) => {
 
 test('room 6: the gate wants only the plate, and only the guard can stay on it', () => {
   const room = engine.createRooms()[ROOM];
-  assert.equal(room.titleVi, 'Khu 6: Sức nặng');
+  assert.equal(room.titleVi, 'Đoạn 6: Lối Canh');
   assert.equal(room.objectiveVi, 'Cổng đồng không tin lời hứa: nó chỉ mở chừng nào trên đĩa trong hành lang còn có sức nặng.');
   assert.equal(room.gates.length, 1);
   assert.deepEqual(plain(room.gates[0].requires), ['plate']);

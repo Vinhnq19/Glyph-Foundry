@@ -60,7 +60,7 @@ test('filling the slots equips the spells and empties the rest', () => {
 // A guard room with the player in a pool and the guard at their side.
 function cornered(engine) {
   const st = engine.createGameState(0);
-  const index = st.rooms.findIndex(r => r.enemy && engine.getEnemySpec(r.enemy).name === 'Lính gác');
+  const index = st.rooms.findIndex(r => r.enemy && engine.getEnemySpec(r.enemy).name === 'Lính Đá Rêu');
   engine.initRoom(st, index);
   const room = st.rooms[index];
   const p = st.player;

@@ -271,7 +271,7 @@ function applySpellEffect(state, castId, effect, targetType, target, pushDirX, p
       if (target.hp <= 0) {
         target.isDead = true;
         addFloatingText(state, 'TIÊU DIỆT!', target.x, target.y - 30, '#ff2222');
-        addLog(state, `${name} đã bị thiêu rụi và gục ngã!`);
+        addLog(state, `${name} cháy đứt rễ và đổ xuống!`);
       }
     } else if (effect === 'ice') {
       target.isFrozen = true;
@@ -298,7 +298,7 @@ function applySpellEffect(state, castId, effect, targetType, target, pushDirX, p
         target.isDead = true;
         pushEvent(state, 'hit');
         addFloatingText(state, 'SẬP BẪY GAI!', target.x, target.y - 30, '#ff2222');
-        addLog(state, `${name} bị đẩy vào bẫy gai và tiêu diệt ngay lập tức!`);
+        addLog(state, `${name} bị đẩy vào bẫy gai, đá rã ra!`);
       }
     }
   }

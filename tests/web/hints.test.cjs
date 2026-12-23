@@ -53,7 +53,7 @@ test('the log has one entry per room, survives resets, restarts counters in the 
   engine.initRoom(st, 1);
   assert.equal(engine.isHintAvailable(st), false);
   assert.deepEqual(plain(st.roomLog[1]), { room: 2, time: 0, resets: 0, hints: 0, casts: 0 });
-  assert.equal(engine.formatRoomLog(st).split('\n')[1], 'Phòng 1: 3:20, đặt lại 4, gợi ý 1, thi triển 1');
+  assert.equal(engine.formatRoomLog(st).split('\n')[1], 'Đoạn 1: 3:20, đặt lại 4, gợi ý 1, thi triển 1');
   engine.restartGame(st, false);
   assert.deepEqual(plain(st.roomLog), [{ room: 1, time: 0, resets: 0, hints: 0, casts: 0 }]);
 });

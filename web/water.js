@@ -41,7 +41,7 @@ function meltWater(state, tile, byFire) {
     enemy.isDead = true;
     pushEvent(state, 'sink');
     addFloatingText(state, 'CHẾT ĐUỐI!', enemy.x, enemy.y - 30, '#3cd7ff');
-    addLog(state, `${getEnemyName(enemy)} đã chết đuối khi lớp băng dưới chân tan mất!`);
+    addLog(state, `${getEnemyName(enemy)} đã chìm mất khi lớp băng dưới chân tan!`);
   }
 }
 

@@ -41,7 +41,7 @@ const leaves = (bot, ...path) => {
 
 test('room 7: what lies in it, and what it says', () => {
   const room = engine.createRooms()[ROOM];
-  assert.equal(room.titleVi, 'Khu 7: Chữ Lạ');
+  assert.equal(room.titleVi, 'Đoạn 7: Hồ Cụt');
   assert.equal(room.hasRack, true);
   assert.equal(room.glyphPickup.id, 'delay');
   assert.equal(room.inscription.text, engine.INSCRIPTIONS[7]);

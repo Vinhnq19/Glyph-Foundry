@@ -7,13 +7,13 @@ const holdMirror = st => { st.mirror.owned = st.mirror.held = true; };
 
 test('rooms 7 and 8: titles, the way between them, and what lies in them', () => {
   const [seven, eight] = engine.createRooms().slice(6);
-  assert.equal(seven.titleVi, 'Khu 7: Chữ Lạ');
-  assert.equal(eight.titleVi, 'Khu 8: Đèn Chung Lời');
+  assert.equal(seven.titleVi, 'Đoạn 7: Hồ Cụt');
+  assert.equal(eight.titleVi, 'Đoạn 8: Sân Đèn');
   assert.equal(seven.exit.targetRoom, 7);
   assert.equal(seven.hasRack, true);
   assert.equal(seven.glyphPickup.id, 'delay');
   assert.equal(seven.inscription.text, engine.INSCRIPTIONS[7]);
-  assert.equal(eight.inscription, undefined);
+  assert.equal(eight.inscription.text, engine.INSCRIPTIONS[8]);
   assert.deepEqual(plain([...seven.gates, ...eight.gates].map(g => g.requires)), [['plate'], ['plate'], ['lamps'], ['plate'], ['lamps']]);
   for (const room of [seven, eight]) {
     assert.equal(room.enemy, null);

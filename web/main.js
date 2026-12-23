@@ -425,7 +425,7 @@ function toggleNotebook(open) {
   const { glyphs, tools, inscriptions } = getNotebook(gameState);
   fillList('notebook-glyphs', glyphs.map(g => [g.meaning, g.name, g.id]), 'Chưa biết chữ nào.');
   fillList('notebook-tools', tools.map(t => [t.description, t.name]), 'Chưa có dụng cụ nào.');
-  fillList('notebook-inscriptions', inscriptions.map(i => [`“${i.text}”`, `Phòng ${i.room}`]), 'Chưa đọc dòng khắc nào.');
+  fillList('notebook-inscriptions', inscriptions.map(i => [`“${i.text}”`, `Đoạn ${i.room}`]), 'Chưa đọc dòng khắc nào.');
   notebookModal.querySelector('.modal-content').scrollTop = 0;
   document.getElementById('close-notebook-btn').focus();
 }

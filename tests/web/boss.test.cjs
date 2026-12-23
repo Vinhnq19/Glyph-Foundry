@@ -30,8 +30,8 @@ function arena({ spells = [], px = 420, py = 360 } = {}) {
 
 test('rooms 9 and 10: what lies in them', () => {
   const [nine, ten] = engine.createRooms().slice(8);
-  assert.equal(nine.titleVi, 'Khu 9: Người Gác Đền');
-  assert.equal(ten.titleVi, 'Khu 10: Cánh Cửa');
+  assert.equal(nine.titleVi, 'Đoạn 9: Vết Nứt');
+  assert.equal(ten.titleVi, 'Đoạn 10: Điều Được Giấu');
   assert.equal(nine.inscription.text, engine.INSCRIPTIONS[9]);
   assert.equal(ten.inscription.text, engine.INSCRIPTIONS[10]);
   assert.equal(nine.enemy.kind, 'boss');
@@ -149,7 +149,7 @@ test('boss: on its knees it is out of the fight, and the gate opens', () => {
   }
   assert.deepEqual([boss.hp, boss.isDefeated, boss.isDead], [0, true, false]);
   const texts = [...st.reactionLogs, ...st.floatingTexts].map(t => t.text).join(' ');
-  assert.ok(texts.includes('Người Gác Đền quỳ xuống'));
+  assert.ok(texts.includes('Kẻ Giữ Vết Nứt quỳ xuống'));
   assert.ok(!/chết|tiêu diệt/i.test(texts));
   Object.assign(st.player, { x: boss.x + 10, y: boss.y });
   const at = [boss.x, boss.y];

@@ -108,7 +108,7 @@ test('boss rule: a blocked direct cast makes it wary of ice for 5 s', () => {
     assert.ok(engine.castSpell(st, 0, 500, 360));
     hold(0.3);
     assert.ok(boss.immuneTimer > 4.6, `${spell}: ${boss.immuneTimer}`);
-    assert.match(st.reactionLogs.map(l => l.text).join(' '), /Đánh thẳng vào khiên: Người Gác Đền miễn băng 5 giây\./);
+    assert.match(st.reactionLogs.map(l => l.text).join(' '), /Đánh thẳng vào khiên: Kẻ Giữ Vết Nứt miễn băng 5 giây\./);
   }
   const { st, boss, hit } = arena();
   hit('fire', { direct: true, fromX: 420 });

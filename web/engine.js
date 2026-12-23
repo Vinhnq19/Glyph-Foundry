@@ -108,7 +108,7 @@ function initRoom(state, roomIndex) {
 
 function resetCurrentRoom(state, reason = 'Phím R') {
   state.lastResetReason = reason;
-  addLog(state, `Đặt lại phòng (${reason}).`);
+  addLog(state, `Đặt lại đoạn (${reason}).`);
   state.stats.resets++;
   state.roomLog.at(-1).resets++;
   pushEvent(state, 'reset');
@@ -246,7 +246,7 @@ function noteNoWeight(state, room) {
   const p = state.player;
   addFloatingText(state, 'KHÔNG CÒN GÌ GIỮ ĐƯỢC ĐĨA', p.x, p.y - 44, '#ffdf7a', 3);
   addFloatingText(state, 'R: làm lại phòng', p.x, p.y - 24, '#ffdf7a', 3);
-  addLog(state, 'Không còn gì trong phòng giữ được đĩa. R: làm lại phòng.');
+  addLog(state, 'Không còn gì trong đoạn giữ được đĩa. R: làm lại phòng.');
 }
 
 // A room that cannot be passed without the mirror says so, once a visit, to a player who has
@@ -255,7 +255,7 @@ function noteMissingMirror(state, room) {
   if (!room.needsMirror || state.mirror.owned || room.toldNoMirror) return;
   room.toldNoMirror = true;
   addFloatingText(state, 'BẠN CHƯA CÓ GƯƠNG ĐỒNG', state.player.x, state.player.y - 24, '#ffdf7a', 3);
-  addLog(state, 'Phòng này cần Gương đồng, lấy ở Khu 5.');
+  addLog(state, 'Đoạn này cần Gương đồng, lấy ở Đoạn 5.');
 }
 
 function assignSpellSlot(state, slotIndex, blueprint) {
@@ -574,7 +574,7 @@ function formatRoomLog(state, { favourite = '', rating = '' } = {}) {
   const lines = state.roomLog.map(({ room, time, resets, hints, casts }) => {
     const seconds = Math.floor(time + 1e-6);
     const clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-    return `Phòng ${room}: ${clock}, đặt lại ${resets}, gợi ý ${hints}, thi triển ${casts}`;
+    return `Đoạn ${room}: ${clock}, đặt lại ${resets}, gợi ý ${hints}, thi triển ${casts}`;
   });
   // One line per answer; a tab or line break typed by the player would split it.
   const oneLine = text => text.replace(/\s+/g, ' ').trim();

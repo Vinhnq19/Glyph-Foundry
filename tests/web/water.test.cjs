@@ -214,7 +214,7 @@ for (const how of ['thaw', 'fire']) {
     assert.equal(bot.room().enemy.isDead, true);
     assert.equal(engine.isRoomCleared(bot.room()), true);
     assert.equal(floating(bot, 'CHẾT ĐUỐI'), 1);
-    assert.ok(logged(bot, 'chết đuối'));
+    assert.ok(logged(bot, 'chìm mất'));
   });
 }
 

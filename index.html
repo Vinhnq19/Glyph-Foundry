@@ -329,8 +329,8 @@ button, input, select, textarea { font-family: var(--sans); }
 
 @media (max-height: 780px) {
   :root { --header-h: 48px; --slot-h: 48px; --row-h: 56px; }
-  .game-title { font-size: 16px; }
-  .room-badge { font-size: 12px; }
+  .game-title { font-size: 16px; line-height: 1.15; }
+  .room-badge { font-size: 11.5px; line-height: 1.15; }
   .objective-box { font-size: 12px; padding: 2px var(--s3); }
   #game-footer { gap: 6px; padding: 6px var(--s3); }
 }
@@ -555,7 +555,7 @@ h2 .icon { color: var(--bronze); width: 18px; height: 18px; }
     <header id="game-header">
       <div class="header-left">
         <h1 class="game-title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-ornament"/></svg>XƯỞNG KHẮC CỔ NGỮ<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-ornament"/></svg></h1>
-        <div class="room-badge"><span id="room-title">Khu 1: Xưởng Thử Nghiệm</span></div>
+        <div class="room-badge"><div>Khu 1 · Di Tích Ngập Nước</div><div id="room-title">Đoạn 1: Cửa Di Tích</div></div>
       </div>
       <div class="header-center">
         <div class="objective-box"><span class="obj-label">MỤC TIÊU:</span> <span id="room-objective">...</span></div>
@@ -709,8 +709,8 @@ h2 .icon { color: var(--bronze); width: 18px; height: 18px; }
   <div id="victory-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
     <div class="modal-content victory-content">
       <h2 id="victory-title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-ornament"/></svg>HẾT KHU 1<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-ornament"/></svg></h2>
-      <p>Người Gác Đền đã quỳ xuống. Người thợ cũ không còn ở đây, nhưng giọng của họ vẫn còn trên đá, và cánh cửa đã hé.</p>
-      <p>Khu 2 đang trên đường tới.</p>
+      <p>Kẻ Giữ Vết Nứt đã quỳ xuống. Trong một khoảnh khắc, lửa, băng và lực lại là một. Trên phù điêu vẫn còn nhiều ô trống.</p>
+      <p>Những mảnh còn lại nằm ở các khu phía trước.</p>
       <p id="victory-stats"></p>
       <div>
         <button type="button" id="btn-copy-log" class="action-btn">Sao chép nhật ký</button>
@@ -735,7 +735,7 @@ h2 .icon { color: var(--bronze); width: 18px; height: 18px; }
 
       <div class="victory-actions">
         <button id="btn-restart-all" class="action-btn highlight-btn">Chơi lại từ đầu</button>
-        <button id="btn-back-workshop" class="action-btn">Trở về Xưởng thử nghiệm</button>
+        <button id="btn-back-workshop" class="action-btn">Trở về Cửa Di Tích</button>
       </div>
     </div>
   </div>

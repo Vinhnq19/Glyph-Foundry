@@ -1,4 +1,4 @@
-// The shield rule and the shield guard (Lính khiên).
+// The shield rule and the shield guard (Lính Mang Cửa).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadEngine, makeBot, plain } = require('./harness.cjs');
@@ -35,9 +35,9 @@ const untouched = enemy => assert.deepEqual(
 test('the enemy numbers', () => {
   const { ENEMIES } = loadEngine().CONFIG;
   assert.deepEqual(plain(ENEMIES), {
-    guard: { name: 'Lính gác', hp: 3, speed: 120, push: 100 },
-    shield: { name: 'Lính khiên', hp: 1, speed: 80, push: 100 },
-    boss: { name: 'Người Gác Đền', hp: 3, speeds: [100, 120, 140], push: 40, stun: 1.0, freezeImmunity: 5.0 }
+    guard: { name: 'Lính Đá Rêu', hp: 3, speed: 120, push: 100 },
+    shield: { name: 'Lính Mang Cửa', hp: 1, speed: 80, push: 100 },
+    boss: { name: 'Kẻ Giữ Vết Nứt', hp: 3, speeds: [100, 120, 140], push: 40, stun: 1.0, freezeImmunity: 5.0 }
   });
 });
 
@@ -155,7 +155,7 @@ test('it turns to face the player again when it thaws', () => {
   step(3.1);
   assert.equal(enemy.isFrozen, false);
   assert.ok(enemy.facing.y < -0.99);
-  assert.ok(st.reactionLogs.some(l => l.text.includes('Lính khiên')));
+  assert.ok(st.reactionLogs.some(l => l.text.includes('Lính Mang Cửa')));
 });
 
 test('facing is judged where the player is now, even between two frames', () => {
@@ -188,8 +188,8 @@ test('it walks at 80 px/s and takes one heart on touch', () => {
   assert.ok(Math.abs(EX - enemy.x - 80) < 1e-6);
   step(3);
   assert.equal(st.player.hp, 4);
-  assert.ok(st.reactionLogs.some(l => l.text.includes('Lính khiên')));
-  assert.ok(!st.reactionLogs.some(l => l.text.includes('Lính gác')));
+  assert.ok(st.reactionLogs.some(l => l.text.includes('Lính Mang Cửa')));
+  assert.ok(!st.reactionLogs.some(l => l.text.includes('Lính Đá Rêu')));
 });
 
 test('the standing mirror blocks its path', () => {
@@ -204,7 +204,7 @@ test('the locked-gate line names the enemy, and only the player or a stone bring
   const { st, room, enemy, step } = setup({ px: 220 });
   room.plates.push(rect(EX - 20, EY - 20, 40, 40, { linkedGateId: 'g', isPressed: false }));
   room.gates.push({ id: 'g', x: 900, y: 100, width: 24, height: 140, isOpen: false, requires: ['plate', 'enemy'] });
-  const locked = () => st.reactionLogs.filter(l => l.text.includes('cổng vẫn bị Lính khiên khóa')).length;
+  const locked = () => st.reactionLogs.filter(l => l.text.includes('cổng vẫn bị Lính Mang Cửa khóa')).length;
   step();
   assert.equal(room.plates[0].isPressed, true);
   assert.equal(locked(), 0, 'the enemy on the plate says nothing');

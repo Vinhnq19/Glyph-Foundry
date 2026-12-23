@@ -1,22 +1,25 @@
 "use strict";
 // rooms.js
 
-// Wall inscriptions from spec section 5, keyed by room number (index + 1).
+// Wall inscriptions from the Khu 1 story design (section 3), keyed by room number (index + 1).
 const INSCRIPTIONS = {
-  1: 'Gửi người đến sau: Chớ chỉ học thuộc lời xưa. Hãy cất lời hỏi, rồi lắng nghe vạn vật hồi đáp.',
-  3: 'Trăm con suối nói trăm giọng, vẫn tìm về một biển. Đừng tin rằng chỉ một lời là đúng.',
-  4: 'Xin đừng oán kẻ đứng canh. Chính tôi đã đặt họ nơi ấy, và dặn họ chớ để ai qua.',
-  5: 'Ánh sáng gặp gương thì cúi đầu đổi hướng. Riêng tôi, soi cả đời, vẫn không chịu nghe.',
-  7: 'Có những lời nói ra chưa vang ngay. Hãy gieo xuống, bước đi, rồi chúng sẽ nở sau lưng bạn.',
-  9: 'Nếu bạn vượt được người này, ấy là tôi đã dạy quá khéo. Tha lỗi cho tôi.',
-  10: 'Thứ tiếng này không hề thất lạc. Chính tay tôi đã bẻ gãy nó, từng chữ một.'
+  1: 'Gửi người đến sau: Chớ chỉ ghi nhớ lời tiền nhân. Hãy tự mình vấn thế, lắng nghe vạn vật hồi âm.',
+  2: 'Thủy giữ được đá, nhưng chẳng thể giữ nổi ánh sáng.',
+  3: 'Vạn dòng phân nhánh, chung một cội nguồn.',
+  4: 'Đá vốn vô tri, nay lại đứng canh lối về.',
+  5: 'Gương không sinh quang, chỉ dẫn quang sang lối khác.',
+  6: 'Cửa mở khi có người ở lại. Bạn ta đã chọn ở lại nơi này.',
+  7: 'Gieo lời nơi đây, đơm hoa nơi khác.',
+  8: 'Đơn đăng rồi tắt, quần đăng nhớ nhau.',
+  9: 'Nó không giữ báu vật, mà canh giữ vết thương của thế gian.',
+  10: 'Hỏa, Băng, Lực, vốn đồng nhất thể. Vậy những mảnh còn lại đang ở phương nào?'
 };
 
 function createRooms() {
   return [
     {
       id: 0,
-      titleVi: 'Khu 1: Xưởng Thử Nghiệm',
+      titleVi: 'Đoạn 1: Cửa Di Tích',
       objectiveVi: 'Nhấn E để khắc lời đầu tiên: gỗ khô chắn lối đông vẫn sợ lửa như thuở nào. Rồi thử đẩy tảng đá xuống nước, và thử lại khi nước hóa băng (R: làm lại phòng).',
       hints: [
         'Nhìn cổng phía đông: thứ đang chắn lối là một rào gỗ.',
@@ -55,7 +58,7 @@ function createRooms() {
     },
     {
       id: 1,
-      titleVi: 'Khu 2: Đẩy Khối Đá',
+      titleVi: 'Đoạn 2: Khe Suối',
       objectiveVi: 'Tảng đá ngủ bên kia mặt nước. Có lời bị nước nuốt mất, có lời lướt qua được. Đánh thức nó, đưa nó lên đĩa, và cổng đồng sẽ nghe.',
       hints: [
         'Khối đá nằm trong một ngăn hẹp, và lối vào phía tây của ngăn ngập nước.',
@@ -90,13 +93,14 @@ function createRooms() {
       ],
       spikes: [],
       enemy: null,
+      inscription: { x: 84, y: 360, text: INSCRIPTIONS[2] },
       exit: { id: 'exit_1', x: 1130, y: 320, width: 36, height: 80, targetRoom: 2, isOpen: true }
     },
     // Two ways east. Above, a lane one cell high: the stone slides onto the plate only if all 7 tiles
     // of its canal are frozen at once. Below, a wooden door that every line reaches over a pool.
     {
       id: 2,
-      titleVi: 'Khu 3: Vượt Dòng Nước',
+      titleVi: 'Đoạn 3: Ngã Ba Suối',
       objectiveVi: 'Hai cánh cửa, một dòng nước. Cổng đồng đợi sức nặng của đá, rào gỗ đợi lửa. Cửa nào mở, lối ấy là đúng.',
       hints: [
         'Có hai lối sang đông, lối nào cũng vướng nước. Hãy bắn thử và để ý thứ bạn bắn ra dừng lại ở đâu.',
@@ -159,11 +163,11 @@ function createRooms() {
     // it is still there at the thaw.
     {
       id: 3,
-      titleVi: 'Khu 4: Lính gác',
-      objectiveVi: 'Cổng đồng đòi đủ hai điều mới chịu mở: đá nằm yên trên đĩa, và Lính gác đã gục xuống.',
+      titleVi: 'Đoạn 4: Trạm Gác Cũ',
+      objectiveVi: 'Cổng đồng đòi đủ hai điều mới chịu mở: đá nằm yên trên đĩa, và Lính Đá Rêu đã đổ xuống.',
       hints: [
-        'Trước khi bắn gì, hãy đi qua đi lại và nhìn Lính gác: nó di chuyển theo bạn ra sao?',
-        'Lính gác đi thẳng về phía bạn, kể cả lên mặt băng. Băng tan thì thứ còn đứng trên đó sẽ chìm.',
+        'Trước khi bắn gì, hãy đi qua đi lại và nhìn Lính Đá Rêu: nó di chuyển theo bạn ra sao?',
+        'Lính Đá Rêu đi thẳng về phía bạn, kể cả lên mặt băng. Băng tan thì thứ còn đứng trên đó sẽ chìm.',
         'Đóng băng cả dòng bằng Tia Băng rồi đẩy đá. Lớp băng đó cũng là cầu của lính: hãy đứng sao cho tường chắn giữ nó trên cầu.'
       ],
       playerSpawn: { x: 140, y: 500 },
@@ -231,7 +235,7 @@ function createRooms() {
     // any dry floor to reach, so the mirror goes in from the ice and the fire is fired from outside.
     {
       id: 4,
-      titleVi: 'Khu 5: Chiếc Gương',
+      titleVi: 'Đoạn 5: Hang Gương',
       objectiveVi: 'Chiếc gương nay là của bạn. Phía đông có hai lối khép kín; soi đúng chỗ, một lối sẽ mở.',
       hints: [
         'Nhìn đá đã nhích về đâu khi bạn đẩy, và xem chỗ nào bạn nhìn thấy mà không đứng được.',
@@ -293,13 +297,13 @@ function createRooms() {
     // way out (cell 360, 400), or by ice the mirror turns into its side.
     {
       id: 5,
-      titleVi: 'Khu 6: Sức nặng',
+      titleVi: 'Đoạn 6: Lối Canh',
       needsMirror: true,
       objectiveVi: 'Cổng đồng không tin lời hứa: nó chỉ mở chừng nào trên đĩa trong hành lang còn có sức nặng.',
       hints: [
         'Bước lên đĩa rồi bước ra, và nhìn cổng.',
         'Lính đi thẳng về phía bạn, kể cả trên băng. Chỗ bạn đứng quyết định nó ở trên băng bao lâu, và băng tan khi nó chưa qua hết thì nó chìm.',
-        'Đóng băng cả dòng, đứng ở phía tây cho Lính khiên đi hết lớp băng lên đĩa. Rồi giữ nó ở đó: gương chặn lối ra, hoặc Băng đi vòng qua gương vào sườn nó.'
+        'Đóng băng cả dòng, đứng ở phía tây cho Lính Mang Cửa đi hết lớp băng lên đĩa. Rồi giữ nó ở đó: gương chặn lối ra, hoặc Băng đi vòng qua gương vào sườn nó.'
       ],
       playerSpawn: { x: 200, y: 520 },
       walls: [
@@ -338,6 +342,7 @@ function createRooms() {
         hp: CONFIG.ENEMIES.shield.hp, maxHp: CONFIG.ENEMIES.shield.hp,
         isFrozen: false, freezeTimer: 0, isDead: false
       },
+      inscription: { x: 260, y: 540, text: INSCRIPTIONS[6] },
       exit: { id: 'exit_5', x: 1140, y: 470, width: 36, height: 80, targetRoom: 6, isOpen: true }
     },
     // Room 7, the delay: be in two places at once. North: the stone lies in an alcove behind a
@@ -347,7 +352,7 @@ function createRooms() {
     // be left on the ice and the caster be ashore when it goes off.
     {
       id: 6,
-      titleVi: 'Khu 7: Chữ Lạ',
+      titleVi: 'Đoạn 7: Hồ Cụt',
       objectiveVi: 'Hai lối sang đông: một cổng đồng, một cửa gỗ cuối hồ cụt. Gương phải ở lại trên giá; ở đây, bạn chỉ có lời của mình.',
       hints: [
         'Đứng trên đĩa thì không ngắm được vào ngách; đứng trên bờ thì không thấy cửa gỗ.',
@@ -417,7 +422,7 @@ function createRooms() {
     // stone's. The two lamps at the entrance teach that lamps on one cord light together.
     {
       id: 7,
-      titleVi: 'Khu 8: Đèn Chung Lời',
+      titleVi: 'Đoạn 8: Sân Đèn',
       objectiveVi: 'Những ngọn đèn chung một sợi dây chỉ chịu bén lửa khi cùng nghe một lời.',
       hints: [
         'Xem sợi dây nối những đèn nào, và con số hiện lên khi đèn tắt. Có chỗ nào gần cả ba ngọn như nhau không?',
@@ -465,16 +470,17 @@ function createRooms() {
       ],
       spikes: [],
       enemy: null,
+      inscription: { x: 84, y: 360, text: INSCRIPTIONS[8] },
       exit: { id: 'exit_7', x: 1140, y: 320, width: 36, height: 80, targetRoom: 8, isOpen: true }
     },
     // The boss. Four pillars in an open hall: loops to run, cover, and floor for the mirror. It
     // finds its way round them, and no gap is too narrow for it, so it cannot be held anywhere.
     {
       id: 8,
-      titleVi: 'Khu 9: Người Gác Đền',
-      objectiveVi: 'Người Gác Đền không đau hai lần liền vì cùng một đòn. Muốn đi qua, hãy đổi lối.',
+      titleVi: 'Đoạn 9: Vết Nứt',
+      objectiveVi: 'Kẻ Giữ Vết Nứt không đau hai lần liền vì cùng một đòn. Muốn đi qua, hãy đổi lối.',
       hints: [
-        'Để ý xem Người Gác Đền phản ứng ra sao khi bạn lặp lại đúng điều vừa làm nó đau.',
+        'Để ý xem Kẻ Giữ Vết Nứt phản ứng ra sao khi bạn lặp lại đúng điều vừa làm nó đau.',
         'Khiên chỉ che phía trước. Hơn một lần bạn đã cho phép tới từ chỗ mình không đứng, và mỗi kiểu như thế là một lối riêng.',
         'Cần hai lối và luân phiên chúng. Lửa + Trễ là một. Lối kia: bẻ Tia Lửa qua gương, hoặc đóng băng nó bằng Băng + Trễ rồi tự tìm chỗ đứng mà bắn.'
       ],
@@ -522,8 +528,8 @@ function createRooms() {
     // The end of Khu 1: nothing to beat, only the last words and the door.
     {
       id: 9,
-      titleVi: 'Khu 10: Cánh Cửa',
-      objectiveVi: 'Cánh cửa đang hé. Không còn ai canh giữ.',
+      titleVi: 'Đoạn 10: Điều Được Giấu',
+      objectiveVi: 'Vết nứt đã mở. Hãy lại gần xem nó canh giữ điều gì.',
       playerSpawn: { x: 140, y: 360 },
       walls: [
         { id: 'w9_top', x: 40, y: 216, width: 1200, height: 24 },
@@ -540,6 +546,8 @@ function createRooms() {
       spikes: [],
       enemy: null,
       inscription: { x: 640, y: 300, text: INSCRIPTIONS[10] },
+      // Floor relief of the three pieces; drawing only, nothing collides with it.
+      mural: { x: 640, y: 390, radius: 70 },
       exit: { id: 'exit_9', x: 1150, y: 300, width: 66, height: 120, targetRoom: null, isOpen: true, isDoor: true }
     }
   ];

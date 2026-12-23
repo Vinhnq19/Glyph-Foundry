@@ -40,7 +40,7 @@ debugPanel.setAttribute('aria-label', 'Bảng gỡ lỗi');
   const check = (id, label) => `<label><input type="checkbox" id="${id}">${label}</label>`;
   debugPanel.innerHTML = `
     <strong>GỠ LỖI [\`]</strong>
-    ${picker('debug-room', 'Phòng')}
+    ${picker('debug-room', 'Đoạn')}
     <div class="debug-checks">
       ${check('debug-mirror', 'Có gương')}
       ${check('debug-delay', `Có chữ ${MODIFIERS.delay.nameVi}`)}
