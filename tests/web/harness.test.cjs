@@ -1,11 +1,34 @@
 // The helpers that look for forbidden solutions must find the solutions that do exist.
 const test = require('node:test');
 const assert = require('node:assert');
-const { loadEngine, makeBot, reachablePoints, searchPushes, dryWoodShots } = require('./harness.cjs');
+const { loadEngine, makeBot, reachablePoints, regionFrom, roomKey, searchPushes, dryWoodShots } = require('./harness.cjs');
 
 const engine = loadEngine();
 const stoneOnPlate = st => st.rooms[1].plates[0].isPressed;
 const room2 = { spells: ['projectile-push'], success: stoneOnPlate };
+
+// Plays the moves of a path in a fresh room 2 and checks that they really put the stone on the plate.
+function replay(path, spells, setup = () => {}) {
+  const st = makeBot(engine, 1, ...spells).st;
+  setup(st);
+  const room = st.rooms[1];
+  for (const water of room.waters) water.isFrozen = path.frozen.includes(water.id);
+  for (const { x, y, angle, spell } of path) {
+    assert.ok(reachablePoints(engine, st).some(p => p[0] === x && p[1] === y), `cannot walk to ${x},${y}`);
+    st.player.x = x;
+    st.player.y = y;
+    const slot = spells.indexOf(spell);
+    st.slotCooldowns[slot].left = 0;
+    const rad = angle * Math.PI / 180;
+    engine.updateGates(st, room);
+    assert.ok(engine.castSpell(st, slot, x + Math.cos(rad) * 100, y + Math.sin(rad) * 100));
+    if (st.projectiles.length) engine.advanceProjectile(st, st.projectiles.pop(), 2);
+    engine.updateGates(st, room);
+  }
+  assert.strictEqual(st.stats.resets, 0);
+  assert.ok(stoneOnPlate(st));
+  assert.ok(room.gates[0].isOpen);
+}
 
 test('search: with one tile frozen, room 2 gives a multi-push solution that replays', () => {
   const path = searchPushes(engine, 1, { ...room2, maxFrozen: 1 });
@@ -13,21 +36,7 @@ test('search: with one tile frozen, room 2 gives a multi-push solution that repl
   assert.ok(path.length > 1, `the plate is more than one push away, got ${path.length}`);
   assert.deepStrictEqual([...path.frozen], ['water_r1']);
 
-  const st = makeBot(engine, 1, 'projectile-push').st;
-  const room = st.rooms[1];
-  for (const water of room.waters) water.isFrozen = path.frozen.includes(water.id);
-  for (const { x, y, angle } of path) {
-    assert.ok(reachablePoints(engine, st).some(p => p[0] === x && p[1] === y), `cannot walk to ${x},${y}`);
-    st.player.x = x;
-    st.player.y = y;
-    st.slotCooldowns[0].left = 0;
-    const rad = angle * Math.PI / 180;
-    assert.ok(engine.castSpell(st, 0, x + Math.cos(rad) * 100, y + Math.sin(rad) * 100));
-    engine.advanceProjectile(st, st.projectiles.pop(), 2);
-    engine.updateGates(st, room);
-  }
-  assert.ok(stoneOnPlate(st));
-  assert.ok(room.gates[0].isOpen);
+  replay(path, ['projectile-push']);
 });
 
 test('search: with no tile frozen, projectiles never reach the stone of room 2', () => {
@@ -60,4 +69,65 @@ test('dryWood: a gate that the caster holds open from its plate does not hide th
   const shots = dryWoodShots(engine, 0, 'wood_exit', ['projectile-fire'], shutOff);
   assert.ok(shots.length > 0);
   assert.ok(shots.every(({ x, y }) => engine.circleIntersectsRect(x, y, 14, 900, 336, 48, 48)));
+});
+
+for (const [spell, maxFrozen] of [['beam-push', 0], ['area-push', 1]]) {
+  test(`search: ${spell} solutions replay in room 2`, () => {
+    const path = searchPushes(engine, 1, { ...room2, spells: [spell], maxFrozen });
+    assert.ok(path && path.length > 1);
+    replay(path, [spell]);
+  });
+}
+
+test('search: a fence against the stone must be burnt before the stone reaches the plate', () => {
+  const setup = st => st.rooms[1].woods.push({ id: 'wood_test', x: 600, y: 304, width: 20, height: 112, hp: 1, destroyed: false });
+  const search = spells => searchPushes(engine, 1, { ...room2, spells, setup, maxFrozen: 0 });
+  assert.strictEqual(search(['beam-push']), null);
+  const spells = ['beam-push', 'beam-fire'];
+  const path = search(spells);
+  assert.ok(path && path.some(move => move.spell === 'beam-fire'));
+  replay(path, spells, setup);
+});
+
+// Room 2 with its water frozen and a fence inside the cell, seen from a point on the ice.
+function burnsFromIce(spell) {
+  const setup = st => {
+    st.rooms[1].waters[0].isFrozen = true;
+    st.rooms[1].woods.push({ id: 'wood_test', x: 500, y: 340, width: 20, height: 40, hp: 1, destroyed: false });
+  };
+  return dryWoodShots(engine, 1, 'wood_test', [spell], setup).some(shot => shot.x === 420 && shot.y === 360 && shot.angle === 0);
+}
+
+test('dryWood: a delayed fire cast from ice leaves time to step off', () => {
+  assert.ok(burnsFromIce('beam-fire-delay'));
+  assert.ok(burnsFromIce('projectile-fire-delay') === false, 'a projectile melts the ice and stops there');
+});
+
+test('dryWood: an immediate fire that melts the ice underfoot is a reset, not a shot', () => {
+  assert.ok(!burnsFromIce('beam-fire'));
+});
+
+// An L of two corridors with a stone against the corner: only the spot under its edge joins them.
+test('search: a region grown from under a stone keeps its own identity', () => {
+  const st = engine.createGameState(0);
+  const wall = (x, y, width, height) => ({ id: `w_${x}_${y}`, x, y, width, height });
+  Object.assign(st.rooms[0], {
+    walls: [wall(40, 40, 140, 140), wall(40, 220, 168, 200), wall(220, 40, 100, 168), wall(20, 160, 20, 80), wall(160, 20, 80, 20)],
+    gates: [], woods: [], waters: [], plates: [], crates: [{ id: 'stone', x: 208, y: 208, width: 40, height: 40 }]
+  });
+  const west = regionFrom(engine, st, 180, 200);
+  const north = regionFrom(engine, st, 200, 180);
+  const under = regionFrom(engine, st, 200, 200);
+  assert.ok(!west.cells.has('200,180'), 'the corridors are apart');
+  assert.ok(under.cells.has('180,200') && under.cells.has('200,180'), 'the spot under the stone joins them');
+  assert.notStrictEqual(under.id, west.id);
+  assert.notStrictEqual(under.id, north.id);
+});
+
+test('search: rooms that differ in where a frozen enemy faces are different states', () => {
+  const room = (isFrozen, x, y) => ({ enemy: { x: 100, y: 100, isFrozen, facing: { x, y } } });
+  for (const cell of [undefined, 5]) {
+    assert.notStrictEqual(roomKey(room(true, 1, 0), cell), roomKey(room(true, 0, 1), cell));
+    assert.strictEqual(roomKey(room(false, 1, 0), cell), roomKey(room(false, 0, 1), cell));
+  }
 });

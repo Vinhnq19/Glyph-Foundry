@@ -125,8 +125,16 @@ function castAndPlayOut(engine, st, angle, answerGates) {
   const rad = angle * Math.PI / 180;
   if (answerGates) engine.updateGates(st, st.rooms[st.currentRoomIndex]);
   if (!engine.castSpell(st, 0, st.player.x + Math.cos(rad) * 100, st.player.y + Math.sin(rad) * 100)) throw new Error('sweep: cast refused');
-  if (st.pending.length) engine.updatePending(st, engine.CONFIG.DELAY_TIME);
+  // A delayed spell that melts the ice under the cast point drowns nobody: the caster has had
+  // CONFIG.DELAY_TIME to step off.
+  const pending = st.pending.length > 0;
+  const cheats = st.debug;
+  if (pending) {
+    st.debug = { ...cheats, invulnerable: true };
+    engine.updatePending(st, engine.CONFIG.DELAY_TIME);
+  }
   if (st.projectiles.length) engine.advanceProjectile(st, st.projectiles[0], 2);
+  if (pending) st.debug = cheats;
 }
 
 // From every reachable floor point (or the given `points`) and every 5 degrees, casts once in a
@@ -223,11 +231,17 @@ function shotTargets(engine, st, form, effect, x, y, angle, candidates) {
     .map(t => t.id).join();
 }
 
-// The room as text. Leaves out what changes without changing what can be done next. With `cell`,
-// positions are rounded to it.
+// The room as text. Leaves out what changes without changing what can be done next: among
+// that, the facing of an unfrozen enemy, which turns to the player before every hit. With
+// `cell`, positions are rounded to it, and a frozen enemy's facing to 5 degrees.
 function roomKey(room, cell) {
-  return JSON.stringify(room, (key, value) => {
-    if (key === 'hitCount' || key === 'facing' || key === 'isHeld') return undefined;
+  return JSON.stringify(room, function (key, value) {
+    if (key === 'hitCount' || key === 'isHeld') return undefined;
+    if (key === 'facing') {
+      // As one string, so that the rounding of positions below leaves it alone.
+      if (!this.isFrozen || !value) return undefined;
+      return cell ? String(Math.round(Math.atan2(value.y, value.x) * 36 / Math.PI)) : `${value.x} ${value.y}`;
+    }
     return cell && (key === 'x' || key === 'y') ? Math.round(value / cell) : value;
   });
 }
@@ -254,6 +268,20 @@ function walkKey(engine, st) {
     return blocked;
   });
   return JSON.stringify([engine.getSolidObstacles(st, false, false), room.waters, stones]);
+}
+
+// The floor walkable from (x, y), as { points, cells, id, under }. The id is the region's first
+// point. (x, y) may be under a stone pushed onto the player. Stepping off from there can reach
+// floor that is otherwise apart, so such a region is marked `under` and gets its own id.
+function regionFrom(engine, st, x, y) {
+  st.player.x = x;
+  st.player.y = y;
+  const points = reachablePoints(engine, st, 20, true);
+  const cells = new Set(points.map(p => p.join()));
+  const under = st.rooms[st.currentRoomIndex].crates.some(c => engine.circleIntersectsRect(x, y, st.player.radius, c.x, c.y, c.width, c.height))
+    ? `${x},${y}` : null;
+  const first = points.reduce((low, p) => (p.join() < low ? p.join() : low), points[0].join());
+  return { points, cells, under, id: under ? `${first} under ${under}` : first };
 }
 
 // Looks for a way to reach success(state) by pushing things around. For every set of at most
@@ -303,13 +331,11 @@ function searchFrozen(engine, roomIndex, frozen, { spells, success, setup, maxPu
   const regionAt = (x, y) => {
     const walk = walkKey(engine, st);
     if (!regions.has(walk)) regions.set(walk, []);
-    let region = regions.get(walk).find(r => r.cells.has(`${x},${y}`));
+    // A region grown from under a stone answers only for that spot.
+    const cell = `${x},${y}`;
+    let region = regions.get(walk).find(r => (r.under ? r.under === cell : r.cells.has(cell)));
     if (!region) {
-      st.player.x = x;
-      st.player.y = y;
-      const points = reachablePoints(engine, st, 20, true);
-      const cells = new Set(points.map(p => p.join()));
-      region = { points, cells, id: points.reduce((low, p) => (p.join() < low ? p.join() : low), points[0].join()) };
+      region = regionFrom(engine, st, x, y);
       regions.get(walk).push(region);
     }
     return region;
@@ -361,7 +387,6 @@ function searchFrozen(engine, roomIndex, frozen, { spells, success, setup, maxPu
           st.activeBeams = [];
           st.activeAreas = [];
           st.floatingTexts = [];
-          st.events = [];
           const revision = st.roomRevision;
           castAndPlayOut(engine, st, angle, true);
 
@@ -371,12 +396,7 @@ function searchFrozen(engine, roomIndex, frozen, { spells, success, setup, maxPu
             restore();
             continue;
           }
-          // Any event but these may mean the room has changed.
-          if (st.events.every(name => ['cast', 'block', 'reflect', 'gate'].includes(name))) {
-            if (onSwitch) restore();
-            if (shot) byShot.set(shot, new Set());
-            continue;
-          }
+          // Compared after every cast: a change need not come with an event.
           keepFrozen();
           settle();
           const after = roomKey(room());
@@ -508,4 +528,4 @@ function walkToPlate(engine, roomIndex, plateId, step = 5) {
   };
 }
 
-module.exports = { loadEngine, makeBot, plain, reachablePoints, sweepShots, searchPushes, dryWoodShots, linesThroughSlit, walkToPlate };
+module.exports = { loadEngine, makeBot, plain, reachablePoints, regionFrom, roomKey, sweepShots, searchPushes, dryWoodShots, linesThroughSlit, walkToPlate };
