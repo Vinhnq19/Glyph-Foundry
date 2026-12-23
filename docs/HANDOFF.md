@@ -26,7 +26,7 @@ Giai đoạn 1 của Khu 1: dựng 10 phòng bằng hình khối trên web. Nhá
 | Làm lại giao diện web | Xong, chủ dự án chưa đánh giá; phần vẽ nay ở `web/render-pixi.js` | `6fef7d6` |
 | Rà soát toàn nhánh bằng một reviewer riêng | Xong 2026-12-23: không có lỗi nặng; năm lỗi nhỏ đã sửa | `eb93f83` |
 
-Test: `node --test tests/web/`, 597/597 đạt ở bản code cuối; vài phút.
+Test: `node --test tests/web/`, 598/598 đạt ở bản code cuối; vài phút.
 
 ### Kế hoạch phối nhiều phép (`docs/superpowers/plans/2026-12-23-khu-1-phoi-phep.md`)
 
@@ -56,7 +56,7 @@ Bảng gỡ lỗi nằm trong `web/debug.js` và `web/debug-ui.js`: vào phòng 
 
 - **Khác thẻ:** suối đoạn 2 mỗi cột là một mảnh cao hết sảnh, vì chia khúc vẫn làm rơi người chơi. Đã sửa hai lỗi do người kiểm tra độc lập tìm ra: trở về mốc trúng ô đặt gương thì gương về tay; đá Bến Đá bị đẩy ngược về phòng đầu thì vẫn được tính là vật đè đĩa.
 - **Điểm yếu đã biết:** gương để lại trong sảnh mà không quay lại được thì chỉ R lấy lại được; đẩy đá ở Bến Đá có thể quá dễ, chỉ Tia Lửa dùng được; chưa người nào chơi hai đoạn mới.
-- **Bước tiếp:** chủ dự án chơi thử đoạn 2 và 6 (`node tools/build.cjs`, mở `dist/glyph-foundry.html`, nút QUA MÀN để tới đoạn); duyệt `docs/gdd-changes-chuong-ngai.md` rồi mới ghi lên Google; rồi rà soát cuối toàn nhánh (Task 9).
+- **Bước tiếp:** chủ dự án chơi thử đoạn 2 và 6 (`node tools/build.cjs`, mở `dist/glyph-foundry.html`, nút QUA MÀN để tới đoạn); duyệt `docs/gdd-changes-chuong-ngai.md` rồi mới ghi lên Google. Rà soát cuối (Task 9) đã làm 2026-12-24: không lỗi nặng, một lỗi nhỏ đã sửa.
 - Vẫn chờ quyết: boss gây áp lực hơn không; đoạn 5 thử "rễ giữ khối đá" không; có push không.
 - Kế hoạch: `docs/superpowers/plans/2026-12-23-mot-file-va-chuong-ngai.md` (đã duyệt 2026-12-23). Bản đánh giá: `docs/superpowers/specs/2026-12-23-nhieu-chuong-ngai-design.md`.
 - **Đã quyết:** giữ cách làm cũ (`index.html` + `web/*.js`, gom bằng `tools/build.cjs`), không dồn nguồn về một file. Bản HTML cuối có nút debug.
@@ -75,7 +75,7 @@ Bảng gỡ lỗi nằm trong `web/debug.js` và `web/debug-ui.js`: vào phòng 
 
 Worktree cũ và nhánh của nó đã xóa (nội dung đã nằm trong nhánh).
 
-**Đã kiểm tra:** 597/597 test đạt ở bản code cuối; `dist/glyph-foundry.html` dựng lại từ `e076e3c` (không vào git). Nút debug, phím P và `` ` `` đã thử trên chính bản cuối bằng Chrome headless, tắt mạng; đi đủ 10 đoạn bằng nút QUA MÀN, không lỗi. Phần hình lính/tường và phần cảnh đều đã qua một lượt rà soát độc lập: không lỗi nặng. Còn một lỗi nhỏ: tốc độ debug ×4 khi dưới khoảng 27 khung/giây có thể hiện hơi nước lúc băng chỉ hết giờ.
+**Đã kiểm tra:** 598/598 test đạt ở bản code cuối; `dist/glyph-foundry.html` dựng lại từ `44c5fac` (không vào git). Nút debug, phím P và `` ` `` đã thử trên chính bản cuối bằng Chrome headless, tắt mạng; đi đủ 10 đoạn bằng nút QUA MÀN, không lỗi. Phần hình lính/tường và phần cảnh đều đã qua một lượt rà soát độc lập: không lỗi nặng. Còn một lỗi nhỏ: tốc độ debug ×4 khi dưới khoảng 27 khung/giây có thể hiện hơi nước lúc băng chỉ hết giờ.
 
 **Chưa kiểm tra:** Edge, Firefox, mở bằng nhấp đúp, âm thanh, giảm chuyển động khi đánh thật.
 
