@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-23-nhieu-chuong-ngai-design.md`
 
-**Trạng thái:** chủ dự án sẽ duyệt sau ("Duyệt kế hoạch sau. Chưa làm vội"). **Chưa làm bước nào.**
+**Trạng thái:** chủ dự án duyệt 2026-12-23; Task 1, 2, 3, 4, 5, 8 xong; Task 7 bỏ; Task 6 chờ chủ dự án chọn đoạn; Task 9 còn lại.
 
 ## Global Constraints
 
@@ -42,10 +42,10 @@ Không đổi. Mới: `tests/web/checkpoint.test.cjs`, `tests/web/second-obstacl
 
 **Interfaces:** không đổi.
 
-- [ ] Hoàn tất: lính bị thương nhận ra được mà không cần đọc số máu; mảng tường lớn ở đoạn 4 và 6 dịu lại; kiểm tra phù điêu ở (640, 390).
-- [ ] Kiểm tra độc lập toàn bộ phần hình (`2126138` và phần này): thứ tự vẽ, chữ ký `paintOnce`, rò rỉ khi đổi đoạn, khôi phục WebGL, dễ đọc ở cỡ thật.
-- [ ] `node --check web/render-pixi.js`; `node --test tests/web/` đạt hết (hiện 566). Chrome: 10 đoạn, mọi trạng thái lính và boss, console sạch.
-- [ ] Commit: `Make hurt guards readable and calm the big walls`.
+- [x] Hoàn tất: lính bị thương nhận ra được mà không cần đọc số máu; mảng tường lớn ở đoạn 4 và 6 dịu lại; kiểm tra phù điêu ở (640, 390).
+- [x] Kiểm tra độc lập toàn bộ phần hình (`2126138` và phần này): thứ tự vẽ, chữ ký `paintOnce`, rò rỉ khi đổi đoạn, khôi phục WebGL, dễ đọc ở cỡ thật.
+- [x] `node --check web/render-pixi.js`; `node --test tests/web/` đạt hết (hiện 566). Chrome: 10 đoạn, mọi trạng thái lính và boss, console sạch.
+- [x] Commit: `Make hurt guards readable and calm the big walls`.
 
 **Ngoài phạm vi:** cảnh động (Task 8).
 
@@ -55,26 +55,26 @@ Không đổi. Mới: `tests/web/checkpoint.test.cjs`, `tests/web/second-obstacl
 
 **Interfaces:** `build(rootDir) -> string` nhúng cả `web/debug.js`, `web/debug-ui.js` và `window.glyphDebug`.
 
-- [ ] Test trước: đổi test "the release is one file with nothing to fetch and no debug panel" thành có debug: chứa `debugJumpToRoom`, nút QUA MÀN, mọi thẻ script của `index.html` đều được nhúng đúng thứ tự. Vẫn không tải gì từ ngoài.
-- [ ] `node --test tests/web/build.test.cjs` trượt; bỏ `DEBUG_SCRIPTS` và `DEBUG_HOOK`; test đạt.
-- [ ] Chrome, `file://`, chép riêng file, tắt mạng: nút QUA MÀN, phím P và phím `` ` `` chạy; console sạch.
-- [ ] Commit: `Keep the debug panel in the one-file build`.
+- [x] Test trước: đổi test "the release is one file with nothing to fetch and no debug panel" thành có debug: chứa `debugJumpToRoom`, nút QUA MÀN, mọi thẻ script của `index.html` đều được nhúng đúng thứ tự. Vẫn không tải gì từ ngoài.
+- [x] `node --test tests/web/build.test.cjs` trượt; bỏ `DEBUG_SCRIPTS` và `DEBUG_HOOK`; test đạt.
+- [x] Chrome, `file://`, chép riêng file, tắt mạng: nút QUA MÀN, phím P và phím `` ` `` chạy; console sạch.
+- [x] Commit: `Keep the debug panel in the one-file build`.
 
 ### Task 3: Dọn worktree cũ
 
-- [ ] Sau khi Task 1 đã lấy hết phần sửa dở: xem lại `git status` và `git diff` trong worktree, rồi xóa nó và nhánh của nó.
+- [x] Sau khi Task 1 đã lấy hết phần sửa dở: xem lại `git status` và `git diff` trong worktree, rồi xóa nó và nhánh của nó.
 
 ### Task 4: Thử bốn chướng ngại, chưa dựng
 
 **Files:** chỉ scratchpad và `.superpowers/sdd/2026-12-23-mot-file-va-chuong-ngai/doan-{2,5,6,9}-design.md`.
 
-- [ ] Mỗi đoạn một agent, chạy song song trên bản sao: dựng nháp, viết thẻ thiết kế theo `glyph-design`, thử phá bằng cách lười (20 hạt giống, tối đa 180 giây chơi mỗi bot), và một bot cho mỗi lối giải từ chỗ xuất phát.
-- [ ] Đoạn 2: tỉ lệ người chơi ngây thơ qua suối; đo thời gian đi trên băng.
-- [ ] Đoạn 5: quét mọi chỗ đứng với Tia, Đạn, Sóng: **không** đốt được rễ khi chưa đặt gương. Ít nhất hai chỗ đặt gương dùng được, mỗi chỗ có dung sai ngắm từ 5° trở lên.
-- [ ] Đoạn 6: `searchPushes` tìm mọi vị trí đá; vị trí nào hỏng thì phải báo ngay. Quét: không đốt được rễ từ bờ khi chưa có đá chìm. Hai lối giải chạy trọn, kể cả khi gương đã bỏ lại phía sau.
-- [ ] Đoạn 9: bot chạy vòng mất nhiều tim hơn bây giờ; boss không kẹt; ba cách đánh giữ tỉ lệ thắng trong khoảng ±10 điểm so với 93, 87, 68 trên 100.
-- [ ] Đoạn nào không đạt sau hai lần thử thì bỏ, chỉ làm đẹp.
-- [ ] **DỪNG:** gửi chủ dự án ảnh nháp và thẻ của bốn đoạn. Chỉ dựng đoạn được duyệt.
+- [x] Mỗi đoạn một agent, chạy song song trên bản sao: dựng nháp, viết thẻ thiết kế theo `glyph-design`, thử phá bằng cách lười (20 hạt giống, tối đa 180 giây chơi mỗi bot), và một bot cho mỗi lối giải từ chỗ xuất phát.
+- [x] Đoạn 2: tỉ lệ người chơi ngây thơ qua suối; đo thời gian đi trên băng.
+- [x] Đoạn 5: quét mọi chỗ đứng với Tia, Đạn, Sóng: **không** đốt được rễ khi chưa đặt gương. Ít nhất hai chỗ đặt gương dùng được, mỗi chỗ có dung sai ngắm từ 5° trở lên.
+- [x] Đoạn 6: `searchPushes` tìm mọi vị trí đá; vị trí nào hỏng thì phải báo ngay. Quét: không đốt được rễ từ bờ khi chưa có đá chìm. Hai lối giải chạy trọn, kể cả khi gương đã bỏ lại phía sau.
+- [x] Đoạn 9: bot chạy vòng mất nhiều tim hơn bây giờ; boss không kẹt; ba cách đánh giữ tỉ lệ thắng trong khoảng ±10 điểm so với 93, 87, 68 trên 100.
+- [x] Đoạn nào không đạt sau hai lần thử thì bỏ, chỉ làm đẹp.
+- [x] **DỪNG:** gửi chủ dự án ảnh nháp và thẻ của bốn đoạn. Chỉ dựng đoạn được duyệt.
 
 ### Task 5: Mốc giữa đoạn
 
@@ -82,16 +82,18 @@ Không đổi. Mới: `tests/web/checkpoint.test.cjs`, `tests/web/second-obstacl
 
 **Interfaces, produces:** dữ liệu đoạn `checkpoint: { x, y, width, height, spawn: { x, y } }`; `reachCheckpoint(state)` gọi trong `updateGame`; `state.checkpoint = { roomIndex, room, mirror } | null`; `resetCurrentRoom(state, reason, { full = false } = {})`: rơi nước thì về mốc nếu có, phím R và nút Đặt lại luôn `full: true`.
 
-- [ ] Test trước: qua vạch rồi rơi thì đá, rễ, gương, cổng, lính như lúc qua vạch; băng, đạn, phép chờ, hồi chiêu, `castHits` đã xóa; `roomRevision` tăng; R về đầu đoạn; sang đoạn khác hoặc chơi lại thì hết mốc; đoạn không có mốc giữ hành vi cũ; `id` không trùng.
-- [ ] `node --test tests/web/checkpoint.test.cjs` trượt, rồi viết cho đạt.
-- [ ] Hình: vạch đá trên sàn, sáng lên khi đã ghi. Chrome: rơi trước và sau vạch.
-- [ ] Commit: `Fall back to a mark inside the segment`.
+- [x] Test trước: qua vạch rồi rơi thì đá, rễ, gương, cổng, lính như lúc qua vạch; băng, đạn, phép chờ, hồi chiêu, `castHits` đã xóa; `roomRevision` tăng; R về đầu đoạn; sang đoạn khác hoặc chơi lại thì hết mốc; đoạn không có mốc giữ hành vi cũ; `id` không trùng.
+- [x] `node --test tests/web/checkpoint.test.cjs` trượt, rồi viết cho đạt.
+- [x] Hình: vạch đá trên sàn, sáng lên khi đã ghi. Chrome: rơi trước và sau vạch.
+- [x] Commit: `Fall back to a mark inside the segment`.
 
 **Ngoài phạm vi:** lưu tiến độ khi đóng trình duyệt.
 
 ### Task 6: Dựng đoạn 2, 5, 6
 
 **Files:** Modify `web/rooms.js`. Modify `tests/web/rooms-1-4.test.cjs`, `room-5.test.cjs`, `room-6.test.cjs`. Create `tests/web/second-obstacles.test.cjs`.
+
+Sau khi thử (Task 4): đoạn 5 bỏ; đoạn 2 và 6 đạt nháp, chờ duyệt; đoạn 6 phải sửa `noteNoWeight()` để không đếm đá ở sảnh sau cổng; đoạn 2 phải thêm bước đóng băng vào 3 bot phòng 2 trong `rooms-1-4.test.cjs`.
 
 - [ ] Mỗi đoạn một commit, theo thứ tự 2, 5, 6. Test trước: mọi lối giải trong thẻ đã duyệt, các bài quét cấm ở Task 4, và lối giải **trọn đoạn** từ chỗ xuất phát tới lối ra.
 - [ ] Mọi bài quét cũ của đoạn đó vẫn rỗng; `one run from room 1 to the summary` vẫn đạt.
@@ -100,6 +102,8 @@ Không đổi. Mới: `tests/web/checkpoint.test.cjs`, `tests/web/second-obstacl
 - [ ] Commit: `Add a narrow stream to segment 2`, `Add a blind corner to segment 5`, `Add the stone landing to segment 6`.
 
 ### Task 7: Mảng đá rơi ở boss
+
+**Bỏ** sau khi thử, xem thẻ đoạn 9.
 
 **Files:** Modify `web/enemies.js`, `web/render-pixi.js`. Modify `tests/web/boss.test.cjs`, `boss-players.cjs`.
 
@@ -114,10 +118,10 @@ Không đổi. Mới: `tests/web/checkpoint.test.cjs`, `tests/web/second-obstacl
 
 **Files:** Modify `web/render-pixi.js`.
 
-- [ ] Nước lăn tăn, lá và bóng cá; cá đứng yên khi đóng băng. Rào gỗ vẽ thành rễ. Hơi nước khi lửa gặp băng. Đom đóm và bụi theo từng nhóm đoạn (mục 5 của spec).
-- [ ] Không ghi vào `state`, không va chạm. Không gần giống gai, đĩa, đạn hay vòng phép chờ.
-- [ ] Đo khung hình trên GPU thật ở đoạn 3, 6, 9: tăng không quá 0,5 ms so với trước. Số vật vẽ không tăng sau 50 lần đổi đoạn. Giảm chuyển động thì đứng yên.
-- [ ] Ảnh 10 đoạn trước và sau. Commit: `Bring the ruins to life`.
+- [x] Nước lăn tăn, lá và bóng cá; cá đứng yên khi đóng băng. Rào gỗ vẽ thành rễ. Hơi nước khi lửa gặp băng. Đom đóm và bụi theo từng nhóm đoạn (mục 5 của spec).
+- [x] Không ghi vào `state`, không va chạm. Không gần giống gai, đĩa, đạn hay vòng phép chờ.
+- [x] Đo khung hình trên GPU thật ở đoạn 3, 6, 9: tăng không quá 0,5 ms so với trước. Số vật vẽ không tăng sau 50 lần đổi đoạn. Giảm chuyển động thì đứng yên.
+- [x] Ảnh 10 đoạn trước và sau. Commit: `Bring the ruins to life`.
 
 ### Task 9: Kiểm tra cuối và GDD
 
