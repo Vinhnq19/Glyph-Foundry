@@ -34,7 +34,7 @@ Test: `node --test tests/web/`, 313/313 đạt (2026-12-23), khoảng 1 phút 20
 |---|---|---|
 | 1. Bảng gỡ lỗi (phím `` ` ``) | Xong, đã kiểm tra trên Chrome headless; chủ dự án chưa dùng thử | "Add a debug panel" |
 | 2. Hàm test `searchPushes`, `dryWoodShots` (`tests/web/harness.cjs`) | Xong | "Add stone search and wood sweep helpers" |
-| 3. Luật nước W1–W6 (`web/water.js`): băng tan sau 4 giây, đá trượt và chìm, lính chết đuối, hồi chiêu Băng theo phép, đá đẩy 4 hướng | Xong, đã kiểm tra bằng test và Chrome headless; chủ dự án chưa chơi thử | "Make ice thaw and stones slide and sink" |
+| 3. Luật nước W1–W6 (`web/water.js`): băng tan sau 4 giây, đá trượt và chìm, lính chết đuối, hồi chiêu Băng theo phép, đá đẩy 4 hướng | Xong, đã kiểm tra bằng test và Chrome headless; chủ dự án chưa chơi thử; sau rà soát đã bịt 2 kẽ hở (Đạn Hỏa bắn từ trên băng luôn làm tan ô dưới chân; phép Băng Trễ không tính hồi chiêu vào ô đã khắc lại phép khác) | "Make ice thaw and stones slide and sink" và "Close two gaps in the ice rules" |
 | 4–5. Tiếp theo trong kế hoạch | Chưa làm | |
 
 Bảng gỡ lỗi nằm trong `web/debug.js` và `web/debug-ui.js`: vào phòng bất kỳ kèm đúng trang bị, gương/chữ Trễ, 3 ô phép, bất tử, không hồi chiêu, tốc độ ×0,25–×4, tiến từng khung, lớp phủ, chép trạng thái JSON, thời gian vẽ. Bản phát hành bỏ hai file này (và thẻ `script` của chúng), game vẫn chạy.

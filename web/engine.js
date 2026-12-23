@@ -304,6 +304,11 @@ function getNotebook(state) {
 // The first thing a projectile touches within `reach` along its direction, or null.
 function sweepProjectile(state, p, reach) {
   const room = state.rooms[state.currentRoomIndex];
+  // Fire that starts on ice takes it from underfoot, before anything on the muzzle (W6).
+  if (p.effect === 'fire' && p.traveled === 0) {
+    const under = room.waters.find(wt => wt.isFrozen && isPointOn(p.x, p.y, wt));
+    if (under) return { t: 0, type: 'water', target: under };
+  }
   let hit = null;
   const test = (target, type, shape) => {
     const t = sweepSegmentAgainstTarget(p.x, p.y, p.dirX, p.dirY, hit ? hit.t : reach, p.radius, target, shape);

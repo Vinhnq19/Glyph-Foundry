@@ -55,10 +55,12 @@ function castSpell(state, slotIndex = state.selectedSlot, aimX = state.player.ai
 
 const getSpellKey = spell => `${spell.form}-${spell.effect}`;
 
-// Starts the slot's timer. Ice also cools down by spell (W5), in whichever slot it is.
+// Starts the slot's timer, unless the slot has been re-crafted to another spell since a delayed
+// one was cast. Ice also cools down by spell (W5), in whichever slot it is.
 function startCooldown(state, slotIndex, spell) {
   const total = CONFIG.SPELL_COOLDOWNS[getSpellKey(spell)];
-  Object.assign(state.slotCooldowns[slotIndex], { left: total, total });
+  const held = state.spellSlots[slotIndex];
+  if (held && getSpellKey(held) === getSpellKey(spell)) Object.assign(state.slotCooldowns[slotIndex], { left: total, total });
   if (spell.effect === 'ice') state.spellCooldowns[getSpellKey(spell)] = { left: total, total };
 }
 
@@ -102,6 +104,11 @@ function updatePending(state, dt) {
     // Either way the spell has had its turn, so the glyph is read.
     decodeGlyph(state, 'delay');
   }
+}
+
+// Whether a point lies on a tile, edges included.
+function isPointOn(x, y, tile) {
+  return x >= tile.x && x <= tile.x + tile.width && y >= tile.y && y <= tile.y + tile.height;
 }
 
 // A gate that has shut around a spell's starting point swallows it.
@@ -291,7 +298,7 @@ function applyBeamHits(state, castId, effect, ox, oy, dirX, dirY, beamReach, bea
   }
   for (const wt of [...room.waters]) {
     // Fire that starts on a tile takes it from underfoot, whatever lies ahead (W6).
-    const underfoot = effect === 'fire' && ox >= wt.x && ox <= wt.x + wt.width && oy >= wt.y && oy <= wt.y + wt.height;
+    const underfoot = effect === 'fire' && isPointOn(ox, oy, wt);
     if (underfoot || isTargetHitByBeam(ox, oy, dirX, dirY, beamReach, beamWidth, wt, solidWalls)) {
       applySpellEffect(state, castId, effect, 'water', wt, dirX, dirY, origin);
       if (state.roomRevision !== revision) return;

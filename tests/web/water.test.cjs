@@ -339,6 +339,35 @@ test('beam ice and push from on ice leave the tile alone', () => {
   }
 });
 
+test('projectile-fire from ice melts underfoot even with a body on the muzzle', () => {
+  for (const invulnerable of [false, true]) {
+    const bot = arena(['projectile-fire'], (room, st) => {
+      room.waters.push(ice('w', 130, 340));
+      st.player.x = 168;
+      room.enemy = { ...guard(190, 360, 'guard'), isFrozen: true, freezeTimer: 3 };
+      if (invulnerable) st.debug = { invulnerable };
+    });
+    const revision = bot.st.roomRevision;
+    bot.cast(0, 900, 360);
+    run(bot, 1);
+    assert.equal(bot.st.roomRevision === revision, invulnerable);
+    if (!invulnerable) continue;
+    assert.equal(bot.room().waters[0].isFrozen, false);
+    assert.equal(bot.room().enemy.hp, 3, 'the bolt is spent on the tile');
+    assert.equal(bot.st.projectiles.length, 0);
+  }
+});
+
+test('a delayed ice spell does not time a slot that was re-crafted', () => {
+  const bot = arena(['projectile-ice-delay', 'projectile-ice']);
+  assert.equal(engine.castSpell(bot.st, 0, 900, 360), true);
+  engine.assignSpellSlot(bot.st, 0, { version: 2, form: 'projectile', effect: 'fire', modifier: null });
+  run(bot, 121);
+  assert.equal(bot.st.pending.length, 0);
+  assert.equal(engine.castSpell(bot.st, 1, 900, 360), false, 'the ice itself still cools down');
+  assert.equal(engine.castSpell(bot.st, 0, 900, 360), true);
+});
+
 // The canal that projectiles cannot fill ---------------------------------
 
 test('projectile ice never holds more than 5 tiles at once', () => {
