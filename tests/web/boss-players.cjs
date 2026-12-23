@@ -20,9 +20,9 @@ function random(seed) {
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
-function setup(engine, seed, spell) {
+function setup(engine, seed, ...spells) {
   const rnd = random(seed);
-  const bot = makeBot(engine, 8, spell);
+  const bot = makeBot(engine, 8, ...spells);
   const st = bot.st;
   st.mirror.owned = st.mirror.held = true;
   const boss = st.rooms[8].enemy;
@@ -50,12 +50,12 @@ function play(engine, { bot, st }, think, limit) {
     const now = { x: past.x + (past.x - before.x) * lead, y: past.y + (past.y - before.y) * lead };
     const move = think(past, now, frame) || [0, 0];
     engine.updateGame(st, DT, { moveX: move[0], moveY: move[1], aimX: st.player.x + 1, aimY: st.player.y });
-    if (st.roomRevision !== revision) return { won: false, time: frame * DT, lost: 5 };
+    if (st.roomRevision !== revision) return { won: false, time: frame * DT, lost: 5, hp: 3 };
     if (st.player.hp < hp) hearts += hp - st.player.hp;
     hp = st.player.hp;
-    if (st.rooms[8].enemy.isDefeated) return { won: true, time: frame * DT, lost: hearts };
+    if (st.rooms[8].enemy.isDefeated) return { won: true, time: frame * DT, lost: hearts, hp: 0 };
   }
-  return { won: false, time: limit, lost: hearts };
+  return { won: false, time: limit, lost: hearts, hp: st.rooms[8].enemy.hp };
 }
 
 // The direction to walk to (x, y), round the pillars.
@@ -192,16 +192,13 @@ function pickSpot(engine, st, boss, cell) {
   return goal;
 }
 
-// Mirror only: put the mirror down, stand where the bent beam crosses the boss's way, fire as
-// it walks into the line; run when it comes close, and take the mirror back after a while.
-function mirrorPlayer(engine, seed, limit = 300) {
-  const game = setup(engine, seed, 'beam-fire');
-  const { st, rnd } = game;
-  const run = runner(engine, st);
+// The mirror play: put it down, stand where the bent beam crosses the boss's way, fire `slot` as it
+// walks into the line; run when it comes close, and take the mirror back after a while.
+function mirrorPlay(engine, st, rnd, run) {
   let goal = null;
   let chosen = 0;
   let placedAt = 0;
-  return play(engine, game, (seen, now, frame) => {
+  return (seen, now, frame, slot = 0) => {
     const m = st.mirror;
     const cell = engine.getMirrorCell(st);
     const near = dist(seen, st.player);
@@ -219,9 +216,9 @@ function mirrorPlayer(engine, seed, limit = 300) {
       return near < 110 ? dodge(engine, st, now) : run(now, frame);
     }
     for (const facing of ['/', '\\']) {
-      if (!seen.stunned && bentShot(engine, st, st.player, now, cell, facing, 24)) {
+      if (slot !== null && !seen.stunned && bentShot(engine, st, st.player, now, cell, facing, 24)) {
         if (m.facing !== facing) engine.rotateMirror(st);
-        if (m.facing === facing) engine.castSpell(st, 0, ...jitter(engine, st, rnd, cell.x + 20, cell.y + 20));
+        if (m.facing === facing) engine.castSpell(st, slot, ...jitter(engine, st, rnd, cell.x + 20, cell.y + 20));
       }
     }
     if (near < 100 || (goal && passes(st.player, goal, now) < 70)) {
@@ -234,6 +231,170 @@ function mirrorPlayer(engine, seed, limit = 300) {
       chosen = frame;
     }
     return goal ? toward(engine, st, goal.x, goal.y) : run(now, frame);
+  };
+}
+
+function mirrorPlayer(engine, seed, limit = 300) {
+  const game = setup(engine, seed, 'beam-fire');
+  const { st, rnd } = game;
+  const play1 = mirrorPlay(engine, st, rnd, runner(engine, st));
+  return play(engine, game, (seen, now, frame) => play1(seen, now, frame), limit);
+}
+
+// Leaving a delayed spell of `slot` behind while the boss is on your heels.
+const onHeels = (st, now) => {
+  const d = dist(now, st.player);
+  return d > 60 && d < 200;
+};
+const leave = (engine, st, slot) => engine.castSpell(st, slot, st.player.x + 1, st.player.y);
+
+// The nearest free spot behind a frozen boss, with a clear line to it.
+function behind(engine, st, boss) {
+  const solids = engine.getSolidObstacles(st, true, false);
+  const base = Math.atan2(-boss.facing.y, -boss.facing.x);
+  let best = null;
+  let cost = Infinity;
+  for (const r of [90, 130, 180, 250]) {
+    for (const t of [0, 0.5, -0.5, 1, -1, 1.5, -1.5]) {
+      const p = { x: boss.x + Math.cos(base + t) * r, y: boss.y + Math.sin(base + t) * r };
+      if (p.x < 80 || p.x > 940 || p.y < 80 || p.y > 640) continue;
+      if (solids.some(o => engine.circleIntersectsRect(p.x, p.y, 15, o.x, o.y, o.width, o.height))) continue;
+      if (!engine.hasLineOfSight(p.x, p.y, boss.x, boss.y, engine.getShotBlockers(st))) continue;
+      const c = dist(st.player, p);
+      if (c < cost) {
+        cost = c;
+        best = p;
+      }
+    }
+  }
+  return best;
+}
+
+// Walks behind the frozen boss and shoots `slot` straight once it is outside the fixed arc.
+function strikeFrozen(engine, st, rnd, run, slot, boss, now, frame) {
+  const d = dist(st.player, boss);
+  const cos = ((st.player.x - boss.x) * boss.facing.x + (st.player.y - boss.y) * boss.facing.y) / d;
+  if (cos < Math.cos(70 * Math.PI / 180) && d < 350 &&
+      engine.hasLineOfSight(st.player.x, st.player.y, boss.x, boss.y, engine.getShotBlockers(st))) {
+    engine.castSpell(st, slot, ...jitter(engine, st, rnd, boss.x, boss.y));
+  }
+  const p = behind(engine, st, boss);
+  return p ? toward(engine, st, p.x, p.y) : run(now, frame);
+}
+
+// What the player sees of the boss, 0.3 s late.
+function eyes(st) {
+  const history = [];
+  return () => {
+    const b = st.rooms[8].enemy;
+    history.push({
+      x: b.x, y: b.y, stunned: b.stunTimer > 0, frozen: b.isFrozen, immune: b.immuneTimer > 0,
+      facing: b.facing && { ...b.facing }, last: b.lastWound
+    });
+    return history[Math.max(0, history.length - 1 - REACTION)];
+  };
+}
+
+// The three informed players, each with one pair of methods.
+function delayFreezeThink(engine, st, rnd) {
+  const run = runner(engine, st);
+  const look = eyes(st);
+  return (_, now, frame) => {
+    const s = look();
+    if (s.frozen) return s.last === 'freeze' || s.stunned ? run(now, frame) : strikeFrozen(engine, st, rnd, run, 2, s, now, frame);
+    if (onHeels(st, now)) {
+      if (s.last !== 'delay') {
+        if (!s.stunned) leave(engine, st, 0);
+      } else if (!s.immune) {
+        leave(engine, st, 1);
+      }
+    }
+    return run(now, frame);
+  };
+}
+const DELAY_FREEZE = ['area-fire-delay', 'area-ice-delay', 'beam-fire'];
+
+function delayFreezePlayer(engine, seed, limit = 90) {
+  const game = setup(engine, seed, ...DELAY_FREEZE);
+  return play(engine, game, delayFreezeThink(engine, game.st, game.rnd), limit);
+}
+
+function delayMirrorPlayer(engine, seed, limit = 300) {
+  const game = setup(engine, seed, 'area-fire-delay', 'beam-fire');
+  const { st, rnd } = game;
+  const run = runner(engine, st);
+  const viaMirror = mirrorPlay(engine, st, rnd, run);
+  const look = eyes(st);
+  return play(engine, game, (_, now, frame) => {
+    const s = look();
+    if (s.last === 'delay') return viaMirror(s, now, frame, 1);
+    if (!s.stunned && onHeels(st, now)) leave(engine, st, 0);
+    return run(now, frame);
+  }, limit);
+}
+
+function mirrorFreezePlayer(engine, seed, limit = 300) {
+  const game = setup(engine, seed, 'beam-fire', 'beam-ice');
+  const { st, rnd } = game;
+  const run = runner(engine, st);
+  const viaMirror = mirrorPlay(engine, st, rnd, run);
+  const look = eyes(st);
+  return play(engine, game, (_, now, frame) => {
+    const s = look();
+    if (s.frozen && s.last !== 'freeze' && !s.stunned) return strikeFrozen(engine, st, rnd, run, 0, s, now, frame);
+    const slot = s.last === 'mirror' ? 1 : 0;
+    return viaMirror(s, now, frame, s.frozen || (slot === 1 && s.immune) ? null : slot);
+  }, limit);
+}
+
+// Puts the mirror down on a random free cell. The boss knocks it back to hand when it touches it;
+// `put` sets it down there again, as a player pressing F would.
+function standMirror(engine, st, rnd) {
+  const solids = engine.getSolidObstacles(st, true, false);
+  const boss = st.rooms[8].enemy;
+  let cell = null;
+  while (!cell) {
+    const c = { x: 80 + 40 * Math.floor(rnd() * 21), y: 80 + 40 * Math.floor(rnd() * 14), width: 40, height: 40 };
+    if (!solids.some(o => engine.checkAABB(c, o)) && dist(c, boss) > 100 && dist(c, st.player) > 60) cell = c;
+  }
+  const facing = rnd() < 0.5 ? '/' : '\\';
+  const put = () => {
+    const b = st.rooms[8].enemy;
+    if (!st.mirror.held || dist({ x: cell.x + 20, y: cell.y + 20 }, b) < 80 || dist({ x: cell.x + 20, y: cell.y + 20 }, st.player) < 40) return;
+    Object.assign(st.mirror, { held: false, x: cell.x, y: cell.y, facing });
+  };
+  put();
+  return { put, cell };
+}
+
+// Casts `spells` in turn without a look at what the boss is doing, at least `gap` seconds apart
+// ('random': 0 to 3 s, drawn anew after each cast). `beam` adds a third slot of beam fire shot at
+// the boss: 0 whenever it is ready, else every `beam` seconds. `mirror` starts with the mirror
+// standing, and `replace` sets it up again each time it has been knocked to hand; the spells are
+// aimed at it (`aim: 'mirror'`) or at the boss.
+function blindPlayer(engine, seed, {
+  spells = ['area-fire-delay', 'area-ice-delay'], gap = 0, beam = null, mirror = false, replace = false, aim = 'boss', limit = 90
+} = {}) {
+  const game = setup(engine, seed, ...spells, ...(beam === null ? [] : ['beam-fire']));
+  const { st, rnd } = game;
+  const run = runner(engine, st);
+  const standing = mirror ? standMirror(engine, st, rnd) : null;
+  const wait = () => (gap === 'random' ? rnd() * 3 : gap);
+  let next = 0;
+  let pause = wait();
+  let last = -1e9;
+  return play(engine, game, (_, now, frame) => {
+    if (standing && replace) standing.put();
+    const at = standing && aim === 'mirror' ? { x: standing.cell.x + 20, y: standing.cell.y + 20 } : now;
+    if (frame - last >= pause / DT && engine.castSpell(st, next, ...jitter(engine, st, rnd, at.x, at.y))) {
+      next = (next + 1) % spells.length;
+      last = frame;
+      pause = wait();
+    }
+    if (beam !== null && frame % Math.max(1, Math.round(beam / DT)) === 0) {
+      engine.castSpell(st, spells.length, ...jitter(engine, st, rnd, at.x, at.y));
+    }
+    return run(now, frame);
   }, limit);
 }
 
@@ -252,12 +413,19 @@ function summarize(player, seeds) {
   };
 }
 
-module.exports = { play, delayThink, delayPlayer, mirrorPlayer, directPlayer, summarize };
+module.exports = {
+  play, delayThink, delayPlayer, mirrorPlayer, directPlayer, blindPlayer, summarize,
+  DELAY_FREEZE, delayFreezeThink, delayFreezePlayer, delayMirrorPlayer, mirrorFreezePlayer
+};
 
 // node tests/web/boss-players.cjs [seeds]
 if (require.main === module) {
   const seeds = Number(process.argv[2]) || 50;
-  for (const [name, player] of Object.entries({ delayPlayer, mirrorPlayer, directPlayer })) {
+  const players = {
+    delayFreezePlayer, delayMirrorPlayer, mirrorFreezePlayer, delayPlayer, mirrorPlayer, directPlayer,
+    blindPlayer
+  };
+  for (const [name, player] of Object.entries(players)) {
     console.log(name, JSON.stringify(summarize(player, seeds)));
   }
 }

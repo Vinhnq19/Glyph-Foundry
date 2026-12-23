@@ -230,14 +230,15 @@ function updateGates(state, room) {
 
 // Tells the player, once a visit, that a shut plate gate has nothing left that could stay on its
 // plate: no stone and no enemy, in a room that had one. An enemy that the gate wants dead is no
-// weight. It claims no more than that, because a room may have another way out.
+// weight. It claims no more than that, because a room may have another way out. A gate marked
+// `byHand` is left out: the player on its plate serves as well as a stone.
 function noteNoWeight(state, room) {
   const enemy = Boolean(room.enemy && !isOut(room.enemy));
   if (room.crates.length || enemy) room.hadWeight = true;
   if (room.crates.length || !room.hadWeight || room.toldNoWeight) return;
   const starved = gate => {
     const requires = gate.requires || ['plate'];
-    return !gate.isOpen && requires.includes('plate') && (!enemy || requires.includes('enemy')) &&
+    return !gate.byHand && !gate.isOpen && requires.includes('plate') && (!enemy || requires.includes('enemy')) &&
       room.plates.some(plate => plate.linkedGateId === gate.id);
   };
   if (!room.gates.some(starved)) return;
@@ -384,7 +385,7 @@ function advanceProjectile(state, p, dt) {
       p.x += p.dirX * hit.t;
       p.y += p.dirY * hit.t;
       if (hit.type !== 'wall') {
-        const origin = { fromX: p.fromX, fromY: p.fromY, direct: p.direct };
+        const origin = { fromX: p.fromX, fromY: p.fromY, direct: p.direct, delayed: p.delayed, bent: p.bends > 0 };
         applySpellEffect(state, p.castId, p.effect, hit.type, hit.target, p.dirX, p.dirY, origin);
       }
       return false;

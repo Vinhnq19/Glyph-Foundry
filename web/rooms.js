@@ -472,11 +472,11 @@ function createRooms() {
     {
       id: 8,
       titleVi: 'Khu 9: Người Gác Đền',
-      objectiveVi: 'Khiên của Người Gác Đền luôn hướng về bạn. Lời đã nói không nhất thiết phải đến từ chỗ bạn đang đứng.',
+      objectiveVi: 'Người Gác Đền không trúng cùng một đòn hai lần liền. Hãy đổi cách.',
       hints: [
-        'Khiên của Người Gác Đền luôn quay về phía bạn, nên bắn trực diện không ăn thua.',
-        'Hãy để phép đến từ nơi bạn không đứng: Trễ giữ phép chờ lại, hoặc gương bẻ phép vào sườn nó.',
-        'Khắc Sóng Chấn Động + Hỏa Viêm + Trễ, thi triển khi nó áp sát rồi chạy ra xa: lúc phép nổ, lưng nó hở. Lặp lại.'
+        'Để ý xem Người Gác Đền phản ứng ra sao khi bạn lặp lại đúng điều vừa làm nó đau.',
+        'Khiên chỉ che phía trước. Hơn một lần bạn đã cho phép tới từ chỗ mình không đứng, và mỗi kiểu như thế là một lối riêng.',
+        'Cần hai lối và luân phiên chúng. Lửa + Trễ là một. Lối kia: bẻ Tia Lửa qua gương, hoặc đóng băng nó bằng Băng + Trễ rồi tự tìm chỗ đứng mà bắn.'
       ],
       playerSpawn: { x: 140, y: 360 },
       walls: [
@@ -512,6 +512,7 @@ function createRooms() {
         freezeTimer: 0,
         immuneTimer: 0,
         stunTimer: 0,
+        lastWound: null,
         isDead: false,
         isDefeated: false
       },

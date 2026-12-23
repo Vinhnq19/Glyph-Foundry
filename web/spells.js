@@ -99,7 +99,7 @@ function updatePending(state, dt) {
     } else {
       // Ice cools down from the moment it really goes off.
       if (spell.effect === 'ice') startCooldown(state, spell.slot, spell);
-      fireSpell(state, { ...spell, direct: false });
+      fireSpell(state, { ...spell, direct: false, delayed: true });
     }
     // Either way the spell has had its turn, so the glyph is read.
     decodeGlyph(state, 'delay');
@@ -124,8 +124,8 @@ function noteReflection(state) {
 }
 
 // Sends a spell out from (ox, oy) along a unit direction. `direct` is true only for an
-// immediate cast by the player.
-function fireSpell(state, { castId, form, effect, ox, oy, dirX, dirY, direct }) {
+// immediate cast by the player, `delayed` only for one the delay held back.
+function fireSpell(state, { castId, form, effect, ox, oy, dirX, dirY, direct, delayed = false }) {
   state.castHits[castId] = new Set();
 
   if (form === 'projectile') {
@@ -142,6 +142,7 @@ function fireSpell(state, { castId, form, effect, ox, oy, dirX, dirY, direct }) 
       fromX: ox,
       fromY: oy,
       direct,
+      delayed,
       bends: 0,
       bentAt: null,
       traveled: 0,
@@ -162,7 +163,7 @@ function fireSpell(state, { castId, form, effect, ox, oy, dirX, dirY, direct }) 
     });
     const revision = state.roomRevision;
     for (const seg of path) {
-      const origin = { fromX: seg.ox, fromY: seg.oy, direct: direct && !seg.bent };
+      const origin = { fromX: seg.ox, fromY: seg.oy, direct: direct && !seg.bent, delayed, bent: seg.bent };
       applyBeamHits(state, castId, effect, seg.ox, seg.oy, seg.dirX, seg.dirY, seg.length, CONFIG.BEAM_WIDTH, origin);
       if (state.roomRevision !== revision) break;
     }
@@ -177,12 +178,13 @@ function fireSpell(state, { castId, form, effect, ox, oy, dirX, dirY, direct }) 
       radius: CONFIG.AREA_RADIUS,
       timer: CONFIG.AREA_DURATION
     });
-    applyAreaHits(state, castId, effect, ox, oy, CONFIG.AREA_RADIUS, { fromX: ox, fromY: oy, direct });
+    applyAreaHits(state, castId, effect, ox, oy, CONFIG.AREA_RADIUS, { fromX: ox, fromY: oy, direct, delayed, bent: false });
     addLog(state, `Bộc phát Sóng Chấn Động (${effect}).`);
   }
 }
 
-// `origin` is where the hit comes from: { fromX, fromY, direct }.
+// `origin` is where the hit comes from and how: { fromX, fromY, direct, delayed, bent }. `direct`
+// is false for a delayed or bent spell.
 function applySpellEffect(state, castId, effect, targetType, target, pushDirX, pushDirY, origin) {
   if (!target || !target.id) return;
   const hitSet = state.castHits[castId];
@@ -243,12 +245,19 @@ function applySpellEffect(state, castId, effect, targetType, target, pushDirX, p
     if (isShielded(target, state.player, origin)) {
       pushEvent(state, 'block');
       addFloatingText(state, 'KHIÊN!', target.x, target.y - 16, '#e8e0c8');
+      // A straight shot on the shield puts the boss on its guard against the ice.
+      if (target.kind === 'boss' && origin.direct) {
+        const wary = getEnemySpec(target).freezeImmunity;
+        target.immuneTimer = wary;
+        addFloatingText(state, 'NÓ CẢNH GIÁC BĂNG', target.x, target.y - 34, '#3cd7ff', 1.8);
+        addLog(state, `Đánh thẳng vào khiên: ${getEnemyName(target)} miễn băng ${wary} giây.`);
+      }
       return;
     }
     const name = getEnemyName(target);
     const boss = target.kind === 'boss';
     if (effect === 'fire' && boss) {
-      hurtBoss(state, target);
+      hurtBoss(state, target, origin.bent ? 'mirror' : origin.delayed ? 'delay' : 'freeze');
     } else if (effect === 'ice' && boss && (target.isFrozen || target.immuneTimer > 0)) {
       addFloatingText(state, 'MIỄN BĂNG', target.x, target.y - 30, '#3cd7ff');
       addLog(state, `${name} chưa thể bị đóng băng lại.`);

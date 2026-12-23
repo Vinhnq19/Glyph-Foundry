@@ -206,9 +206,9 @@ test('area ignores the mirror', () => {
 
 test('every hit is told where it came from', () => {
   for (const [spell, expected] of [
-    ['beam-fire', { fromX: MX, fromY: PY, direct: false }],
-    ['projectile-fire', { fromX: MX, fromY: PY, direct: false }],
-    ['area-fire', { fromX: PX, fromY: PY, direct: true }]
+    ['beam-fire', { fromX: MX, fromY: PY, direct: false, delayed: false, bent: true }],
+    ['projectile-fire', { fromX: MX, fromY: PY, direct: false, delayed: false, bent: true }],
+    ['area-fire', { fromX: PX, fromY: PY, direct: true, delayed: false, bent: false }]
   ]) {
     const { engine, room, cast, fly } = setup(spell);
     room.woods.push(spell === 'area-fire'

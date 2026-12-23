@@ -32,20 +32,36 @@ function thaw(enemy) {
   if (enemy.kind === 'boss') enemy.immuneTimer = getEnemySpec(enemy).freezeImmunity;
 }
 
-// One hit on the boss. Stunned it takes none, so spells landing together count once.
-function hurtBoss(state, boss) {
+// The three ways fire can reach the boss: `tag` for the mark on screen, `name` for the log.
+const BOSS_METHODS = {
+  delay: { tag: 'Trễ', name: 'phép chờ Trễ' },
+  mirror: { tag: 'qua gương', name: 'phép bẻ qua gương' },
+  freeze: { tag: 'đánh lén', name: 'đánh lén lúc đóng băng' }
+};
+
+// One hit on the boss. Stunned it takes none, so spells landing together count once. It never
+// takes the same method twice running: such a hit changes nothing, not even its freeze.
+function hurtBoss(state, boss, method) {
   if (boss.stunTimer > 0) {
     addFloatingText(state, 'ĐANG CHOÁNG', boss.x, boss.y - 30, '#e8e0c8');
     return;
   }
   const name = getEnemyName(boss);
+  if (method === boss.lastWound) {
+    pushEvent(state, 'repeat');
+    addFloatingText(state, 'NÓ ĐÃ QUEN ĐÒN NÀY', boss.x, boss.y - 48, '#ffb46a', 2.5);
+    addFloatingText(state, 'Cho lửa tới bằng lối khác', boss.x, boss.y - 30, '#e8e0c8', 2.5);
+    addLog(state, `${name} đã quen đòn này (${BOSS_METHODS[method].name}). Đổi phép chưa đủ: hãy cho lửa tới bằng lối khác.`);
+    return;
+  }
+  boss.lastWound = method;
   boss.hp -= CONFIG.FIRE_DAMAGE;
   if (boss.isFrozen) thaw(boss);
   pushEvent(state, 'hit');
   if (boss.hp > 0) {
     boss.stunTimer = getEnemySpec(boss).stun;
     addFloatingText(state, 'TRÚNG ĐÒN!', boss.x, boss.y - 30, '#ff5522');
-    addLog(state, `${name} trúng đòn và choáng váng. Còn ${boss.hp}/${boss.maxHp}.`);
+    addLog(state, `${name} trúng ${BOSS_METHODS[method].name} và choáng váng. Nó đã quen lối đó. Còn ${boss.hp}/${boss.maxHp}.`);
   } else {
     boss.isDefeated = true;
     addFloatingText(state, 'QUỲ XUỐNG!', boss.x, boss.y - 30, '#ffdf7a', 2.5);

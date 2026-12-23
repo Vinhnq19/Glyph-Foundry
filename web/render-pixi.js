@@ -1050,7 +1050,7 @@ function drawFrost(g, r) {
 function showBoss(layer, boss) {
   const node = useNode(layer, boss, () => group({
     shadow: graphics, body: graphics, light: () => glowSprite('255, 223, 122', 15), eye: graphics,
-    stars: graphics, shield: graphics, label: textPart, immune: textPart
+    stars: graphics, shield: graphics, label: textPart, known: textPart, immune: textPart
   }));
   const { x, y, radius: r } = boss;
   const facing = boss.facing || { x: 0, y: 1 };
@@ -1060,6 +1060,7 @@ function showBoss(layer, boss) {
   node.body.position.set(x, y);
   for (const part of [node.shadow, node.light, node.eye, node.shield]) part.visible = !down;
   node.stars.visible = !down && stunned;
+  node.known.visible = !down && Boolean(boss.lastWound);
   node.immune.visible = !down && boss.immuneTimer > 0;
   if (down) {
     paintLabel(node.label, `${getEnemyName(boss)} · quỳ`, x, y + r + 21, '#ffdf7a');
@@ -1083,9 +1084,12 @@ function showBoss(layer, boss) {
 
   const status = boss.isFrozen ? ' · BĂNG · khiên kẹt' : stunned ? ' · choáng' : '';
   paintLabel(node.label, getEnemyName(boss) + status, x, y + r + 29, boss.isFrozen ? '#bfecff' : '#f6ead2');
-  if (boss.immuneTimer > 0) {
-    paintLabel(node.immune, `miễn băng ${Math.ceil(boss.immuneTimer)}s`, x, y + r + 47, '#bfecff');
+  let below = y + r + 47;
+  if (boss.lastWound) {
+    paintLabel(node.known, `đã quen: ${BOSS_METHODS[boss.lastWound].tag}`, x, below, '#ffb46a');
+    below += 18;
   }
+  if (boss.immuneTimer > 0) paintLabel(node.immune, `miễn băng ${Math.ceil(boss.immuneTimer)}s`, x, below, '#bfecff');
 }
 
 // A horned stone octagon, larger than the guards, drawn at the origin. Beaten, it sinks into a low
@@ -1116,16 +1120,25 @@ function drawBoss(g, boss) {
 
 // Its hearts and phase, in the strip above the hall.
 function showBossStatus(layer, boss) {
-  const node = useNode(layer, boss, () => group({ name: textPart, hearts: graphics, phase: textPart }));
+  const node = useNode(layer, boss, () => group({ name: textPart, hearts: graphics, phase: textPart, known: textPart }));
   const phase = boss.isDefeated ? 'đã quỳ xuống' : `Giai đoạn ${boss.maxHp - boss.hp + 1}/${boss.maxHp}`;
   const name = getEnemyName(boss).toUpperCase();
+  // The method it now refuses, so that the next hit can be planned.
+  const known = !boss.isDefeated && boss.lastWound ? `đã quen: ${BOSS_METHODS[boss.lastWound].tag}` : '';
   const style = textStyle(`700 19px ${SERIF_FACE}`, '#ffdf7a');
   const hearts = boss.maxHp * 26;
   const nameWidth = textWidth(name, style);
-  const x = (CONFIG.CANVAS_WIDTH - nameWidth - textWidth(phase, style) - hearts - 48) / 2;
+  const phaseWidth = textWidth(phase, style);
+  const knownWidth = known ? textWidth(known, style) + 36 : 0;
+  const x = (CONFIG.CANVAS_WIDTH - nameWidth - phaseWidth - hearts - 48 - knownWidth) / 2;
   const start = x + nameWidth + 24;
   setText(node.name, name, x, 23 + style.middle, style, 0);
   setText(node.phase, phase, start + hearts + 24, 23 + style.middle, style, 0);
+  node.known.visible = Boolean(known);
+  if (known) {
+    const warning = textStyle(`700 19px ${SERIF_FACE}`, '#ffb46a');
+    setText(node.known, known, start + hearts + 60 + phaseWidth, 23 + warning.middle, warning, 0);
+  }
   paintOnce(node.hearts, `${boss.hp}/${boss.maxHp}`, g => {
     for (let i = 0; i < boss.maxHp; i++) drawBossHeart(g, 11 + i * 26, 22, i < boss.hp);
   });
