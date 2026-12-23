@@ -13,18 +13,19 @@ const standAt = (st, x, y) => { st.player.x = x; st.player.y = y; };
 const inscriptionOf = st => st.rooms[st.currentRoomIndex].inscription;
 const readTexts = st => plain(engine.getNotebook(st).inscriptions.map(i => i.text));
 
-test('the texts are the ones in spec section 5, at most 20 words each', () => {
+test('the texts are the ones in spec section 5, at most 22 words each', () => {
   assert.deepStrictEqual(plain(INSCRIPTIONS), {
-    1: 'Gửi người đến sau: đừng học thuộc. Hãy nói thử, và nghe thế giới trả lời.',
-    3: 'Hai câu khác nhau có thể cùng một nghĩa.',
-    4: 'Đừng ghét họ. Tôi đã bảo họ đứng đó.',
-    5: 'Ánh sáng không cãi lời tấm gương. Tôi thì có.',
-    7: 'Có những lời nên để một lúc sau mới nói.',
-    9: 'Nếu bạn qua được đây, tôi đã dạy quá giỏi. Tôi xin lỗi.',
-    10: 'Tôi không đánh mất ngôn ngữ này. Tôi đã bẻ gãy nó.'
+    1: 'Gửi người đến sau: Chớ chỉ học thuộc lời xưa. Hãy cất lời hỏi, rồi lắng nghe vạn vật hồi đáp.',
+    3: 'Trăm con suối nói trăm giọng, vẫn tìm về một biển. Đừng tin rằng chỉ một lời là đúng.',
+    4: 'Xin đừng oán kẻ đứng canh. Chính tôi đã đặt họ nơi ấy, và dặn họ chớ để ai qua.',
+    5: 'Ánh sáng gặp gương thì cúi đầu đổi hướng. Riêng tôi, soi cả đời, vẫn không chịu nghe.',
+    7: 'Có những lời nói ra chưa vang ngay. Hãy gieo xuống, bước đi, rồi chúng sẽ nở sau lưng bạn.',
+    9: 'Nếu bạn vượt được người này, ấy là tôi đã dạy quá khéo. Tha lỗi cho tôi.',
+    10: 'Thứ tiếng này không hề thất lạc. Chính tay tôi đã bẻ gãy nó, từng chữ một.'
   });
   for (const text of Object.values(plain(INSCRIPTIONS))) {
-    assert.ok(text.split(/\s+/).length <= 20, text);
+    // 22, not 20: inscription 1 is the owner's own wording and has 21 words.
+    assert.ok(text.split(/\s+/).length <= 22, text);
   }
 });
 

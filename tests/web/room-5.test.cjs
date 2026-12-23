@@ -43,7 +43,7 @@ test('room 5: the gate answers to the plate and the door to fire, never to ownin
   assert.deepEqual([...room.gates[0].requires], ['plate']);
   assert.equal(room.woods.length, 1);
   assert.equal(room.enemy, null);
-  assert.equal(room.objectiveVi, 'Mở một trong hai lối sang phía đông. Chiếc gương là của bạn.');
+  assert.equal(room.objectiveVi, 'Chiếc gương nay là của bạn. Phía đông có hai lối khép kín; soi đúng chỗ, một lối sẽ mở.');
   assert.equal(room.hints.length, 3);
 });
 

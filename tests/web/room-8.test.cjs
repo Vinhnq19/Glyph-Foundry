@@ -65,7 +65,7 @@ function play(name, { iceLag = 0, lag = 0, bot = makeBot(engine, ROOM, 'area-fir
 test('room 8: what lies in it', () => {
   const room = engine.createRooms()[ROOM];
   assert.equal(room.titleVi, 'Khu 8: Đèn Chung Lời');
-  assert.equal(room.objectiveVi, 'Đèn chung một sợi dây phải bén lửa trong cùng một lời.');
+  assert.equal(room.objectiveVi, 'Những ngọn đèn chung một sợi dây chỉ chịu bén lửa khi cùng nghe một lời.');
   assert.equal(room.exit.targetRoom, ROOM + 1);
   assert.equal(room.enemy, null);
   assert.equal(room.hasRack, undefined);

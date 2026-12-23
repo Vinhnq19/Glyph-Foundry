@@ -270,7 +270,7 @@ test('room 3: blind projectile bots do not get out', () => {
 
 test('room 3: the hints and the objective name both ways out', () => {
   const room = engine.createRooms()[ROOM];
-  assert.equal(room.objectiveVi, 'Hai cánh cửa: một cổng đồng chờ khối đá, một rào gỗ sau hồ nước. Mở cửa nào cũng được.');
+  assert.equal(room.objectiveVi, 'Hai cánh cửa, một dòng nước. Cổng đồng đợi sức nặng của đá, rào gỗ đợi lửa. Cửa nào mở, lối ấy là đúng.');
   assert.doesNotMatch(room.hints[0], /Băng|Hỏa|Xung Lực|Tia|Sóng|Đạn Thần/);
 });
 

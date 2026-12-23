@@ -3,13 +3,13 @@
 
 // Wall inscriptions from spec section 5, keyed by room number (index + 1).
 const INSCRIPTIONS = {
-  1: 'Gửi người đến sau: đừng học thuộc. Hãy nói thử, và nghe thế giới trả lời.',
-  3: 'Hai câu khác nhau có thể cùng một nghĩa.',
-  4: 'Đừng ghét họ. Tôi đã bảo họ đứng đó.',
-  5: 'Ánh sáng không cãi lời tấm gương. Tôi thì có.',
-  7: 'Có những lời nên để một lúc sau mới nói.',
-  9: 'Nếu bạn qua được đây, tôi đã dạy quá giỏi. Tôi xin lỗi.',
-  10: 'Tôi không đánh mất ngôn ngữ này. Tôi đã bẻ gãy nó.'
+  1: 'Gửi người đến sau: Chớ chỉ học thuộc lời xưa. Hãy cất lời hỏi, rồi lắng nghe vạn vật hồi đáp.',
+  3: 'Trăm con suối nói trăm giọng, vẫn tìm về một biển. Đừng tin rằng chỉ một lời là đúng.',
+  4: 'Xin đừng oán kẻ đứng canh. Chính tôi đã đặt họ nơi ấy, và dặn họ chớ để ai qua.',
+  5: 'Ánh sáng gặp gương thì cúi đầu đổi hướng. Riêng tôi, soi cả đời, vẫn không chịu nghe.',
+  7: 'Có những lời nói ra chưa vang ngay. Hãy gieo xuống, bước đi, rồi chúng sẽ nở sau lưng bạn.',
+  9: 'Nếu bạn vượt được người này, ấy là tôi đã dạy quá khéo. Tha lỗi cho tôi.',
+  10: 'Thứ tiếng này không hề thất lạc. Chính tay tôi đã bẻ gãy nó, từng chữ một.'
 };
 
 function createRooms() {
@@ -17,7 +17,7 @@ function createRooms() {
     {
       id: 0,
       titleVi: 'Khu 1: Xưởng Thử Nghiệm',
-      objectiveVi: 'Nhấn E để khắc phép đầu tiên, rồi dùng Hỏa Viêm đốt rào gỗ chắn cổng phía đông. Thử thêm: đẩy khối đá xuống vũng nước (R lấy lại), rồi đóng băng và đẩy lại.',
+      objectiveVi: 'Nhấn E để khắc lời đầu tiên: gỗ khô chắn lối đông vẫn sợ lửa như thuở nào. Rồi thử đẩy tảng đá xuống nước, và thử lại khi nước hóa băng (R: làm lại phòng).',
       hints: [
         'Nhìn cổng phía đông: thứ đang chắn lối là một rào gỗ.',
         'Gỗ cháy được. Nhấn E để khắc một phép mang Hỏa Viêm.',
@@ -56,7 +56,7 @@ function createRooms() {
     {
       id: 1,
       titleVi: 'Khu 2: Đẩy Khối Đá',
-      objectiveVi: 'Khối đá nằm bên kia mặt nước. Có hình thái bay qua được nước, có hình thái bị nước chặn lại. Đưa đá lên Đĩa Cảm Ứng để mở Cổng Đồng.',
+      objectiveVi: 'Tảng đá ngủ bên kia mặt nước. Có lời bị nước nuốt mất, có lời lướt qua được. Đánh thức nó, đưa nó lên đĩa, và cổng đồng sẽ nghe.',
       hints: [
         'Khối đá nằm trong một ngăn hẹp, và lối vào phía tây của ngăn ngập nước.',
         'Nước chặn Đạn Thần, còn Tia Năng Lượng lướt qua được. Băng Hàn làm nước đóng thành lối đi, nhưng băng sẽ tan.',
@@ -97,7 +97,7 @@ function createRooms() {
     {
       id: 2,
       titleVi: 'Khu 3: Vượt Dòng Nước',
-      objectiveVi: 'Hai cánh cửa: một cổng đồng chờ khối đá, một rào gỗ sau hồ nước. Mở cửa nào cũng được.',
+      objectiveVi: 'Hai cánh cửa, một dòng nước. Cổng đồng đợi sức nặng của đá, rào gỗ đợi lửa. Cửa nào mở, lối ấy là đúng.',
       hints: [
         'Có hai lối sang đông, lối nào cũng vướng nước. Hãy bắn thử và để ý thứ bạn bắn ra dừng lại ở đâu.',
         'Đạn Thần bị nước chặn, còn Tia Năng Lượng và Sóng Chấn Động lướt qua được.',
@@ -160,7 +160,7 @@ function createRooms() {
     {
       id: 3,
       titleVi: 'Khu 4: Lính gác',
-      objectiveVi: 'Cổng đồng cần hai điều: khối đá nằm trên đĩa VÀ Lính gác bị hạ.',
+      objectiveVi: 'Cổng đồng đòi đủ hai điều mới chịu mở: đá nằm yên trên đĩa, và Lính gác đã gục xuống.',
       hints: [
         'Trước khi bắn gì, hãy đi qua đi lại và nhìn Lính gác: nó di chuyển theo bạn ra sao?',
         'Lính gác đi thẳng về phía bạn, kể cả lên mặt băng. Băng tan thì thứ còn đứng trên đó sẽ chìm.',
@@ -232,7 +232,7 @@ function createRooms() {
     {
       id: 4,
       titleVi: 'Khu 5: Chiếc Gương',
-      objectiveVi: 'Mở một trong hai lối sang phía đông. Chiếc gương là của bạn.',
+      objectiveVi: 'Chiếc gương nay là của bạn. Phía đông có hai lối khép kín; soi đúng chỗ, một lối sẽ mở.',
       hints: [
         'Nhìn đá đã nhích về đâu khi bạn đẩy, và xem chỗ nào bạn nhìn thấy mà không đứng được.',
         'Phép đi theo hướng gương bẻ nó, kể cả lực đẩy. Lửa bắn khi đang đứng trên băng sẽ làm tan chính chỗ đứng.',
@@ -295,7 +295,7 @@ function createRooms() {
       id: 5,
       titleVi: 'Khu 6: Sức nặng',
       needsMirror: true,
-      objectiveVi: 'Cổng đồng chỉ mở chừng nào đĩa đá trong hành lang còn bị đè.',
+      objectiveVi: 'Cổng đồng không tin lời hứa: nó chỉ mở chừng nào trên đĩa trong hành lang còn có sức nặng.',
       hints: [
         'Bước lên đĩa rồi bước ra, và nhìn cổng.',
         'Lính đi thẳng về phía bạn, kể cả trên băng. Chỗ bạn đứng quyết định nó ở trên băng bao lâu, và băng tan khi nó chưa qua hết thì nó chìm.',
@@ -348,7 +348,7 @@ function createRooms() {
     {
       id: 6,
       titleVi: 'Khu 7: Chữ Lạ',
-      objectiveVi: 'Có hai lối sang đông: cổng đồng, và cửa gỗ cuối hồ cụt. Chiếc gương ở lại trên giá.',
+      objectiveVi: 'Hai lối sang đông: một cổng đồng, một cửa gỗ cuối hồ cụt. Gương phải ở lại trên giá; ở đây, bạn chỉ có lời của mình.',
       hints: [
         'Đứng trên đĩa thì không ngắm được vào ngách; đứng trên bờ thì không thấy cửa gỗ.',
         'Lửa làm tan băng đúng lúc nó nổ. Chữ lạ neo phép ngay chỗ bạn bấm, 2 giây sau mới nổ từ đó, dù lúc ấy bạn đã đi nơi khác. Đạn dừng ở vật đầu tiên, Tia thì xuyên qua.',
@@ -418,7 +418,7 @@ function createRooms() {
     {
       id: 7,
       titleVi: 'Khu 8: Đèn Chung Lời',
-      objectiveVi: 'Đèn chung một sợi dây phải bén lửa trong cùng một lời.',
+      objectiveVi: 'Những ngọn đèn chung một sợi dây chỉ chịu bén lửa khi cùng nghe một lời.',
       hints: [
         'Xem sợi dây nối những đèn nào, và con số hiện lên khi đèn tắt. Có chỗ nào gần cả ba ngọn như nhau không?',
         'Một lời đi theo một đường không tới được cả ba: cần lời tỏa ra mọi phía từ một chỗ. Chữ lạ giữ lời ở lại chỗ đó khi bạn đã đi.',
@@ -472,7 +472,7 @@ function createRooms() {
     {
       id: 8,
       titleVi: 'Khu 9: Người Gác Đền',
-      objectiveVi: 'Người Gác Đền không trúng cùng một đòn hai lần liền. Hãy đổi cách.',
+      objectiveVi: 'Người Gác Đền không đau hai lần liền vì cùng một đòn. Muốn đi qua, hãy đổi lối.',
       hints: [
         'Để ý xem Người Gác Đền phản ứng ra sao khi bạn lặp lại đúng điều vừa làm nó đau.',
         'Khiên chỉ che phía trước. Hơn một lần bạn đã cho phép tới từ chỗ mình không đứng, và mỗi kiểu như thế là một lối riêng.',
@@ -523,7 +523,7 @@ function createRooms() {
     {
       id: 9,
       titleVi: 'Khu 10: Cánh Cửa',
-      objectiveVi: 'Cánh cửa đang hé.',
+      objectiveVi: 'Cánh cửa đang hé. Không còn ai canh giữ.',
       playerSpawn: { x: 140, y: 360 },
       walls: [
         { id: 'w9_top', x: 40, y: 216, width: 1200, height: 24 },

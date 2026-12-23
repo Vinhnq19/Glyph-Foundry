@@ -65,8 +65,8 @@ test('room 1: over the frozen sandbox water one push slides the stone across', (
 });
 
 test('room 1: the objective points at the sandbox water', () => {
-  assert.match(engine.createRooms()[0].objectiveVi, /khối đá.*vũng nước/);
-  assert.match(engine.createRooms()[0].objectiveVi, /\(R lấy lại\)/);
+  assert.match(engine.createRooms()[0].objectiveVi, /tảng đá xuống nước/);
+  assert.match(engine.createRooms()[0].objectiveVi, /\(R: làm lại phòng\)/);
 });
 
 // Room 2 ----------------------------------------------------------------

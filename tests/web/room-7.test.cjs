@@ -72,7 +72,7 @@ test('room 7: the banner leaves the alcove in sight', () => {
 
 test('room 7: the hints never name the glyph, and the last one leaves a step open', () => {
   const room = engine.createRooms()[ROOM];
-  assert.equal(room.objectiveVi, 'Có hai lối sang đông: cổng đồng, và cửa gỗ cuối hồ cụt. Chiếc gương ở lại trên giá.');
+  assert.equal(room.objectiveVi, 'Hai lối sang đông: một cổng đồng, một cửa gỗ cuối hồ cụt. Gương phải ở lại trên giá; ở đây, bạn chỉ có lời của mình.');
   assert.equal(room.hints.length, 3);
   for (const text of [room.objectiveVi, ...room.hints]) assert.doesNotMatch(text, /Trễ/);
   // Neither way is closed before the last tier: both are in each of the first hints.
