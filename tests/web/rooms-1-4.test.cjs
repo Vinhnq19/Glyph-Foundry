@@ -1,7 +1,7 @@
 // Behaviour of rooms 1-4 (indices 0-3), played through the engine.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { loadEngine, makeBot } = require('./harness.cjs');
+const { loadEngine, makeBot, plain } = require('./harness.cjs');
 
 const engine = loadEngine();
 const play = (roomIndex, ...spells) => makeBot(engine, roomIndex, ...spells);
@@ -40,6 +40,22 @@ for (const effect of ['ice', 'push']) {
     assert.equal(bot.st.currentRoomIndex, 0);
   });
 }
+
+test('room 1: the sandbox stone sinks into the sandbox water, and a reset brings both back', () => {
+  const bot = play(0, 'beam-push');
+  bot.go([400, 360], [400, 500]);
+  for (let i = 0; i < 6; i++) {
+    assert.equal(bot.go([crate(bot).x - 40, 500]), true);
+    bot.cast(0, 1200, 500);
+  }
+  assert.equal(bot.room().crates.length, 0);
+  assert.deepEqual(plain(bot.room().sunk.map(t => t.id)), ['water_s1']);
+  assert.deepEqual(plain(bot.room().waters.map(t => t.id)), ['water_s2']);
+  engine.resetCurrentRoom(bot.st);
+  assert.deepEqual(plain([crate(bot).x, crate(bot).y]), [480, 480]);
+  assert.deepEqual(plain(bot.room().waters.map(t => [t.id, t.isFrozen])), [['water_s1', false], ['water_s2', false]]);
+  assert.equal(bot.room().sunk.length, 0);
+});
 
 // Room 2 ----------------------------------------------------------------
 
@@ -85,6 +101,46 @@ test('room 2: freeze the water, then projectile-push solves it', () => {
   }
   bot.go(...room2Around, ...room2Exit);
   assert.equal(bot.st.currentRoomIndex, 2);
+});
+
+test('room 2: one ice bolt lasts for three push bolts', () => {
+  const bot = play(1, 'projectile-ice', 'projectile-push');
+  bot.go([370, 360]);
+  const start = bot.t;
+  bot.cast(0, 900, 360);
+  bot.wait(0.2);
+  for (let i = 0; i < 3; i++) {
+    bot.cast(1, 900, 360);
+    bot.wait(0.6);
+  }
+  assert.ok(bot.t - start < 4, `took ${bot.t - start} s`);
+  assert.equal(bot.room().waters[0].isFrozen, true);
+  assert.equal(crate(bot).x, 680);
+  assert.equal(bot.room().gates[0].isOpen, true);
+});
+
+for (const form of FORMS) {
+  test(`room 2: ${form}-ice lets out a player the thaw shut into the cell`, () => {
+    const bot = play(1, `${form}-ice`);
+    bot.go([370, 360]);
+    bot.cast(0, 900, 360);
+    bot.wait(0.2);
+    assert.equal(bot.go([500, 360]), true);
+    bot.wait(4);
+    assert.ok(bot.st.player.x > 490, 'the player must be inside the cell');
+    assert.equal(bot.room().waters[0].isFrozen, false);
+    const revision = bot.st.roomRevision;
+    bot.cast(0, 100, 360);
+    bot.wait(0.2);
+    assert.equal(bot.go([370, 360]), true);
+    assert.equal(bot.st.roomRevision, revision);
+    assert.ok(bot.st.player.x < 380, `still at x=${bot.st.player.x}`);
+  });
+}
+
+test('room 2: the second hint says that ice melts', () => {
+  assert.equal(play(1).room().hints[1],
+    'Nước chặn Đạn Thần, còn Tia Năng Lượng lướt qua được. Băng Hàn làm nước đóng thành lối đi, nhưng băng sẽ tan.');
 });
 
 for (const spell of ['projectile-push', 'area-push']) {
