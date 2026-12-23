@@ -234,7 +234,7 @@ window.addEventListener('keydown', (e) => {
   }
   // Not while a panel is open, like the reset button behind it.
   if (e.code === 'KeyR' && !gameState.isCraftingOpen && !gameState.isCompleted) {
-    resetCurrentRoom(gameState, 'Người chơi nhấn R');
+    resetCurrentRoom(gameState, 'Người chơi nhấn R', { full: true });
   }
   if (e.code === 'KeyH') showHint();
   if (e.code === 'KeyF') useMirror(gameState, mouseScreenX, mouseScreenY);
@@ -380,7 +380,7 @@ document.getElementById('btn-open-craft').addEventListener('click', () => {
 
 document.getElementById('btn-reset-room').addEventListener('click', () => {
   if (gameState.isCraftingOpen || gameState.isNotebookOpen) return;
-  resetCurrentRoom(gameState, 'Nút Đặt lại');
+  resetCurrentRoom(gameState, 'Nút Đặt lại', { full: true });
 });
 
 // Slot click listeners

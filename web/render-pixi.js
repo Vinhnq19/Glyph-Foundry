@@ -178,6 +178,10 @@ function updateScene(scene, state) {
     const links = useNode(layers.lampLinks, 'links', shape).view;
     paintOnce(links, room.lamps.map(lamp => lamp.isLit).join(), g => drawLampLinks(g, room));
   }
+  if (room.checkpoint) {
+    const reached = state.checkpoint?.roomIndex === state.currentRoomIndex;
+    paintOnce(useNode(layers.plateLinks, 'checkpoint', shape).view, reached, g => drawCheckpoint(g, room.checkpoint, reached));
+  }
   for (const plate of room.plates) {
     paintOnce(useNode(layers.plates, plate, shape).view, plate.isPressed, g => drawPlate(g, plate));
   }
@@ -911,6 +915,19 @@ function drawPlate(g, { x, y, width, height, isPressed }) {
   } else {
     paintDisc(g, cx, cy, r * 0.68, '#2a2219', '#c39a5c', 3);
     paintDisc(g, cx, cy, r * 0.3, null, '#8a6b3e', 2);
+  }
+}
+
+// A seam of flat stones across the floor, pale once the mark is kept.
+function drawCheckpoint(g, { x, y, width, height }, reached) {
+  const upright = height >= width;
+  const length = upright ? height : width;
+  const count = Math.max(1, Math.round(length / 24));
+  const step = length / count;
+  for (let i = 0; i < count; i++) {
+    const [bx, by, w, h] = upright ? [x, y + i * step + 2, width, step - 4] : [x + i * step + 2, y, step - 4, height];
+    if (reached) paintRect(g, bx - 3, by - 2, w + 6, h + 4, 'rgba(191,232,200,0.22)');
+    paintRect(g, bx, by, w, h, reached ? '#bfe8c8' : '#6f675c');
   }
 }
 
