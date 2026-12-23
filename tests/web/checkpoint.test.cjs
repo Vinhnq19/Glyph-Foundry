@@ -126,7 +126,8 @@ test('a full reset, another room, a restart and a debug jump forget the line', (
     cross(bot);
     leave(bot);
     assert.strictEqual(bot.st.checkpoint, null);
-    assert.strictEqual(bot.room().checkpoint, undefined);
+    // The line is the fresh room's own again, not the one the arena drew.
+    assert.deepStrictEqual(bot.room().checkpoint?.spawn.x, engine.createRooms()[bot.st.currentRoomIndex].checkpoint?.spawn.x);
     assert.deepStrictEqual(at(bot), plain([bot.room().playerSpawn.x, bot.room().playerSpawn.y]));
   }
 });
@@ -147,6 +148,17 @@ test('R and the reset button ask for a full reset', () => {
   assert.strictEqual(main.match(/resetCurrentRoom\(gameState, '[^']+', \{ full: true \}\)/g).length, 2);
 });
 
-test('rooms have no mark yet', () => {
-  assert.ok(engine.createRooms().every(room => !room.checkpoint));
+test('every mark is well formed: line and spawn inside the room, the spawn on open floor', () => {
+  const inside = (x, y) => x > 40 && x < 1240 && y > 40 && y < 680;
+  const radius = engine.CONFIG.PLAYER_RADIUS;
+  engine.createRooms().forEach((room, index) => {
+    const line = room.checkpoint;
+    if (!line) return;
+    assert.ok(line.width > 0 && line.height > 0 && inside(line.x, line.y) && inside(line.x + line.width, line.y + line.height), `line of room index ${index}`);
+    const { x, y } = line.spawn;
+    assert.ok(inside(x, y), `spawn of room index ${index}`);
+    for (const solid of [...room.walls, ...room.waters, ...room.gates, ...room.crates, ...room.woods]) {
+      assert.ok(!engine.circleIntersectsRect(x, y, radius, solid.x, solid.y, solid.width, solid.height), `room index ${index}: spawn on ${solid.id}`);
+    }
+  });
 });

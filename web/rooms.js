@@ -59,11 +59,11 @@ function createRooms() {
     {
       id: 1,
       titleVi: 'Đoạn 2: Khe Suối',
-      objectiveVi: 'Tảng đá ngủ bên kia mặt nước. Có lời bị nước nuốt mất, có lời lướt qua được. Đánh thức nó, đưa nó lên đĩa, và cổng đồng sẽ nghe.',
+      objectiveVi: 'Tảng đá ngủ bên kia mặt nước. Có lời bị nước nuốt mất, có lời lướt qua được. Đánh thức nó, đưa nó lên đĩa, và cổng đồng sẽ nghe. Sau cổng còn một dòng suối không cầu.',
       hints: [
-        'Khối đá nằm trong một ngăn hẹp, và lối vào phía tây của ngăn ngập nước.',
-        'Nước chặn Đạn Thần, còn Tia Năng Lượng lướt qua được. Băng Hàn làm nước đóng thành lối đi, nhưng băng sẽ tan.',
-        'Đứng trước mặt nước ở miệng ngăn, bắn Tia Năng Lượng + Xung Lực về phía đông nhiều lần cho đá lên đĩa.'
+        'Khối đá nằm trong một ngăn hẹp, và lối vào phía tây của ngăn ngập nước. Sau cổng, dòng suối không có cầu: nhớ xem lời nào từng làm nước đứng yên.',
+        'Nước chặn Đạn Thần, còn Tia Năng Lượng lướt qua được. Băng Hàn làm nước đóng thành lối đi, nhưng băng sẽ tan. Trên suối, Đạn Thần chỉ đóng phần nước nó chạm trước.',
+        'Đứng trước mặt nước ở miệng ngăn, bắn Tia Năng Lượng + Xung Lực về phía đông nhiều lần cho đá lên đĩa. Ra tới suối, đứng sẵn ở bờ, làm đóng băng cả bề ngang suối rồi mới bước.'
       ],
       playerSpawn: { x: 140, y: 360 },
       walls: [
@@ -83,7 +83,11 @@ function createRooms() {
       ],
       woods: [],
       waters: [
-        { id: 'water_r1', x: 400, y: 304, width: 40, height: 112, isFrozen: false }
+        { id: 'water_r1', x: 400, y: 304, width: 40, height: 112, isFrozen: false },
+        // The stream across the eastern hall, two tiles wide. Each column is one piece from wall to wall,
+        // so there is no line where a beam freezes under one foot and not under the other.
+        { id: 'water_stream_0', x: 1032, y: 64, width: 40, height: 592, isFrozen: false },
+        { id: 'water_stream_1', x: 1072, y: 64, width: 40, height: 592, isFrozen: false }
       ],
       plates: [
         { id: 'plate_r1', x: 700, y: 336, width: 48, height: 48, isPressed: false, linkedGateId: 'gate_r1' }
@@ -94,6 +98,8 @@ function createRooms() {
       spikes: [],
       enemy: null,
       inscription: { x: 84, y: 360, text: INSCRIPTIONS[2] },
+      // Between the gate and the stream: a fall into it comes back to the bank.
+      checkpoint: { x: 1000, y: 64, width: 8, height: 592, spawn: { x: 1008, y: 360 } },
       exit: { id: 'exit_1', x: 1130, y: 320, width: 36, height: 80, targetRoom: 2, isOpen: true }
     },
     // Two ways east. Above, a lane one cell high: the stone slides onto the plate only if all 7 tiles

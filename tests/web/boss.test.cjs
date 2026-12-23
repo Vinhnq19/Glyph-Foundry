@@ -281,10 +281,12 @@ test('one run from room 1 to the summary', () => {
   bot.go([1160, 360]);
 
   inRoom(2);
-  arm('beam-push');
+  arm('beam-push', 'beam-ice');
   bot.go([370, 360]);
   for (let i = 0; i < 6; i++) shoot(0, 900, 360, 0.2);
-  bot.go([340, 360], [340, 560], [880, 560], [880, 360], [930, 360], [1150, 360]);
+  bot.go([340, 360], [340, 560], [880, 560], [880, 360], [930, 360]);
+  shoot(1, 1100, 360, 0.8);
+  bot.go([1150, 360]);
 
   inRoom(3);
   arm('beam-ice', 'projectile-push');
