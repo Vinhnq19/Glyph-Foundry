@@ -55,6 +55,11 @@ async function createRenderer(canvas) {
   for (const name of UI_LAYERS) scene.layers[name] = createLayer(ui);
   renderFx.room = null;
 
+  // Pixi asks for a lost context back and restores what it can upload again. The cached room was
+  // painted on the GPU, so it has to be built again. Added after init, so this runs after Pixi.
+  const repaintRoom = () => { renderFx.room = null; };
+  canvas.addEventListener('webglcontextrestored', repaintRoom);
+
   return {
     stage,
     pixi,
@@ -69,6 +74,7 @@ async function createRenderer(canvas) {
       pixi.render(stage);
     },
     destroy() {
+      canvas.removeEventListener('webglcontextrestored', repaintRoom);
       for (const layer of Object.values(scene.layers)) sweepLayer(layer, true);
       stage.destroy({ children: true, context: true });
       for (const texture of pixiCache.textures.values()) texture.destroy(true);

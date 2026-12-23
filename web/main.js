@@ -4,6 +4,12 @@
 const canvas = document.getElementById('game-canvas');
 // Set once PixiJS has started; see the end of this file.
 let renderer = null;
+// Until then, and for good without WebGL, nothing is drawn: keys and clicks must not play the game
+// unseen. Registered first and on capture, so it stops the listeners of the page and of debug-ui.js.
+// A key still held when the game starts is picked up by its auto-repeat.
+for (const type of ['keydown', 'mousedown', 'click']) {
+  window.addEventListener(type, e => { if (!renderer) e.stopImmediatePropagation(); }, true);
+}
 
 const gameState = createGameState(0);
 
