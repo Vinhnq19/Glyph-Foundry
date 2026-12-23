@@ -158,6 +158,8 @@ Hints: `'Khối đá chỉ trượt xa khi cả dòng nước phía trước đ�
 
 ### Task 6: Room 4, the guard on the ice
 
+**Built differently (2026-12-23):** the recipe and hints below were replaced by the "ice bridge" layout (one canal carries the stone and is the guard's only way out; no pond): see `createRooms()` in `web/rooms.js` and `tests/web/room-4.test.cjs`.
+
 **Files:** Modify `web/rooms.js`, `tests/web/rooms-1-4.test.cjs`, `tests/web/gates.test.cjs`, `tests/web/boss.test.cjs`. Create `tests/web/room-4.test.cjs`.
 
 **Recipe (Chưa kiểm tra):** the room 3 stone lane at the top (plate `{720,160}`); gate `{960,290,24,140}` with `requires: ['plate','enemy']`; hall below with the guard at `(760,440)`, a 2×2 pond at `{480,400}` (two tiles 40×80) and spikes `{740,560,80,60}`. No pool door.
@@ -350,7 +352,7 @@ Cell addresses come from the mirror of 2026-12-23; re-read each cell first. Cell
 | Kẻ địch | E11 (công thức) | Như Lính khiên, sau đó miễn nhiễm băng 5 giây. | ghi chú: bắn thẳng vào khiên cũng gây miễn băng 5 giây |
 | Phòng | E7 | (a) Đóng băng nước để đi qua. (b) Đốt gỗ rồi đẩy đá khỏi hành lang. | (a) Đóng băng cả rãnh, đá trượt lên đĩa. (b) Đốt rào sau hồ bằng Tia hoặc Vùng Lửa rồi qua hồ. |
 | Phòng | F7 | Qua phòng mà không dùng phép. | Qua phòng chỉ bằng Đạn Thần. |
-| Phòng | E8 | Đá đè đĩa và hạ Lính gác: (a) bằng Fire, (b) đẩy vào gai. | Đá trượt qua rãnh băng lên đĩa và hạ Lính gác: (a) Fire, (b) gai, (c) dìm ở ao. |
+| Phòng | E8 | Đá đè đĩa và hạ Lính gác: (a) bằng Fire, (b) đẩy vào gai. | Đá trượt qua rãnh băng lên đĩa và hạ Lính gác: (a) Fire, (b) gai, (c) chết đuối khi băng tan (GDD chưa ghi cách này). |
 | Phòng | F8 | Cổng mở khi Lính gác còn sống. Đóng băng không thay được việc hạ. | Như cũ, thêm: qua phòng chỉ bằng Đạn Thần. |
 | Phòng | C9 | Phát hiện gương bẻ phép. Nhặt gương thì thông đường bắn. | Phát hiện gương bẻ phép, rồi tự chọn chỗ đặt để mở đường. |
 | Phòng | E9 | Bắn thẳng bị bẻ sang hốc bên, bù nhìn bốc cháy. Nhặt gương rồi đốt rào. | (a) Gương bẻ Tia Lửa qua hồ vào rào. (b) Gương bẻ Tia Băng và phép đẩy để đưa đá lên đĩa. |

@@ -6,7 +6,7 @@ const { loadEngine, makeBot, plain } = require('./harness.cjs');
 const engine = loadEngine();
 
 // Room index 1 has one plate and one plain gate; index 3 also has the guard.
-const PLATE = { 1: [724, 360], 3: [784, 240] };
+const PLATE = { 1: [724, 360], 3: [420, 340] };
 const DOORWAY = [972, 360];
 const AWAY = [200, 150];
 

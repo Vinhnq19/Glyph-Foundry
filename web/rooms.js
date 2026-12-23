@@ -153,16 +153,20 @@ function createRooms() {
       inscription: { x: 236, y: 360, text: INSCRIPTIONS[3] },
       exit: { id: 'exit_2', x: 1140, y: 320, width: 36, height: 80, targetRoom: 3, isOpen: true }
     },
+    // One canal does both jobs. The stone slides west along it onto the plate, and the guard's room
+    // opens nowhere else: frozen, the canal is its bridge too. The wall south of the canal holds a
+    // guard that walks at a player behind it on the ice, so where the player stands decides whether
+    // it is still there at the thaw.
     {
       id: 3,
       titleVi: 'Khu 4: Lính gác',
-      objectiveVi: 'Đè đĩa cảm ứng VÀ hạ Lính gác (bằng lửa hoặc bẫy gai) thì cổng mới mở.',
+      objectiveVi: 'Cổng đồng cần hai điều: khối đá nằm trên đĩa VÀ Lính gác bị hạ.',
       hints: [
-        'Cổng đồng cần hai điều: đĩa cảm ứng bị đè và Lính gác bị hạ.',
-        'Khối đá đè đĩa thay bạn được. Hỏa Viêm làm Lính gác mất máu, còn Xung Lực có thể đẩy nó vào bẫy gai.',
-        'Đứng phía tây khối đá, dùng Xung Lực đẩy nó sang đông lên đĩa; rồi bắn Hỏa Viêm vào Lính gác cho đến khi nó gục.'
+        'Trước khi bắn gì, hãy đi qua đi lại và nhìn Lính gác: nó di chuyển theo bạn ra sao?',
+        'Lính gác đi thẳng về phía bạn, kể cả lên mặt băng. Băng tan thì thứ còn đứng trên đó sẽ chìm.',
+        'Đóng băng cả dòng bằng Tia Băng rồi đẩy đá. Lớp băng đó cũng là cầu của lính: hãy đứng sao cho tường chắn giữ nó trên cầu.'
       ],
-      playerSpawn: { x: 140, y: 220 },
+      playerSpawn: { x: 140, y: 500 },
       walls: [
         { id: 'w3_top', x: 40, y: 40, width: 1200, height: 24 },
         { id: 'w3_bottom', x: 40, y: 656, width: 1200, height: 24 },
@@ -170,28 +174,46 @@ function createRooms() {
         { id: 'w3_right', x: 1216, y: 40, width: 24, height: 640 },
         { id: 'w3_part_top', x: 980, y: 40, width: 24, height: 250 },
         { id: 'w3_part_bot', x: 980, y: 430, width: 24, height: 250 },
-        { id: 'w3_crate_stop', x: 820, y: 200, width: 24, height: 80 }
+        // The solid north around the guard's room.
+        { id: 'w3_north_west', x: 64, y: 64, width: 376, height: 256 },
+        { id: 'w3_north_back', x: 440, y: 64, width: 280, height: 96 },
+        { id: 'w3_north_east', x: 720, y: 64, width: 260, height: 256 },
+        // A 6 px step under it: a player in the nook then stands low enough for the guard to get
+        // round the corner at (720, 320) and off the ice.
+        { id: 'w3_nook_step', x: 760, y: 320, width: 114, height: 6 },
+        { id: 'w3_plate_stop', x: 376, y: 320, width: 24, height: 40 },
+        { id: 'w3_breakwater', x: 400, y: 360, width: 380, height: 40 },
+        // Ends the stone's nook: from anywhere in it a beam reaches the far end of the canal.
+        { id: 'w3_nook_end', x: 874, y: 320, width: 106, height: 40 }
       ],
       dummy: null,
       crates: [
-        { id: 'crate_guardian', x: 580, y: 220, width: 40, height: 40 }
+        { id: 'crate_guardian', x: 720, y: 320, width: 40, height: 40 }
       ],
       woods: [],
-      waters: [],
+      waters: [
+        { id: 'canal_r4_1', x: 440, y: 320, width: 40, height: 40, isFrozen: false },
+        { id: 'canal_r4_2', x: 480, y: 320, width: 40, height: 40, isFrozen: false },
+        { id: 'canal_r4_3', x: 520, y: 320, width: 40, height: 40, isFrozen: false },
+        { id: 'canal_r4_4', x: 560, y: 320, width: 40, height: 40, isFrozen: false },
+        { id: 'canal_r4_5', x: 600, y: 320, width: 40, height: 40, isFrozen: false },
+        { id: 'canal_r4_6', x: 640, y: 320, width: 40, height: 40, isFrozen: false },
+        { id: 'canal_r4_7', x: 680, y: 320, width: 40, height: 40, isFrozen: false }
+      ],
       plates: [
-        { id: 'plate_guardian', x: 760, y: 216, width: 48, height: 48, isPressed: false, linkedGateId: 'gate_guardian' }
+        { id: 'plate_guardian', x: 400, y: 320, width: 40, height: 40, isPressed: false, linkedGateId: 'gate_guardian' }
       ],
       gates: [
         { id: 'gate_guardian', x: 980, y: 290, width: 24, height: 140, isOpen: false, requires: ['plate', 'enemy'] }
       ],
       spikes: [
-        { id: 'spike_1', x: 740, y: 520, width: 80, height: 60 }
+        { id: 'spike_1', x: 780, y: 450, width: 100, height: 60 }
       ],
       enemy: {
         id: 'guardian_enemy',
         kind: 'guard',
-        x: 760,
-        y: 400,
+        x: 580,
+        y: 200,
         radius: 16,
         hp: CONFIG.ENEMIES.guard.hp,
         maxHp: CONFIG.ENEMIES.guard.hp,
@@ -199,7 +221,7 @@ function createRooms() {
         freezeTimer: 0,
         isDead: false
       },
-      inscription: { x: 84, y: 176, text: INSCRIPTIONS[4] },
+      inscription: { x: 84, y: 500, text: INSCRIPTIONS[4] },
       exit: { id: 'exit_3', x: 1140, y: 320, width: 36, height: 80, targetRoom: 4, isOpen: true }
     },
     // The first thing a shot down the corridor meets is the mirror on its pedestal, which turns it

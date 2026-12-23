@@ -183,36 +183,7 @@ test('room 2: gate is shut at the start', () => {
 
 // Room 4 ----------------------------------------------------------------
 
-function pushStoneOntoPlate(bot) {
-  for (let i = 0; i < 9; i++) {
-    const stone = crate(bot);
-    if (stone.x > 724) break;
-    if (!bot.go([stone.x - 60, 240])) break;
-    assert.equal(bot.cast(0, 2000, 240), true);
-    bot.wait(0.15);
-  }
-}
-
-test('room 4: gate stays shut while the guard lives', () => {
-  const bot = play(3, 'beam-push');
-  pushStoneOntoPlate(bot);
-  assert.equal(bot.room().plates[0].isPressed, true);
-  assert.equal(bot.room().enemy.isDead, false);
-  assert.equal(bot.room().gates[0].isOpen, false);
-});
-
-test('room 4: killing the guard with fire and placing the stone wins', () => {
-  const bot = play(3, 'beam-push', 'projectile-fire');
-  for (let shot = 0; shot < 8 && !bot.room().enemy.isDead; shot++) {
-    const guard = bot.room().enemy;
-    bot.cast(1, guard.x, guard.y);
-    bot.wait(0.4);
-  }
-  pushStoneOntoPlate(bot);
-  bot.wait(0.1);
-  bot.go([640, 150], [900, 150], [930, 360], [1160, 360]);
-  assert.equal(bot.st.currentRoomIndex, 4);
-});
+// The canal, its routes and the gate are in room-4.test.cjs and room-4-sweep.test.cjs.
 
 for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
   test(`room 4: pushing the guard into spikes kills it (push ${dx},${dy})`, () => {
@@ -231,8 +202,16 @@ for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
   });
 }
 
-test('room 4: an idle player is threatened', () => {
+test('room 4: the water keeps an idle player safe, its ice does not', () => {
   const bot = play(3, 'beam-ice');
   bot.wait(12);
-  assert.ok(bot.st.stats.resets > 0 || bot.st.player.hp < 5);
+  assert.deepStrictEqual([bot.st.stats.resets, bot.st.player.hp], [0, 5]);
+  // From the stone's nook: once the stone is gone the frozen canal leads straight to the player.
+  const push = play(3, 'beam-ice', 'beam-push');
+  push.go([140, 520], [830, 520], [830, 340]);
+  push.cast(0, 100, 340);
+  push.wait(0.5);
+  push.cast(1, 100, 340);
+  push.wait(5);
+  assert.ok(push.st.stats.resets > 0 || push.st.player.hp < 5);
 });

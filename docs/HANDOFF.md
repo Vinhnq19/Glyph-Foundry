@@ -2,7 +2,7 @@
 
 Đọc file này đầu tiên khi mở phiên mới. Cập nhật lại sau mỗi bước hoàn tất.
 
-**Cập nhật lần cuối:** 2026-12-23. Cả 10 phòng chơi được. Giao diện web đã làm lại (commit `6fef7d6`, **chủ dự án chưa đánh giá**). Kế hoạch phối nhiều phép **đã duyệt**, đang làm: xong Task 1–5. **Đang dừng để chủ dự án chơi phòng 1–3 và đánh giá luật nước trước khi làm phòng 4.**
+**Cập nhật lần cuối:** 2026-12-23. Cả 10 phòng chơi được. Giao diện web đã làm lại (commit `6fef7d6`, **chủ dự án chưa đánh giá**). Kế hoạch phối nhiều phép **đã duyệt**, đang làm: xong Task 1–6. Chủ dự án bảo **làm tiếp, sẽ đánh giá sau**; chưa ai chơi thử phòng 1–4. Bước tiếp theo: phòng 5.
 
 ## Đang ở đâu
 
@@ -26,7 +26,7 @@ Giai đoạn 1 của Khu 1: dựng 10 phòng bằng hình khối trên web. Nhá
 | Làm lại giao diện web (`index.html`, `web/render.js`, `web/main.js`) | Xong, chủ dự án chưa đánh giá | `6fef7d6` |
 | Rà soát toàn nhánh bằng một reviewer riêng | Bỏ qua để tiết kiệm hạn mức; mới chỉ chạy hết test | |
 
-Test: `node --test tests/web/`, 352/352 đạt (2026-12-23), khoảng 1 phút 20 giây.
+Test: `node --test tests/web/`, 385/385 đạt (2026-12-23), khoảng 1 phút 25 giây.
 
 ### Kế hoạch phối nhiều phép (`docs/superpowers/plans/2026-12-23-khu-1-phoi-phep.md`)
 
@@ -37,13 +37,14 @@ Test: `node --test tests/web/`, 352/352 đạt (2026-12-23), khoảng 1 phút 20
 | 3. Luật nước W1–W6 (`web/water.js`): băng tan sau 4 giây, đá trượt và chìm, lính chết đuối, hồi chiêu Băng theo phép, đá đẩy 4 hướng | Xong, đã kiểm tra bằng test và Chrome headless; chủ dự án chưa chơi thử; sau rà soát đã bịt 2 kẽ hở (Đạn Hỏa bắn từ trên băng luôn làm tan ô dưới chân; phép Băng Trễ không tính hồi chiêu vào ô đã khắc lại phép khác) | "Make ice thaw and stones slide and sink" và "Close two gaps in the ice rules" |
 | 4. Phòng dạy 1 và 2 dưới luật băng tan | Xong, đã kiểm tra bằng test; chủ dự án chưa chơi thử | "Check the teaching rooms under thawing ice" |
 | 5. Phòng 3 mới: kênh đá 7 ô (Tia Băng + đẩy) hoặc rào gỗ sau hồ (Tia/Sóng Lửa + băng); khối đá hộp cát phòng 1 dời cạnh vũng nước | Xong, đã kiểm tra bằng test và Chrome headless; chủ dự án chưa chơi thử | "Rebuild room 3 around the canal and the burning door" |
-| 6. Tiếp theo trong kế hoạch (phòng 4) | Chờ chủ dự án chơi phòng 1–3 | |
+| 6. Phòng 4 mới, "cây cầu băng": một rãnh 7 ô vừa chở đá tới đĩa vừa là lối ra duy nhất của Lính gác; đứng phía tường chắn thì lính kẹt trên băng và chìm, đứng ở đầu đẩy đá thì nó đi ra. Khác công thức trong kế hoạch (không còn ao) | Xong, đã kiểm tra bằng test và Chrome headless; chủ dự án chưa chơi thử. Điểm yếu đã chấp nhận: đóng băng mà không đẩy thì lính chìm; đẩy liên tục cũng dìm nó; nửa "lính" dễ hơn nửa "đá"; còn một chỗ đốt lười ở góc đông nam | "Rebuild room 4 around the ice bridge" |
+| 7. Phòng 5 (tiếp theo) | Chưa làm | |
 
 Bảng gỡ lỗi nằm trong `web/debug.js` và `web/debug-ui.js`: vào phòng bất kỳ kèm đúng trang bị, gương/chữ Trễ, 3 ô phép, bất tử, không hồi chiêu, tốc độ ×0,25–×4, tiến từng khung, lớp phủ, chép trạng thái JSON, thời gian vẽ. Bản phát hành bỏ hai file này (và thẻ `script` của chúng), game vẫn chạy.
 
 ## Việc tiếp theo
 
-1. **Chủ dự án chơi phòng 1–3** (mở `index.html`, hoặc nhảy phòng bằng phím `` ` ``) và đánh giá luật nước trước khi làm phòng 4. Cần xem ở phòng 3: có tự nghĩ ra được mỗi cách không; ngắm Tia Băng dọc rãnh có khó chịu không (đã nới rãnh: lệch quá khoảng 4–5° thì ô xa không đóng băng); đứng cách khối đá quá xa (x < 300) thì tia không tới ô cuối. Vùng Băng không còn là một cách qua rãnh (từ sau khối đá chỉ đóng được 3/7 ô). Phòng 8 thiết kế lại sau khi các phòng trước chạy được.
+1. **Làm phòng 5** (Task 7 trong kế hoạch). Song song, khi rảnh chủ dự án chơi phòng 1–4 (mở `index.html`, hoặc nhảy phòng bằng phím `` ` ``) và đánh giá luật nước. Cần xem ở phòng 4: lần thử đầu có thấy lính đi đúng lớp băng của mình không; có nhận ra bức tường chắn giữ nó trên băng không; đứng cạnh đá ở trần hốc, lính đôi khi tựa vào góc tường cho tới khi bạn bước đi. Cần xem ở phòng 3: có tự nghĩ ra được mỗi cách không; ngắm Tia Băng dọc rãnh có khó chịu không (đã nới rãnh: lệch quá khoảng 4–5° thì ô xa không đóng băng); đứng cách khối đá quá xa (x < 300) thì tia không tới ô cuối. Vùng Băng không còn là một cách qua rãnh (từ sau khối đá chỉ đóng được 3/7 ô). Phòng 8 thiết kế lại sau khi các phòng trước chạy được.
 2. Chủ dự án chơi thử và đánh giá giao diện mới (đã commit ở `6fef7d6`).
 3. Cho 3–5 người mới chơi, dùng nút "Sao chép nhật ký" ở màn tổng kết, dán vào thẻ Kiểm thử của GDD. Ít nhất 3 người xong mà không cần giúp thì mới lập kế hoạch giai đoạn 2 (Unity).
 4. Hỏi chủ dự án trước khi merge vào `main` hoặc push. Repo GitHub đang **công khai**.

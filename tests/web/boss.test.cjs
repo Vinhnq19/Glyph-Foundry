@@ -280,16 +280,14 @@ test('one run from room 1 to the summary', () => {
   bot.go([320, 180], [320, 300], [900, 300], [900, 180], [1020, 180], [1020, 360], [1160, 360]);
 
   inRoom(4);
-  arm('beam-push', 'projectile-fire');
-  for (let shot = 0; shot < 8 && !bot.room().enemy.isDead; shot++) {
-    shoot(1, bot.room().enemy.x, bot.room().enemy.y, 0.4);
-  }
-  for (let i = 0; i < 9 && bot.room().crates[0].x <= 724; i++) {
-    if (!bot.go([bot.room().crates[0].x - 60, 240])) break;
-    shoot(0, 2000, 240, 0.15);
-  }
-  bot.wait(0.1);
-  bot.go([640, 150], [900, 150], [930, 360], [1160, 360]);
+  arm('beam-ice', 'beam-push');
+  bot.go([140, 520], [830, 520], [830, 340]);
+  shoot(0, 100, 340, 0.8);
+  shoot(1, 100, 340, 0.8);
+  bot.go([780, 430], [600, 460]);
+  bot.wait(3);
+  assert.equal(bot.room().enemy.isDead, true);
+  bot.go([600, 520], [930, 520], [940, 390], [1160, 360]);
 
   inRoom(5);
   arm('beam-fire', 'beam-push');
