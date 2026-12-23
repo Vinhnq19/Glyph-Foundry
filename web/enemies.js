@@ -221,7 +221,7 @@ function updateEnemy(state, dt) {
   if (boss) knockMirror(state, enemy);
 
   if (Math.hypot(player.x - enemy.x, player.y - enemy.y) > player.radius + enemy.radius) return;
-  if (player.graceTimer > 0) return;
+  if (player.graceTimer > 0 || isInvulnerable(state)) return;
   player.hp -= 1;
   player.graceTimer = CONFIG.PLAYER_GRACE_PERIOD;
   pushEvent(state, 'hurt');

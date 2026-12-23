@@ -2,7 +2,7 @@
 
 Đọc file này đầu tiên khi mở phiên mới. Cập nhật lại sau mỗi bước hoàn tất.
 
-**Cập nhật lần cuối:** 2026-12-23. Cả 10 phòng chơi được. Giao diện web đã làm lại (**chưa commit, chủ dự án chưa đánh giá**). Kế hoạch phối nhiều phép **đã duyệt**, đang làm.
+**Cập nhật lần cuối:** 2026-12-23. Cả 10 phòng chơi được. Giao diện web đã làm lại (commit `6fef7d6`, **chủ dự án chưa đánh giá**). Kế hoạch phối nhiều phép **đã duyệt**, đang làm: xong Task 1 (bảng gỡ lỗi).
 
 ## Đang ở đâu
 
@@ -22,16 +22,25 @@ Giai đoạn 1 của Khu 1: dựng 10 phòng bằng hình khối trên web. Nhá
 | 9. Phòng 7 và 8 | Xong, đã kiểm tra | `600da97` |
 | 10. Boss, phòng cuối, màn tổng kết | Xong, đã kiểm tra; lỗi boss kẹt ở góc cột đã sửa | `7cda890` và commit "Fix boss sticking" |
 | 11. Gợi ý (H) và nhật ký playtest | Xong, chỉ có người làm tự kiểm tra | `24d059b` |
-| 11b. Hiệu ứng | Phần lớn đã làm cùng đợt làm lại giao diện (mục "Hiệu ứng") | chưa commit |
-| Làm lại giao diện web (`index.html`, `web/render.js`, `web/main.js`) | Xong, chủ dự án chưa đánh giá | chưa commit |
+| 11b. Hiệu ứng | Phần lớn đã làm cùng đợt làm lại giao diện (mục "Hiệu ứng") | `6fef7d6` |
+| Làm lại giao diện web (`index.html`, `web/render.js`, `web/main.js`) | Xong, chủ dự án chưa đánh giá | `6fef7d6` |
 | Rà soát toàn nhánh bằng một reviewer riêng | Bỏ qua để tiết kiệm hạn mức; mới chỉ chạy hết test | |
 
-Test: `node --test tests/web/`, 246/246 đạt (2026-12-23), khoảng 1 phút 20 giây.
+Test: `node --test tests/web/`, 257/257 đạt (2026-12-23), khoảng 1 phút 10 giây.
+
+### Kế hoạch phối nhiều phép (`docs/superpowers/plans/2026-12-23-khu-1-phoi-phep.md`)
+
+| Task | Trạng thái | Commit |
+|---|---|---|
+| 1. Bảng gỡ lỗi (phím `` ` ``) | Xong, đã kiểm tra trên Chrome headless; chủ dự án chưa dùng thử | "Add a debug panel" |
+| 2–5. Tiếp theo trong kế hoạch | Chưa làm | |
+
+Bảng gỡ lỗi nằm trong `web/debug.js` và `web/debug-ui.js`: vào phòng bất kỳ kèm đúng trang bị, gương/chữ Trì hoãn, 3 ô phép, bất tử, không hồi chiêu, tốc độ ×0,25–×4, tiến từng khung, lớp phủ, chép trạng thái JSON, thời gian vẽ. Bản phát hành bỏ hai file này (và thẻ `script` của chúng), game vẫn chạy.
 
 ## Việc tiếp theo
 
 1. Chủ dự án duyệt kế hoạch `docs/superpowers/plans/2026-12-23-khu-1-phoi-phep.md` (thiết kế: `docs/superpowers/specs/2026-12-23-khu-1-phoi-phep-design.md`). **Đã duyệt 2026-12-23**, kèm ba luật (hồi chiêu Băng theo phép, Tia Hỏa làm tan ô băng dưới chân, đá đẩy 4 hướng). Làm Task 1–5 rồi **dừng để chủ dự án chơi thử phòng 3**. Phòng 8 thiết kế lại sau khi các phòng trước chạy được.
-2. Chủ dự án chơi thử và đánh giá giao diện mới; được thì commit.
+2. Chủ dự án chơi thử và đánh giá giao diện mới (đã commit ở `6fef7d6`).
 3. Cho 3–5 người mới chơi, dùng nút "Sao chép nhật ký" ở màn tổng kết, dán vào thẻ Kiểm thử của GDD. Ít nhất 3 người xong mà không cần giúp thì mới lập kế hoạch giai đoạn 2 (Unity).
 4. Hỏi chủ dự án trước khi merge vào `main` hoặc push. Repo GitHub đang **công khai**.
 
@@ -71,7 +80,7 @@ Cách làm đang dùng: skill `superpowers:subagent-driven-development`. Mỗi b
 
 ## Hiệu ứng
 
-Đã làm (chưa commit, chủ dự án chưa đánh giá):
+Đã làm (commit `6fef7d6`, chủ dự án chưa đánh giá):
 
 - Màu nguyên tố khi vẽ và trên HUD theo thiết kế (Fire `#EA580C`, Ice `#0284C7`, Push `#7C3AED`), mỗi nguyên tố có hình riêng.
 - Rung nhẹ khi trúng đòn (tắt khi máy đặt giảm chuyển động).

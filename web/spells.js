@@ -162,7 +162,7 @@ function applySpellEffect(state, castId, effect, targetType, target, pushDirX, p
       pushEvent(state, 'burn');
       addFloatingText(state, 'TAN CHẢY!', target.x + 10, target.y + 20, '#ff7722');
       addLog(state, 'Băng đã tan chảy thành nước sâu!');
-      if (circleIntersectsRect(state.player.x, state.player.y, state.player.radius - 2, target.x, target.y, target.width, target.height)) {
+      if (!isInvulnerable(state) && circleIntersectsRect(state.player.x, state.player.y, state.player.radius - 2, target.x, target.y, target.width, target.height)) {
         resetCurrentRoom(state, 'Rơi xuống nước tan chảy');
         return;
       }

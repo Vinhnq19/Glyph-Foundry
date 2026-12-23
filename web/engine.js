@@ -66,6 +66,11 @@ function pushEvent(state, name) {
   if (state.events.length < 32) state.events.push(name);
 }
 
+// A debug cheat: water does not reset the player and enemies do not strike.
+function isInvulnerable(state) {
+  return Boolean(state.debug && state.debug.invulnerable);
+}
+
 function initRoom(state, roomIndex) {
   state.roomRevision = (state.roomRevision || 0) + 1;
   const freshRooms = createRooms();
@@ -368,6 +373,9 @@ function advanceProjectile(state, p, dt) {
 function updateGame(state, dt, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 }) {
   if (state.isCraftingOpen || state.isNotebookOpen || state.isCompleted) return;
 
+  // debug.js is left out of a release build.
+  if (typeof debugApplyCheats === 'function') debugApplyCheats(state);
+
   state.stats.time += dt;
   state.roomLog.at(-1).time += dt;
   for (const c of state.slotCooldowns) c.left = Math.max(0, c.left - dt);
@@ -418,7 +426,7 @@ function updateGame(state, dt, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 })
   }
 
   for (const wt of room.waters) {
-    if (!wt.isFrozen && circleIntersectsRect(state.player.x, state.player.y, state.player.radius - 3, wt.x, wt.y, wt.width, wt.height)) {
+    if (!wt.isFrozen && !isInvulnerable(state) && circleIntersectsRect(state.player.x, state.player.y, state.player.radius - 3, wt.x, wt.y, wt.width, wt.height)) {
       resetCurrentRoom(state, 'Rơi xuống nước');
       return;
     }

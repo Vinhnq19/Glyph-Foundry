@@ -449,14 +449,23 @@ function loop(now) {
   if (keys.KeyA || keys.ArrowLeft) moveX -= 1;
   if (keys.KeyD || keys.ArrowRight) moveX += 1;
 
-  updateGame(gameState, dt, {
-    moveX,
-    moveY,
-    aimX: mouseScreenX,
-    aimY: mouseScreenY
-  });
+  // debug.js and debug-ui.js are left out of a release build.
+  const debugging = typeof debugControl !== 'undefined';
+  for (const step of debugging ? debugSteps(debugControl, dt) : [dt]) {
+    updateGame(gameState, step, {
+      moveX,
+      moveY,
+      aimX: mouseScreenX,
+      aimY: mouseScreenY
+    });
+  }
 
+  const drawStart = performance.now();
   renderGame(ctx, gameState);
+  if (debugging) {
+    debugRecordDraw(performance.now() - drawStart);
+    drawDebugOverlay(ctx, gameState);
+  }
   syncDOM();
   playEvents();
 
