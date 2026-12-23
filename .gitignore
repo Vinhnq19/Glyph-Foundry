@@ -139,3 +139,6 @@ crashlytics-build.properties
 
 # Google Docs sync status
 /docs/SYNC_ERROR.txt
+
+# One-file release, written by tools/build.cjs
+/dist/
