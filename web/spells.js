@@ -250,7 +250,9 @@ function applySpellEffect(state, castId, effect, targetType, target, pushDirX, p
         const wary = getEnemySpec(target).freezeImmunity;
         target.immuneTimer = wary;
         addFloatingText(state, 'NÓ CẢNH GIÁC BĂNG', target.x, target.y - 34, '#3cd7ff', 1.8);
-        addLog(state, `Đánh thẳng vào khiên: ${getEnemyName(target)} miễn băng ${wary} giây.`);
+        // Frozen, the wait only starts once the ice lets go.
+        const after = target.isFrozen ? ' sau khi tan băng' : '';
+        addLog(state, `Đánh thẳng vào khiên: ${getEnemyName(target)} miễn băng ${wary} giây${after}.`);
       }
       return;
     }

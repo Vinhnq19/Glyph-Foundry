@@ -125,11 +125,27 @@ test('boss rule: a blocked delayed cast does not', () => {
 });
 
 test('boss rule: a guard is not made wary', () => {
-  const st = makeBot(engine, 3).st;
-  const guard = st.rooms[3].enemy;
-  const before = guard.immuneTimer;
+  const st = makeBot(engine, 5).st;
+  const guard = st.rooms[5].enemy;
+  assert.equal(guard.kind, 'shield');
+  guard.immuneTimer = 0;
   engine.applySpellEffect(st, st.nextCastId++, 'fire', 'enemy', guard, 0, 0, { fromX: guard.x - 50, fromY: guard.y, direct: true });
-  assert.equal(guard.immuneTimer, before);
+  assert.ok(st.events.includes('block'));
+  assert.equal(guard.immuneTimer, 0);
+  assert.ok(!floats(st).includes('NÓ CẢNH GIÁC BĂNG'));
+});
+
+test('boss rule: blocked while frozen, the log says the wait starts after the thaw', () => {
+  const { st, boss, hit, bot } = arena();
+  hit('ice');
+  st.reactionLogs.length = 0;
+  hit('fire', { direct: true, fromX: 420 });
+  assert.match(st.reactionLogs.map(l => l.text).join(' '), /miễn băng 5 giây sau khi tan băng\./);
+  // The rule is as before: the 5 s run from the thaw.
+  st.player.graceTimer = 100;
+  bot.wait(3.1);
+  assert.equal(boss.isFrozen, false);
+  assert.ok(boss.immuneTimer > 4.8, `${boss.immuneTimer}`);
 });
 
 test('boss rule: a reset forgets the last method', () => {
