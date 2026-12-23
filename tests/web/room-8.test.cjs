@@ -136,6 +136,8 @@ test('room 8: a wave cast and not left takes the ice from underfoot', () => {
   bot.cast(0, 900, 360);
   assert.equal(bot.st.stats.resets, 1);
   assert.equal(lit(bot), 0);
+  // The first failure points at the step: be elsewhere when it goes off.
+  assert.ok(said(bot, 'LỬA NỔ KHI BẠN CÒN ĐỨNG ĐÓ!'));
 });
 
 test('room 8: with nobody on the plate the waiting wave reaches two lamps of three', () => {

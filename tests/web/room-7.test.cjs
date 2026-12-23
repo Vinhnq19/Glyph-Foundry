@@ -77,7 +77,7 @@ test('room 7: the hints never name the glyph, and the last one leaves a step ope
   for (const text of [room.objectiveVi, ...room.hints]) assert.doesNotMatch(text, /Trễ/);
   // Neither way is closed before the last tier: both are in each of the first hints.
   assert.match(room.hints[0], /đĩa.*bờ/);
-  assert.match(room.hints[1], /Đạn.*Tia/);
+  assert.match(room.hints[1], /Lửa.*lúc nó nổ.*Đạn.*Tia/); // the fall into the pool, then the clamps
   assert.match(room.hints[2], /Xung Lực.*hoặc Lửa/);
 });
 
@@ -230,7 +230,7 @@ test('room 7: immediate fire from on the ice drowns its caster, and says why', (
     bot.cast(1, 932, 510);
     bot.wait(0.1);
     assert.equal(bot.st.stats.resets, 1, form);
-    assert.equal(floating(bot, 'LỬA LÀM TAN BĂNG DƯỚI CHÂN!'), true, form);
+    assert.equal(floating(bot, 'LỬA NỔ KHI BẠN CÒN ĐỨNG ĐÓ!'), true, form);
     assert.equal(door(bot).destroyed, false, form);
   }
 });

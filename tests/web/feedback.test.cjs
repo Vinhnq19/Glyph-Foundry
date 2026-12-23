@@ -78,8 +78,8 @@ test('a stone that sinks says so, not that it is blocked', () => {
 
 // Ice underfoot -----------------------------------------------------------
 
-const OWN_FIRE = 'LỬA LÀM TAN BĂNG DƯỚI CHÂN!';
-const OWN_FIRE_LOG = 'Lửa của bạn làm tan băng dưới chân!';
+const OWN_FIRE = 'LỬA NỔ KHI BẠN CÒN ĐỨNG ĐÓ!';
+const OWN_FIRE_LOG = 'Lửa làm tan băng ngay dưới chân bạn. Giá như lúc nó nổ, bạn đã ở chỗ khác.';
 const THAWED = 'BĂNG TAN DƯỚI CHÂN!';
 const THAWED_LOG = 'Băng hết giờ và tan ngay dưới chân bạn!';
 
@@ -109,6 +109,17 @@ for (const form of ['projectile', 'beam', 'area']) {
     assert.equal(floating(bot, THAWED), 0);
   });
 }
+
+test('delayed fire that goes off on a caster who stayed says the same', () => {
+  const bot = onIce(['area-fire-delay']);
+  assert.equal(bot.cast(0, 260, 360), true);
+  bot.wait(2.1);
+  assertToldAtTheSpawn(bot, OWN_FIRE, OWN_FIRE_LOG);
+});
+
+test('the fire message points at time and place, and names neither answer', () => {
+  assert.doesNotMatch(OWN_FIRE + OWN_FIRE_LOG, /Trễ|[Gg]ương|chữ lạ/);
+});
 
 test('ice that runs out underfoot says so, in other words', () => {
   const bot = onIce();

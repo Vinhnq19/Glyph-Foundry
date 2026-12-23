@@ -141,7 +141,7 @@ for (const form of ['projectile', 'beam', 'area']) {
     assert.equal(bot.cast(1, 900, 465), true);
     bot.wait(0.1);
     assert.equal(bot.st.stats.resets, 1);
-    assert.equal(floating(bot, 'LỬA LÀM TAN BĂNG DƯỚI CHÂN!'), true);
+    assert.equal(floating(bot, 'LỬA NỔ KHI BẠN CÒN ĐỨNG ĐÓ!'), true);
     assert.equal(door(bot).destroyed, false);
   });
 }

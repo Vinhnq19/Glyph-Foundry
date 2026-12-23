@@ -26,8 +26,8 @@ function meltWater(state, tile, byFire) {
   if (!isInvulnerable(state) && circleIntersectsRect(p.x, p.y, p.radius - 2, tile.x, tile.y, tile.width, tile.height)) {
     resetCurrentRoom(state, 'Rơi xuống nước tan chảy');
     // Said after the reset, which clears the floating texts, so that the player can read it.
-    addFloatingText(state, byFire ? 'LỬA LÀM TAN BĂNG DƯỚI CHÂN!' : 'BĂNG TAN DƯỚI CHÂN!', p.x, p.y - 30, byFire ? '#ff7722' : '#3cd7ff', 3);
-    addLog(state, byFire ? 'Lửa của bạn làm tan băng dưới chân!' : 'Băng hết giờ và tan ngay dưới chân bạn!');
+    addFloatingText(state, byFire ? 'LỬA NỔ KHI BẠN CÒN ĐỨNG ĐÓ!' : 'BĂNG TAN DƯỚI CHÂN!', p.x, p.y - 30, byFire ? '#ff7722' : '#3cd7ff', 3);
+    addLog(state, byFire ? 'Lửa làm tan băng ngay dưới chân bạn. Giá như lúc nó nổ, bạn đã ở chỗ khác.' : 'Băng hết giờ và tan ngay dưới chân bạn!');
     return;
   }
   const room = state.rooms[state.currentRoomIndex];
