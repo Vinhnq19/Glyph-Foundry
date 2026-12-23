@@ -948,12 +948,23 @@ function drawSpikes(g, { x, y, width, height }) {
   }
 }
 
+// A long piece of water is drawn as about 40 px slices along its longer side, so the ice art is not
+// stretched. A 40x40 piece is one slice: itself.
+function waterCells({ x, y, width, height }, n = Math.max(1, Math.round(Math.max(width, height) / 40))) {
+  return Array.from({ length: n }, (_, i) => height >= width
+    ? { x, y: y + i * height / n, width, height: height / n }
+    : { x: x + i * width / n, y, width: width / n, height });
+}
+
 // Liquid water ripples inside a stone rim; frozen it is pale, faceted and cracked. The ripples are
 // two shapes that only slide.
 function showWater(layer, water, waters, time) {
-  const node = useNode(layer, water, () => group(
-    { base: graphics, fish: graphics, ring: graphics, ripple0: graphics, ripple1: graphics, leaf: graphics, rim: graphics }));
   const { x, y, width, height, isFrozen } = water;
+  // One fish or leaf to about five slices of a long piece.
+  const homes = waterCells(water, Math.max(1, Math.round(Math.max(width, height) / 200)));
+  const node = useNode(layer, water, () => group({ base: graphics,
+    ...Object.fromEntries(homes.flatMap((_, i) => [['fish' + i, graphics], ['ring' + i, graphics], ['leaf' + i, graphics]])),
+    ripple0: graphics, ripple1: graphics, rim: graphics }));
   // The rim only where no water lies next to this tile.
   const joined = (dx, dy) => waters.some(o => o !== water && o.isFrozen === isFrozen &&
     o.x < x + width + dx && o.x + o.width > x + dx && o.y < y + height + dy && o.y + o.height > y + dy);
@@ -966,40 +977,40 @@ function showWater(layer, water, waters, time) {
     const sway = Math.sin(time * 1.4 + hashAt(x, y + i) * TAU) * 3;
     ripple.position.set(x + width * (0.3 + hashAt(y, x + i) * 0.4) + sway, y + height * (0.33 + i * 0.36));
   });
-  showWaterLife(node, water, time);
+  if (!isFrozen && node.seen !== undefined) node.clock = (node.clock || 0) + Math.max(0, Math.min(0.1, time - node.seen));
+  node.seen = time;
+  homes.forEach((home, i) => showWaterLife(node, i, home, isFrozen, node.clock || 0));
 }
 
 // Life in the water, which tells liquid from ice: a fish shadow or a drifting leaf on alternate
 // tiles and a faint spreading ring. Each tile keeps its own clock, which stops while it is frozen,
 // so the fish stand still under the ice and swim on from there.
-function showWaterLife(node, { x, y, width, height, isFrozen }, time) {
-  if (!isFrozen && node.seen !== undefined) node.clock = (node.clock || 0) + Math.max(0, Math.min(0.1, time - node.seen));
-  node.seen = time;
-  const clock = node.clock || 0;
+function showWaterLife(node, i, { x, y, width, height }, isFrozen, clock) {
+  const fish = node['fish' + i], ring = node['ring' + i], leaf = node['leaf' + i];
   const phase = hashAt(x, y) * TAU;
   const cx = x + width / 2, cy = y + height / 2;
-  const hasFish = (Math.floor(x / 40) + Math.floor(y / 40)) % 2 === 0;
-  node.fish.visible = hasFish;
-  node.leaf.visible = !hasFish && hashAt(y, x) > 0.25;
-  node.ring.visible = !isFrozen;
+  const hasFish = (Math.floor(x / 40) + (i ? i : Math.floor(y / 40))) % 2 === 0;
+  fish.visible = hasFish;
+  leaf.visible = !hasFish && hashAt(y, x) > 0.25;
+  ring.visible = !isFrozen;
   if (hasFish) {
-    paintOnce(node.fish, 'still', drawFish);
+    paintOnce(fish, 'still', drawFish);
     const a = clock * 0.8 + phase, turn = hashAt(y, x + 3) > 0.5 ? 1 : -1;
     const rx = width / 2 - 11, ry = height / 2 - 12;
-    node.fish.position.set(cx + Math.cos(a) * rx, cy + Math.sin(a * turn) * ry);
-    node.fish.rotation = Math.atan2(Math.cos(a * turn) * turn * ry, -Math.sin(a) * rx);
-    node.fish.alpha = isFrozen ? 0.4 : 0.8;
-  } else if (node.leaf.visible) {
-    paintOnce(node.leaf, 'still', drawLeaf);
-    node.leaf.position.set(cx + Math.sin(clock * 0.35 + phase) * (width / 2 - 12), cy + Math.sin(clock * 0.23 + phase * 2) * (height / 2 - 12));
-    node.leaf.rotation = phase + Math.sin(clock * 0.3) * 0.8;
+    fish.position.set(cx + Math.cos(a) * rx, cy + Math.sin(a * turn) * ry);
+    fish.rotation = Math.atan2(Math.cos(a * turn) * turn * ry, -Math.sin(a) * rx);
+    fish.alpha = isFrozen ? 0.4 : 0.8;
+  } else if (leaf.visible) {
+    paintOnce(leaf, 'still', drawLeaf);
+    leaf.position.set(cx + Math.sin(clock * 0.35 + phase) * (width / 2 - 12), cy + Math.sin(clock * 0.23 + phase * 2) * (height / 2 - 12));
+    leaf.rotation = phase + Math.sin(clock * 0.3) * 0.8;
   }
   if (!isFrozen) {
-    paintOnce(node.ring, 'still', g => paintArc(g, 0, 0, 10, 0, TAU, '#9fd0d4', 1));
+    paintOnce(ring, 'still', g => paintArc(g, 0, 0, 10, 0, TAU, '#9fd0d4', 1));
     const t = (clock * 0.3 + hashAt(y, x)) % 1;
-    node.ring.position.set(x + 12 + hashAt(x, 5) * (width - 24), y + 10 + hashAt(5, y) * (height - 20));
-    node.ring.scale.set(0.25 + t * 0.9, (0.25 + t * 0.9) * 0.55);
-    node.ring.alpha = (1 - t) * 0.55;
+    ring.position.set(x + 12 + hashAt(x, 5) * (width - 24), y + 10 + hashAt(5, y) * (height - 20));
+    ring.scale.set(0.25 + t * 0.9, (0.25 + t * 0.9) * 0.55);
+    ring.alpha = (1 - t) * 0.55;
   }
 }
 
@@ -1013,12 +1024,19 @@ function drawLeaf(g) {
   paintLines(g, [[-10, 0, 5, 0]], '#c9c27a', 1);
 }
 
-function drawWater(g, { x, y, width, height, isFrozen }) {
+function drawWater(g, water) {
+  const { x, y, width, height, isFrozen } = water;
   paintRect(g, x, y, width, height, isFrozen ? '#b9dbe4' : '#1d4753');
-  if (!isFrozen) return;
-  paintPoly(g, [[x, y], [x + width * 0.6, y], [x + width * 0.3, y + height * 0.45], [x, y + height * 0.6]], '#e3f4f8');
-  paintPoly(g, [[x + width, y + height * 0.3], [x + width, y + height], [x + width * 0.45, y + height], [x + width * 0.7, y + height * 0.55]], '#93c1ce');
-  const mx = x + width * (0.35 + hashAt(x, y) * 0.3), my = y + height * 0.5;
+  if (isFrozen) waterCells(water).forEach((cell, i) => drawIceCell(g, cell, i));
+}
+
+// Every slice after the first may be mirrored and cracked from another height.
+function drawIceCell(g, { x, y, width, height }, i) {
+  const flip = i > 0 && hashAt(y, x) > 0.5;
+  const at = (u, v) => [x + width * (flip ? 1 - u : u), y + height * v];
+  paintPoly(g, [at(0, 0), at(0.6, 0), at(0.3, 0.45), at(0, 0.6)], '#e3f4f8');
+  paintPoly(g, [at(1, 0.3), at(1, 1), at(0.45, 1), at(0.7, 0.55)], '#93c1ce');
+  const mx = x + width * (0.35 + hashAt(x, y) * 0.3), my = y + height * (i ? 0.3 + hashAt(y, x + 7) * 0.4 : 0.5);
   paintLines(g, [[mx, my, x + 5, y + height - 7], [mx, my, x + width - 6, y + 9], [mx, my, x + width * 0.6, y + height - 4],
     [mx, my, x + 8, y + 7]], '#ffffff', 1.5);
 }
@@ -1053,16 +1071,19 @@ function showThaw(layer, water) {
   paintOnce(node.cracks, count, g => drawThaw(g, water, count));
 }
 
-function drawThaw(g, { x, y, width, height }, count) {
-  const cx = x + width / 2, cy = y + height / 2;
+function drawThaw(g, water, count) {
   const ends = [[0.05, 0.1], [0.95, 0.85], [0.9, 0.08], [0.12, 0.92], [0.5, 0.02], [0.55, 0.98]];
   const cracks = [];
-  for (const [u, v] of ends.slice(0, count)) {
-    const ex = x + u * width, ey = y + v * height;
-    const bx = (cx + ex) / 2 + (hashAt(ex, ey) - 0.5) * 12, by = (cy + ey) / 2 + (hashAt(ey, ex) - 0.5) * 12;
-    cracks.push([cx, cy, bx, by], [bx, by, ex, ey]);
+  for (const { x, y, width, height } of waterCells(water)) {
+    const cx = x + width / 2, cy = y + height / 2;
+    for (const [u, v] of ends.slice(0, count)) {
+      const ex = x + u * width, ey = y + v * height;
+      const bx = (cx + ex) / 2 + (hashAt(ex, ey) - 0.5) * 12, by = (cy + ey) / 2 + (hashAt(ey, ex) - 0.5) * 12;
+      cracks.push([cx, cy, bx, by], [bx, by, ex, ey]);
+    }
   }
   paintLines(g, cracks, '#0d2630', 2);
+  const { x, y, width, height } = water;
   paintDashes(g, rectPoints(x + 4, y + 4, width - 8, height - 8), [6, 4], '#0d2630', 2);
 }
 
