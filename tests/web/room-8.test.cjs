@@ -179,6 +179,7 @@ test('room 8: bolts quick on each other never light the three', () => {
 
 test('room 8: the stone in the pool is not called a dead end, and the player can still hold the plate', () => {
   const bot = makeBot(engine, ROOM, 'area-fire-delay', 'beam-ice');
+  bot.wait(0.1); // a frame with the stone there, so that the room knows it had a weight
   const stone = bot.room().crates[0];
   engine.pushCrate(bot.st, stone, 0, 1);
   for (let i = 0; i < 3; i++) engine.pushCrate(bot.st, stone, -1, 0);

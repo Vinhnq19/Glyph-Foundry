@@ -26,7 +26,7 @@ Giai đoạn 1 của Khu 1: dựng 10 phòng bằng hình khối trên web. Nhá
 | Làm lại giao diện web (`index.html`, `web/render.js`, `web/main.js`) | Xong, chủ dự án chưa đánh giá | `6fef7d6` |
 | Rà soát toàn nhánh bằng một reviewer riêng | Bỏ qua để tiết kiệm hạn mức; mới chỉ chạy hết test | |
 
-Test: `node --test tests/web/`, 508/508 đạt (2026-12-23), khoảng 3 phút 10 giây với `--test-concurrency=8`.
+Test: `node --test tests/web/`, 509/509 đạt (2026-12-23), khoảng 3 phút 10 giây với `--test-concurrency=8`.
 
 ### Kế hoạch phối nhiều phép (`docs/superpowers/plans/2026-12-23-khu-1-phoi-phep.md`)
 
