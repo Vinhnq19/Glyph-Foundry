@@ -52,6 +52,8 @@ Bảng gỡ lỗi nằm trong `web/debug.js` và `web/debug-ui.js`: vào phòng 
 
 ## Việc tiếp theo
 
+**Cốt truyện mới (2026-12-23), đang chờ duyệt:** chủ dự án bỏ truyện "người thợ cũ". Game thành chuyến khám phá để biết vì sao thế giới có phép; câu trả lời là "thế giới từng là một". Thiết kế lính canh, boss, tên và dòng khắc Khu 1: `docs/superpowers/specs/2026-12-23-cot-truyen-khu-1-design.md`. Các dòng khắc hiện có trong game (`d7b15f9`) vẫn theo truyện cũ.
+
 1. **Chủ dự án chơi từ phòng 1** (mở `index.html`, hoặc nhảy phòng bằng phím `` ` ``) rồi nói ý tưởng tiếp. Cần xem ở boss: có hiểu "đã quen lối đó" không, có tìm được lối thứ hai không, boss có đủ gây áp lực không. Cần xem ở phòng 8: cặp đèn lối vào có đủ dạy luật "một lần" không; thấy "2/3" rồi có nghĩ ra ai giữ cửa không; vòng mờ có giúp đoán tầm Sóng không. Cần xem ở phòng 7: có nhận ra hòn đá kẹt không; có nghĩ tới để phép lại rồi đi chỗ khác không; có tìm ra rào gỗ cuối hồ không. Cần xem ở phòng 6: có nhận ra lính chính là vật nặng không; khi lính chết đuối có hiểu vì sao không; có tự nghĩ ra một trong hai cách giữ nó không. Cần xem ở phòng 4: lần thử đầu có thấy lính đi đúng lớp băng của mình không; có nhận ra bức tường chắn giữ nó trên băng không; đứng cạnh đá ở trần hốc, lính đôi khi tựa vào góc tường cho tới khi bạn bước đi. Cần xem ở phòng 3: có tự nghĩ ra được mỗi cách không; ngắm Tia Băng dọc rãnh có khó chịu không (đã nới rãnh: lệch quá khoảng 4–5° thì ô xa không đóng băng); đứng cách khối đá quá xa (x < 300) thì tia không tới ô cuối. Vùng Băng không còn là một cách qua rãnh (từ sau khối đá chỉ đóng được 3/7 ô).
 2. Chủ dự án đánh giá giao diện mới (`6fef7d6`, nay vẽ bằng PixiJS).
 3. Cho 3–5 người mới chơi, dùng nút "Sao chép nhật ký" ở màn tổng kết, dán vào thẻ Kiểm thử của GDD. Ít nhất 3 người xong mà không cần giúp thì mới lập kế hoạch giai đoạn 2 (Unity).
@@ -122,7 +124,6 @@ Còn lại:
 - **Boss lệch kế hoạch:** bot Trễ + đóng băng thắng 87/100 (kế hoạch 90); chơi mù qua gương thắng 2/20 đến 4/20 (kế hoạch tối đa 1/20; test ghi đúng các số này, chạy đủ mọi nhịp bằng `BOSS_BLIND=all`). Phương án trong `task-11-report.md`, chưa làm: phép Trễ luôn tính là lối Trễ, kể cả khi đã qua gương.
 - Boss gây ít áp lực (bot chơi đúng gần như không mất tim).
 - Merge vào `main` hay push không.
-- Dòng khắc: 7 câu mới đã vào game; 3 câu nháp cho phòng 2, 6, 8 và câu thay cho phòng 4, 5 đang chờ chọn. Chọn xong thì ghi cột Dòng khắc của thẻ Phòng.
 - "Khu" đang vừa là tên phòng ("Khu 8: …") vừa là tên cả khu ("Khu 2 đang trên đường tới"); sổ tay ghi "Phòng N". Có đổi tên phòng thành "Phòng N" không.
 - Gợi ý phòng 8 viết khác phiếu thiết kế (gợi ý 1 không nêu luật).
 - Đánh giá giao diện mới.
