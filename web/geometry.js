@@ -228,7 +228,7 @@ function getShotBlockers(state) {
 // left out: the boss walks into it.
 function getSolidObstacles(state, includeCrates = true, includeWater = true, includeMirror = true) {
   const room = state.rooms[state.currentRoomIndex];
-  const obs = [...room.walls];
+  const obs = [...room.walls, ...room.lamps];
   const mirror = includeMirror && getMirrorCell(state);
   if (mirror) obs.push(mirror);
   for (const g of room.gates) {

@@ -23,6 +23,7 @@ const CONFIG = {
   DELAY_TIME: 2.0,
   ICE_DURATION: 4,
   ICE_WARNING: 1.5, // the last seconds of ICE_DURATION
+  LAMP_FLARE: 0.8, // how long a lamp lit without the rest of its group stays alight
   GLYPH_RADIUS: 14,
   AREA_RADIUS: 140,
   AREA_DURATION: 0.22,

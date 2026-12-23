@@ -659,4 +659,139 @@ function walkToPlate(engine, roomIndex, plateId, step = 5) {
   };
 }
 
-module.exports = { directHits, walkablePixels, loadEngine, makeBot, plain, reachablePoints, regionFrom, roomKey, sweepShots, searchPushes, dryWoodShots, linesThroughSlit, walkToPlate, maxFrozenTiles };
+// The most lamps of one gate's group that a single cast can light, for each form, from every
+// walkable pixel (every `step`th one, or the given `points`), in the room as `st` has it: gates
+// and water stay as they are, so open or freeze them first to ask about that case. With `mirror`,
+// only shots that bend count, off the mirror in any of `cells` (by default every cell that takes
+// one; leave it in hand); Area ignores it. Returns { count, witness: { x, y, angle, mirror } }
+// per form, the angle in radians. Area and the range and sight of each lamp are exact. The beam's
+// angles are sampled between the edges at which a lamp, the mirror or its axis comes or goes, and a
+// projectile (which stops at the first lamp) is aimed at centres only: evidence, not proof.
+function lampReach(engine, st, { gateId, forms = ['area', 'beam', 'projectile'], step = 1, mirror = false, cells, points }) {
+  const { CONFIG } = engine;
+  const { AREA_RADIUS, BEAM_RANGE, BEAM_WIDTH, PROJECTILE_RANGE, PROJECTILE_RADIUS, PLAYER_RADIUS } = CONFIG;
+  const room = st.rooms[st.currentRoomIndex];
+  const lamps = room.lamps.filter(l => l.linkedGateId === gateId);
+  const centres = lamps.map(l => ({ x: l.x + l.width / 2, y: l.y + l.height / 2, half: Math.max(l.width, l.height) / 2 }));
+  const walls = engine.getShotBlockers(st);
+  const pixels = points || walkablePixels(engine, st).filter(([x, y]) => x % step === 0 && y % step === 0);
+  const size = mask => mask.toString(2).split('1').length - 1;
+  const turn = a => Math.atan2(Math.sin(a), Math.cos(a));
+  const allCells = () => {
+    const found = [];
+    for (let y = 40; y < CONFIG.CANVAS_HEIGHT - 40; y += 40) {
+      for (let x = 40; x < CONFIG.CANVAS_WIDTH - 40; x += 40) {
+        if (engine.isFloorFree(st, { x, y, width: 40, height: 40 })) found.push({ x, y });
+      }
+    }
+    return found;
+  };
+  const mirrors = mirror ? (cells || allCells()).flatMap(c => ['/', '\\'].map(facing => ({ x: c.x, y: c.y, width: 40, height: 40, facing }))) : [null];
+  const litBy = (path, mask = 0) => {
+    for (const seg of path) {
+      lamps.forEach((lamp, i) => {
+        if (engine.isTargetHitByBeam(seg.ox, seg.oy, seg.dirX, seg.dirY, seg.length, BEAM_WIDTH, lamp, walls)) mask |= 1 << i;
+      });
+    }
+    return mask;
+  };
+  // The angles from (x, y) at which each lamp can be touched by a beam, as { bit, middle, half }.
+  const arcsFrom = (x, y) => centres.flatMap((c, i) => {
+    const wide = BEAM_WIDTH / 2 + c.half;
+    const d = Math.hypot(c.x - x, c.y - y);
+    if (d > Math.hypot(BEAM_RANGE, wide) || !engine.hasLineOfSight(x, y, c.x, c.y, walls)) return [];
+    return [{ bit: 1 << i, middle: Math.atan2(c.y - y, c.x - x), half: d <= wide ? Math.PI / 2 : Math.asin(wide / d) }];
+  });
+  // The mirror does not change them, so each pixel is worked out once.
+  const seen = new Map();
+  const cachedArcs = (x, y) => {
+    const key = y * CONFIG.CANVAS_WIDTH + x;
+    if (!seen.has(key)) seen.set(key, arcsFrom(x, y));
+    return seen.get(key);
+  };
+  // Angles to try inside { middle, half }: a few in each stretch between the edges that lie in it.
+  const anglesIn = ({ middle, half }, edges) => {
+    const inside = edges.map(e => turn(e - middle)).filter(e => Math.abs(e) < half);
+    const marks = [-half, ...inside.sort((a, b) => a - b), half];
+    return marks.slice(1).flatMap((end, i) => [0.001, 0.25, 0.5, 0.75, 0.999].map(part => middle + marks[i] + part * (end - marks[i])));
+  };
+
+  const result = {};
+  for (const form of forms) {
+    const best = { count: 0, witness: null };
+    const offer = (mask, witness) => {
+      if (size(mask) > best.count) Object.assign(best, { count: size(mask), witness });
+    };
+    const most = form === 'projectile' ? Math.min(1, lamps.length) : lamps.length;
+    for (const m of form === 'area' ? [null] : mirrors) {
+      if (best.count >= most) break;
+      const mx = m && m.x + 20;
+      const my = m && m.y + 20;
+      // What a shot can still meet once it has left the mirror, along any of the four axes.
+      const afterBend = m ? [[1, 0], [-1, 0], [0, 1], [0, -1]].flatMap(([dirX, dirY]) => {
+        const length = engine.getBeamMaxRange(mx, my, dirX, dirY, BEAM_RANGE, walls);
+        return lamps.flatMap((lamp, i) => (engine.isTargetHitByBeam(mx, my, dirX, dirY, length, BEAM_WIDTH, lamp, walls)
+          ? [{ bit: 1 << i, dirX, dirY, along: (centres[i].x - mx) * dirX + (centres[i].y - my) * dirY }] : []));
+      }) : [];
+      if (m && form === 'beam' && !afterBend.length) continue;
+      for (const [x, y] of pixels) {
+        if (best.count >= most) break;
+        if (m && engine.circleIntersectsRect(x, y, PLAYER_RADIUS, m.x, m.y, m.width, m.height)) continue;
+        const shot = angle => ({ x, y, angle, mirror: m && { x: m.x, y: m.y, facing: m.facing } });
+        if (form === 'area') {
+          let mask = 0;
+          centres.forEach((c, i) => {
+            if (Math.hypot(c.x - x, c.y - y) <= AREA_RADIUS + c.half && engine.hasLineOfSight(x, y, c.x, c.y, walls)) mask |= 1 << i;
+          });
+          offer(mask, shot(0));
+        } else if (form === 'projectile') {
+          for (const c of m ? [{ x: mx, y: my }] : centres) {
+            const d = Math.hypot(c.x - x, c.y - y);
+            if (d > PROJECTILE_RANGE + 40) continue;
+            const probe = { x, y, dirX: (c.x - x) / d, dirY: (c.y - y) / d, effect: 'fire', radius: PROJECTILE_RADIUS };
+            let reach = PROJECTILE_RANGE;
+            let from = probe;
+            if (m) {
+              const entry = engine.findMirrorEntry(x, y, probe.dirX, probe.dirY, reach, m);
+              if (!entry || engine.sweepProjectile(st, probe, entry.t)) continue;
+              const out = engine.reflect(probe.dirX, probe.dirY, m.facing);
+              from = { ...probe, x: mx, y: my, dirX: out.x, dirY: out.y };
+              reach -= entry.used;
+            }
+            const hit = engine.sweepProjectile(st, from, reach);
+            if (hit && lamps.includes(hit.target)) offer(1, shot(Math.atan2(probe.dirY, probe.dirX)));
+          }
+        } else {
+          const arcs = cachedArcs(x, y);
+          let bound = arcs.reduce((mask, a) => mask | a.bit, 0);
+          if (m) {
+            // The way to the mirror is at least the straight line to its centre, so a lamp further
+            // from it than what is left of the range cannot be reached after the bend.
+            const d = Math.hypot(mx - x, my - y);
+            if (d > BEAM_RANGE + 29) continue;
+            for (const b of afterBend) if (b.along <= BEAM_RANGE - d) bound |= b.bit;
+          }
+          if (size(bound) <= best.count) continue;
+          const edges = arcs.flatMap(a => [a.middle - a.half, a.middle + a.half]);
+          let spans = arcs;
+          if (m) {
+            const middle = Math.atan2(my - y, mx - x);
+            const corners = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => Math.atan2(m.y + j * 40 - y, m.x + i * 40 - x));
+            edges.push(...corners, ...[-3, -1, 1, 3].map(k => k * Math.PI / 4));
+            spans = [{ middle, half: Math.max(...corners.map(c => Math.abs(turn(c - middle)))) }];
+          }
+          for (const span of spans) {
+            for (const angle of anglesIn(span, edges)) {
+              const path = engine.tracePath(x, y, Math.cos(angle), Math.sin(angle), BEAM_RANGE, walls, m);
+              if (!m || path.length > 1) offer(litBy(path), shot(angle));
+            }
+          }
+        }
+      }
+    }
+    result[form] = best;
+  }
+  return result;
+}
+
+module.exports = { directHits, walkablePixels, loadEngine, makeBot, plain, reachablePoints, regionFrom, roomKey, sweepShots, searchPushes, dryWoodShots, linesThroughSlit, walkToPlate, maxFrozenTiles, lampReach };

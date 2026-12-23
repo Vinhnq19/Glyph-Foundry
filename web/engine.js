@@ -78,6 +78,7 @@ function initRoom(state, roomIndex) {
   state.rooms[roomIndex] = freshRooms[roomIndex];
   const room = state.rooms[roomIndex];
   room.sunk = []; // water tiles that a stone has filled
+  room.lamps = room.lamps || [];
   // A reset keeps the entry, so the hint counters and the log carry on.
   if (state.roomLog.at(-1)?.room !== roomIndex + 1) {
     state.roomLog.push({ room: roomIndex + 1, time: 0, resets: 0, hints: 0, casts: 0 });
@@ -193,6 +194,10 @@ function isGateConditionMet(state, room, gate, condition) {
   }
   if (condition === 'enemy') return isRoomCleared(room);
   if (condition === 'tool') return Boolean(state.mirror && state.mirror.owned);
+  if (condition === 'lamps') {
+    const linked = getLampGroup(room, gate.id);
+    return linked.length > 0 && linked.every(lamp => lamp.isLit);
+  }
   return false;
 }
 
@@ -354,6 +359,7 @@ function sweepProjectile(state, p, reach) {
     if (!wt.isFrozen || p.effect === 'fire') test(wt, 'water', 'rect');
   }
   for (const cr of room.crates) test(cr, 'crate', 'rect');
+  for (const lamp of room.lamps) test(lamp, 'lamp', 'rect');
   if (room.dummy) test(room.dummy, 'dummy', 'circle');
   if (room.enemy && !isOut(room.enemy)) test(room.enemy, 'enemy', 'circle');
   return hit;
@@ -493,6 +499,8 @@ function updateGame(state, dt, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 })
     if (!flying) state.projectiles.splice(i, 1);
   }
 
+  updateLamps(state, room, dt);
+
   // Clean finished castHits memory
   const activeCastIds = new Set();
   for (const p of state.projectiles) activeCastIds.add(p.castId);
@@ -591,6 +599,7 @@ function getDebugSnapshot(state) {
     isCompleted: state.isCompleted,
     gates: room.gates.map(g => ({ id: g.id, isOpen: g.isOpen })),
     plates: room.plates.map(p => ({ id: p.id, isPressed: p.isPressed })),
+    lamps: room.lamps.map(l => ({ id: l.id, isLit: Boolean(l.isLit), flare: Number((l.flare || 0).toFixed(2)) })),
     enemy: room.enemy ? {
       hp: room.enemy.hp,
       isDead: room.enemy.isDead,

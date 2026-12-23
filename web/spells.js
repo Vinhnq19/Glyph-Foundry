@@ -191,7 +191,9 @@ function applySpellEffect(state, castId, effect, targetType, target, pushDirX, p
 
   const room = state.rooms[state.currentRoomIndex];
 
-  if (targetType === 'wood') {
+  if (targetType === 'lamp') {
+    hitLamp(state, room, castId, effect, target);
+  } else if (targetType === 'wood') {
     if (effect === 'fire') {
       target.destroyed = true;
       pushEvent(state, 'burn');
@@ -309,6 +311,11 @@ function applyBeamHits(state, castId, effect, ox, oy, dirX, dirY, beamReach, bea
       if (state.roomRevision !== revision) return;
     }
   }
+  for (const lamp of room.lamps) {
+    if (isTargetHitByBeam(ox, oy, dirX, dirY, beamReach, beamWidth, lamp, solidWalls)) {
+      applySpellEffect(state, castId, effect, 'lamp', lamp, dirX, dirY, origin);
+    }
+  }
   for (const c of [...room.crates]) {
     if (isTargetHitByBeam(ox, oy, dirX, dirY, beamReach, beamWidth, c, solidWalls)) {
       applySpellEffect(state, castId, effect, 'crate', c, dirX, dirY, origin);
@@ -354,6 +361,10 @@ function applyAreaHits(state, castId, effect, ox, oy, radius, origin) {
     const p = checkTargetInArea(wt);
     if (p) applySpellEffect(state, castId, effect, 'water', wt, p.pX, p.pY, origin);
     if (state.roomRevision !== revision) return;
+  }
+  for (const lamp of room.lamps) {
+    const p = checkTargetInArea(lamp);
+    if (p) applySpellEffect(state, castId, effect, 'lamp', lamp, p.pX, p.pY, origin);
   }
   for (const c of [...room.crates]) {
     const p = checkTargetInArea(c);

@@ -239,6 +239,10 @@ function drawDebugOverlay(ctx, state) {
   for (const gate of room.gates) rect(gate, '#ff7a68', gate.isOpen);
   for (const wood of room.woods) if (!wood.destroyed) rect(wood, '#fb9a52');
   for (const crate of room.crates) rect(crate, '#ffffff');
+  for (const lamp of room.lamps) {
+    rect(lamp, '#ffe066');
+    if (lamp.flare > 0) label(`Đèn ${lamp.flare.toFixed(1)}s`, lamp.x + lamp.width / 2, lamp.y + lamp.height + 10, '#ffe066');
+  }
   for (const water of room.waters) rect(water, '#7dd3fc', water.isFrozen);
   for (const plate of room.plates) rect(plate, '#f2c46b');
   for (const spike of room.spikes) rect(spike, '#ff3333', true);

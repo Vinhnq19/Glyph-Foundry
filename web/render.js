@@ -35,6 +35,7 @@ function renderGame(ctx, state) {
 
   // Floor level
   drawPlateLinks(ctx, room);
+  drawLampLinks(ctx, room);
   for (const plate of room.plates) drawPlate(ctx, plate);
   for (const spike of room.spikes) drawSpikes(ctx, spike);
   for (const tile of room.sunk) drawSunkTile(ctx, tile);
@@ -51,6 +52,7 @@ function renderGame(ctx, state) {
   for (const crate of room.crates) drawCrate(ctx, crate);
   // Over the stone it grips, or it would read as bare stone.
   for (const wall of room.walls) if (wall.grip) drawClamp(ctx, wall);
+  for (const lamp of room.lamps) drawLamp(ctx, lamp, time);
   if (room.rack) drawRack(ctx, state, room.rack);
   drawMirrorTool(ctx, state, room);
   const glyph = room.glyphPickup;
@@ -332,6 +334,70 @@ function drawPlateLinks(ctx, room) {
 }
 
 // An inset ring: hollow while free, sunk and lit when pressed.
+// The floor chain: beads from lamp to lamp of one group, and from the group on to the gate it
+// opens. Beads, so it is not taken for the dashed line of a plate.
+function drawLampLinks(ctx, room) {
+  const middle = r => ({ x: r.x + r.width / 2, y: r.y + r.height / 2 });
+  const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  ctx.save();
+  for (const gateId of new Set(room.lamps.map(lamp => lamp.linkedGateId))) {
+    const group = getLampGroup(room, gateId);
+    const points = group.map(middle);
+    // Round the group, closing the ring from three lamps on.
+    const links = points.slice(1).map((p, i) => [points[i], p]);
+    if (points.length > 2) links.push([points.at(-1), points[0]]);
+    const gate = room.gates.find(g => g.id === gateId);
+    if (gate) {
+      const end = middle(gate);
+      links.push([points.reduce((a, b) => (distance(b, end) < distance(a, end) ? b : a)), end]);
+    }
+    const lit = group.every(lamp => lamp.isLit);
+    for (const [a, b] of links) {
+      const steps = Math.max(1, Math.round(distance(a, b) / 12));
+      for (let i = 1; i < steps; i++) {
+        paintDisc(ctx, a.x + (b.x - a.x) * i / steps, a.y + (b.y - a.y) * i / steps, i % 2 ? 3 : 1.8,
+          lit ? '#ffd679' : null, lit ? null : 'rgba(214, 190, 150, 0.6)', 1.5);
+      }
+    }
+  }
+  ctx.restore();
+}
+
+// A bronze bowl on a three-footed stand. The shapes tell the states apart, not the colour: unlit,
+// an empty bowl with a bare wick; flaring, a small flame inside a broken ring that runs down;
+// lit, a tall flame with rays.
+function drawLamp(ctx, { x, y, width, isLit, flare }, time) {
+  const cx = x + width / 2;
+  const burning = isLit || flare > 0;
+  const still = reducedMotion.matches;
+  ctx.save();
+  paintPoly(ctx, [[x + 6, y + 39], [x + 13, y + 39], [cx - 2, y + 31], [cx + 2, y + 31], [x + 27, y + 39], [x + 34, y + 39], [cx + 6, y + 26], [cx - 6, y + 26]], '#6b4d2a', '#171310', 2);
+  paintPoly(ctx, [[x + 2, y + 18], [x + 38, y + 18], [x + 31, y + 28], [x + 9, y + 28]], burning ? '#c99a52' : '#7d5f38', '#171310', 2);
+  paintLines(ctx, [[x + 2, y + 18, x + 38, y + 18]], burning ? '#fff0c8' : '#c39a5c', 3);
+  if (burning) {
+    const tall = isLit ? 30 : 12;
+    const h = tall + Math.sin(time * 9 + x) * 2;
+    paintPoly(ctx, [[cx, y + 16 - h], [cx + 5, y + 12 - h / 3], [cx + 9, y + 11], [cx + 5, y + 16], [cx - 5, y + 16], [cx - 9, y + 11], [cx - 3, y + 10 - h / 3]], '#ff9a33', '#5a2408', 2);
+    paintPoly(ctx, [[cx, y + 13 - h / 3], [cx + 4, y + 12], [cx, y + 15], [cx - 4, y + 12]], '#fff3cf');
+    if (isLit) {
+      const rays = [-155, -125, -55, -25].map(d => d * Math.PI / 180)
+        .map(a => [cx + Math.cos(a) * 18, y + 10 + Math.sin(a) * 18, cx + Math.cos(a) * 30, y + 10 + Math.sin(a) * 30]);
+      paintLines(ctx, rays, '#ffd679', 3);
+    } else {
+      const left = still ? 1 : flare / CONFIG.LAMP_FLARE;
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = '#f6ead2';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, y + 20, 26, -Math.PI / 2, -Math.PI / 2 + TAU * left);
+      ctx.stroke();
+    }
+  } else {
+    paintLines(ctx, [[cx, y + 18, cx, y + 9], [cx, y + 9, cx + 4, y + 6]], '#c3bcae', 2.5);
+  }
+  ctx.restore();
+}
+
 function drawPlate(ctx, { x, y, width, height, isPressed }) {
   const cx = x + width / 2, cy = y + height / 2;
   const r = Math.min(width, height) / 2;
