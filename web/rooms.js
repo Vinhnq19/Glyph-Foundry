@@ -17,7 +17,7 @@ function createRooms() {
     {
       id: 0,
       titleVi: 'Khu 1: Xưởng Thử Nghiệm',
-      objectiveVi: 'Nhấn E để khắc phép đầu tiên, rồi dùng Hỏa Viêm đốt rào gỗ chắn cổng phía đông.',
+      objectiveVi: 'Nhấn E để khắc phép đầu tiên, rồi dùng Hỏa Viêm đốt rào gỗ chắn cổng phía đông. Rảnh tay thì thử đẩy khối đá xuống vũng nước, trước và sau khi đóng băng.',
       hints: [
         'Nhìn cổng phía đông: thứ đang chắn lối là một rào gỗ.',
         'Gỗ cháy được. Nhấn E để khắc một phép mang Hỏa Viêm.',
@@ -36,7 +36,7 @@ function createRooms() {
       ],
       dummy: { id: 'dummy_1', x: 480, y: 200, radius: 18, hitCount: 0 },
       crates: [
-        { id: 'crate_sandbox', x: 480, y: 480, width: 40, height: 40 }
+        { id: 'crate_sandbox', x: 688, y: 464, width: 40, height: 40 }
       ],
       woods: [
         { id: 'wood_sandbox', x: 740, y: 200, width: 44, height: 50, hp: 1, destroyed: false },
@@ -92,14 +92,16 @@ function createRooms() {
       enemy: null,
       exit: { id: 'exit_1', x: 1130, y: 320, width: 36, height: 80, targetRoom: 2, isOpen: true }
     },
+    // Two ways east. Above, a lane one cell high: the stone slides onto the plate only if all 7 tiles
+    // of its canal are frozen at once. Below, a wooden door that every line reaches over a pool.
     {
       id: 2,
       titleVi: 'Khu 3: Vượt Dòng Nước',
-      objectiveVi: 'Có hai con đường sang phía đông. Hãy chọn cách của bạn.',
+      objectiveVi: 'Hai cánh cửa: một cổng đồng chờ khối đá, một rào gỗ sau hồ nước. Mở cửa nào cũng được.',
       hints: [
-        'Bức tường giữa chia hai lối: lối trên bị nước cắt ngang, lối dưới có rào gỗ và khối đá.',
-        'Băng Hàn biến nước thành đường đi; Hỏa Viêm đốt gỗ, Xung Lực đẩy đá. Chỉ cần đi một lối.',
-        'Đi lối trên: đứng trước mặt nước, bắn Băng Hàn về phía đông rồi bước qua mặt băng tới lối ra.'
+        'Có hai lối sang đông, lối nào cũng vướng nước. Hãy bắn thử và để ý thứ bạn bắn ra dừng lại ở đâu.',
+        'Đạn Thần bị nước chặn, còn Tia Năng Lượng và Sóng Chấn Động lướt qua được.',
+        'Lối trên: đóng băng cả dòng nước một lượt bằng Tia Băng rồi đẩy khối đá. Lối dưới: đốt rào gỗ qua hồ bằng Tia hoặc Sóng Lửa, rồi tìm cách đi qua mặt nước.'
       ],
       playerSpawn: { x: 140, y: 360 },
       walls: [
@@ -107,26 +109,42 @@ function createRooms() {
         { id: 'w2_bottom', x: 40, y: 656, width: 1200, height: 24 },
         { id: 'w2_left', x: 40, y: 40, width: 24, height: 640 },
         { id: 'w2_right', x: 1216, y: 40, width: 24, height: 640 },
-        { id: 'w2_spine', x: 260, y: 340, width: 720, height: 40 },
-        { id: 'w2_top_choke', x: 620, y: 64, width: 40, height: 96 },
-        { id: 'w2_bot_choke', x: 620, y: 560, width: 40, height: 96 },
-        { id: 'w2_corridor_top', x: 660, y: 380, width: 120, height: 60 },
-        { id: 'w2_corridor_bottom', x: 660, y: 500, width: 120, height: 156 }
+        { id: 'w2_part_top', x: 960, y: 64, width: 24, height: 76 },
+        { id: 'w2_part_middle', x: 960, y: 220, width: 24, height: 220 },
+        { id: 'w2_part_bottom', x: 960, y: 560, width: 24, height: 96 },
+        // The stone's lane and the stop behind its plate.
+        { id: 'w2_lane_top', x: 360, y: 136, width: 400, height: 24 },
+        { id: 'w2_lane_bottom', x: 360, y: 200, width: 400, height: 24 },
+        { id: 'w2_lane_stop', x: 760, y: 136, width: 24, height: 88 },
+        // The pocket around the pool.
+        { id: 'w2_pool_top', x: 840, y: 416, width: 120, height: 24 },
+        { id: 'w2_pool_bottom', x: 840, y: 560, width: 120, height: 24 }
       ],
       dummy: null,
       crates: [
-        { id: 'crate_r2', x: 680, y: 450, width: 40, height: 40 }
+        { id: 'crate_r3', x: 400, y: 160, width: 40, height: 40 }
       ],
       woods: [
-        { id: 'wood_corridor', x: 620, y: 380, width: 40, height: 180, hp: 1, destroyed: false }
+        { id: 'wood_r3', x: 960, y: 440, width: 24, height: 120, hp: 1, destroyed: false }
       ],
       waters: [
-        { id: 'water_r2_1', x: 620, y: 160, width: 40, height: 60, isFrozen: false },
-        { id: 'water_r2_2', x: 620, y: 220, width: 40, height: 60, isFrozen: false },
-        { id: 'water_r2_3', x: 620, y: 280, width: 40, height: 60, isFrozen: false }
+        { id: 'canal_r3_1', x: 440, y: 160, width: 40, height: 40, isFrozen: false },
+        { id: 'canal_r3_2', x: 480, y: 160, width: 40, height: 40, isFrozen: false },
+        { id: 'canal_r3_3', x: 520, y: 160, width: 40, height: 40, isFrozen: false },
+        { id: 'canal_r3_4', x: 560, y: 160, width: 40, height: 40, isFrozen: false },
+        { id: 'canal_r3_5', x: 600, y: 160, width: 40, height: 40, isFrozen: false },
+        { id: 'canal_r3_6', x: 640, y: 160, width: 40, height: 40, isFrozen: false },
+        { id: 'canal_r3_7', x: 680, y: 160, width: 40, height: 40, isFrozen: false },
+        { id: 'pool_r3_1', x: 840, y: 440, width: 40, height: 120, isFrozen: false },
+        { id: 'pool_r3_2', x: 880, y: 440, width: 40, height: 120, isFrozen: false },
+        { id: 'pool_r3_3', x: 920, y: 440, width: 40, height: 120, isFrozen: false }
       ],
-      plates: [],
-      gates: [],
+      plates: [
+        { id: 'plate_r3', x: 720, y: 160, width: 40, height: 40, isPressed: false, linkedGateId: 'gate_r3' }
+      ],
+      gates: [
+        { id: 'gate_r3', x: 960, y: 140, width: 24, height: 80, isOpen: false, requires: ['plate'] }
+      ],
       spikes: [],
       enemy: null,
       inscription: { x: 236, y: 360, text: INSCRIPTIONS[3] },

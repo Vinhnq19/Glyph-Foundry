@@ -43,18 +43,29 @@ for (const effect of ['ice', 'push']) {
 
 test('room 1: the sandbox stone sinks into the sandbox water, and a reset brings both back', () => {
   const bot = play(0, 'beam-push');
-  bot.go([400, 360], [400, 500]);
-  for (let i = 0; i < 6; i++) {
-    assert.equal(bot.go([crate(bot).x - 40, 500]), true);
-    bot.cast(0, 1200, 500);
-  }
+  bot.go([400, 360], [650, 484]);
+  bot.cast(0, 1200, 484);
   assert.equal(bot.room().crates.length, 0);
   assert.deepEqual(plain(bot.room().sunk.map(t => t.id)), ['water_s1']);
   assert.deepEqual(plain(bot.room().waters.map(t => t.id)), ['water_s2']);
   engine.resetCurrentRoom(bot.st);
-  assert.deepEqual(plain([crate(bot).x, crate(bot).y]), [480, 480]);
+  assert.deepEqual(plain([crate(bot).x, crate(bot).y]), [688, 464]);
   assert.deepEqual(plain(bot.room().waters.map(t => [t.id, t.isFrozen])), [['water_s1', false], ['water_s2', false]]);
   assert.equal(bot.room().sunk.length, 0);
+});
+
+test('room 1: over the frozen sandbox water one push slides the stone across', () => {
+  const bot = play(0, 'beam-ice', 'beam-push');
+  bot.go([400, 360], [650, 484]);
+  bot.cast(0, 1200, 484);
+  bot.cast(1, 1200, 484);
+  assert.equal(crate(bot).y, 464);
+  assert.ok(crate(bot).x >= 836 - 20, `stopped at ${crate(bot).x}`);
+  assert.equal(bot.room().sunk.length, 0);
+});
+
+test('room 1: the objective points at the sandbox water', () => {
+  assert.match(engine.createRooms()[0].objectiveVi, /khối đá.*vũng nước/);
 });
 
 // Room 2 ----------------------------------------------------------------
@@ -167,36 +178,7 @@ test('room 2: gate is shut at the start', () => {
   assert.equal(bot.st.currentRoomIndex, 1);
 });
 
-// Room 3 ----------------------------------------------------------------
-
-for (const form of FORMS) {
-  test(`room 3: ${form}-ice takes the top route`, () => {
-    const bot = play(2, `${form}-ice`);
-    bot.go([200, 250], [540, 250]);
-    bot.cast(0, 900, 250);
-    bot.wait(0.5);
-    bot.go([1080, 250], [1080, 360], [1160, 360]);
-    assert.equal(bot.st.currentRoomIndex, 3);
-  });
-}
-
-for (const form of FORMS) {
-  test(`room 3: fire then ${form}-push takes the bottom route`, () => {
-    const bot = play(2, 'beam-fire', `${form}-push`);
-    bot.go([200, 470], [580, 470]);
-    bot.cast(0, 900, 470);
-    bot.wait(0.3);
-    bot.go([800, 470]);
-    assert.ok(bot.st.player.x < 700, 'the stone must block the corridor before the push');
-    for (let i = 0; i < 7 && crate(bot).x < 840; i++) {
-      bot.go([Math.max(580, crate(bot).x - (form === 'area' ? 40 : 60)), 470]);
-      bot.cast(1, 2000, 470);
-      bot.wait(0.5);
-    }
-    bot.go([800, 470], [800, 410], [1080, 410], [1080, 360], [1160, 360]);
-    assert.equal(bot.st.currentRoomIndex, 3);
-  });
-}
+// Room 3 has its own files: room-3.test.cjs and room-3-sweep.test.cjs.
 
 // Room 4 ----------------------------------------------------------------
 
