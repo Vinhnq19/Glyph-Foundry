@@ -1,49 +1,38 @@
-# Một file HTML và nhiều chướng ngại vật: kế hoạch
+# Nhiều chướng ngại vật và bản HTML có debug: kế hoạch
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development. Steps use checkbox (`- [ ]`) syntax.
 
-**Goal:** Gom toàn bộ game, kể cả PixiJS và bảng debug, vào một `index.html` duy nhất và chỉ làm trên file đó. Sau đó thêm chướng ngại thứ hai cho đoạn 2, 5, 6, 9 và làm cảnh sinh động hơn.
+**Goal:** Thêm chướng ngại thứ hai cho đoạn 2, 5, 6, 9 và làm cảnh sinh động hơn. Bản HTML cuối (`dist/glyph-foundry.html`) có luôn bảng debug và nút QUA MÀN.
 
-**Architecture:** `index.html` giữ nhiều khối `<script data-file="...">`, mỗi khối là một file `web/*.js` cũ, giữ nguyên thứ tự và ranh giới. Test đọc từng khối từ file này. PixiJS nằm ở khối cuối để phần code game ở đầu file dễ đọc; game khởi động ở `DOMContentLoaded`.
+**Architecture:** Giữ như cũ: sửa trong `index.html` và `web/*.js`, `node tools/build.cjs` gom thành một file. Chủ dự án đã bỏ ý gom hẳn nguồn về một file (2026-12-23).
 
 **Tech Stack:** HTML, CSS, JavaScript không module, PixiJS 8.24.0 nhúng sẵn, `node --test`.
 
 **Spec:** `docs/superpowers/specs/2026-12-23-nhieu-chuong-ngai-design.md`
 
-**Trạng thái:** chờ chủ dự án duyệt.
+**Trạng thái:** chủ dự án sẽ duyệt sau ("Duyệt kế hoạch sau. Chưa làm vội"). **Chưa làm bước nào.**
 
 ## Global Constraints
 
-- Mở bằng nhấp đúp, `file://`, không mạng, không bước build.
+- `index.html` mở bằng nhấp đúp, `file://`, không mạng, không cần build.
 - Khối engine không chạm DOM, canvas hay PixiJS. Hình ảnh viết bằng PixiJS.
-- Tên khai báo ở cột 0 là duy nhất trong cả file.
-- Không khối nào chứa `</script` hoặc `<!--`.
+- Tên khai báo ở cột 0 là duy nhất giữa mọi file trong `web/`.
 - Chữ cho người chơi bằng tiếng Việt; 10 dòng khắc của chủ dự án giữ nguyên từng chữ.
 - Khó vì suy luận, không vì phản xạ hay ngắm từng pixel. Mỗi đoạn có hơn một cách qua.
 - Luật và bố cục của câu đố đang có không đổi, trừ phần nêu trong task.
-- Hai agent không sửa `index.html` cùng lúc. Vì chỉ còn một file, các task chạy **lần lượt**; thử nghiệm bố cục ở scratchpad thì song song được.
+- Hai agent không sửa cùng một file cùng lúc.
 - Repo công khai. Không push khi chưa được bảo.
 
 ## Review Focus
 
-- Gom file làm hỏng thứ tự nạp, `"use strict"` của từng khối, ký tự tiếng Việt hoặc nội dung PixiJS.
-- Test vẫn đạt nhưng thật ra không nạp code mới.
+- Bản gom có debug nhưng phím debug đụng phím chơi, hoặc debug bật sẵn làm người chơi bối rối.
 - Mốc giữa đoạn để lọt trạng thái: phép chờ, hồi chiêu Băng, gương, `castHits`, lính đã chết.
 - Chướng ngại mới bị qua bằng cách lười, hoặc bắn xuyên từ câu đố đầu sang sảnh.
 - Boss kẹt vào mảng đá; vật trang trí trông giống vật chơi.
 
 ## File Structure
 
-| Đường dẫn | Sau khi dọn |
-|---|---|
-| `index.html` | Toàn bộ game và debug (khoảng 1,2 MB, trong đó PixiJS 0,92 MB) |
-| `tests/web/` | Giữ, để kiểm tra lời giải. Không cần khi chơi |
-| `docs/`, `CLAUDE.md`, `.claude/skills/` | Giữ, sửa đường dẫn |
-| `Assets/`, `Packages/`, `ProjectSettings/` | Giữ cho giai đoạn Unity |
-| `web/`, `tools/`, `dist/`, `tests/web/build.test.cjs` | **Xóa** (lấy lại được từ git, trừ `dist/` vốn là file sinh ra) |
-| `docs/gdd-changes-khu-1.md` | **Xóa**, đã ghi hết lên Google; còn trong git |
-| `.claude/worktrees/agent-ab756eac010f6cc8e` | **Xóa** sau khi Task 1 lấy phần sửa dở |
-| `.superpowers/` | Giữ: 3,6 MB ghi chép, không vào git nên xóa là mất hẳn |
+Không đổi. Mới: `tests/web/checkpoint.test.cjs`, `tests/web/second-obstacles.test.cjs`. Dọn: worktree cũ `.claude/worktrees/agent-ab756eac010f6cc8e` sau Task 1.
 
 ---
 
@@ -60,51 +49,20 @@
 
 **Ngoài phạm vi:** cảnh động (Task 8).
 
-### Task 2: Gom về một `index.html`
+### Task 2: Bản HTML cuối có debug
 
-**Files:** Modify `index.html`, `tests/web/harness.cjs`, `tests/web/harness.test.cjs`. Create `tests/web/single-file.test.cjs`. Delete `web/`, `tools/`, `tests/web/build.test.cjs`.
+**Files:** Modify `tools/build.cjs`, `tests/web/build.test.cjs`, `CLAUDE.md` (hai chỗ ghi "no debug panel" và "left out of the release").
 
-**Interfaces, produces:**
-- Khối: `<script data-file="config.js">` … theo thứ tự `config, rooms, geometry, water, lamps, tools, spells, enemies, engine, debug, render-pixi, main, debug-ui, pixi.min`. Khối cuối có giấy phép PixiJS trong chú thích.
-- `readBlocks(html) -> [{ name, code, line }]` trong `harness.cjs`; `UI_BLOCKS = ['pixi.min.js', 'render-pixi.js', 'main.js', 'debug-ui.js']`. `loadEngine()` giữ nguyên chữ ký; lỗi báo `index.html#engine.js` và đúng số dòng của `index.html`.
-- `const DEBUG_PANEL = true;` ở đầu khối `debug.js`. Đặt `false` thì không có nút QUA MÀN, phím `` ` `` hay P.
+**Interfaces:** `build(rootDir) -> string` nhúng cả `web/debug.js`, `web/debug-ui.js` và `window.glyphDebug`.
 
-- [ ] **Test trước**, `single-file.test.cjs`:
+- [ ] Test trước: đổi test "the release is one file with nothing to fetch and no debug panel" thành có debug: chứa `debugJumpToRoom`, nút QUA MÀN, mọi thẻ script của `index.html` đều được nhúng đúng thứ tự. Vẫn không tải gì từ ngoài.
+- [ ] `node --test tests/web/build.test.cjs` trượt; bỏ `DEBUG_SCRIPTS` và `DEBUG_HOOK`; test đạt.
+- [ ] Chrome, `file://`, chép riêng file, tắt mạng: nút QUA MÀN, phím P và phím `` ` `` chạy; console sạch.
+- [ ] Commit: `Keep the debug panel in the one-file build`.
 
-```js
-test('the game is one file with nothing to fetch', () => {
-  assert.equal(/<script[^>]+\bsrc=/i.test(html), false);
-  assert.equal(/<link[^>]+href=["'](?!data:)/i.test(html), false);
-  assert.equal(html.match(/<\/script>/gi).length, readBlocks(html).length);
-});
-test('the blocks keep their order and PixiJS is untouched', () => {
-  assert.deepEqual(readBlocks(html).map(b => b.name), ORDER);
-  assert.equal(sha256(pixiSource(html)), 'f049bd1ae2a586a7eb5c66ade02636149e02215f8c524d7863cdbbc5a17efbe1');
-});
-test('no two blocks declare the same top-level name', () => {
-  const names = readBlocks(html).filter(b => b.name !== 'pixi.min.js')
-    .flatMap(b => [...b.code.matchAll(/^(?:async\s+)?(?:function|const|let|class)\s+([A-Za-z_$][\w$]*)/gm)].map(m => m[1]));
-  assert.deepEqual(names.filter((n, i) => names.indexOf(n) !== i), []);
-});
-```
+### Task 3: Dọn worktree cũ
 
-- [ ] Chạy `node --test tests/web/single-file.test.cjs`: trượt.
-- [ ] Viết script gom một lần trong scratchpad (không đưa vào repo). `.gitattributes`: `index.html text eol=lf`, để mã PixiJS không bị đổi ký tự xuống dòng. Đổi lời gọi cuối khối `main.js` thành chờ `DOMContentLoaded`, vì PixiJS nằm sau. `render-pixi.js` chỉ dùng `PIXI` trong thân hàm (đã xem).
-- [ ] Lưu tên và số test trước khi gom; sau khi gom phải còn đủ, trừ 6 test của `build.test.cjs`, cộng test mới.
-- [ ] Chrome qua `file://`, chép riêng `index.html` ra thư mục trống, tắt mạng: qua đoạn 1 bằng phím và chuột, nhảy đủ 10 đoạn bằng P, mở bảng debug, chơi lại; chỉ một yêu cầu tới file; console sạch. `DEBUG_PANEL = false`: P và `` ` `` không làm gì. So ảnh 10 đoạn trước và sau: giống nhau.
-- [ ] Commit: `Put the whole game in one HTML file`.
-
-**Ngoài phạm vi:** nén code, đổi luật.
-
-### Task 3: Dọn dẹp và sửa tài liệu
-
-**Files:** Delete `docs/gdd-changes-khu-1.md`, `dist/`, worktree cũ và nhánh của nó. Modify `.gitignore`, `CLAUDE.md`, `README.md`, `docs/HANDOFF.md`, `.claude/skills/glyph-design/SKILL.md`, `.claude/skills/glyph-plan/SKILL.md`, `.claude/skills/glyph-review/SKILL.md`. Create `tests/web/BROWSER.md`.
-
-- [ ] `CLAUDE.md`: bảng kiến trúc theo tên khối; cách kiểm tra cú pháp từng khối; "chỉ sửa `index.html`"; không đọc khối PixiJS.
-- [ ] Hướng dẫn kiểm tra bằng Chrome chuyển từ `.superpowers/` sang `tests/web/BROWSER.md`, để không phụ thuộc file ngoài git.
-- [ ] Trước khi xóa mỗi thứ: `git status`, `git log --all -- <đường dẫn>`, xem có gì chưa lưu. Gặp thứ không nằm trong bảng trên thì dừng và hỏi.
-- [ ] `grep -rn "web/\|tools/build\|render.js" CLAUDE.md README.md docs/HANDOFF.md .claude/skills` chỉ còn các chỗ nói tới `tests/web/`.
-- [ ] Commit: `Clean up after the move to one file`.
+- [ ] Sau khi Task 1 đã lấy hết phần sửa dở: xem lại `git status` và `git diff` trong worktree, rồi xóa nó và nhánh của nó.
 
 ### Task 4: Thử bốn chướng ngại, chưa dựng
 
@@ -120,7 +78,7 @@ test('no two blocks declare the same top-level name', () => {
 
 ### Task 5: Mốc giữa đoạn
 
-**Files:** Modify `index.html` (khối `engine.js`, `water.js`, `debug.js`, `render-pixi.js`). Create `tests/web/checkpoint.test.cjs`.
+**Files:** Modify `web/engine.js`, `web/water.js`, `web/debug.js`, `web/render-pixi.js`. Create `tests/web/checkpoint.test.cjs`.
 
 **Interfaces, produces:** dữ liệu đoạn `checkpoint: { x, y, width, height, spawn: { x, y } }`; `reachCheckpoint(state)` gọi trong `updateGame`; `state.checkpoint = { roomIndex, room, mirror } | null`; `resetCurrentRoom(state, reason, { full = false } = {})`: rơi nước thì về mốc nếu có, phím R và nút Đặt lại luôn `full: true`.
 
@@ -133,7 +91,7 @@ test('no two blocks declare the same top-level name', () => {
 
 ### Task 6: Dựng đoạn 2, 5, 6
 
-**Files:** Modify `index.html` (khối `rooms.js`). Modify `tests/web/rooms-1-4.test.cjs`, `room-5.test.cjs`, `room-6.test.cjs`. Create `tests/web/second-obstacles.test.cjs`.
+**Files:** Modify `web/rooms.js`. Modify `tests/web/rooms-1-4.test.cjs`, `room-5.test.cjs`, `room-6.test.cjs`. Create `tests/web/second-obstacles.test.cjs`.
 
 - [ ] Mỗi đoạn một commit, theo thứ tự 2, 5, 6. Test trước: mọi lối giải trong thẻ đã duyệt, các bài quét cấm ở Task 4, và lối giải **trọn đoạn** từ chỗ xuất phát tới lối ra.
 - [ ] Mọi bài quét cũ của đoạn đó vẫn rỗng; `one run from room 1 to the summary` vẫn đạt.
@@ -143,7 +101,7 @@ test('no two blocks declare the same top-level name', () => {
 
 ### Task 7: Mảng đá rơi ở boss
 
-**Files:** Modify `index.html` (khối `enemies.js`, `render-pixi.js`). Modify `tests/web/boss.test.cjs`, `boss-players.cjs`.
+**Files:** Modify `web/enemies.js`, `web/render-pixi.js`. Modify `tests/web/boss.test.cjs`, `boss-players.cjs`.
 
 **Interfaces, produces:** `dropSlab(state, boss)` gọi trong `hurtBoss()` sau vết 1 và 2, thêm khối đá `slab_1`, `slab_2` vào `room.crates` ở ô trống gần nhất, không đè người chơi, gương hay cửa.
 
@@ -154,7 +112,7 @@ test('no two blocks declare the same top-level name', () => {
 
 ### Task 8: Cảnh sinh động
 
-**Files:** Modify `index.html` (khối `render-pixi.js`).
+**Files:** Modify `web/render-pixi.js`.
 
 - [ ] Nước lăn tăn, lá và bóng cá; cá đứng yên khi đóng băng. Rào gỗ vẽ thành rễ. Hơi nước khi lửa gặp băng. Đom đóm và bụi theo từng nhóm đoạn (mục 5 của spec).
 - [ ] Không ghi vào `state`, không va chạm. Không gần giống gai, đĩa, đạn hay vòng phép chờ.
@@ -169,6 +127,6 @@ test('no two blocks declare the same top-level name', () => {
 
 ## Tự kiểm tra
 
-- "Chừa lại 1 file html và chỉ làm trên đó": Task 2, 3. "Đưa debug qua luôn": Task 2.
+- "File html sau cùng cũng có nút debug": Task 2. Gom nguồn về một file: đã bỏ theo lời chủ dự án.
 - "Nhiều hơn 1 chướng ngại vật": spec mục 2, 3; Task 4–7. "Sinh động": Task 8. "Các khu vực đầu thêm cho đẹp": đoạn 1, 3, 4 chỉ làm đẹp, đoạn 2 thêm nhẹ.
-- `Chưa kiểm tra`: chướng ngại mới có giải được đúng như dự định; boss đi quanh mảng đá có ổn không (`findWay` đã tính khối đá là vật cản); tốc độ mở `index.html` 1,2 MB trên máy yếu.
+- `Chưa kiểm tra`: chướng ngại mới có giải được đúng như dự định; boss đi quanh mảng đá có ổn không (`findWay` đã tính khối đá là vật cản).

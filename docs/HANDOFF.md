@@ -2,11 +2,11 @@
 
 Đọc file này đầu tiên khi mở phiên mới. Cập nhật lại sau mỗi bước hoàn tất.
 
-**Cập nhật lần cuối:** 2026-12-23. Cả 10 phòng chơi được. Kế hoạch phối nhiều phép đã làm xong phần code (phòng 3–8 dựng lại, phòng 1–2 chỉnh theo luật băng tan, đèn, boss, PixiJS, bản một file), danh sách sửa GDD đang chờ duyệt. **Chủ dự án chưa chơi bản này.** Bước tiếp theo: chủ dự án chơi rồi nói ý tưởng tiếp.
+**Cập nhật lần cuối:** 2026-12-23. Cả 10 đoạn chơi được, đã có cốt truyện, 10 dòng khắc, tên và hình mới của Khu 1. GDD trên Google đã theo truyện mới. **Đang dừng, chờ chủ dự án duyệt kế hoạch tiếp.**
 
 ## Đang ở đâu
 
-Giai đoạn 1 của Khu 1: dựng 10 phòng bằng hình khối trên web. Nhánh **`khu-1-web`** (tách từ `main`), **chưa push**. `main` giữ bản 4 phòng cũ.
+Giai đoạn 1 của Khu 1: dựng 10 phòng bằng hình khối trên web. Nhánh **`khu-1-web`** (tách từ `main`), đã push lên GitHub 2026-12-23, chưa merge vào `main`. `main` giữ bản 4 phòng cũ.
 
 | Bước trong kế hoạch | Trạng thái | Commit |
 |---|---|---|
@@ -52,9 +52,14 @@ Bảng gỡ lỗi nằm trong `web/debug.js` và `web/debug-ui.js`: vào phòng 
 
 ## Việc tiếp theo
 
-**Kế hoạch mới (2026-12-23), chờ chủ dự án duyệt:** gom game và debug về một `index.html`, thêm chướng ngại thứ hai cho đoạn 2, 5, 6, 9, làm cảnh sinh động: `docs/superpowers/plans/2026-12-23-mot-file-va-chuong-ngai.md`. Chủ dự án bảo "Dừng chưa làm game": không sửa game trước khi kế hoạch được duyệt.
+**Đang dừng (2026-12-23).** Chủ dự án: "Duyệt kế hoạch sau. Chưa làm vội". Không sửa game cho tới khi họ duyệt.
 
-**Cốt truyện mới (2026-12-23), đã duyệt:** game là chuyến khám phá để biết vì sao thế giới có phép; câu trả lời là "thế giới từng là một". Thiết kế: `docs/superpowers/specs/2026-12-23-cot-truyen-khu-1-design.md`. GDD và one-sheet trên Google đã theo truyện mới. Chữ trong game: `b4ea158` (10 dòng khắc của chủ dự án, tên khu, đoạn, lính, boss). Hình lính, boss, phù điêu, cảnh đổ nát: `78a5256` trong worktree, đang ghép và kiểm tra.
+- **Kế hoạch chờ duyệt:** `docs/superpowers/plans/2026-12-23-mot-file-va-chuong-ngai.md` (chướng ngại thứ hai cho đoạn 2, 5, 6, 9; mốc giữa đoạn; cảnh sinh động; bản HTML cuối có debug). Bản đánh giá: `docs/superpowers/specs/2026-12-23-nhieu-chuong-ngai-design.md`.
+- **Đã quyết:** giữ cách làm cũ (`index.html` + `web/*.js`, gom bằng `tools/build.cjs`), không dồn nguồn về một file. Bản HTML cuối phải có nút debug; `tools/build.cjs` **hiện vẫn bỏ debug**, sửa ở Task 2.
+- **Hình lính, boss, cảnh** (`2126138`) đã vào game nhưng **chưa kiểm tra độc lập**; sau khi ghép 566/566 test đạt, nhưng test không nạp phần vẽ. Phần chỉnh dở (lính bị thương dễ thấy hơn, tường lớn dịu lại) nằm trong worktree trên máy này, chưa commit.
+- `dist/glyph-foundry.html` là bản cũ, chưa có truyện và hình mới.
+
+**Cốt truyện mới (2026-12-23), đã duyệt:** game là chuyến khám phá để biết vì sao thế giới có phép; câu trả lời là "thế giới từng là một". Thiết kế: `docs/superpowers/specs/2026-12-23-cot-truyen-khu-1-design.md`. GDD và one-sheet trên Google đã theo truyện mới. Chữ trong game: `b4ea158` (10 dòng khắc của chủ dự án, tên khu, đoạn, lính, boss). Hình lính, boss, phù điêu, cảnh đổ nát: `2126138`.
 
 1. **Chủ dự án chơi từ phòng 1** (mở `index.html`, hoặc nhảy phòng bằng phím `` ` ``) rồi nói ý tưởng tiếp. Cần xem ở boss: có hiểu "đã quen lối đó" không, có tìm được lối thứ hai không, boss có đủ gây áp lực không. Cần xem ở phòng 8: cặp đèn lối vào có đủ dạy luật "một lần" không; thấy "2/3" rồi có nghĩ ra ai giữ cửa không; vòng mờ có giúp đoán tầm Sóng không. Cần xem ở phòng 7: có nhận ra hòn đá kẹt không; có nghĩ tới để phép lại rồi đi chỗ khác không; có tìm ra rào gỗ cuối hồ không. Cần xem ở phòng 6: có nhận ra lính chính là vật nặng không; khi lính chết đuối có hiểu vì sao không; có tự nghĩ ra một trong hai cách giữ nó không. Cần xem ở phòng 4: lần thử đầu có thấy lính đi đúng lớp băng của mình không; có nhận ra bức tường chắn giữ nó trên băng không; đứng cạnh đá ở trần hốc, lính đôi khi tựa vào góc tường cho tới khi bạn bước đi. Cần xem ở phòng 3: có tự nghĩ ra được mỗi cách không; ngắm Tia Băng dọc rãnh có khó chịu không (đã nới rãnh: lệch quá khoảng 4–5° thì ô xa không đóng băng); đứng cách khối đá quá xa (x < 300) thì tia không tới ô cuối. Vùng Băng không còn là một cách qua rãnh (từ sau khối đá chỉ đóng được 3/7 ô).
 2. Chủ dự án đánh giá giao diện mới (`6fef7d6`, nay vẽ bằng PixiJS).
@@ -122,11 +127,10 @@ Còn lại:
 
 ## Chờ chủ dự án
 
-- Hai chỗ trong GDD còn cũ, ngoài danh sách đã duyệt: `Vật thể!F8` và `Kiểm thử!F36:F38` (đều là công thức); dòng Controls trong one-sheet.
+- Hai chỗ trong GDD còn cũ, ngoài danh sách đã duyệt: `Vật thể!F8` và `Kiểm thử!F36:F38` (đều là công thức).
 - **Boss lệch kế hoạch:** bot Trễ + đóng băng thắng 87/100 (kế hoạch 90); chơi mù qua gương thắng 2/20 đến 4/20 (kế hoạch tối đa 1/20; test ghi đúng các số này, chạy đủ mọi nhịp bằng `BOSS_BLIND=all`). Phương án trong `task-11-report.md`, chưa làm: phép Trễ luôn tính là lối Trễ, kể cả khi đã qua gương.
 - Boss gây ít áp lực (bot chơi đúng gần như không mất tim).
-- Merge vào `main` hay push không.
-- "Khu" đang vừa là tên phòng ("Khu 8: …") vừa là tên cả khu ("Khu 2 đang trên đường tới"); sổ tay ghi "Phòng N". Có đổi tên phòng thành "Phòng N" không.
+- Merge vào `main` hay không.
 - Gợi ý phòng 8 viết khác phiếu thiết kế (gợi ý 1 không nêu luật).
 - Đánh giá giao diện mới.
 - Câu chữ 27 gợi ý (`hints` trong `web/rooms.js`), chưa ai chơi theo gợi ý để kiểm tra.
