@@ -340,17 +340,19 @@ function createRooms() {
       },
       exit: { id: 'exit_5', x: 1140, y: 470, width: 36, height: 80, targetRoom: 6, isOpen: true }
     },
-    // The delay glyph lies in the entrance corridor, where nothing can cover it. The plate is
-    // behind a wall: from it there is no line into the gate, and it is a long way round from
-    // anywhere that has one. The mirror stays on the rack.
+    // Room 7, the delay: be in two places at once. North: the stone lies in an alcove behind a
+    // small gate that only the player's own plate holds open, and the plate is not seen into from
+    // the plate. A second stone, clamped fast, stands before it: it stops every bolt. South east:
+    // a tall wooden door at the end of a blind pool, seen only from on the water, so fire has to
+    // be left on the ice and the caster be ashore when it goes off.
     {
       id: 6,
       titleVi: 'Khu 7: Chữ Lạ',
-      objectiveVi: 'Gương phải để lại trên giá. Cổng chỉ mở khi có người đứng trên đĩa, còn khối đá nằm sau cổng.',
+      objectiveVi: 'Có hai lối sang đông: cổng đồng, và cửa gỗ cuối hồ cụt. Chiếc gương ở lại trên giá.',
       hints: [
-        'Đĩa mở cổng nhỏ dẫn tới khối đá, nhưng đứng trên đĩa thì không ngắm được qua cổng.',
-        'Chữ lạ vừa nhặt, gắn vào phép, sẽ neo phép tại chỗ bạn bấm và bắn sau 2 giây. Đủ để bạn đổi chỗ.',
-        'Gắn chữ lạ vào Tia Năng Lượng + Xung Lực, đứng thẳng hàng trước cổng nhỏ, bắn về phía đông rồi chạy ngay tới đĩa.'
+        'Đứng trên đĩa thì không ngắm được vào ngách; đứng trên bờ thì không thấy cửa gỗ.',
+        'Chữ lạ neo phép ngay chỗ bạn bấm, 2 giây sau mới nổ từ đó, dù bạn đã đi nơi khác. Đạn dừng ở vật đầu tiên, Tia thì xuyên qua.',
+        'Nói ở một nơi rồi đứng ở nơi khác: Xung Lực nhìn dọc ngách trong lúc bạn giữ đĩa, hoặc Lửa xuất phát từ mặt băng trong lúc bạn đã lên bờ.'
       ],
       playerSpawn: { x: 120, y: 360 },
       hasRack: true,
@@ -362,27 +364,45 @@ function createRooms() {
         { id: 'w6_right', x: 1216, y: 40, width: 24, height: 640 },
         { id: 'w6_entry_top', x: 64, y: 262, width: 196, height: 68 },
         { id: 'w6_entry_bottom', x: 64, y: 390, width: 196, height: 50 },
-        { id: 'w6_screen', x: 64, y: 440, width: 496, height: 24 },
-        // The stone's channel: the gate is its only mouth.
-        { id: 'w6_channel_top', x: 640, y: 316, width: 144, height: 24 },
-        { id: 'w6_channel_bottom', x: 640, y: 380, width: 144, height: 24 },
-        { id: 'w6_channel_stop', x: 760, y: 340, width: 24, height: 40 },
-        { id: 'w6_part_top', x: 960, y: 64, width: 24, height: 236 },
-        { id: 'w6_part_bottom', x: 960, y: 420, width: 24, height: 236 }
+        { id: 'w6_alcove_north', x: 520, y: 160, width: 176, height: 40 },
+        { id: 'w6_alcove_south', x: 520, y: 240, width: 176, height: 40 },
+        { id: 'w6_alcove_stop', x: 672, y: 200, width: 24, height: 40 },
+        // The clamps: small iron jaws on the corners of the first stone. `grip` points into it.
+        { id: 'w6_clamp_wn', x: 544, y: 200, width: 4, height: 8, grip: [1, 1] },
+        { id: 'w6_clamp_ws', x: 544, y: 232, width: 4, height: 8, grip: [1, -1] },
+        { id: 'w6_clamp_en', x: 588, y: 200, width: 4, height: 8, grip: [-1, 1] },
+        { id: 'w6_clamp_es', x: 588, y: 232, width: 4, height: 8, grip: [-1, -1] },
+        // The pool's neck is deep enough that no dry spot sees the door.
+        { id: 'w6_neck_west', x: 720, y: 420, width: 40, height: 120 },
+        { id: 'w6_neck_east', x: 840, y: 420, width: 80, height: 80 },
+        { id: 'w6_pool_south', x: 720, y: 540, width: 200, height: 40 },
+        { id: 'w6_part_top', x: 920, y: 64, width: 24, height: 236 },
+        { id: 'w6_part_mid', x: 920, y: 420, width: 24, height: 40 },
+        { id: 'w6_part_bottom', x: 920, y: 540, width: 24, height: 116 }
       ],
       dummy: null,
       crates: [
-        { id: 'crate_r7', x: 680, y: 340, width: 40, height: 40 }
+        { id: 'crate_r7_wedged', x: 548, y: 200, width: 40, height: 40 },
+        { id: 'crate_r7', x: 592, y: 200, width: 40, height: 40 }
       ],
-      woods: [],
-      waters: [],
+      woods: [
+        { id: 'wood_r7', x: 920, y: 460, width: 24, height: 80, hp: 1, destroyed: false }
+      ],
+      waters: [
+        { id: 'water_r7_a', x: 760, y: 460, width: 40, height: 40, isFrozen: false },
+        { id: 'water_r7_b', x: 800, y: 460, width: 40, height: 40, isFrozen: false },
+        { id: 'water_r7_c', x: 760, y: 500, width: 40, height: 40, isFrozen: false },
+        { id: 'water_r7_d', x: 800, y: 500, width: 40, height: 40, isFrozen: false },
+        { id: 'water_r7_e', x: 840, y: 500, width: 40, height: 40, isFrozen: false },
+        { id: 'water_r7_f', x: 880, y: 500, width: 40, height: 40, isFrozen: false }
+      ],
       plates: [
-        { id: 'plate_r7', x: 420, y: 500, width: 48, height: 48, isPressed: false, linkedGateId: 'gate_r7' },
-        { id: 'plate_r7_stone', x: 720, y: 340, width: 40, height: 40, isPressed: false, linkedGateId: 'gate_r7_exit' }
+        { id: 'plate_r7', x: 400, y: 340, width: 48, height: 48, isPressed: false, linkedGateId: 'gate_r7' },
+        { id: 'plate_r7_stone', x: 632, y: 200, width: 40, height: 40, isPressed: false, linkedGateId: 'gate_r7_exit' }
       ],
       gates: [
-        { id: 'gate_r7', x: 640, y: 340, width: 24, height: 40, isOpen: false, requires: ['plate'] },
-        { id: 'gate_r7_exit', x: 960, y: 300, width: 24, height: 120, isOpen: false, requires: ['plate'] }
+        { id: 'gate_r7', x: 520, y: 200, width: 24, height: 40, isOpen: false, requires: ['plate'] },
+        { id: 'gate_r7_exit', x: 920, y: 300, width: 24, height: 120, isOpen: false, requires: ['plate'] }
       ],
       spikes: [],
       enemy: null,

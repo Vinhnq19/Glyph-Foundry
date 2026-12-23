@@ -49,6 +49,8 @@ function renderGame(ctx, state) {
   for (const gate of room.gates) drawGate(ctx, gate);
   for (const wood of room.woods) if (!wood.destroyed) drawWood(ctx, wood);
   for (const crate of room.crates) drawCrate(ctx, crate);
+  // Over the stone it grips, or it would read as bare stone.
+  for (const wall of room.walls) if (wall.grip) drawClamp(ctx, wall);
   if (room.rack) drawRack(ctx, state, room.rack);
   drawMirrorTool(ctx, state, room);
   const glyph = room.glyphPickup;
@@ -619,6 +621,30 @@ function drawCrate(ctx, { x, y, width, height }) {
 }
 
 // The wooden stand that keeps the mirror at the entrance of a room, with its name over it.
+// An iron jaw, far larger than the sliver of wall it stands for: an L over the corner of the stone
+// it holds. `grip` points from the wall into that stone.
+function drawClamp(ctx, { x, y, width, height, grip: [sx, sy] }) {
+  ctx.save();
+  ctx.translate(sx > 0 ? x + width : x, sy > 0 ? y : y + height);
+  ctx.scale(sx, sy);
+  ctx.beginPath();
+  ctx.moveTo(-4, -4);
+  for (const point of [[17, -4], [17, 5], [5, 5], [5, 17], [-4, 17]]) ctx.lineTo(...point);
+  ctx.closePath();
+  ctx.fillStyle = '#4a515c';
+  ctx.fill();
+  ctx.strokeStyle = '#0f1013';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = '#c9d1dc';
+  ctx.fillRect(-1, -2, 17, 2);
+  ctx.fillRect(-2, -1, 2, 17);
+  ctx.beginPath();
+  ctx.arc(1.5, 1.5, 2.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
 function drawRack(ctx, state, { x, y }) {
   const size = CELL_SIZE;
   ctx.save();

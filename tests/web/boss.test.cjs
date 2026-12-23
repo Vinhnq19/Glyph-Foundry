@@ -312,13 +312,14 @@ test('one run from room 1 to the summary', () => {
   bot.wait(3.2);
   bot.go([330, 500], [420, 500], [720, 485], [1158, 500]);
 
+  // Way A: leave the push before the alcove, then take the plate.
   inRoom(7);
-  bot.go([220, 360], [260, 360], [480, 360]);
+  bot.go([220, 360], [300, 360], [300, 220]);
   arm('beam-push-delay');
-  shoot(0, 700, 360, 0.3);
-  bot.go([575, 428], [575, 480], [476, 505]);
-  bot.wait(1.5);
-  bot.go([575, 500], [900, 500], [900, 360], [1160, 360]);
+  shoot(0, 900, 220, 0);
+  bot.go([424, 364]);
+  bot.wait(2.2);
+  bot.go([880, 360], [1160, 360]);
 
   inRoom(8);
   bot.go([150, 380], [150, 140], [580, 140]);

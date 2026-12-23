@@ -224,20 +224,20 @@ function walkablePixels(engine, st) {
 }
 
 // Every dry spot from which a spell of `effect` reaches one of the `targets` (boxes) without a
-// mirror: the whole floor to the pixel (every second one for projectiles), so that a slit, nub or
+// mirror: the whole floor (or the part `where(x, y)` keeps) to the pixel (every second one for projectiles), so that a slit, nub or
 // corner nobody thought of is covered too, after any layout change. A spot is tried only if the
 // engine's own rule could let the shot through (range and sight of the target's centre; for a
 // projectile, its own sweep), and then cast for real: `success(state)` decides. Area and beam are
 // aimed at the target's centre and to both sides of it, a projectile every degree across it.
 // Returns up to 10 hits per spell as { x, y, angle, spell }. `setup` must leave the mirror in hand.
-function directHits(engine, roomIndex, { effect, targets, success, setup = () => {}, forms = ['area', 'beam', 'projectile'] }) {
+function directHits(engine, roomIndex, { effect, targets, success, setup = () => {}, forms = ['area', 'beam', 'projectile'], where = () => true }) {
   const fresh = spell => {
     const bot = makeBot(engine, roomIndex, spell);
     setup(bot.st);
     return bot.st;
   };
   const st = fresh(`beam-${effect}`);
-  const pixels = walkablePixels(engine, st);
+  const pixels = walkablePixels(engine, st).filter(([x, y]) => where(x, y));
   const walls = engine.getShotBlockers(st);
   const { AREA_RADIUS, BEAM_RANGE, BEAM_WIDTH, PROJECTILE_RANGE, PROJECTILE_RADIUS } = engine.CONFIG;
   const found = [];

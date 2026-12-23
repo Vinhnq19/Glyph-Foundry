@@ -5,7 +5,6 @@ const { loadEngine, makeBot, plain, reachablePoints, linesThroughSlit, walkToPla
 const engine = loadEngine();
 const FORMS = ['beam', 'projectile'];
 const gate = (bot, id) => bot.room().gates.find(g => g.id === id);
-const plate = (bot, id) => bot.room().plates.find(p => p.id === id);
 const holdMirror = st => { st.mirror.owned = st.mirror.held = true; };
 const at = (bot, x, y) => Math.hypot(bot.st.player.x - x, bot.st.player.y - y) < 6;
 
@@ -19,62 +18,13 @@ test('rooms 7 and 8: titles, the way between them, and what lies in them', () =>
   assert.equal(seven.inscription.text, engine.INSCRIPTIONS[7]);
   assert.equal(eight.inscription, undefined);
   assert.deepEqual(plain([...seven.gates, ...eight.gates].map(g => g.requires)), [['plate'], ['plate'], ['plate'], ['plate']]);
+  assert.equal(eight.waters.length, 0);
   for (const room of [seven, eight]) {
-    assert.equal(room.waters.length, 0);
     assert.equal(room.enemy, null);
-    const all = [...room.walls, ...room.gates, ...room.plates, ...room.crates, room.exit];
+    const all = [...room.walls, ...room.gates, ...room.plates, ...room.crates, ...room.waters, ...room.woods, room.exit];
     assert.equal(new Set(all.map(o => o.id)).size, all.length);
   }
 });
-
-test('room 7: the glyph cannot be walked past', () => {
-  const bot = makeBot(engine, 6);
-  // Along either wall of the entrance corridor.
-  for (const y of [345, 375]) {
-    bot.st.glyphs.delay.owned = false;
-    bot.st.player.x = 120;
-    bot.st.player.y = y;
-    assert.ok(bot.go([256, y]));
-    assert.ok(bot.st.glyphs.delay.owned, `y ${y}`);
-  }
-});
-
-test('room 7: standing on the plate opens the gate, stepping off it towards the gate shuts it', () => {
-  const bot = makeBot(engine, 6);
-  assert.ok(bot.go([256, 360], [575, 420], [575, 500], [444, 524]));
-  assert.ok(gate(bot, 'gate_r7').isOpen);
-  assert.ok(bot.go([575, 500], [575, 420], [620, 360]));
-  assert.equal(gate(bot, 'gate_r7').isOpen, false);
-});
-
-for (const form of FORMS) {
-  test(`room 7 solution with ${form}: find the glyph, leave the push waiting, stand on the plate`, () => {
-    const bot = makeBot(engine, 6);
-    bot.st.mirror.owned = bot.st.mirror.held = true;
-    engine.initRoom(bot.st, 6);
-    assert.equal(bot.st.mirror.held, false, 'the mirror stays on the rack');
-    assert.ok(bot.go([220, 360], [260, 360], [480, 360]));
-    assert.ok(bot.st.glyphs.delay.owned);
-    assert.ok(engine.assignSpellSlot(bot.st, 0, { version: 2, form, effect: 'push', modifier: 'delay' }));
-
-    // Too slow the first time: the spell hits the shut gate, and the room still allows another try.
-    assert.ok(bot.cast(0, 700, 360));
-    bot.wait(2.5);
-    assert.equal(bot.room().crates[0].x, 680);
-
-    assert.ok(bot.cast(0, 700, 360));
-    bot.wait(0.3); // no need to start running at once
-    assert.ok(bot.go([575, 428], [575, 480], [476, 505]));
-    bot.wait(1.5);
-    assert.equal(bot.room().crates[0].x, 720);
-    assert.ok(plate(bot, 'plate_r7_stone').isPressed);
-    assert.ok(gate(bot, 'gate_r7_exit').isOpen);
-    assert.ok(bot.st.glyphs.delay.known);
-    bot.go([575, 500], [900, 500], [900, 360], [1160, 360]);
-    assert.equal(bot.st.currentRoomIndex, 7);
-    assert.ok(bot.st.mirror.held, 'the rack hands the mirror back at the next door');
-  });
-}
 
 // The cell over the slit is the easy one: these two solutions fire at it from well apart under
 // the slit. The cells on either side work too (tested below), entered through their side face.
@@ -171,8 +121,8 @@ test('room 8: more than 11 cells from the mirror spot to the plate, 5 to 7 from 
   }
 });
 
-test('rooms 7 and 8: from the plate there is no line to the gate or a mirror spot', () => {
-  for (const [index, targets] of [[6, [[652, 341], [652, 360], [652, 379]]], [7, [[732, 117], [732, 140], [732, 163], [620, 140]]]]) {
+test('room 8: from the plate there is no line to the gate or a mirror spot', () => {
+  for (const [index, targets] of [[7, [[732, 117], [732, 140], [732, 163], [620, 140]]]]) {
     const st = engine.createGameState(index);
     const room = st.rooms[index];
     room.gates[0].isOpen = true;

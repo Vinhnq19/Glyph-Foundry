@@ -211,6 +211,8 @@ Hint 3: `'Đặt gương vào hốc, đốt rào. Đánh sườn Lính khiên b�
 
 ### Task 9: Room 7, delay and thawing ice
 
+> Built 2026-12-23 to the owner-approved "be in two places at once" design, which replaces the recipe, objective and hints below: see room 7 in the design spec and `web/rooms.js`.
+
 **Files:** Modify `web/rooms.js`, `tests/web/rooms-7-8.test.cjs`, `tests/web/rooms-7-sweep.test.cjs`, `tests/web/mirror-place.test.cjs`, `tests/web/boss.test.cjs`. Create `tests/web/room-7.test.cjs`.
 
 **Recipe (Chưa kiểm tra):** keep the entrance, glyph and rack.
@@ -362,6 +364,8 @@ Cell addresses come from the mirror of 2026-12-23; re-read each cell first. Cell
 | Phòng | D9 (**Chưa kiểm tra**: ô mirror cũ khác) | Gương trên bệ, rào gỗ thẳng sau gương, bù nhìn ở hốc bên. | Gương trên bệ, bù nhìn, rãnh 7 ô với đá ở đầu xa và đĩa ở đầu gần, hồ 3 × 2 ô, hai hốc chỉ gương vào được, rào gỗ, cổng đồng. |
 | Phòng | E9 | Bắn thẳng bị bẻ sang hốc bên, bù nhìn bốc cháy. Nhặt gương rồi đốt rào. | (a) Gương vào hốc sau lưng đá, đóng băng rãnh, đẩy qua gương để đá về đĩa. (b) Đóng băng hồ, từ trên băng đặt gương vào hốc trước hồ, về chỗ khô bắn Tia Lửa vào rào, đóng băng lại rồi qua. |
 | Phòng | F9 | Rời phòng khi chưa nhặt gương. Đi tắt bằng Area (phải dùng tường hoặc khoảng cách để chặn). | Qua phòng mà không đặt gương. Chỉ dùng Đạn Thần. |
+| Phòng | C11 | Nhặt glyph Trễ và học hẹn giờ. | Nhặt glyph Trễ: để phép lại một chỗ còn mình đứng chỗ khác. |
+| Phòng | D11 | Glyph, đĩa, cổng, giá treo gương. | Glyph, giá gương, đĩa người, ngách có cổng nhỏ và hai khối đá (hòn đầu bị 4 chốt kẹp), đĩa đá, hồ cụt, rào gỗ cao, cổng đồng. |
 | Phòng | H9, I9 (**Chưa kiểm tra**) | (trống hoặc số cũ) | Thời gian mục tiêu chưa có người chơi; I9: Cần test |
 | Phòng | B10 (**Chưa kiểm tra**) | 6 · Góc khuất | 6 · Sức nặng |
 | Phòng | C10 (**Chưa kiểm tra**) | Học luật khiên, dùng gương đánh vào sườn. | Lính khiên là vật nặng: không cần thắng nó, chỉ cần nó đứng đúng chỗ. |
@@ -370,7 +374,7 @@ Cell addresses come from the mirror of 2026-12-23; re-read each cell first. Cell
 | Phòng | F10 (**Chưa kiểm tra**) | Giải mà không cần gương. Dụ Lính khiên lên đĩa để mở cổng (cổng còn đòi nó đã thua). Area đi tắt. Phòng không có gai. | Qua phòng không gương hoặc chỉ Đạn Thần. Lính chết mà cổng vẫn mở. |
 | Kiểm thử | C20 (**Chưa kiểm tra**) | Thử giải không dùng gương; dụ Lính khiên lên đĩa; chạy vòng ra sau rồi bắn thẳng. | Thử giải không dùng gương; chỉ Đạn Thần; tự đè đĩa rồi chạy; dụ lính lên đĩa rồi đua tới cổng; hạ lính. |
 | Kẻ địch | D6, D7 (**Chưa kiểm tra**; công thức, không ghi đè) | | thêm ghi chú: Lính khiên đè được đĩa đá; ở phòng 6 không cần hạ nó, hạ nó thì mất vật nặng |
-| Phòng | E11 | Đặt phép Trễ rồi chạy tới đĩa để mở cổng cho phép bay qua. Gương nằm lại trên giá. | (a) Đóng băng rãnh, neo Đẩy Trễ, chạy tới đĩa. (b) Đứng trên băng neo Lửa Trễ đốt rào khuất. Gương nằm lại trên giá. |
+| Phòng | E11 | Đặt phép Trễ rồi chạy tới đĩa để mở cổng cho phép bay qua. Gương nằm lại trên giá. | (a) Neo Tia hoặc Sóng Xung Lực + Trễ trước ngách rồi lên đĩa. (b) Đóng băng hồ, trên băng neo Tia hoặc Sóng Lửa + Trễ, lên bờ, rồi qua hồ. Gương nằm lại trên giá. |
 | Phòng | F11 (công thức) | | không sửa |
 | Phòng | E12 | Tia bắn trễ qua cổng rồi bẻ góc tới đích. Có ít nhất hai cách bố trí. | Đóng băng rãnh và đẩy Trễ qua gương; hai cách tạo băng. |
 | Phòng | F12 | Giải mà thiếu gương hoặc Trễ. Phép tức thời từ đĩa tới đích chỉ với một lần bẻ (phải cần ít nhất hai). | Như cũ, thêm: chỉ dùng Đạn Thần. |
