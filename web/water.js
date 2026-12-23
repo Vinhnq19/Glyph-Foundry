@@ -45,6 +45,7 @@ function meltWater(state, tile) {
 // Counts the ice down, warns before it gives way, and melts what is due.
 function updateWater(state, dt) {
   const revision = state.roomRevision;
+  let warned = false; // tiles that reach their warning together share one
   for (const tile of [...state.rooms[state.currentRoomIndex].waters]) {
     // Ice without a clock was not made by a spell, and stays.
     if (!tile.isFrozen || tile.thawLeft === undefined) continue;
@@ -54,18 +55,16 @@ function updateWater(state, dt) {
       pushEvent(state, 'thaw');
       meltWater(state, tile);
       if (state.roomRevision !== revision) return;
-    } else if (before > CONFIG.ICE_WARNING && tile.thawLeft <= CONFIG.ICE_WARNING) {
+    } else if (!warned && before > CONFIG.ICE_WARNING && tile.thawLeft <= CONFIG.ICE_WARNING) {
       warnOfThaw(state, tile);
+      warned = true;
     }
   }
 }
 
-// Once for tiles that were frozen together.
 function warnOfThaw(state, tile) {
-  const notice = 'BĂNG SẮP TAN!';
-  if (state.floatingTexts.some(t => t.text === notice)) return;
   pushEvent(state, 'creak');
-  addFloatingText(state, notice, tile.x + tile.width / 2, tile.y - 6, '#3cd7ff');
+  addFloatingText(state, 'BĂNG SẮP TAN!', tile.x + tile.width / 2, tile.y - 6, '#3cd7ff');
   addLog(state, 'Băng sắp tan: rời khỏi mặt băng!');
 }
 

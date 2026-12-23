@@ -86,6 +86,20 @@ test('ice about to give way is announced once, 1.5 s before', () => {
   assert.ok(logged(bot, 'Băng sắp tan'));
 });
 
+test('a second batch of ice warns too while the first label is still up', () => {
+  const bot = arena([], room => room.waters.push(
+    ice('a', 600, 340), ice('b', 640, 340),
+    rect('c', 600, 500, 40, 40, { isFrozen: true, thawLeft: 3.6 }),
+    rect('d', 640, 500, 40, 40, { isFrozen: true, thawLeft: 3.6 })));
+  const creaks = () => bot.st.events.filter(e => e === 'creak').length;
+  const lines = () => bot.st.reactionLogs.filter(l => l.text.includes('Băng sắp tan')).length;
+  bot.st.events = [];
+  run(bot, 128); // the second batch (3.6 s) has 1.5 s left
+  assert.deepStrictEqual([floating(bot, 'BĂNG SẮP TAN'), creaks(), lines()], [1, 1, 1]);
+  run(bot, 24); // so has the first, while that label is still up
+  assert.deepStrictEqual([floating(bot, 'BĂNG SẮP TAN'), creaks(), lines()], [2, 2, 2]);
+});
+
 // W2, W3 and the four-direction push ------------------------------------
 
 test('a push slides a stone over 7 frozen tiles to the first dry cell', () => {
