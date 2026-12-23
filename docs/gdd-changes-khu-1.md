@@ -1,6 +1,6 @@
-# Danh sách sửa GDD cho Khu 1 (chờ bạn duyệt)
+# Danh sách sửa GDD cho Khu 1 (đã áp dụng)
 
-Đây là các ô cần sửa để GDD khớp với bản web hiện tại. **Chưa có gì được ghi lên Google Sheet hay Doc.** Cách duyệt: trả lời "duyệt hết", hoặc nêu các ô không đồng ý (ví dụ "bỏ Phòng!C9").
+**Đã ghi lên Google Sheet và Doc ngày 2026-12-23. Không bỏ qua dòng nào.** Dòng mới ở thẻ Hình và tiếng nằm sau dòng 26 (Giá treo dụng cụ); số "25" ghi dưới đây lệch một dòng.
 
 Số dòng lấy từ bản chép ngày 2026-12-23, đọc lại ô trước khi ghi. Sửa ô trước, chèn dòng sau (chèn từ dưới lên trong mỗi thẻ). Ô bắt đầu bằng `=` là công thức, không ghi đè. "…" nghĩa là chỉ trích phần đầu ô.
 

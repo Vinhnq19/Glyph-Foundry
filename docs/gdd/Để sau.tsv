@@ -12,6 +12,6 @@
 12	Đốt theo thời gian	Fire gây sát thương duy trì (burnTickDamage, ý cũ 10 HP mỗi giây).	Đang tắt.	Để sau
 13	Địch tuần tra	Tuần tra, phát hiện và tấn công.	Sau khi có phòng mới.	Để sau
 14	Nối hiệu ứng	Nối hai nguyên tố trong một phép.		Để sau
-15	Biến thể phòng	Bia tập di động, 2 đĩa cùng lúc, cầu băng tan theo thời gian.		Để sau
+15	Biến thể phòng	Bia tập di động, 2 đĩa cùng lúc.		Để sau
 16	Chia sẻ phép	Xuất và nhập blueprint dạng JSON.		Để sau
 17	Lưu giải mã qua lần mở	Tên glyph đã giải mã được giữ khi mở lại game.	Giai đoạn 4, cùng tự lưu.	Để sau

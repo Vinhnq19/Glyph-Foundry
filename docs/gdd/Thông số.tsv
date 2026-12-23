@@ -25,21 +25,24 @@
 25	Địch	shieldArc	120	độ	Cung khiên phía trước.	Cần test
 26	Địch	shieldGuardHits	1	đòn	Số đòn Fire để hạ Lính khiên.	Cần test
 27	Địch	shieldGuardSpeed	2	ô/giây	Tốc độ Lính khiên.	Cần test
-28	Địch	bossHits	3	đòn	Số đòn Fire để boss thua.	Cần test
+28	Địch	bossHits	3	đòn	Số đòn Fire để boss thua; hai đòn liền nhau phải khác lối.	Cần test
 29	Địch	bossSpeed1	2.5	ô/giây	Tốc độ boss lúc đầu.	Cần test
 30	Địch	bossSpeed2	3	ô/giây	Tốc độ sau đòn thứ nhất.	Cần test
 31	Địch	bossSpeed3	3.5	ô/giây	Tốc độ sau đòn thứ hai.	Cần test
 32	Địch	bossStunTime	1	giây	Choáng sau khi trúng đòn, không nhận thêm sát thương.	Cần test
-33	Địch	bossFreezeImmune	5	giây	Miễn băng sau mỗi lần đóng băng.	Cần test
+33	Địch	bossFreezeImmune	5	giây	Miễn băng sau mỗi lần đóng băng, và sau mỗi phép bắn thẳng bị khiên chặn.	Cần test
 34	Địch	bossPushDistance	1	ô	Boss lùi khi trúng Push ngoài cung khiên.	Cần test
 35	Gợi ý	hintAfterTime	180	giây	Nút gợi ý hiện sau thời gian này trong một phòng.	Cần test
 36	Gợi ý	hintAfterResets	4	lần	Hoặc sau số lần reset này.	Cần test
 37	Gợi ý	hintLevels	3	mức	Số mức gợi ý mỗi phòng.	Đã chốt
-38	Phòng	room7PlateMinDistance	6	ô	Đĩa cách điểm bắn tối thiểu (phòng 7).	Cần test
-39	Phòng	room7PlateMaxDistance	8	ô	Đĩa cách điểm bắn tối đa (phòng 7).	Cần test
+38	Phòng	room7PlateMinDistance	6	ô	Đĩa cách điểm bắn tối thiểu (phòng 7).	Để sau
+39	Phòng	room7PlateMaxDistance	8	ô	Đĩa cách điểm bắn tối đa (phòng 7).	Để sau
 40	Phòng	roomInscriptionMaxWords	20	từ	Độ dài tối đa một dòng khắc.	Đã chốt
 41	Hệ thống	tileSizePx	32	px	Cỡ ô pixel art trong Unity.	Đã chốt
 42	Hệ thống	webCellPx	40	px	Cỡ ô của bản web.	Đã chốt
-43	Hệ thống	blueprintSchemaVer	2	ver	Phiên bản dữ liệu phép. Bản web hiện là 1.	Đã chốt
+43	Hệ thống	blueprintSchemaVer	2	ver	Phiên bản dữ liệu phép. Bản web đọc được cả 1 và 2.	Đã chốt
 44	Hệ thống	pauseCraftScale	0	timeScale	Dừng hẳn khi bảng ghép phép mở.	Đã chốt
 45	Hệ thống	targetFPS	60	fps	Mục tiêu trên WebGL và Windows.	Đã chốt
+46	Vật thể	iceDuration	4	giây	Băng do phép tạo ra tan sau thời gian này. Đóng băng lại ô đang là băng không làm mới đồng hồ.	Cần test
+47	Vật thể	iceWarning	1.5	giây	Cảnh báo trước khi băng tan.	Cần test
+48	Vật thể	lampFlare	0.8	giây	Đèn bùng rồi tắt nếu một lần thi triển không tới đủ cả bộ.	Cần test

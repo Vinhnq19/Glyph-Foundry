@@ -17,23 +17,24 @@
 18	Tên asset	Yêu cầu	Loại	Tình trạng	Nguồn	Giấy phép	Trạng thái
 19	Nhân vật thợ rèn	Đứng, đi 4 hướng, thi triển, trúng đòn, chết.	Hình	Đang làm (Placeholder)	LumaSprite Studio	Tự tạo	Đề xuất
 20	Tileset xưởng	Sàn đá, tường, viền hồ nước, cầu băng.	Hình	Đang làm (Placeholder)	LumaSprite Studio	Tự tạo	Đã chốt
-21	Đá, gỗ, đĩa, cổng	Thường, bị đẩy, cháy, được kích hoạt.	Hình	Đang làm (Placeholder)	LumaSprite Studio	Tự tạo	Đã chốt
-22	Bù nhìn và Lính gác	Đứng, đuổi, bị đốt, đóng băng, trúng gai.	Hình	Đang làm (Placeholder)	LumaSprite Studio	Tự tạo	Đã chốt
+21	Đá, gỗ, đĩa, cổng	Thường, bị đẩy, trượt, chìm, cháy, được kích hoạt.	Hình	Đang làm (Placeholder)	LumaSprite Studio	Tự tạo	Đã chốt
+22	Bù nhìn và Lính gác	Đứng, đuổi, bị đốt, đóng băng, trúng gai, chết đuối.	Hình	Đang làm (Placeholder)	LumaSprite Studio	Tự tạo	Đã chốt
 23	Lính khiên	Khiên phía trước nhìn rõ hướng, bị chặn, đóng băng, thua.	Hình	Chưa có	LumaSprite Studio	Tự tạo	Đã chốt
-24	Người Gác Đền (boss)	Khiên, choáng, nhanh dần, quỳ khi thua.	Hình	Chưa có	LumaSprite Studio	Tự tạo	Đã chốt
+24	Người Gác Đền (boss)	Khiên, choáng, nhanh dần, quỳ khi thua, nhãn "đã quen" và âm riêng khi đòn bị lặp.	Hình	Chưa có	LumaSprite Studio	Tự tạo	Đã chốt
 25	Gương đồng	Hai hướng chéo, trên sàn, trên tay, ô đặt hợp lệ và ô đỏ.	Hình	Chưa có	LumaSprite Studio	Tự tạo	Đã chốt
 26	Giá treo dụng cụ	Trống và có gương.	Hình	Chưa có	LumaSprite Studio	Tự tạo	Đã chốt
-27	HUD, icon phép, bảng ghép	Icon hình thái, 3 ô phép, nút ghép.	Giao diện	Đã xong (v1)	Code trong index.html	Tự tạo	Đã chốt
-28	Sổ tay và glyph Trễ	Trang sổ tay, ký hiệu Trễ, chữ ???.	Giao diện	Chưa có	LumaSprite Studio	Tự tạo	Đã chốt
-29	VFX Projectile, Beam, Area	Đạn, tia, vòng sóng theo 3 màu.	VFX	Đã xong (v1)	Code trong index.html	Tự tạo	Đã chốt
-30	VFX môi trường	Khói gỗ cháy, tinh thể băng, sóng đẩy đá.	VFX	Đang làm	Code	Tự tạo	Đề xuất
-31	VFX gương và Trễ	Điểm tia bẻ góc, vòng báo và đếm ngược Trễ.	VFX	Chưa có	Code	Tự tạo	Đã chốt
-32	SFX thi triển và va chạm	Bắn, nổ lửa, băng giòn, lực đẩy, khiên chặn.	Âm	Chưa có	AI (âm đơn giản) hoặc file free	Ghi khi thêm	Đề xuất
-33	SFX cơ quan	Đá trượt, đĩa lún, cổng mở, reset, đặt và xoay gương.	Âm	Chưa có	AI (âm đơn giản) hoặc file free	Ghi khi thêm	Đề xuất
-34	SFX giao diện	Mở bảng ghép, ghép glyph, đổi ô.	Âm	Chưa có	AI (âm đơn giản) hoặc file free	Ghi khi thêm	Đề xuất
-35	Nhạc nền xưởng	Nhẹ, trầm ấm, không làm mất tập trung.	Âm	Chưa có	File free có giấy phép	Ghi khi thêm	Đề xuất
-37	Tiến độ asset (công thức)
-38	Nhóm	Số lượng	Tỷ lệ
-39	Đã xong	=2	=0.117647
-40	Đang làm	=5	=0.294118
-41	Chưa có	=10	=0.588235
+27	Đèn và dây nối	Tắt, bùng, cháy; dây từ đèn tới cổng.	Hình	Chưa có	LumaSprite Studio	Tự tạo	Đề xuất
+28	HUD, icon phép, bảng ghép	Icon hình thái, 3 ô phép, nút ghép.	Giao diện	Đã xong (v1)	Code trong index.html	Tự tạo	Đã chốt
+29	Sổ tay và glyph Trễ	Trang sổ tay, ký hiệu Trễ, chữ ???.	Giao diện	Chưa có	LumaSprite Studio	Tự tạo	Đã chốt
+30	VFX Projectile, Beam, Area	Đạn, tia, vòng sóng theo 3 màu.	VFX	Đã xong (v1)	Code trong index.html	Tự tạo	Đã chốt
+31	VFX môi trường	Khói gỗ cháy, tinh thể băng, sóng đẩy đá.	VFX	Đang làm	Code	Tự tạo	Đề xuất
+32	VFX gương và Trễ	Điểm tia bẻ góc, vòng báo và đếm ngược Trễ.	VFX	Chưa có	Code	Tự tạo	Đã chốt
+33	SFX thi triển và va chạm	Bắn, nổ lửa, băng giòn, lực đẩy, khiên chặn.	Âm	Chưa có	AI (âm đơn giản) hoặc file free	Ghi khi thêm	Đề xuất
+34	SFX cơ quan	Đá trượt, đĩa lún, cổng mở, reset, đặt và xoay gương.	Âm	Chưa có	AI (âm đơn giản) hoặc file free	Ghi khi thêm	Đề xuất
+35	SFX giao diện	Mở bảng ghép, ghép glyph, đổi ô.	Âm	Chưa có	AI (âm đơn giản) hoặc file free	Ghi khi thêm	Đề xuất
+36	Nhạc nền xưởng	Nhẹ, trầm ấm, không làm mất tập trung.	Âm	Chưa có	File free có giấy phép	Ghi khi thêm	Đề xuất
+38	Tiến độ asset (công thức)
+39	Nhóm	Số lượng	Tỷ lệ
+40	Đã xong	=2	=0.111111
+41	Đang làm	=5	=0.277778
+42	Chưa có	=11	=0.611111

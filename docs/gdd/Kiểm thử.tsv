@@ -9,20 +9,20 @@
 9	Reset	R khôi phục đá, gỗ, nước, địch, máu trong dưới 0,2 giây.	Playtest (phím R).	Đạt (v1)	Đã chốt
 10	Hiệu năng Unity	=Ít nhất 60 fps, bắn liên tục không giật do GC.	Unity Profiler (giai đoạn 2).	Chờ đo	Đề xuất
 11	Dễ hiểu	Người mới tự hiểu luật đĩa và cầu băng trong 30 giây.	Playtest người thật.	Chưa test	Cần test
-12	Test hành vi cũ	Có test phòng 1 đến 4 trước khi đổi luật; vẫn qua, trừ chỗ luật cố ý đổi.	Test headless (Node).	Chưa có test	Đã chốt
-13	Lời giải	Mọi lời giải dự kiến chạy được, mọi lời giải cấm thất bại.	Test headless.	Chưa có test	Đã chốt
-14	Chơi liền mạch	10 phòng từ đầu đến màn tổng kết trong trình duyệt.	Chơi thử.	Chưa có phòng 5 đến 10	Đã chốt
+12	Test hành vi cũ	Có test phòng 1 đến 4 trước khi đổi luật; vẫn qua, trừ chỗ luật cố ý đổi.	Test headless (Node).	Đạt (test headless)	Đã chốt
+13	Lời giải	Mọi lời giải dự kiến chạy được, mọi lời giải cấm thất bại.	Test headless.	Đạt cho phòng 1 đến 9 (test headless)	Đã chốt
+14	Chơi liền mạch	10 phòng từ đầu đến màn tổng kết trong trình duyệt.	Chơi thử.	Đủ 10 phòng; chưa có người chơi liền mạch	Đã chốt
 16	Lời giải cấm theo phòng (nội dung cấm ở cột Không được phép xảy ra, thẻ Phòng)
 17	Phòng	Cách thử phá	Công cụ	Kết quả	Trạng thái
-18	1 đến 4	Thử qua phòng khi chưa ghép phép; thử đứng hoặc dụ địch lên đĩa theo luật đĩa mới.	Test headless	Chưa chạy	Đã chốt
-19	5	Thử mọi phép từ mọi chỗ đứng khi gương còn trên bệ, nhất là Area.	Test headless	Chưa chạy	Đã chốt
-20	6	Thử giải không dùng gương; dụ Lính khiên lên đĩa; chạy vòng ra sau rồi bắn thẳng.	Test headless	Chưa chạy	Đã chốt
-21	7	Bắn Projectile thường rồi chạy tới đĩa; thử ngắm qua cổng từ trên đĩa.	Test headless	Chưa chạy	Đã chốt
-22	8	Thử thiếu gương, thiếu Trễ; quét mọi hướng bắn tức thời từ đĩa với mọi vị trí gương.	Test headless	Chưa chạy	Cần test
-23	9	Chỉ bắn từ phía trước; nổ nhiều phép Trễ cùng lúc; đóng băng liên tục; thử ghim bằng gương.	Test headless	Chưa chạy	Đã chốt
+18	1 đến 4	Thử qua phòng khi chưa ghép phép; thử đứng hoặc dụ địch lên đĩa; phòng 3 và 4 thử chỉ bằng phép Đạn Thần.	Test headless	Đạt trong test	Đã chốt
+19	5	Thử qua phòng không đặt gương; chỉ bằng phép Đạn Thần.	Test headless	Đạt trong test	Đã chốt
+20	6	Thử giải không dùng gương; chỉ bằng phép Đạn Thần; tự đè đĩa rồi chạy; dụ lính lên đĩa rồi đua tới cổng.	Test headless	Đạt trong test	Đã chốt
+21	7	Thử giải không dùng Trễ; chỉ bằng phép Đạn Thần.	Test headless	Đạt trong test	Đã chốt
+22	8	Thử thiếu Sóng, thiếu Trễ; chỉ bằng phép Đạn Thần; thắp đèn lần lượt.	Test headless	Đạt trong test	Cần test
+23	9	Chỉ bắn từ phía trước; nổ nhiều phép Trễ cùng lúc; đóng băng liên tục; thử ghim bằng gương; lặp một lối hai lần; luân phiên mù; để gương đứng sẵn rồi bắn mù.	Test headless	Đạt trong test. Bot bấm mù qua gương vẫn thắng được một số ít (tới 7/100; tới 13/100 nếu đặt lại gương mỗi lần bị hất).	Đã chốt
 25	Câu hỏi mở và rủi ro
 26	Câu hỏi hoặc rủi ro	Cách xử lý	Trạng thái
-27	Phòng 8 chưa được chứng minh là dựng được.	Dựng thử và quét lời giải bằng test headless trước khi làm tiếp.	Cần test
+27	Phòng 8 (ba đèn) đã dựng; chưa ai chơi.	Playtest: người mới có hiểu luật "một lần" và nghĩ ra ai giữ cửa không.	Cần test
 28	Gương, Trễ và boss chưa được chứng minh là vui.	Playtest giai đoạn 1. Không vui thì sửa thiết kế trước khi sang Unity.	Cần test
 29	Số của Lính khiên và boss mới là đề xuất.	Chỉnh ở thẻ Thông số sau playtest.	Cần test
 30	=Đóng băng kéo dài 3 giây, dài hơn hồi chiêu các phép Ice nên có thể khóa Lính gác mãi. (Boss đã có 5 giây miễn băng.)	Theo dõi ở playtest; nếu cần thì thêm miễn nhiễm ngắn.	Đề xuất

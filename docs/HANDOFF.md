@@ -46,7 +46,7 @@ Test: `node --test tests/web/`, 566/566 đạt (2026-12-23); vài phút.
 | 12. Cổng chơi thử giữa chừng | Bỏ qua theo lời chủ dự án (làm hết rồi mới nói ý tưởng) | |
 | 13. Vẽ bằng PixiJS 8.24.0 (`web/render-pixi.js`, `web/vendor/pixi.min.js`), thay `web/render.js` | Xong, đã so ảnh trên Chrome headless | `66fb967`, `27b5ea7`, `10fc6b4`, `4d7c5fe` |
 | 14. Bản một file: `node tools/build.cjs` → `dist/glyph-foundry.html`, không có bảng gỡ lỗi; `dist/` không vào git | Xong, chạy thử trên Chrome headless khi tắt mạng | `aa8cd3b` |
-| 15. Danh sách sửa GDD (`docs/gdd-changes-khu-1.md`) | Đã lập, **chờ chủ dự án duyệt**; chưa sửa gì trên Google | `3b155c6` |
+| 15. Danh sách sửa GDD (`docs/gdd-changes-khu-1.md`) | Xong: chủ dự án duyệt, đã ghi lên Google và đồng bộ 2026-12-23 | `3b155c6` |
 
 Bảng gỡ lỗi nằm trong `web/debug.js` và `web/debug-ui.js`: vào phòng bất kỳ kèm đúng trang bị, gương/chữ Trễ, 3 ô phép, bất tử, không hồi chiêu, tốc độ ×0,25–×4, tiến từng khung, lớp phủ, chép trạng thái JSON, thời gian vẽ, nút "QUA MÀN ▶ [P]". Bản một file không có bảng này.
 
@@ -69,7 +69,7 @@ Luật hiện tại là mục 5 của thiết kế 2026-12-23: 3 vết thương,
 | Thiết kế phối nhiều phép (đã duyệt 2026-12-23) | `docs/superpowers/specs/2026-12-23-khu-1-phoi-phep-design.md` |
 | Kế hoạch phối nhiều phép (đã duyệt 2026-12-23) | `docs/superpowers/plans/2026-12-23-khu-1-phoi-phep.md` |
 | Kế hoạch 11 bước | `docs/superpowers/plans/2026-12-22-khu-1-web.md` |
-| GDD (bản gốc trên Google, xem CLAUDE.md) | `docs/gdd/Tổng quan.tsv`; phần chờ sửa: `docs/gdd-changes-khu-1.md` |
+| GDD (bản gốc trên Google, xem CLAUDE.md) | `docs/gdd/Tổng quan.tsv`; đợt sửa 2026-12-23: `docs/gdd-changes-khu-1.md` |
 | Sổ tiến độ chi tiết, quyết định R1–R24, báo cáo từng bước | `.superpowers/sdd/2026-12-22-khu-1-web/` (chỉ có trên máy này, không vào git) |
 | Sổ tiến độ, phiếu thiết kế phòng, báo cáo của kế hoạch phối nhiều phép | `.superpowers/sdd/2026-12-23-khu-1-phoi-phep/` (chỉ có trên máy này) |
 | Skill của dự án: `glyph-plan` (lập kế hoạch), `glyph-design` (thiết kế và đánh giá phòng, boss, độ khó, gợi ý, nhật ký chơi), `glyph-review` (rà soát, chỉ đọc), `glyph-dream` (rút kinh nghiệm từ các phiên; ghi chú riêng nằm trong `.claude/memory/local/`, không vào git) | `.claude/skills/` |
@@ -90,7 +90,7 @@ Cách làm đang dùng: skill `superpowers:subagent-driven-development`. Mỗi b
 - Chỉ dùng Đạn Thần là qua được mọi phòng (đã xác nhận cho phòng 1–8 bằng cách chạy engine).
 - Phòng nhặt gương không có thử thách. Nước hầu như không được dùng.
 - Muốn mỗi phòng, kể cả boss, có vài cách qua, mỗi cách phải phối nhiều phép. Đã chọn thêm luật mới cho nước.
-- Chỉ dùng PixiJS. Bản phát hành là một file HTML. Cần một bảng debug.
+- "từ giờ dùng pixiJS để code". Bản phát hành là một file HTML. Cần một bảng debug.
 - "phòng 1-4 vẫn ổn" (không nêu chi tiết).
 - Phòng 6 đi theo hướng "không cần thắng Lính khiên, chỉ cần nó đứng đúng chỗ" (hướng C); hợp đồng cũ "Lính khiên phải bị hạ" bỏ.
 - 2026-12-23: "tôi muốn làm xong tất cả task rồi mới nói ý tưởng tiếp".
@@ -118,11 +118,11 @@ Còn lại:
 
 ## Chờ chủ dự án
 
-- **Duyệt danh sách sửa GDD** (`docs/gdd-changes-khu-1.md`), gồm hai chỗ cần quyết: Phòng!F11 là công thức nói về phòng 7 cũ; tên "Sóng Chấn Động" trùng (web gọi cả hình thái Vùng như vậy, GDD chỉ dùng cho Vùng + Đẩy).
+- Hai chỗ trong GDD còn cũ, ngoài danh sách đã duyệt: `Vật thể!F8` và `Kiểm thử!F36:F38` (đều là công thức); dòng Controls trong one-sheet.
 - **Boss lệch kế hoạch:** bot Trễ + đóng băng thắng 87/100 (kế hoạch 90); chơi mù qua gương thắng 2/20 đến 4/20 (kế hoạch tối đa 1/20; test ghi đúng các số này, chạy đủ mọi nhịp bằng `BOSS_BLIND=all`). Phương án trong `task-11-report.md`, chưa làm: phép Trễ luôn tính là lối Trễ, kể cả khi đã qua gương.
 - Boss gây ít áp lực (bot chơi đúng gần như không mất tim).
 - Merge vào `main` hay push không.
-- Duyệt bản `CLAUDE.md` sửa cho khớp code (bản đề xuất ở `.superpowers/sdd/2026-12-23-khu-1-phoi-phep/CLAUDE.proposed.md`).
+- Dòng khắc: 7 câu mới đã vào game; 3 câu nháp cho phòng 2, 6, 8 và câu thay cho phòng 4, 5 đang chờ chọn. Chọn xong thì ghi cột Dòng khắc của thẻ Phòng.
 - "Khu" đang vừa là tên phòng ("Khu 8: …") vừa là tên cả khu ("Khu 2 đang trên đường tới"); sổ tay ghi "Phòng N". Có đổi tên phòng thành "Phòng N" không.
 - Gợi ý phòng 8 viết khác phiếu thiết kế (gợi ý 1 không nêu luật).
 - Đánh giá giao diện mới.

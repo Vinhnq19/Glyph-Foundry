@@ -1,9 +1,9 @@
 #	B	C	D	E	F
 1	Glyph Foundry · Tổng quan
 2	Thẻ này trả lời: game là gì và mỗi thẻ chứa gì · Sửa ở đây khi: đổi mục tiêu, trụ cột, phạm vi hoặc thêm bớt thẻ.
-4	Game giải đố hành động 2D nhìn từ trên xuống. Người chơi ghép glyph thành phép, dùng phép và dụng cụ để giải từng căn phòng trong một xưởng cũ. Bản phát hành đầu là Khu 1 “Xưởng cũ”: 10 phòng, kết bằng một trận boss. Đã chơi được trong trình duyệt: phòng 1 đến 4. Phòng 5 đến 10, gương, glyph Trễ, Lính khiên và boss mới có trên thiết kế.
+4	Game giải đố hành động 2D nhìn từ trên xuống. Người chơi ghép glyph thành phép, dùng phép và dụng cụ để giải từng căn phòng trong một xưởng cũ. Bản phát hành đầu là Khu 1 “Xưởng cũ”: 10 phòng, kết bằng một trận boss. Đã chơi được trong trình duyệt: cả 10 phòng, gương, glyph Trễ, Lính khiên và boss.
 6	Tổ hợp phép	Phòng Khu 1	Việc giai đoạn 1 đã xong	Tỷ lệ mục đã chốt
-7	=9	=10	=0	=0.681818
+7	=9	=10	=0	=0.612766
 9	Trụ cột
 10	Trụ cột	Nghĩa là	Trạng thái
 11	Phép là câu nói	Ghép glyph như ghép từ. Glyph đã giải mã thì luôn đoán được kết quả.	Đã chốt
@@ -31,12 +31,12 @@
 36	Lộ trình	Làm gì, theo thứ tự nào, bao giờ sang bước sau?	Thêm việc, đổi trạng thái việc, đổi giai đoạn.	=12	=14
 37	Cách chơi	Người chơi làm gì, bấm gì, thắng thua ra sao?	Đổi phím, màn hình, vòng lặp, luật thua.	=26	=28
 38	Phép	Phép được ghép thế nào, mỗi phép làm gì?	Đổi Form, Effect, Modifier, sát thương hoặc hồi chiêu.	=14	=23
-39	Vật thể	Vật thể phản ứng với phép ra sao?	Đổi luật của gỗ, nước, đá, đĩa, cổng, gai, gương.	=18	=18
-40	Kẻ địch	Có những địch nào, hạ bằng cách nào?	Đổi hành vi địch hoặc luật khiên.	=11	=11
-41	Phòng	Mỗi phòng dạy gì, giải thế nào, phải chặn gì?	Đổi bố cục, lời giải, dòng khắc.	=16	=18
+39	Vật thể	Vật thể phản ứng với phép ra sao?	Đổi luật của gỗ, nước, đá, đĩa, cổng, gai, gương.	=18	=25
+40	Kẻ địch	Có những địch nào, hạ bằng cách nào?	Đổi hành vi địch hoặc luật khiên.	=11	=15
+41	Phòng	Mỗi phòng dạy gì, giải thế nào, phải chặn gì?	Đổi bố cục, lời giải, dòng khắc.	=10	=18
 42	Cốt truyện	Chuyện gì đã xảy ra, kể cho người chơi thế nào?	Đổi tiền đề, điều được hé lộ, ý tưởng kết.	=4	=6
-43	Hình và tiếng	Game trông và nghe thế nào, file lấy từ đâu?	Thêm asset, ghi nguồn và giấy phép.	=21	=27
-44	Thông số	Các con số chỉnh được là bao nhiêu?	Cân bằng lại một con số.	=16	=41
+43	Hình và tiếng	Game trông và nghe thế nào, file lấy từ đâu?	Thêm asset, ghi nguồn và giấy phép.	=21	=28
+44	Thông số	Các con số chỉnh được là bao nhiêu?	Cân bằng lại một con số.	=16	=44
 45	Kiểm thử	Làm sao biết game chạy đúng, còn gì chưa rõ?	Thêm kiểm tra, rủi ro, ghi buổi playtest.	=12	=21
 46	Để sau	Ý tưởng nào chưa làm trong Khu 1?	Cất hoặc lấy lại một ý tưởng.	=0	=13
 48	Nhãn trạng thái

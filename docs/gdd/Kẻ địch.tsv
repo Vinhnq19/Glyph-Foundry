@@ -10,8 +10,12 @@
 10	Gặp Fire	Mất máu.	Ngoài cung khiên thì thua. Trong cung thì bị chặn.	=Ngoài cung khiên thì mất một đòn và choáng 1 giây. Đang choáng không nhận sát thương, nhiều phép Trễ nổ cùng lúc chỉ tính một.	Bốc cháy, đếm lượt trúng.	Đã chốt
 11	Gặp Ice	=Đứng yên 3 giây. Chỉ câu giờ.	=Ngoài cung khiên thì đứng yên và ngừng quay trong 3 giây.	=Như Lính khiên, sau đó miễn nhiễm băng 5 giây.	Phủ băng, đếm lượt trúng.	Đã chốt
 12	Gặp Push	=Lùi 2,5 ô.	Ngoài cung khiên thì lùi như Lính gác.	=Ngoài cung khiên thì lùi 1 ô.	Rung, đếm lượt trúng.	Đã chốt
-14	Luật khiên (dùng chung cho Lính khiên và boss)
-15	Luật	Nội dung	Trạng thái
-16	Quay mặt	Luôn quay về người chơi ngay tức thì. Chỉ đóng băng từ ngoài cung khiên mới làm nó đứng yên.	Đã chốt
-17	Chặn	=Chặn mọi phép đến từ cung 120 độ phía trước, kể cả Area. Hướng tính từ điểm phép phát ra, hoặc từ gương nếu đã bẻ góc.	Đã chốt
-18	Bắn thẳng	Khi địch chưa đóng băng, phép bắn thẳng từ người chơi (không qua gương, không Trễ) luôn tính là phía trước, kể cả khi đã chạy vòng ra sau lúc bắn hoặc đang đứng chồng lên địch.	Đã chốt
+13	Băng tan dưới chân	Chết đuối, tính là đã hạ.	Chết đuối. Ở phòng 6 là mất vật nặng.	Không áp dụng; phòng boss không có nước.	Không áp dụng.	Cần test
+14	Đè đĩa	Được.	Được. Phòng 6 dùng nó làm vật nặng, không cần hạ.	Phòng boss không có đĩa.	Không.	Cần test
+16	Luật khiên (dùng chung cho Lính khiên và boss)
+17	Luật	Nội dung	Trạng thái
+18	Quay mặt	Luôn quay về người chơi ngay tức thì. Chỉ đóng băng từ ngoài cung khiên mới làm nó đứng yên.	Đã chốt
+19	Chặn	=Chặn mọi phép đến từ cung 120 độ phía trước, kể cả Area. Hướng tính từ điểm phép phát ra, hoặc từ gương nếu đã bẻ góc.	Đã chốt
+20	Bắn thẳng	Khi địch chưa đóng băng, phép bắn thẳng từ người chơi (không qua gương, không Trễ) luôn tính là phía trước, kể cả khi đã chạy vòng ra sau lúc bắn hoặc đang đứng chồng lên địch.	Đã chốt
+21	Boss: không lặp lối	Lối của một đòn: qua gương; nếu không thì Trễ; nếu không thì đóng băng. Đang choáng không nhận đòn. Đòn trùng lối với vết thương trước không đổi gì, kể cả đóng băng. Màn hình ghi lối boss đã quen. Reset thì xóa.	Cần test
+22	Boss: bắn vào khiên	Phép bắn thẳng bị khiên chặn làm boss miễn băng bossFreezeImmune giây.	Cần test

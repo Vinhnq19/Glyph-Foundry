@@ -35,7 +35,7 @@
 37	GF-19	1 · Web	Lính khiên và luật khiên.	Đúng thẻ Kẻ địch.	P0	Vinh	Not Yet
 38	GF-20	1 · Web	Phòng 5 và phòng 6.	Lời giải chạy được, lời giải cấm thất bại.	P0	Vinh	Not Yet
 39	GF-21	1 · Web	Phòng 7 và phòng 8.	Lời giải chạy được, lời giải cấm thất bại.	P0	Vinh	Not Yet
-40	GF-22	1 · Web	Boss Người Gác Đền (phòng 9).	Thắng được chỉ với Trễ và chỉ với gương, không thắng được bằng bắn trực diện.	P0	Vinh	Not Yet
+40	GF-22	1 · Web	Boss Người Gác Đền (phòng 9).	Thắng được bằng ba cặp lối; không thắng được bằng một lối hay bắn trực diện.	P0	Vinh	Not Yet
 41	GF-23	1 · Web	Phòng 10, dòng khắc, màn tổng kết.	Chơi liền mạch 10 phòng đến màn tổng kết.	P1	Vinh	Not Yet
 42	GF-24	1 · Web	Nút gợi ý (H), 3 mức mỗi phòng.	Đúng số ở thẻ Thông số, không bao giờ tự bật.	P1	Vinh	Not Yet
 43	GF-25	1 · Web	Phản hồi tối thiểu: rung khi trúng, thấy điểm bẻ góc, vòng đếm Trễ, tiếng khiên chặn khác tiếng trúng.	Đủ 4 phản hồi.	P1	Vinh	Not Yet
