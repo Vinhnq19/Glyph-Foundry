@@ -1,6 +1,6 @@
-# Đề xuất sửa GDD: chướng ngại đoạn 2, 6 và mốc (chờ chủ dự án duyệt)
+# Sửa GDD: chướng ngại đoạn 2, 6 và mốc (đã duyệt, đã ghi lên Google 2026-12-24)
 
-Chưa ghi gì lên Google. Không ô nào dưới đây là công thức. Trạng thái của đoạn 6 giữ "Cần test".
+Chủ dự án đã duyệt; mọi dòng đã ghi lên Google và đồng bộ về `docs/gdd/` ngày 2026-12-24. Dòng "Mốc" không nằm ở hàng 40 thẻ Vật thể (đó là bảng công cụ gương, cột khác) mà được chèn thành hàng 14 mới, ngay dưới "Đèn", trong bảng "Vật thể × nguyên tố" (B14:G14). Vì vậy mọi hàng từ 14 trở xuống của thẻ đó lùi một hàng (ví dụ "Băng tan" nay là C24, không phải C23). Không ô nào dưới đây là công thức. Trạng thái của đoạn 6 giữ "Cần test".
 
 | Thẻ | Ô | Đổi thành | Lý do |
 |---|---|---|---|
@@ -15,8 +15,8 @@ Chưa ghi gì lên Google. Không ô nào dưới đây là công thức. Trạn
 | Vật thể | B6 | Gỗ (rào), vẽ thành rễ cây (chỉ hình, luật không đổi) | Hình mới |
 | Vật thể | F7 | Người chơi vào nước thì về mốc hoặc reset đoạn. Nước lỏng chặn địch và Đạn Thần, không chặn đá (đá chìm). | Có mốc |
 | Vật thể | C23 | Sau iceDuration giây, cảnh báo trước iceWarning giây. Tan dưới chân người chơi thì về mốc hoặc reset đoạn. | Có mốc |
-| Vật thể | B40 (dòng mới) | Mốc | Vật mới |
-| Vật thể | C40, D40 | Không đổi. | Vật mới |
-| Vật thể | E40 | Không dịch. | Vật mới |
-| Vật thể | F40 | Vạch đá trên sàn, sáng khi đã ghi. | Vật mới |
-| Vật thể | G40 | Cần test | Vật mới |
+| Vật thể | B14 (dòng mới) | Mốc | Vật mới |
+| Vật thể | C14, D14 | Không đổi. | Vật mới |
+| Vật thể | E14 | Không dịch. | Vật mới |
+| Vật thể | F14 | Vạch đá trên sàn, sáng khi đã ghi. | Vật mới |
+| Vật thể | G14 | Cần test | Vật mới |
