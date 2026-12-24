@@ -2,7 +2,7 @@
 
 Đọc file này đầu tiên khi mở phiên mới. Cập nhật lại sau mỗi bước hoàn tất.
 
-**Cập nhật lần cuối:** 2026-12-24. Cả 10 đoạn chơi được, đã có cốt truyện; kế hoạch chướng ngại đã duyệt và làm một phần. **Đoạn 2 và 6 đã dựng, chờ chủ dự án chơi thử.** GDD đã sửa theo, nhánh đã đẩy và merge vào `main`. **Đoạn 5 "rễ giữ khối đá" đã dựng vào game thật, đã đẩy và merge vào `main` theo yêu cầu của chủ dự án; chưa người nào chơi.** Phần GDD cho đoạn 5 chờ duyệt.
+**Cập nhật lần cuối:** 2026-12-24. Cả 10 đoạn chơi được, đã có cốt truyện; kế hoạch chướng ngại đã duyệt và làm một phần. **Đoạn 2 và 6 đã dựng, chờ chủ dự án chơi thử.** GDD đã sửa theo, nhánh đã đẩy và merge vào `main`. **Đoạn 5 "rễ giữ khối đá" đã dựng vào game thật, đã đẩy và merge vào `main` theo yêu cầu của chủ dự án; chưa người nào chơi.** Phần GDD cho đoạn 5 đã duyệt, ghi lên Google và đồng bộ 2026-12-24.
 
 ## Đang ở đâu
 
@@ -63,7 +63,7 @@ Bảng gỡ lỗi nằm trong `web/debug.js` và `web/debug-ui.js`: vào phòng 
   - Đã sửa lỗi của bản thử: phòng có hai khối đá nên đá chính chìm không còn báo "KHÔNG CÒN GÌ GIỮ ĐƯỢC ĐĨA"; khối đá đầu nay có `noPlateFrom: 0`, có test.
   - Đã chơi bằng phím và chuột thật trên Chrome headless với `dist/glyph-foundry.html` dựng lại: trọn chướng ngại mới, rơi xuống hồ thì về mốc, bảng gợi ý; console không lỗi.
   - Điểm yếu: gương chỉ có một chỗ đặt; Sóng Lửa không đốt được rễ; Sóng Đẩy chỉ đẩy đá một bước; đẩy bằng Đạn sát (khoảng 4°); rễ trông như ván.
-  - GDD chưa sửa: đề xuất ở `docs/gdd-changes-doan-5.md`, chờ duyệt. File `dist/thu-doan-5.html` đã lỗi thời.
+  - GDD đã sửa theo `docs/gdd-changes-doan-5.md` (đã duyệt, ghi lên Google và đồng bộ 2026-12-24). File `dist/thu-doan-5.html` đã lỗi thời.
 - Kế hoạch: `docs/superpowers/plans/2026-12-23-mot-file-va-chuong-ngai.md` (đã duyệt 2026-12-23). Bản đánh giá: `docs/superpowers/specs/2026-12-23-nhieu-chuong-ngai-design.md`.
 - **Đã quyết:** giữ cách làm cũ (`index.html` + `web/*.js`, gom bằng `tools/build.cjs`), không dồn nguồn về một file. Bản HTML cuối có nút debug.
 - **Commit:** chỉ đứng tên chủ dự án, không nhắc tới công cụ.
@@ -114,7 +114,7 @@ Luật hiện tại là mục 5 của thiết kế 2026-12-23: 3 vết thương,
 | Thiết kế phối nhiều phép (đã duyệt 2026-12-23) | `docs/superpowers/specs/2026-12-23-khu-1-phoi-phep-design.md` |
 | Kế hoạch phối nhiều phép (đã duyệt 2026-12-23) | `docs/superpowers/plans/2026-12-23-khu-1-phoi-phep.md` |
 | Kế hoạch 11 bước | `docs/superpowers/plans/2026-12-22-khu-1-web.md` |
-| GDD (bản gốc trên Google, xem CLAUDE.md) | `docs/gdd/Tổng quan.tsv`; đợt sửa 2026-12-23: `docs/gdd-changes-khu-1.md`; đợt 2026-12-24: `docs/gdd-changes-chuong-ngai.md`; đoạn 5 (chờ duyệt): `docs/gdd-changes-doan-5.md` |
+| GDD (bản gốc trên Google, xem CLAUDE.md) | `docs/gdd/Tổng quan.tsv`; đợt sửa 2026-12-23: `docs/gdd-changes-khu-1.md`; đợt 2026-12-24: `docs/gdd-changes-chuong-ngai.md`; đoạn 5: `docs/gdd-changes-doan-5.md` |
 | Sổ tiến độ chi tiết, quyết định R1–R24, báo cáo từng bước | `.superpowers/sdd/2026-12-22-khu-1-web/` (chỉ có trên máy này, không vào git) |
 | Sổ tiến độ, phiếu thiết kế phòng, báo cáo của kế hoạch phối nhiều phép | `.superpowers/sdd/2026-12-23-khu-1-phoi-phep/` (chỉ có trên máy này) |
 | Skill của dự án: `glyph-plan` (lập kế hoạch), `glyph-design` (thiết kế và đánh giá phòng, boss, độ khó, gợi ý, nhật ký chơi), `glyph-review` (rà soát, chỉ đọc), `glyph-dream` (rút kinh nghiệm từ các phiên; ghi chú riêng nằm trong `.claude/memory/local/`, không vào git) | `.claude/skills/` |
@@ -163,7 +163,6 @@ Còn lại:
 
 ## Chờ chủ dự án
 
-- Duyệt `docs/gdd-changes-doan-5.md`.
 - Hai chỗ trong GDD còn cũ, ngoài danh sách đã duyệt: `Vật thể!F8` và `Kiểm thử!F36:F38` (đều là công thức).
 - **Boss lệch kế hoạch:** bot Trễ + đóng băng thắng 87/100 (kế hoạch 90); chơi mù qua gương thắng 2/20 đến 4/20 (kế hoạch tối đa 1/20; test ghi đúng các số này, chạy đủ mọi nhịp bằng `BOSS_BLIND=all`). Phương án trong `task-11-report.md`, chưa làm: phép Trễ luôn tính là lối Trễ, kể cả khi đã qua gương.
 - Boss gây ít áp lực (bot chơi đúng gần như không mất tim).

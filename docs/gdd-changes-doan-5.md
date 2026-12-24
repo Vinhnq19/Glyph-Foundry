@@ -1,6 +1,6 @@
-# Sửa GDD: chướng ngại đoạn 5 (chờ duyệt, chưa ghi gì lên Google)
+# Sửa GDD: chướng ngại đoạn 5 (đã duyệt, đã ghi lên Google 2026-12-24)
 
-Chờ chủ dự án duyệt; chưa dòng nào được ghi lên Google. Không ô nào dưới đây là công thức.
+Chủ dự án đã duyệt; mọi dòng đã ghi lên Google và đồng bộ về `docs/gdd/` ngày 2026-12-24. Không ô nào dưới đây là công thức.
 
 | Thẻ | Ô | Đổi thành | Lý do |
 |---|---|---|---|
