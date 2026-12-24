@@ -306,9 +306,19 @@ test('one run from room 1 to the summary', () => {
   bot.go([600, 520], [930, 520], [940, 390], [1160, 360]);
 
   inRoom(5);
-  arm('beam-ice', 'beam-push');
+  arm('beam-ice', 'beam-push', 'beam-fire');
   bot.go([300, 500]);
   mirror(340, 500);
+  // The first gate: the mirror in the pocket turns fire onto the roots, then the stone is pushed home.
+  bot.go([92, 512], [92, 340], [338, 340]);
+  mirror(380, 340);
+  shoot(2, 380, 340, 0.2);
+  bot.go([92, 340], [92, 420], [146, 420]);
+  for (let i = 0; i < 3; i++) shoot(1, 900, 420, 1.2);
+  bot.go([92, 420], [92, 340], [338, 340]);
+  mirror(380, 340);
+  assert.equal(bot.room().gates.find(gate => gate.id === 'gate_r5b').isOpen, true);
+  bot.go([92, 340], [92, 512], [520, 512]);
   bot.go([520, 500], [520, 300], [780, 270], [780, 230]);
   mirror(780, 180);
   shoot(0, 780, 0, 0.3);

@@ -38,9 +38,21 @@ function giveSpell(engine, st, slot, spell) {
 }
 
 // Spells fill slots 0, 1, 2 in order.
+// Room 5 opens with a lesson before its two ways out. The older room 5 tests start past it: its
+// stone on the plate, its roots burnt, its gate open. mirror-lesson.test.cjs turns this off.
+const startOptions = { mirrorLessonSolved: true };
+
+function solveMirrorLesson(st) {
+  const room = st.rooms[4];
+  room.crates.find(c => c.id === 'stone_r5b').x = 400;
+  room.woods.find(w => w.id === 'roots_r5b').destroyed = true;
+  room.gates.find(g => g.id === 'gate_r5b').isOpen = true;
+}
+
 function makeBot(engine, roomIndex, ...spells) {
   const st = engine.createGameState(roomIndex);
   spells.forEach((spell, slot) => giveSpell(engine, st, slot, spell));
+  if (roomIndex === 4 && startOptions.mirrorLessonSolved) solveMirrorLesson(st);
 
   const step = (moveX = 0, moveY = 0) => {
     engine.updateGame(st, DT, { moveX, moveY, aimX: st.player.x + 99, aimY: st.player.y });
@@ -723,4 +735,4 @@ function lampReach(engine, st, { gateId, forms = ['area', 'beam', 'projectile'],
   return result;
 }
 
-module.exports = { directHits, walkablePixels, loadEngine, makeBot, plain, reachablePoints, regionFrom, roomKey, sweepShots, searchPushes, dryWoodShots, linesThroughSlit, maxFrozenTiles, lampReach };
+module.exports = { directHits, walkablePixels, loadEngine, makeBot, plain, reachablePoints, regionFrom, roomKey, sweepShots, searchPushes, dryWoodShots, linesThroughSlit, maxFrozenTiles, lampReach, startOptions };

@@ -239,14 +239,16 @@ function createRooms() {
     // Only the mirror in the pocket behind the stone sends a push towards the player. The other way
     // out is a wooden door behind a pool: a second pocket faces it across the water, too far from
     // any dry floor to reach, so the mirror goes in from the ice and the fire is fired from outside.
+    // A first bronze gate shuts the corridor's east end: its stone is held by roots that only fire
+    // turned by the mirror can reach, so the mirror is taught there before the two ways out.
     {
       id: 4,
       titleVi: 'Đoạn 5: Hang Gương',
-      objectiveVi: 'Chiếc gương nay là của bạn. Phía đông có hai lối khép kín; soi đúng chỗ, một lối sẽ mở.',
+      objectiveVi: 'Chiếc gương nay là của bạn. Rễ già đang giữ khối đá của cánh cổng đầu tiên. Qua cổng, phía đông có hai lối khép kín; soi đúng chỗ, một lối sẽ mở.',
       hints: [
-        'Nhìn đá đã nhích về đâu khi bạn đẩy, và xem chỗ nào bạn nhìn thấy mà không đứng được.',
-        'Phép đi theo hướng gương bẻ nó, kể cả lực đẩy. Lửa bắn khi đang đứng trên băng sẽ làm tan chính chỗ đứng.',
-        'Có hai cái hốc chỉ gương vào được. Một cái ở sau lưng tảng đá: đá còn cần gì để đi hết rãnh? Cái kia chỉ với tới được từ trên mặt hồ, nhưng không cần bắn từ đó.'
+        'Khối đá sau bức tường bị thứ gì giữ lại, và thứ đó còn thông với đâu? Qua cổng, nhìn đá đã nhích về đâu khi bạn đẩy, và xem chỗ nào bạn nhìn thấy mà không đứng được.',
+        'Phép đi theo hướng gương bẻ nó, kể cả lực đẩy, và gương đặt được vào chỗ bạn không đứng được. Lửa bắn khi đang đứng trên băng sẽ làm tan chính chỗ đứng.',
+        'Khối đá đầu tiên: đặt gương vào cái hốc ngay trên đám rễ, rồi tìm chỗ bắn để lửa rẽ xuống. Qua cổng còn hai cái hốc chỉ gương vào được. Một cái ở sau lưng tảng đá: đá còn cần gì để đi hết rãnh? Cái kia chỉ với tới được từ trên mặt hồ, nhưng không cần bắn từ đó.'
       ],
       playerSpawn: { x: 140, y: 500 },
       walls: [
@@ -266,9 +268,24 @@ function createRooms() {
         { id: 'w4_band_e', x: 792, y: 200, width: 128, height: 16 },
         { id: 'w4_post', x: 724, y: 200, width: 24, height: 40 },
         // The corridor from the entry to the mirror's pedestal.
-        { id: 'w4_hall_top', x: 64, y: 440, width: 416, height: 24 },
-        { id: 'w4_hall_bottom_west', x: 64, y: 560, width: 256, height: 24 },
-        { id: 'w4_hall_bottom_east', x: 360, y: 560, width: 120, height: 24 },
+        { id: 'w4_hall_top', x: 120, y: 440, width: 360, height: 24 },
+        { id: 'w4_hall_bottom_west', x: 64, y: 560, width: 264, height: 24 },
+        { id: 'w4_hall_bottom_east', x: 352, y: 560, width: 128, height: 24 },
+        // The first mirror lesson, above the corridor: a closed stone lane (y 400-440) with a long
+        // slit at its west end, and a pocket with a window, straight above the roots that hold the stone.
+        { id: 'w4b_north', x: 64, y: 296, width: 400, height: 16 },
+        { id: 'w4b_east', x: 440, y: 296, width: 24, height: 144 },
+        { id: 'w4b_pocket_top', x: 356, y: 312, width: 84, height: 8 },
+        { id: 'w4b_window_n', x: 356, y: 320, width: 4, height: 8 },
+        { id: 'w4b_window_s', x: 356, y: 352, width: 4, height: 8 },
+        { id: 'w4b_pocket_end', x: 400, y: 320, width: 40, height: 40 },
+        { id: 'w4b_shaft_w', x: 356, y: 360, width: 14, height: 12 },
+        { id: 'w4b_shaft_e', x: 390, y: 360, width: 50, height: 12 },
+        { id: 'w4b_alcove_w', x: 356, y: 372, width: 4, height: 28 },
+        { id: 'w4b_alcove_e', x: 400, y: 372, width: 40, height: 28 },
+        { id: 'w4b_mass', x: 120, y: 360, width: 236, height: 40 },
+        { id: 'w4b_slit_n', x: 160, y: 400, width: 120, height: 7 },
+        { id: 'w4b_slit_s', x: 160, y: 433, width: 120, height: 7 },
         // The pocket before the pool, its slit to the south.
         { id: 'w4_fire_top', x: 720, y: 400, width: 200, height: 40 },
         { id: 'w4_fire_end', x: 720, y: 440, width: 40, height: 40 },
@@ -283,14 +300,28 @@ function createRooms() {
         { id: 'w4_part_bottom', x: 920, y: 480, width: 24, height: 176 }
       ],
       dummy: { id: 'dummy_r5', x: 340, y: 615, radius: CONFIG.DUMMY_RADIUS, hitCount: 0 },
-      crates: [{ id: 'stone_r5', x: 704, y: 160, width: 40, height: 40 }],
-      woods: [{ id: 'wood_r5', x: 920, y: 440, width: 24, height: 40, hp: 1, destroyed: false }],
+      crates: [
+        { id: 'stone_r5', x: 704, y: 160, width: 40, height: 40 },
+        // This stone never serves the main gate, so it does not count as weight left in the room.
+        { id: 'stone_r5b', x: 280, y: 400, width: 40, height: 40, noPlateFrom: 0 }
+      ],
+      woods: [
+        { id: 'wood_r5', x: 920, y: 440, width: 24, height: 40, hp: 1, destroyed: false },
+        { id: 'roots_r5b', x: 360, y: 372, width: 40, height: 40, hp: 1, destroyed: false }
+      ],
       waters: [
         ...[0, 1, 2, 3, 4, 5, 6].map(i => ({ id: `canal_r5_${i}`, x: 440 + i * 40, y: 160, width: 40, height: 40, isFrozen: false })),
         ...[0, 1, 2].flatMap(i => [0, 1].map(j => ({ id: `pool_r5_${i}_${j}`, x: 800 + i * 40, y: 440 + j * 40, width: 40, height: 40, isFrozen: false })))
       ],
-      plates: [{ id: 'plate_r5', x: 400, y: 160, width: 40, height: 40, isPressed: false, linkedGateId: 'gate_r5' }],
-      gates: [{ id: 'gate_r5', x: 920, y: 260, width: 24, height: 120, isOpen: false, requires: ['plate'] }],
+      plates: [
+        { id: 'plate_r5', x: 400, y: 160, width: 40, height: 40, isPressed: false, linkedGateId: 'gate_r5' },
+        { id: 'plate_r5b', x: 400, y: 400, width: 40, height: 40, isPressed: false, linkedGateId: 'gate_r5b' }
+      ],
+      gates: [
+        { id: 'gate_r5', x: 920, y: 260, width: 24, height: 120, isOpen: false, requires: ['plate'] },
+        { id: 'gate_r5b', x: 456, y: 464, width: 24, height: 96, isOpen: false, requires: ['plate'] }
+      ],
+      checkpoint: { x: 488, y: 464, width: 8, height: 96, spawn: { x: 520, y: 512 } },
       spikes: [],
       enemy: null,
       mirrorPedestal: { x: 320, y: 480, facing: '\\' },
