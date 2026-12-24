@@ -41,9 +41,9 @@ const leaves = (bot, path) => {
 test('room 5: the gate answers to the plate and the door to fire, never to owning the mirror', () => {
   const [room] = [engine.createRooms()[ROOM]];
   assert.deepEqual([...room.gates[0].requires], ['plate']);
-  assert.equal(room.woods.length, 1);
+  assert.deepEqual([...room.woods.map(w => w.id)], ['wood_r5', 'roots_r5b']);
   assert.equal(room.enemy, null);
-  assert.equal(room.objectiveVi, 'Chiếc gương nay là của bạn. Phía đông có hai lối khép kín; soi đúng chỗ, một lối sẽ mở.');
+  assert.equal(room.objectiveVi, 'Chiếc gương nay là của bạn. Rễ già đang giữ khối đá của cánh cổng đầu tiên. Qua cổng, phía đông có hai lối khép kín; soi đúng chỗ, một lối sẽ mở.');
   assert.equal(room.hints.length, 3);
 });
 
@@ -80,6 +80,17 @@ for (const push of ['beam-push', 'projectile-push']) {
     leaves(bot, EAST_OUT);
   });
 }
+
+test('room 5: with the first stone on its plate, sinking the main stone still says nothing can hold one', () => {
+  const bot = makeBot(engine, ROOM, 'beam-push');
+  take(bot);
+  assert.ok(bot.go(...TO_SLIT));
+  place(bot, BEHIND);
+  assert.equal(bot.cast(0, ...NORTH), true);
+  bot.wait(0.8);
+  assert.ok(!bot.room().crates.some(crate => crate.id === 'stone_r5'), 'the main stone sank');
+  assert.ok(bot.st.reactionLogs.some(log => log.text.includes('Không còn gì trong đoạn giữ được đĩa')));
+});
 
 test('room 5, the stone: ice and push both through the mirror', () => {
   const bot = makeBot(engine, ROOM, 'beam-ice', 'beam-push');
