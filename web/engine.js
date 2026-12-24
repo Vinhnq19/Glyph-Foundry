@@ -40,7 +40,8 @@ function createGameState(initialRoomIndex = 0) {
     castHits: {},
     reactionLogs: [],
     lastResetReason: null,
-    roomRevision: 0
+    roomRevision: 0,
+    checkpoint: null // { roomIndex, room, mirror } once the room's line is crossed
   };
 
   initRoom(state, initialRoomIndex);
@@ -104,16 +105,62 @@ function initRoom(state, roomIndex) {
   state.activeAreas = [];
   state.floatingTexts = [];
   state.castHits = {};
+  state.checkpoint = null;
 }
 
-function resetCurrentRoom(state, reason = 'Phím R') {
+// `full` starts the room over; otherwise the player goes back to the mark, if this room has one recorded.
+function resetCurrentRoom(state, reason = 'Phím R', { full = false } = {}) {
   state.lastResetReason = reason;
-  addLog(state, `Đặt lại đoạn (${reason}).`);
+  const mark = !full && state.checkpoint?.roomIndex === state.currentRoomIndex ? state.checkpoint : null;
+  addLog(state, `${mark ? 'Trở về mốc' : 'Đặt lại đoạn'} (${reason}).`);
   state.stats.resets++;
   state.roomLog.at(-1).resets++;
   pushEvent(state, 'reset');
+  if (mark) {
+    restoreCheckpoint(state, mark);
+    addFloatingText(state, 'TRỞ VỀ MỐC', state.player.x, state.player.y - 50, '#bfe8c8', 2);
+    return;
+  }
   state.mirror.facing = state.mirrorEntryFacing;
   initRoom(state, state.currentRoomIndex);
+}
+
+// The first time the player steps on a room's `checkpoint`, keeps a copy of the room and the mirror.
+function reachCheckpoint(state) {
+  const room = state.rooms[state.currentRoomIndex];
+  const line = room.checkpoint;
+  if (!line || state.checkpoint?.roomIndex === state.currentRoomIndex) return;
+  const p = state.player;
+  if (!circleIntersectsRect(p.x, p.y, p.radius, line.x, line.y, line.width, line.height)) return;
+  // Room data is plain, and links in it go by id, so a JSON copy is a whole one.
+  state.checkpoint = { roomIndex: state.currentRoomIndex, room: JSON.stringify(room), mirror: { ...state.mirror } };
+  pushEvent(state, 'glyph');
+  addFloatingText(state, 'ĐÃ GHI MỐC', p.x, p.y - 24, '#bfe8c8', 1.5);
+  addLog(state, 'Đã ghi mốc: rơi nước sẽ trở về đây. Phím R vẫn làm lại cả đoạn.');
+}
+
+// Back to the line: initRoom clears what was in flight, then the kept copy replaces the fresh room.
+function restoreCheckpoint(state, mark) {
+  const entryFacing = state.mirrorEntryFacing;
+  initRoom(state, mark.roomIndex);
+  state.checkpoint = mark;
+  state.mirrorEntryFacing = entryFacing;
+  Object.assign(state.mirror, mark.mirror, { identified: state.mirror.identified });
+  const room = JSON.parse(mark.room);
+  state.rooms[mark.roomIndex] = room;
+  state.player.x = room.checkpoint.spawn.x;
+  state.player.y = room.checkpoint.spawn.y;
+  // A mirror standing where the player comes back would hold them fast: it goes to their hand.
+  const cell = getMirrorCell(state);
+  const p = state.player;
+  if (state.mirror.owned && cell && circleIntersectsRect(p.x, p.y, p.radius, cell.x, cell.y, 40, 40)) {
+    state.mirror.held = !room.hasRack;
+    state.mirror.x = state.mirror.y = null;
+  }
+  // Spell ice is gone, so whatever rested on it goes in, as when it thaws.
+  for (const tile of [...room.waters]) {
+    if (tile.isFrozen && tile.thawLeft !== undefined) meltWater(state, tile);
+  }
 }
 
 // Start a new run from room 0. Not counted as a room reset.
@@ -234,8 +281,9 @@ function updateGates(state, room) {
 // `byHand` is left out: the player on its plate serves as well as a stone.
 function noteNoWeight(state, room) {
   const enemy = Boolean(room.enemy && !isOut(room.enemy));
-  if (room.crates.length || enemy) room.hadWeight = true;
-  if (room.crates.length || !room.hadWeight || room.toldNoWeight) return;
+  const stones = room.crates.some(crate => !(crate.x >= crate.noPlateFrom));
+  if (stones || enemy) room.hadWeight = true;
+  if (stones || !room.hadWeight || room.toldNoWeight) return;
   const starved = gate => {
     const requires = gate.requires || ['plate'];
     return !gate.byHand && !gate.isOpen && requires.includes('plate') && (!enemy || requires.includes('enemy')) &&
@@ -531,6 +579,8 @@ function updateGame(state, dt, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 })
     ft.y -= 18 * dt;
     if (ft.life <= 0) state.floatingTexts.splice(i, 1);
   }
+
+  reachCheckpoint(state);
 
   const exit = room.exit;
   if (exit && circleIntersectsRect(state.player.x, state.player.y, state.player.radius, exit.x, exit.y, exit.width, exit.height)) {

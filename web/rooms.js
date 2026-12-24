@@ -59,11 +59,11 @@ function createRooms() {
     {
       id: 1,
       titleVi: 'Đoạn 2: Khe Suối',
-      objectiveVi: 'Tảng đá ngủ bên kia mặt nước. Có lời bị nước nuốt mất, có lời lướt qua được. Đánh thức nó, đưa nó lên đĩa, và cổng đồng sẽ nghe.',
+      objectiveVi: 'Tảng đá ngủ bên kia mặt nước. Có lời bị nước nuốt mất, có lời lướt qua được. Đánh thức nó, đưa nó lên đĩa, và cổng đồng sẽ nghe. Sau cổng còn một dòng suối không cầu.',
       hints: [
-        'Khối đá nằm trong một ngăn hẹp, và lối vào phía tây của ngăn ngập nước.',
-        'Nước chặn Đạn Thần, còn Tia Năng Lượng lướt qua được. Băng Hàn làm nước đóng thành lối đi, nhưng băng sẽ tan.',
-        'Đứng trước mặt nước ở miệng ngăn, bắn Tia Năng Lượng + Xung Lực về phía đông nhiều lần cho đá lên đĩa.'
+        'Khối đá nằm trong một ngăn hẹp, và lối vào phía tây của ngăn ngập nước. Sau cổng, dòng suối không có cầu: nhớ xem lời nào từng làm nước đứng yên.',
+        'Nước chặn Đạn Thần, còn Tia Năng Lượng lướt qua được. Băng Hàn làm nước đóng thành lối đi, nhưng băng sẽ tan. Trên suối, Đạn Thần chỉ đóng phần nước nó chạm trước.',
+        'Đứng trước mặt nước ở miệng ngăn, bắn Tia Năng Lượng + Xung Lực về phía đông nhiều lần cho đá lên đĩa. Ra tới suối, đứng sẵn ở bờ, làm đóng băng cả bề ngang suối rồi mới bước.'
       ],
       playerSpawn: { x: 140, y: 360 },
       walls: [
@@ -83,7 +83,11 @@ function createRooms() {
       ],
       woods: [],
       waters: [
-        { id: 'water_r1', x: 400, y: 304, width: 40, height: 112, isFrozen: false }
+        { id: 'water_r1', x: 400, y: 304, width: 40, height: 112, isFrozen: false },
+        // The stream across the eastern hall, two tiles wide. Each column is one piece from wall to wall,
+        // so there is no line where a beam freezes under one foot and not under the other.
+        { id: 'water_stream_0', x: 1032, y: 64, width: 40, height: 592, isFrozen: false },
+        { id: 'water_stream_1', x: 1072, y: 64, width: 40, height: 592, isFrozen: false }
       ],
       plates: [
         { id: 'plate_r1', x: 700, y: 336, width: 48, height: 48, isPressed: false, linkedGateId: 'gate_r1' }
@@ -94,6 +98,8 @@ function createRooms() {
       spikes: [],
       enemy: null,
       inscription: { x: 84, y: 360, text: INSCRIPTIONS[2] },
+      // Between the gate and the stream: a fall into it comes back to the bank.
+      checkpoint: { x: 1000, y: 64, width: 8, height: 592, spawn: { x: 1008, y: 360 } },
       exit: { id: 'exit_1', x: 1130, y: 320, width: 36, height: 80, targetRoom: 2, isOpen: true }
     },
     // Two ways east. Above, a lane one cell high: the stone slides onto the plate only if all 7 tiles
@@ -299,11 +305,11 @@ function createRooms() {
       id: 5,
       titleVi: 'Đoạn 6: Lối Canh',
       needsMirror: true,
-      objectiveVi: 'Cổng đồng không tin lời hứa: nó chỉ mở chừng nào trên đĩa trong hành lang còn có sức nặng.',
+      objectiveVi: 'Cổng đồng không tin lời hứa: nó chỉ mở chừng nào trên đĩa trong hành lang còn có sức nặng. Qua cổng, rễ già chắn lối ra bên kia hồ.',
       hints: [
-        'Bước lên đĩa rồi bước ra, và nhìn cổng.',
-        'Lính đi thẳng về phía bạn, kể cả trên băng. Chỗ bạn đứng quyết định nó ở trên băng bao lâu, và băng tan khi nó chưa qua hết thì nó chìm.',
-        'Đóng băng cả dòng, đứng ở phía tây cho Lính Mang Cửa đi hết lớp băng lên đĩa. Rồi giữ nó ở đó: gương chặn lối ra, hoặc Băng đi vòng qua gương vào sườn nó.'
+        'Bước lên đĩa rồi bước ra, và nhìn cổng. Qua cổng, nhìn xem khối đá đang nằm cạnh cái gì.',
+        'Lính đi thẳng về phía bạn, kể cả trên băng. Chỗ bạn đứng quyết định nó ở trên băng bao lâu, và băng tan khi nó chưa qua hết thì nó chìm. Ở bến: lửa làm băng tan, còn đá đã chìm thì ở lại.',
+        'Đóng băng cả dòng, đứng ở phía tây cho Lính Mang Cửa đi hết lớp băng lên đĩa. Rồi giữ nó ở đó: gương chặn lối ra, hoặc Băng đi vòng qua gương vào sườn nó. Ở bến: cho đá xuống hồ, rồi để lời lửa xuất phát hoặc đổi hướng ngay chỗ đó.'
       ],
       playerSpawn: { x: 200, y: 520 },
       walls: [
@@ -321,18 +327,30 @@ function createRooms() {
         { id: 'w5_gallery_west', x: 320, y: 360, width: 40, height: 40 },
         { id: 'w5_gallery_east', x: 680, y: 360, width: 24, height: 40 },
         { id: 'w5_gallery_south', x: 400, y: 400, width: 304, height: 40 },
-        { id: 'w5_part_bottom', x: 664, y: 530, width: 24, height: 126 }
+        { id: 'w5_part_bottom', x: 664, y: 530, width: 24, height: 126 },
+        // The dock beyond the gate: a closed pond, reached only through a slot one cell high.
+        { id: 'w5_dock_nw', x: 704, y: 64, width: 56, height: 336 },
+        { id: 'w5_dock_n', x: 760, y: 64, width: 80, height: 416 },
+        { id: 'w5_dock_s', x: 760, y: 520, width: 80, height: 136 },
+        { id: 'w5_dock_e', x: 1000, y: 64, width: 216, height: 592 },
+        { id: 'w5_dock_floor', x: 840, y: 640, width: 160, height: 16 }
       ],
       dummy: null,
-      crates: [],
-      woods: [],
+      // noPlateFrom: from this x east the stone is no weight for a plate; pushed back west it is.
+      crates: [{ id: 'stone_r6', x: 760, y: 480, width: 40, height: 40, noPlateFrom: 704 }],
+      woods: [{ id: 'root_r6', x: 840, y: 240, width: 160, height: 40, hp: 1, destroyed: false }],
       waters: [
         { id: 'water_r6_1', x: 400, y: 360, width: 40, height: 40, isFrozen: false },
         { id: 'water_r6_2', x: 440, y: 360, width: 40, height: 40, isFrozen: false },
         { id: 'water_r6_3', x: 480, y: 360, width: 40, height: 40, isFrozen: false },
         { id: 'water_r6_4', x: 520, y: 360, width: 40, height: 40, isFrozen: false },
         { id: 'water_r6_5', x: 560, y: 360, width: 40, height: 40, isFrozen: false },
-        { id: 'water_r6_6', x: 600, y: 360, width: 40, height: 40, isFrozen: false }
+        { id: 'water_r6_6', x: 600, y: 360, width: 40, height: 40, isFrozen: false },
+        // The pond, 4 columns by 9 rows, after the gallery's six.
+        ...Array.from({ length: 36 }, (_, i) => ({
+          id: `water_r6_p${i % 4}_${Math.floor(i / 4)}`,
+          x: 840 + 40 * (i % 4), y: 280 + 40 * Math.floor(i / 4), width: 40, height: 40, isFrozen: false
+        }))
       ],
       plates: [{ id: 'plate_r6', x: 360, y: 360, width: 40, height: 40, isPressed: false, linkedGateId: 'gate_r6' }],
       gates: [{ id: 'gate_r6', x: 664, y: 440, width: 24, height: 90, isOpen: false, requires: ['plate'] }],
@@ -343,7 +361,9 @@ function createRooms() {
         isFrozen: false, freezeTimer: 0, isDead: false
       },
       inscription: { x: 260, y: 540, text: INSCRIPTIONS[6] },
-      exit: { id: 'exit_5', x: 1140, y: 470, width: 36, height: 80, targetRoom: 6, isOpen: true }
+      // Just past the gate: a fall into the pond comes back here, the stone as it was.
+      checkpoint: { x: 720, y: 400, width: 8, height: 256, spawn: { x: 724, y: 580 } },
+      exit: { id: 'exit_5', x: 902, y: 110, width: 36, height: 80, targetRoom: 6, isOpen: true }
     },
     // Room 7, the delay: be in two places at once. North: the stone lies in an alcove behind a
     // small gate that only the player's own plate holds open, and the plate is not seen into from

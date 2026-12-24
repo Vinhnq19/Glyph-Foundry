@@ -24,8 +24,8 @@
 26	Tình huống	Kết quả	Ghi chú	Trạng thái
 27	Thắng Khu 1	Qua phòng 10, hiện màn tổng kết.	Bắt buộc phải ghép phép mới thắng được.	Đã chốt
 28	Hết máu	Reset phòng ngay.	Không mất phép đã ghép.	Đã chốt
-29	Rơi xuống nước (kể cả băng tan dưới chân)	Reset phòng ngay.	Không mất phép đã ghép.	Đã chốt
-30	Reset phòng	Đá (kể cả đá đã chìm), gỗ, nước, đèn, địch, máu về như lúc vào phòng. Phép đang chờ bị hủy, gương về trạng thái lúc vào phòng.	Phản hồi tức thì.	Đã chốt
+29	Rơi xuống nước (kể cả băng tan dưới chân)	Rơi nước: về mốc nếu đã qua mốc của đoạn, không thì reset đoạn.	Không mất phép đã ghép.	Đã chốt
+30	Reset phòng	Đá (kể cả đá đã chìm), gỗ, nước, đèn, địch, máu về như lúc vào phòng. Phép đang chờ bị hủy, gương về trạng thái lúc vào phòng. R và hết máu luôn làm lại cả đoạn. Về mốc thì đá, rễ, cổng, địch, gương như lúc qua mốc; băng và phép đang chờ mất.	Phản hồi tức thì.	Đã chốt
 31	Qua phòng	Gương đang đặt trong phòng hay treo trên giá tự về tay.	Đã nhặt thì không bao giờ mất.	Đã chốt
 33	Màn hình
 34	Màn hình	Mở khi	Hiện gì	Trạng thái

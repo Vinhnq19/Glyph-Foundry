@@ -18,7 +18,7 @@ Reply to the user in Vietnamese. Write no game code until the owner approves the
 ## 2. Check before designing
 
 - Search `web/`, `tests/web/` (especially `harness.cjs`) and `git log` for something to reuse.
-- Ask at most 3 multiple-choice questions, and only when the answer changes the plan.
+- Ask at most 3 multiple-choice questions, and only when the answer changes the plan. If the owner asks to be interviewed, this limit does not apply: ask in rounds until the requirements are clear, then plan.
 - If the design itself is undecided, use `superpowers:brainstorming` first when it is available.
 
 ## 3. Write the plan
@@ -33,7 +33,7 @@ Each task states:
 
 - the exact files to create, modify and test, plus the interfaces it produces;
 - the test to write first;
-- the command to run and the expected result, for example `node --test tests/web/`, plus a browser check for `web/main.js` or `web/render.js` (tests do not load them);
+- the command to run and the expected result, for example `node --test tests/web/`, plus a browser check for `web/main.js`, `web/render-pixi.js` or `web/debug-ui.js` (tests do not load them);
 - what is out of scope.
 
 Rules for the content:

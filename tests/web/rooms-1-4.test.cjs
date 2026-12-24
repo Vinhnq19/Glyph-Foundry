@@ -71,17 +71,26 @@ test('room 1: the objective points at the sandbox water', () => {
 
 // Room 2 ----------------------------------------------------------------
 
-const room2Exit = [[930, 360], [1150, 360]];
+const room2Bank = [930, 360];
+// Freezes the stream in the eastern hall from the bank, then walks over it to the exit.
+function room2Exit(bot, iceSlot) {
+  bot.go(room2Bank);
+  const bolts = bot.st.spellSlots[iceSlot].form === 'projectile' ? 2 : 1;
+  for (let i = 0; i < bolts; i++) bot.cast(iceSlot, 1100, 360);
+  bot.wait(0.8);
+  bot.go([1150, 360]);
+}
 const room2Around = [[340, 360], [340, 560], [880, 560], [880, 360]];
 
 test('room 2: beam-push solves it', () => {
-  const bot = play(1, 'beam-push');
+  const bot = play(1, 'beam-push', 'beam-ice');
   bot.go([370, 360]);
   for (let i = 0; i < 6; i++) {
     bot.cast(0, 900, 360);
     bot.wait(0.2);
   }
-  bot.go(...room2Around, ...room2Exit);
+  bot.go(...room2Around);
+  room2Exit(bot, 1);
   assert.equal(bot.st.currentRoomIndex, 2);
 });
 
@@ -98,7 +107,8 @@ test('room 2: freeze the water, cross, area-push solves it', () => {
   // The ice has thawed since: freeze it again before walking back across.
   bot.go([500, 360]);
   bot.cast(0, 900, 360);
-  bot.go(...room2Around, ...room2Exit);
+  bot.go(...room2Around);
+  room2Exit(bot, 0);
   assert.equal(bot.st.currentRoomIndex, 2);
 });
 
@@ -111,7 +121,8 @@ test('room 2: freeze the water, then projectile-push solves it', () => {
     bot.cast(1, 900, 360);
     bot.wait(0.6);
   }
-  bot.go(...room2Around, ...room2Exit);
+  bot.go(...room2Around);
+  room2Exit(bot, 0);
   assert.equal(bot.st.currentRoomIndex, 2);
 });
 
@@ -152,7 +163,7 @@ for (const form of FORMS) {
 
 test('room 2: the second hint says that ice melts', () => {
   assert.equal(play(1).room().hints[1],
-    'Nước chặn Đạn Thần, còn Tia Năng Lượng lướt qua được. Băng Hàn làm nước đóng thành lối đi, nhưng băng sẽ tan.');
+    'Nước chặn Đạn Thần, còn Tia Năng Lượng lướt qua được. Băng Hàn làm nước đóng thành lối đi, nhưng băng sẽ tan. Trên suối, Đạn Thần chỉ đóng phần nước nó chạm trước.');
 });
 
 for (const spell of ['projectile-push', 'area-push']) {
@@ -173,9 +184,9 @@ for (const spell of ['projectile-push', 'area-push']) {
 
 test('room 2: gate is shut at the start', () => {
   const bot = play(1);
-  assert.equal(bot.go(...room2Around, room2Exit[0]), true);
-  assert.ok(Math.abs(bot.st.player.x - room2Exit[0][0]) < 4, 'the player must reach the gate');
-  assert.equal(bot.go(room2Exit[1]), false);
+  assert.equal(bot.go(...room2Around, room2Bank), true);
+  assert.ok(Math.abs(bot.st.player.x - room2Bank[0]) < 4, 'the player must reach the gate');
+  assert.equal(bot.go([1150, 360]), false);
   assert.equal(bot.st.currentRoomIndex, 1);
 });
 

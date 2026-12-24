@@ -234,7 +234,7 @@ window.addEventListener('keydown', (e) => {
   }
   // Not while a panel is open, like the reset button behind it.
   if (e.code === 'KeyR' && !gameState.isCraftingOpen && !gameState.isCompleted) {
-    resetCurrentRoom(gameState, 'Người chơi nhấn R');
+    resetCurrentRoom(gameState, 'Người chơi nhấn R', { full: true });
   }
   if (e.code === 'KeyH') showHint();
   if (e.code === 'KeyF') useMirror(gameState, mouseScreenX, mouseScreenY);
@@ -380,7 +380,7 @@ document.getElementById('btn-open-craft').addEventListener('click', () => {
 
 document.getElementById('btn-reset-room').addEventListener('click', () => {
   if (gameState.isCraftingOpen || gameState.isNotebookOpen) return;
-  resetCurrentRoom(gameState, 'Nút Đặt lại');
+  resetCurrentRoom(gameState, 'Nút Đặt lại', { full: true });
 });
 
 // Slot click listeners
@@ -469,7 +469,7 @@ function loop(now) {
   if (keys.KeyA || keys.ArrowLeft) moveX -= 1;
   if (keys.KeyD || keys.ArrowRight) moveX += 1;
 
-  // debug.js and debug-ui.js are left out of a release build.
+  // debug.js and debug-ui.js are optional: the game also runs without them.
   const debugging = typeof debugControl !== 'undefined';
   for (const step of debugging ? debugSteps(debugControl, dt) : [dt]) {
     updateGame(gameState, step, {

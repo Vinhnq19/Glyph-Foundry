@@ -243,5 +243,5 @@ function updateEnemy(state, dt) {
   pushEvent(state, 'hurt');
   addFloatingText(state, '-1 MÁU', player.x, player.y - 20, '#ff3333');
   addLog(state, `Bị ${name} tấn công! Máu còn: ${player.hp}/${player.maxHp}`);
-  if (player.hp <= 0) resetCurrentRoom(state, 'Hết máu');
+  if (player.hp <= 0) resetCurrentRoom(state, 'Hết máu', { full: true });
 }

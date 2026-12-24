@@ -22,25 +22,35 @@ function project(t, html, files = {}) {
   return root;
 }
 
-test('the release is one file with nothing to fetch and no debug panel', () => {
+test('the release is one file with nothing to fetch and keeps the debug panel', () => {
   const html = build(ROOT);
   assert.equal(/<script[^>]+\bsrc=/i.test(html), false);
   assert.equal(/<link[^>]+href=["'](?!data:)/i.test(html), false);
-  assert.equal(/debugJumpToRoom\s*\(|debugControl\s*=/.test(html), false);
   assert.equal(html.match(/<\/script>/gi).length, html.match(/<script>/gi).length);
 
   const markup = html.replace(/<script>[\s\S]*?<\/script>/gi, '');
   assert.equal(/\bsrc\s*=|@import|\burl\(\s*["']?(?!data:|#)|\bhref=["'](?!data:|#)/i.test(markup), false,
     'markup or CSS names something to fetch');
-  for (const trace of ['QUA MÀN', 'debug-panel', 'debugApplyCheats(state) {', 'window.glyphDebug', 'sourceMappingURL=']) {
-    assert.equal(html.includes(trace), false, trace);
+  for (const trace of ['debugJumpToRoom', "debugSkipButton.id = 'debug-skip'", 'QUA MÀN ▶ [P]', 'debug-panel', 'window.glyphDebug']) {
+    assert.ok(html.includes(trace), trace);
   }
+  assert.equal(html.includes('sourceMappingURL='), false);
+
+  // Every script of index.html, inlined in the same order.
+  const scripts = inlineScripts(html);
+  const sources = [...read('index.html').matchAll(/<script\s+src="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(scripts.length, sources.length);
+  sources.forEach((file, n) => {
+    if (file.startsWith('web/vendor/')) return; // licence header added; checked below
+    const code = read(file).replace(/^\uFEFF/, '').replace(/\r\n/g, '\n')
+      .replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\x21--');
+    assert.equal(scripts[n], `\n${code}\n`, file);
+  });
 });
 
-test('the release carries every other script in order, the licence and Vietnamese text', () => {
+test('the release carries scripts that parse, the licence and Vietnamese text', () => {
   const html = build(ROOT);
-  const sources = [...read('index.html').matchAll(/<script\s+src="([^"]+)"/g)].map(m => m[1])
-    .filter(file => !/^web\/debug(-ui)?\.js$/.test(file));
+  const sources = [...read('index.html').matchAll(/<script\s+src="([^"]+)"/g)].map(m => m[1]);
   const scripts = inlineScripts(html);
   assert.equal(scripts.length, sources.length);
   scripts.forEach((code, i) => new vm.Script(code, { filename: sources[i] }));
@@ -64,9 +74,9 @@ test('release inlining keeps the meaning of </script, <!-- and $', t => {
   assert.deepEqual(run(inlined), expected);
 });
 
-test('release inlines a local stylesheet and leaves out the debug files unread', t => {
+test('release inlines a local stylesheet and drops its source map', t => {
   const html = build(project(t,
-    '<link rel="stylesheet" href="web/a.css">\n<script src="web/debug.js"></script>\n<script src="web/debug-ui.js"></script>\n',
+    '<link rel="stylesheet" href="web/a.css">\n',
     { 'web/a.css': 'body { color: red }\n/*# sourceMappingURL=a.css.map */\n' }));
   assert.ok(html.includes('<style>\nbody { color: red }'));
   assert.equal(/<link|<script|sourceMappingURL/.test(html), false);

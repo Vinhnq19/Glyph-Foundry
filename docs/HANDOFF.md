@@ -2,11 +2,11 @@
 
 Đọc file này đầu tiên khi mở phiên mới. Cập nhật lại sau mỗi bước hoàn tất.
 
-**Cập nhật lần cuối:** 2026-12-23. Cả 10 đoạn chơi được, đã có cốt truyện, 10 dòng khắc, tên và hình mới của Khu 1. GDD trên Google đã theo truyện mới. **Đang dừng, chờ chủ dự án duyệt kế hoạch tiếp.**
+**Cập nhật lần cuối:** 2026-12-24. Cả 10 đoạn chơi được, đã có cốt truyện; kế hoạch chướng ngại đã duyệt và làm một phần. **Đoạn 2 và 6 đã dựng, chờ chủ dự án chơi thử.** GDD đã sửa theo, nhánh đã đẩy và merge vào `main`.
 
 ## Đang ở đâu
 
-Giai đoạn 1 của Khu 1: dựng 10 phòng bằng hình khối trên web. Nhánh **`khu-1-web`** (tách từ `main`), đã push lên GitHub 2026-12-23, chưa merge vào `main`. `main` giữ bản 4 phòng cũ.
+Giai đoạn 1 của Khu 1: dựng 10 phòng bằng hình khối trên web. Nhánh **`khu-1-web`** (tách từ `main`), đã push lên GitHub và merge vào `main` ngày 2026-12-24 theo yêu cầu của chủ dự án. `main` nay có bản 10 đoạn.
 
 | Bước trong kế hoạch | Trạng thái | Commit |
 |---|---|---|
@@ -26,7 +26,7 @@ Giai đoạn 1 của Khu 1: dựng 10 phòng bằng hình khối trên web. Nhá
 | Làm lại giao diện web | Xong, chủ dự án chưa đánh giá; phần vẽ nay ở `web/render-pixi.js` | `6fef7d6` |
 | Rà soát toàn nhánh bằng một reviewer riêng | Xong 2026-12-23: không có lỗi nặng; năm lỗi nhỏ đã sửa | `eb93f83` |
 
-Test: `node --test tests/web/`, 566/566 đạt (2026-12-23); vài phút.
+Test: `node --test tests/web/`, 598/598 đạt ở bản code cuối; vài phút.
 
 ### Kế hoạch phối nhiều phép (`docs/superpowers/plans/2026-12-23-khu-1-phoi-phep.md`)
 
@@ -45,26 +45,56 @@ Test: `node --test tests/web/`, 566/566 đạt (2026-12-23); vài phút.
 | 11. Boss (phòng 9): **mỗi vết thương một lối khác lần trước** (phép chờ Trễ, bẻ qua gương, hoặc đánh lén lúc đóng băng). Lặp lại lối vừa dùng thì không mất máu; bắn thẳng vào khiên làm nó miễn băng 5 giây | Xong, đã kiểm tra; chưa ai chơi. Số đo lệch kế hoạch: xem "Chờ chủ dự án" | `358a360`, `35faadc` |
 | 12. Cổng chơi thử giữa chừng | Bỏ qua theo lời chủ dự án (làm hết rồi mới nói ý tưởng) | |
 | 13. Vẽ bằng PixiJS 8.24.0 (`web/render-pixi.js`, `web/vendor/pixi.min.js`), thay `web/render.js` | Xong, đã so ảnh trên Chrome headless | `66fb967`, `27b5ea7`, `10fc6b4`, `4d7c5fe` |
-| 14. Bản một file: `node tools/build.cjs` → `dist/glyph-foundry.html`, không có bảng gỡ lỗi; `dist/` không vào git | Xong, chạy thử trên Chrome headless khi tắt mạng | `aa8cd3b` |
+| 14. Bản một file: `node tools/build.cjs` → `dist/glyph-foundry.html`, lúc đó không có bảng gỡ lỗi (nay đã có, `a37767d`); `dist/` không vào git | Xong, chạy thử trên Chrome headless khi tắt mạng | `aa8cd3b` |
 | 15. Danh sách sửa GDD (`docs/gdd-changes-khu-1.md`) | Xong: chủ dự án duyệt, đã ghi lên Google và đồng bộ 2026-12-23 | `3b155c6` |
 
-Bảng gỡ lỗi nằm trong `web/debug.js` và `web/debug-ui.js`: vào phòng bất kỳ kèm đúng trang bị, gương/chữ Trễ, 3 ô phép, bất tử, không hồi chiêu, tốc độ ×0,25–×4, tiến từng khung, lớp phủ, chép trạng thái JSON, thời gian vẽ, nút "QUA MÀN ▶ [P]". Bản một file không có bảng này.
+Bảng gỡ lỗi nằm trong `web/debug.js` và `web/debug-ui.js`: vào phòng bất kỳ kèm đúng trang bị, gương/chữ Trễ, 3 ô phép, bất tử, không hồi chiêu, tốc độ ×0,25–×4, tiến từng khung, lớp phủ, chép trạng thái JSON, thời gian vẽ, nút "QUA MÀN ▶ [P]". Bản một file cũng có bảng này (từ `a37767d`).
 
 ## Việc tiếp theo
 
-**Đang dừng (2026-12-23).** Chủ dự án: "Duyệt kế hoạch sau. Chưa làm vội". Không sửa game cho tới khi họ duyệt.
+**Trạng thái (2026-12-24):** đoạn 2 (suối hẹp, `0eca9ef`) và đoạn 6 (Bến Đá, `92a4940`) đã dựng; chủ dự án duyệt "Dựng cả hai" 2026-12-24. Cả hai có mốc.
 
-- **Kế hoạch chờ duyệt:** `docs/superpowers/plans/2026-12-23-mot-file-va-chuong-ngai.md` (chướng ngại thứ hai cho đoạn 2, 5, 6, 9; mốc giữa đoạn; cảnh sinh động; bản HTML cuối có debug). Bản đánh giá: `docs/superpowers/specs/2026-12-23-nhieu-chuong-ngai-design.md`.
-- **Đã quyết:** giữ cách làm cũ (`index.html` + `web/*.js`, gom bằng `tools/build.cjs`), không dồn nguồn về một file. Bản HTML cuối phải có nút debug; `tools/build.cjs` **hiện vẫn bỏ debug**, sửa ở Task 2.
-- **Hình lính, boss, cảnh** (`2126138`) đã vào game nhưng **chưa kiểm tra độc lập**; sau khi ghép 566/566 test đạt, nhưng test không nạp phần vẽ. Phần chỉnh dở (lính bị thương dễ thấy hơn, tường lớn dịu lại) nằm trong worktree trên máy này, chưa commit.
-- `dist/glyph-foundry.html` là bản cũ, chưa có truyện và hình mới.
+- **Khác thẻ:** suối đoạn 2 mỗi cột là một mảnh cao hết sảnh, vì chia khúc vẫn làm rơi người chơi. Đã sửa hai lỗi do người kiểm tra độc lập tìm ra: trở về mốc trúng ô đặt gương thì gương về tay; đá Bến Đá bị đẩy ngược về phòng đầu thì vẫn được tính là vật đè đĩa.
+- **Điểm yếu đã biết:** gương để lại trong sảnh mà không quay lại được thì chỉ R lấy lại được; đẩy đá ở Bến Đá có thể quá dễ, chỉ Tia Lửa dùng được; chưa người nào chơi hai đoạn mới.
+- **Bước tiếp:** chủ dự án chơi thử đoạn 2 và 6 (`node tools/build.cjs`, mở `dist/glyph-foundry.html`, nút QUA MÀN để tới đoạn); `docs/gdd-changes-chuong-ngai.md` đã duyệt, ghi lên Google và đồng bộ 2026-12-24. Rà soát cuối (Task 9) đã làm 2026-12-24: không lỗi nặng, một lỗi nhỏ đã sửa.
+- Vẫn chờ quyết: boss gây áp lực hơn không.
+- Đang thử: đoạn 5 theo hướng "rễ giữ khối đá" (bản mẫu ngoài game thật); kết quả sẽ ghi vào `.superpowers/sdd/2026-12-23-mot-file-va-chuong-ngai/doan-5b-design.md` (chỉ có trên máy này).
+- Kế hoạch: `docs/superpowers/plans/2026-12-23-mot-file-va-chuong-ngai.md` (đã duyệt 2026-12-23). Bản đánh giá: `docs/superpowers/specs/2026-12-23-nhieu-chuong-ngai-design.md`.
+- **Đã quyết:** giữ cách làm cũ (`index.html` + `web/*.js`, gom bằng `tools/build.cjs`), không dồn nguồn về một file. Bản HTML cuối có nút debug.
+- **Commit:** chỉ đứng tên chủ dự án, không nhắc tới công cụ.
+
+**Commit trên `khu-1-web` (đã push và merge 2026-12-24):**
+
+| Commit | Nội dung |
+|---|---|
+| `666af20` | Lính bị thương dễ nhận ra, tường lớn dịu lại |
+| `a37767d` | Bản HTML cuối có bảng debug và nút QUA MÀN |
+| `96b0ebb` | Cảnh sinh động: cá, lá, gợn nước; rào gỗ thành rễ; hơi nước khi lửa gặp băng; đom đóm, bụi |
+| `64b6a46` | Mốc giữa đoạn (rơi nước về mốc, R làm lại cả đoạn). Đoạn 2 và 6 dùng |
+| `0eca9ef` | Suối hẹp đoạn 2 |
+| "Add the stone landing to segment 6" | Bến Đá đoạn 6 |
+
+Worktree cũ và nhánh của nó đã xóa (nội dung đã nằm trong nhánh).
+
+**Đã kiểm tra:** 598/598 test đạt ở bản code cuối; `dist/glyph-foundry.html` dựng lại từ `44c5fac` (không vào git). Nút debug, phím P và `` ` `` đã thử trên chính bản cuối bằng Chrome headless, tắt mạng; đi đủ 10 đoạn bằng nút QUA MÀN, không lỗi. Phần hình lính/tường và phần cảnh đều đã qua một lượt rà soát độc lập: không lỗi nặng. Còn một lỗi nhỏ: tốc độ debug ×4 khi dưới khoảng 27 khung/giây có thể hiện hơi nước lúc băng chỉ hết giờ.
+
+**Chưa kiểm tra:** Firefox, mở bằng nhấp đúp, âm thanh, giảm chuyển động khi đánh thật. Edge headless đã đạt 2026-12-24: đủ 10 đoạn, cảnh báo băng tan, rơi về mốc, giảm chuyển động ở đoạn 3.
+
+**Thử bốn chướng ngại** (kết quả chỉ từ bot, chưa người nào chơi). Thẻ, ảnh và bản nháp chỉ có trên máy này, không vào git: `.superpowers/sdd/2026-12-23-mot-file-va-chuong-ngai/` (`doan-N-design.md`, `doan-N.png`, `proto-N/`, ảnh ghép trong `anh/`).
+
+| Đoạn | Kết quả |
+|---|---|
+| 2, suối hẹp | **ĐẠT.** Rộng 2 ô, cả ba dạng băng qua được, không có băng thì không qua. Rơi nước mất ít nhất 13,4 s làm lại, nên dùng mốc |
+| 5, khúc quanh | **BỎ.** Rễ chặn đường thì người chơi phải chạm được rễ, mà chạm được thì bắn thẳng được, không cần gương. Chưa thử: rễ giữ khối đá thay vì chặn đường |
+| 6, Bến Đá | **ĐẠT có điều kiện.** Hai lối giải chạy trọn. Phải sửa `noteNoWeight()`. Ngờ: đẩy đá quá dễ, chỉ Tia Lửa dùng được; khi đóng băng gần cả hồ thì chưa chứng minh được đá không bao giờ kẹt |
+| 9, mảng đá rơi | **BỎ.** Người chơi chạy 180, boss tối đa 140, nên chạy vòng vẫn không mất tim dù có đá; hai mảng đá còn nhốt được boss. Muốn boss gây áp lực thì phải xem lại tốc độ hoặc đòn đánh |
 
 **Cốt truyện mới (2026-12-23), đã duyệt:** game là chuyến khám phá để biết vì sao thế giới có phép; câu trả lời là "thế giới từng là một". Thiết kế: `docs/superpowers/specs/2026-12-23-cot-truyen-khu-1-design.md`. GDD và one-sheet trên Google đã theo truyện mới. Chữ trong game: `b4ea158` (10 dòng khắc của chủ dự án, tên khu, đoạn, lính, boss). Hình lính, boss, phù điêu, cảnh đổ nát: `2126138`.
 
 1. **Chủ dự án chơi từ phòng 1** (mở `index.html`, hoặc nhảy phòng bằng phím `` ` ``) rồi nói ý tưởng tiếp. Cần xem ở boss: có hiểu "đã quen lối đó" không, có tìm được lối thứ hai không, boss có đủ gây áp lực không. Cần xem ở phòng 8: cặp đèn lối vào có đủ dạy luật "một lần" không; thấy "2/3" rồi có nghĩ ra ai giữ cửa không; vòng mờ có giúp đoán tầm Sóng không. Cần xem ở phòng 7: có nhận ra hòn đá kẹt không; có nghĩ tới để phép lại rồi đi chỗ khác không; có tìm ra rào gỗ cuối hồ không. Cần xem ở phòng 6: có nhận ra lính chính là vật nặng không; khi lính chết đuối có hiểu vì sao không; có tự nghĩ ra một trong hai cách giữ nó không. Cần xem ở phòng 4: lần thử đầu có thấy lính đi đúng lớp băng của mình không; có nhận ra bức tường chắn giữ nó trên băng không; đứng cạnh đá ở trần hốc, lính đôi khi tựa vào góc tường cho tới khi bạn bước đi. Cần xem ở phòng 3: có tự nghĩ ra được mỗi cách không; ngắm Tia Băng dọc rãnh có khó chịu không (đã nới rãnh: lệch quá khoảng 4–5° thì ô xa không đóng băng); đứng cách khối đá quá xa (x < 300) thì tia không tới ô cuối. Vùng Băng không còn là một cách qua rãnh (từ sau khối đá chỉ đóng được 3/7 ô).
 2. Chủ dự án đánh giá giao diện mới (`6fef7d6`, nay vẽ bằng PixiJS).
 3. Cho 3–5 người mới chơi, dùng nút "Sao chép nhật ký" ở màn tổng kết, dán vào thẻ Kiểm thử của GDD. Ít nhất 3 người xong mà không cần giúp thì mới lập kế hoạch giai đoạn 2 (Unity).
-4. Hỏi chủ dự án trước khi merge vào `main` hoặc push. Repo GitHub đang **công khai**.
+4. Lần merge này đã được duyệt 2026-12-24; vẫn hỏi chủ dự án trước lần push hoặc merge sau. Repo GitHub đang **công khai**.
 
 ## Boss
 
@@ -78,7 +108,7 @@ Luật hiện tại là mục 5 của thiết kế 2026-12-23: 3 vết thương,
 | Thiết kế phối nhiều phép (đã duyệt 2026-12-23) | `docs/superpowers/specs/2026-12-23-khu-1-phoi-phep-design.md` |
 | Kế hoạch phối nhiều phép (đã duyệt 2026-12-23) | `docs/superpowers/plans/2026-12-23-khu-1-phoi-phep.md` |
 | Kế hoạch 11 bước | `docs/superpowers/plans/2026-12-22-khu-1-web.md` |
-| GDD (bản gốc trên Google, xem CLAUDE.md) | `docs/gdd/Tổng quan.tsv`; đợt sửa 2026-12-23: `docs/gdd-changes-khu-1.md` |
+| GDD (bản gốc trên Google, xem CLAUDE.md) | `docs/gdd/Tổng quan.tsv`; đợt sửa 2026-12-23: `docs/gdd-changes-khu-1.md`; đợt 2026-12-24: `docs/gdd-changes-chuong-ngai.md` |
 | Sổ tiến độ chi tiết, quyết định R1–R24, báo cáo từng bước | `.superpowers/sdd/2026-12-22-khu-1-web/` (chỉ có trên máy này, không vào git) |
 | Sổ tiến độ, phiếu thiết kế phòng, báo cáo của kế hoạch phối nhiều phép | `.superpowers/sdd/2026-12-23-khu-1-phoi-phep/` (chỉ có trên máy này) |
 | Skill của dự án: `glyph-plan` (lập kế hoạch), `glyph-design` (thiết kế và đánh giá phòng, boss, độ khó, gợi ý, nhật ký chơi), `glyph-review` (rà soát, chỉ đọc), `glyph-dream` (rút kinh nghiệm từ các phiên; ghi chú riêng nằm trong `.claude/memory/local/`, không vào git) | `.claude/skills/` |
@@ -130,7 +160,6 @@ Còn lại:
 - Hai chỗ trong GDD còn cũ, ngoài danh sách đã duyệt: `Vật thể!F8` và `Kiểm thử!F36:F38` (đều là công thức).
 - **Boss lệch kế hoạch:** bot Trễ + đóng băng thắng 87/100 (kế hoạch 90); chơi mù qua gương thắng 2/20 đến 4/20 (kế hoạch tối đa 1/20; test ghi đúng các số này, chạy đủ mọi nhịp bằng `BOSS_BLIND=all`). Phương án trong `task-11-report.md`, chưa làm: phép Trễ luôn tính là lối Trễ, kể cả khi đã qua gương.
 - Boss gây ít áp lực (bot chơi đúng gần như không mất tim).
-- Merge vào `main` hay không.
 - Gợi ý phòng 8 viết khác phiếu thiết kế (gợi ý 1 không nêu luật).
 - Đánh giá giao diện mới.
 - Câu chữ 27 gợi ý (`hints` trong `web/rooms.js`), chưa ai chơi theo gợi ý để kiểm tra.
@@ -142,5 +171,5 @@ Còn lại:
 ## Giới hạn đã biết
 
 - Máy không có tăng tốc GPU: khoảng 23 khung/giây (đo bằng Chrome dựng hình phần mềm); có GPU thì như cũ.
-- Chưa thử trên Edge, Firefox, chưa thử mở bằng nhấp đúp thật, chưa thử trên itch.io.
+- Chưa thử trên Firefox, chưa thử mở bằng nhấp đúp thật, chưa thử trên itch.io.
 - Âm thanh chưa ai nghe thử.

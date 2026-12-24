@@ -27,7 +27,7 @@ Split a large diff (such as a whole branch) by area (engine, rooms, UI, tests) i
 
 - **Room reset:** callers of anything that can reset the room (`applySpellEffect()`) compare `state.roomRevision` before and after, and stop if it changed.
 - **Ids:** `state.castHits` needs a unique `id` on every object in a room.
-- **Engine purity:** only `web/render.js` and `web/main.js` touch DOM, canvas or audio; sounds go through `state.events`.
+- **Engine purity:** only `web/render-pixi.js`, `web/main.js` and `web/debug-ui.js` touch DOM, canvas or audio; sounds go through `state.events`.
 - **Loading:** no duplicate top-level names; script order at the end of `index.html`; `tests/web/harness.cjs` only sees declarations starting at column 0.
 - **Coordinates:** top-left `x, y` for tiles and objects, centre `x, y` with `radius` for player, dummy and enemy; draw bent or off-centre shots with `getPathPoints()`.
 - **Design:** rooms cannot be won without crafting, Khu 1 not without the mirror or delay; after a range or layout change the sweeps and slit tests still hold.
@@ -40,7 +40,7 @@ Split a large diff (such as a whole branch) by area (engine, rooms, UI, tests) i
 
 - `node --check <file>` on each changed web JS file.
 - `node --test tests/web/` (files already run in parallel). Report the real pass and fail counts.
-- Tests do not load `web/main.js` or `web/render.js`. Check changes there in a browser as `CLAUDE.md` describes under "Browser checks", or list them as not verified.
+- Tests do not load `web/main.js`, `web/render-pixi.js` or `web/debug-ui.js`. Check changes there in a browser as `CLAUDE.md` describes under "Browser checks", or list them as not verified.
 
 ## 5. Report
 

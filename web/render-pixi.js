@@ -19,12 +19,15 @@ const TAU = Math.PI * 2;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 // What the renderer remembers between frames: the room on screen, and short-lived accents.
-const renderFx = { room: null, shots: new Map(), beams: new Set(), marks: [], shakeUntil: 0, cores: null };
+const renderFx = { room: null, shots: new Map(), beams: new Set(), marks: [], shakeUntil: 0, cores: null,
+  // The room the accents below belong to, which a repaint does not change; ice seen last frame and
+  // the steam puffs where fire took it.
+  kept: null, ice: new Map(), puffs: [] };
 
 // Draw order, bottom first. The `world` layers shake; the `ui` layers do not.
-const WORLD_LAYERS = ['floor', 'mural', 'plateLinks', 'lampLinks', 'plates', 'spikes', 'sunk', 'water', 'wetWalls', 'thaw',
+const WORLD_LAYERS = ['floor', 'mural', 'ambient', 'plateLinks', 'lampLinks', 'plates', 'spikes', 'sunk', 'water', 'wetWalls', 'thaw',
   'inscription', 'exit', 'gates', 'woods', 'rubble', 'crates', 'clamps', 'lamps', 'rack', 'mirror', 'glyph', 'pending',
-  'dummy', 'enemy', 'areas', 'beams', 'shots', 'marks', 'player', 'cores', 'prompt'];
+  'dummy', 'enemy', 'areas', 'beams', 'shots', 'marks', 'steam', 'player', 'cores', 'prompt'];
 const UI_LAYERS = ['reticle', 'texts', 'bossStatus', 'banner'];
 
 // Textures and text styles made once and shared; emptied by destroy().
@@ -166,6 +169,7 @@ function updateScene(scene, state) {
   // Floor level
   useNode(layers.floor, room, () => buildRoomLayer(room, scene.resolution));
   if (room.mural) showMural(layers.mural, room.mural);
+  showAmbient(layers.ambient, room, time);
   if (room.plates.length) {
     const links = useNode(layers.plateLinks, 'links', shape).view;
     paintOnce(links, room.plates.map(plate => plate.isPressed).join(), g => drawPlateLinks(g, room));
@@ -173,6 +177,10 @@ function updateScene(scene, state) {
   if (room.lamps.length) {
     const links = useNode(layers.lampLinks, 'links', shape).view;
     paintOnce(links, room.lamps.map(lamp => lamp.isLit).join(), g => drawLampLinks(g, room));
+  }
+  if (room.checkpoint) {
+    const reached = state.checkpoint?.roomIndex === state.currentRoomIndex;
+    paintOnce(useNode(layers.plateLinks, 'checkpoint', shape).view, reached, g => drawCheckpoint(g, room.checkpoint, reached));
   }
   for (const plate of room.plates) {
     paintOnce(useNode(layers.plates, plate, shape).view, plate.isPressed, g => drawPlate(g, plate));
@@ -220,6 +228,7 @@ function updateScene(scene, state) {
     drawMark(g, mark, now);
   }
 
+  for (const puff of renderFx.puffs) showSteam(layers.steam, puff, now);
   showPlayer(layers.player, state.player);
   showCores(layers.cores, room, now);
   const prompt = getMirrorPrompt(state);
@@ -242,8 +251,20 @@ function updateRenderFx(state, room, now) {
     renderFx.beams.clear();
     renderFx.marks = [];
     renderFx.shakeUntil = 0;
-    renderFx.cores = null;
   }
+  // A repaint (lost context, new resolution) sets `room` to null; these outlast it.
+  if (renderFx.kept !== room) {
+    renderFx.kept = room;
+    renderFx.cores = null;
+    renderFx.ice.clear();
+    renderFx.puffs = [];
+  }
+  for (const tile of room.waters) {
+    noteIce(tile, tile.isFrozen, tile.thawLeft, tile.x + tile.width / 2, tile.y + tile.height / 2, now);
+  }
+  const foe = room.enemy;
+  if (foe) noteIce(foe, foe.isFrozen, foe.freezeTimer, foe.x, foe.y, now);
+  renderFx.puffs = renderFx.puffs.filter(puff => now - puff.start < STEAM_LIFE);
   if (!reducedMotion.matches && state.events.some(name => name === 'hurt' || name === 'knock' || name === 'hit')) {
     renderFx.shakeUntil = now + 180;
   }
@@ -272,6 +293,35 @@ function updateRenderFx(state, room, now) {
     });
   }
   renderFx.marks = renderFx.marks.filter(mark => now - mark.start < mark.life);
+}
+
+// Ice that goes while its clock still had time to run was taken by fire: it leaves a puff of steam.
+// Ice that runs out was last seen within one frame of zero.
+const STEAM_LIFE = 900;
+
+function noteIce(key, frozen, left = Infinity, x, y, now) {
+  if (frozen) {
+    renderFx.ice.set(key, left);
+    return;
+  }
+  if (renderFx.ice.get(key) > 0.15) renderFx.puffs.push({ x, y, start: now });
+  renderFx.ice.delete(key);
+}
+
+function showSteam(layer, puff, now) {
+  const view = useNode(layer, puff, shape).view;
+  paintOnce(view, 'still', drawSteam);
+  const k = Math.max(0, Math.min(1, (now - puff.start) / STEAM_LIFE));
+  const move = reducedMotion.matches ? 0 : k;
+  view.position.set(puff.x, puff.y - move * 24);
+  view.scale.set(0.8 + move * 0.7);
+  view.alpha = 1 - k;
+}
+
+function drawSteam(g) {
+  for (const [x, y, r] of [[-9, 3, 9], [8, 4, 8], [0, -4, 11], [-5, -13, 7], [7, -10, 6]]) {
+    paintDisc(g, x, y, r, 'rgba(232, 242, 244, 0.42)');
+  }
 }
 
 // ---------------------------------------------------------------- shared shapes
@@ -488,6 +538,7 @@ function buildRoomLayer(room, resolution) {
   paintCracks(node.floor, room, box);
   node.vignette.position.set(box.x, box.y);
   paintWalls(node.walls, room.walls);
+  paintDeepStone(node.walls, room.walls, box);
   node.view.cacheAsTexture({ resolution, antialias: true });
   return node;
 }
@@ -622,6 +673,43 @@ function paintOvergrowth(g, w, top) {
   }
 }
 
+// Deep inside a thick mass the blocks fade into dark, plain stone: the stonework stays on the band
+// next to open floor, where it marks the edge, and a large mass does not compete with the play.
+function paintDeepStone(g, walls, box) {
+  const CELL = 8, BAND = 36, FADE = 28, STEPS = 6;
+  const cols = Math.ceil((box.right - box.x) / CELL), rows = Math.ceil((box.bottom - box.y) / CELL);
+  // Distance in pixels from each cell to open floor: two chamfer passes over the grid.
+  const far = new Float32Array(cols * rows);
+  for (let j = 0; j < rows; j++) {
+    for (let i = 0; i < cols; i++) {
+      const x = box.x + i * CELL + CELL / 2, y = box.y + j * CELL + CELL / 2;
+      far[j * cols + i] = walls.some(w => x >= w.x && x < w.x + w.width && y >= w.y && y < w.y + w.height) ? 1e6 : 0;
+    }
+  }
+  for (const turn of [1, -1]) {
+    for (let n = 0; n < far.length; n++) {
+      const at = turn > 0 ? n : far.length - 1 - n;
+      const i = at % cols, j = (at - i) / cols;
+      for (const [di, dj] of [[-turn, 0], [0, -turn], [-turn, -turn], [turn, -turn]]) {
+        const a = i + di, b = j + dj;
+        if (a < 0 || b < 0 || a >= cols || b >= rows) continue;
+        far[at] = Math.min(far[at], far[b * cols + a] + CELL * (di && dj ? Math.SQRT2 : 1));
+      }
+    }
+  }
+  const shade = at => Math.round(Math.max(0, Math.min(1, (far[at] - BAND) / FADE)) * STEPS);
+  for (let j = 0; j < rows; j++) {
+    for (let i = 0, end; i < cols; i = end) {
+      const level = shade(j * cols + i);
+      for (end = i + 1; end < cols && shade(j * cols + end) === level; end++);
+      if (!level) continue;
+      const left = box.x + i * CELL, top = box.y + j * CELL;
+      paintRect(g, left, top, Math.min(box.right, box.x + end * CELL) - left, Math.min(box.bottom, top + CELL) - top,
+        `rgba(70, 58, 45, ${0.94 * level / STEPS})`);
+    }
+  }
+}
+
 // ---------------------------------------------------------------- age on the floor
 
 // Damp patches and the faint sheen of a film of water: irregular, rimless and dim, nothing like a
@@ -682,6 +770,54 @@ function paintCracks(g, room, box) {
       [half, 'rgba(12, 8, 4, 0.6)', 2.6], [line, 'rgba(255, 236, 180, 0.45)', 0.7], [half, 'rgba(255, 236, 180, 0.6)', 1.1],
       [branch, 'rgba(12, 8, 4, 0.6)', 1.4], [branch, 'rgba(255, 236, 180, 0.45)', 0.7]]) {
       tracePoly(g, points, false).stroke({ color, width, cap: 'butt', join: 'miter' });
+    }
+  }
+}
+
+// ---------------------------------------------------------------- air in the dark corners
+
+// By segment: fireflies where it is mossy (1-4), dust and more gloom where it is dry (5-7), little
+// but the glowing cracks near the boss (8-9), and calm after him (10). `pace` slows it all.
+function getAir(segment) {
+  if (segment <= 4) return { flies: 11, dust: 0, gloom: 0, pace: 1 };
+  if (segment <= 7) return { flies: 3, dust: 22, gloom: 0.16, pace: 1 };
+  if (segment <= 9) return { flies: 1, dust: 8, gloom: 0.06, pace: 1 };
+  return { flies: 3, dust: 5, gloom: 0, pace: 0.45 };
+}
+
+// Made once a room and afterwards only moved. It lies under everything that is played with.
+function buildAmbient(room) {
+  const air = getAir(room.id + 1);
+  const left = Math.min(...room.walls.map(w => w.x)), top = Math.min(...room.walls.map(w => w.y));
+  const right = Math.max(...room.walls.map(w => w.x + w.width)), bottom = Math.max(...room.walls.map(w => w.y + w.height));
+  const node = { view: new PIXI.Container(), motes: [], pace: air.pace };
+  if (air.gloom) {
+    node.view.addChild(new PIXI.Graphics().rect(left, top, right - left, bottom - top).fill(`rgba(8, 5, 2, ${air.gloom})`));
+  }
+  const seed = (room.id + 1) * 131;
+  for (let i = 0; i < air.flies + air.dust; i++) {
+    const fly = i < air.flies;
+    const sprite = fly ? glowSprite('190, 232, 112', 7) : glowSprite('214, 196, 164', 2.5);
+    // Corner by corner, from 50 to 210 px in.
+    const x = i % 2 ? right - 50 - hashAt(seed + i, 1) * 160 : left + 50 + hashAt(seed + i, 1) * 160;
+    const y = i % 4 > 1 ? bottom - 50 - hashAt(1, seed + i) * 130 : top + 50 + hashAt(1, seed + i) * 130;
+    node.view.addChild(sprite);
+    node.motes.push({ sprite, x, y, fly, phase: hashAt(i, seed) * TAU });
+  }
+  return node;
+}
+
+function showAmbient(layer, room, time) {
+  const node = useNode(layer, room, () => buildAmbient(room));
+  const t = time * node.pace;
+  for (const { sprite, x, y, fly, phase } of node.motes) {
+    if (fly) {
+      sprite.position.set(x + Math.sin(t * 0.5 + phase) * 16 + Math.sin(t * 1.3 + phase * 3) * 5,
+        y + Math.cos(t * 0.4 + phase * 2) * 12);
+      sprite.alpha = 0.3 + 0.6 * Math.max(0, Math.sin(t * 1.1 + phase * 2));
+    } else {
+      sprite.position.set(x + Math.sin(t * 0.17 + phase) * 24, y + Math.sin(t * 0.11 + phase * 2) * 18);
+      sprite.alpha = 0.4;
     }
   }
 }
@@ -782,6 +918,19 @@ function drawPlate(g, { x, y, width, height, isPressed }) {
   }
 }
 
+// A seam of flat stones across the floor, pale once the mark is kept.
+function drawCheckpoint(g, { x, y, width, height }, reached) {
+  const upright = height >= width;
+  const length = upright ? height : width;
+  const count = Math.max(1, Math.round(length / 24));
+  const step = length / count;
+  for (let i = 0; i < count; i++) {
+    const [bx, by, w, h] = upright ? [x, y + i * step + 2, width, step - 4] : [x + i * step + 2, y, step - 4, height];
+    if (reached) paintRect(g, bx - 3, by - 2, w + 6, h + 4, 'rgba(191,232,200,0.22)');
+    paintRect(g, bx, by, w, h, reached ? '#bfe8c8' : '#6f675c');
+  }
+}
+
 // Steel points in a dark pit.
 function drawSpikes(g, { x, y, width, height }) {
   paintRect(g, x, y, width, height, '#0f0b08');
@@ -799,11 +948,23 @@ function drawSpikes(g, { x, y, width, height }) {
   }
 }
 
+// A long piece of water is drawn as about 40 px slices along its longer side, so the ice art is not
+// stretched. A 40x40 piece is one slice: itself.
+function waterCells({ x, y, width, height }, n = Math.max(1, Math.round(Math.max(width, height) / 40))) {
+  return Array.from({ length: n }, (_, i) => height >= width
+    ? { x, y: y + i * height / n, width, height: height / n }
+    : { x: x + i * width / n, y, width: width / n, height });
+}
+
 // Liquid water ripples inside a stone rim; frozen it is pale, faceted and cracked. The ripples are
 // two shapes that only slide.
 function showWater(layer, water, waters, time) {
-  const node = useNode(layer, water, () => group({ base: graphics, ripple0: graphics, ripple1: graphics, rim: graphics }));
   const { x, y, width, height, isFrozen } = water;
+  // One fish or leaf to about five slices of a long piece.
+  const homes = waterCells(water, Math.max(1, Math.round(Math.max(width, height) / 200)));
+  const node = useNode(layer, water, () => group({ base: graphics,
+    ...Object.fromEntries(homes.flatMap((_, i) => [['fish' + i, graphics], ['ring' + i, graphics], ['leaf' + i, graphics]])),
+    ripple0: graphics, ripple1: graphics, rim: graphics }));
   // The rim only where no water lies next to this tile.
   const joined = (dx, dy) => waters.some(o => o !== water && o.isFrozen === isFrozen &&
     o.x < x + width + dx && o.x + o.width > x + dx && o.y < y + height + dy && o.y + o.height > y + dy);
@@ -816,14 +977,66 @@ function showWater(layer, water, waters, time) {
     const sway = Math.sin(time * 1.4 + hashAt(x, y + i) * TAU) * 3;
     ripple.position.set(x + width * (0.3 + hashAt(y, x + i) * 0.4) + sway, y + height * (0.33 + i * 0.36));
   });
+  if (!isFrozen && node.seen !== undefined) node.clock = (node.clock || 0) + Math.max(0, Math.min(0.1, time - node.seen));
+  node.seen = time;
+  homes.forEach((home, i) => showWaterLife(node, i, home, isFrozen, node.clock || 0));
 }
 
-function drawWater(g, { x, y, width, height, isFrozen }) {
+// Life in the water, which tells liquid from ice: a fish shadow or a drifting leaf on alternate
+// tiles and a faint spreading ring. Each tile keeps its own clock, which stops while it is frozen,
+// so the fish stand still under the ice and swim on from there.
+function showWaterLife(node, i, { x, y, width, height }, isFrozen, clock) {
+  const fish = node['fish' + i], ring = node['ring' + i], leaf = node['leaf' + i];
+  const phase = hashAt(x, y) * TAU;
+  const cx = x + width / 2, cy = y + height / 2;
+  const hasFish = (Math.floor(x / 40) + (i ? i : Math.floor(y / 40))) % 2 === 0;
+  fish.visible = hasFish;
+  leaf.visible = !hasFish && hashAt(y, x) > 0.25;
+  ring.visible = !isFrozen;
+  if (hasFish) {
+    paintOnce(fish, 'still', drawFish);
+    const a = clock * 0.8 + phase, turn = hashAt(y, x + 3) > 0.5 ? 1 : -1;
+    const rx = width / 2 - 11, ry = height / 2 - 12;
+    fish.position.set(cx + Math.cos(a) * rx, cy + Math.sin(a * turn) * ry);
+    fish.rotation = Math.atan2(Math.cos(a * turn) * turn * ry, -Math.sin(a) * rx);
+    fish.alpha = isFrozen ? 0.4 : 0.8;
+  } else if (leaf.visible) {
+    paintOnce(leaf, 'still', drawLeaf);
+    leaf.position.set(cx + Math.sin(clock * 0.35 + phase) * (width / 2 - 12), cy + Math.sin(clock * 0.23 + phase * 2) * (height / 2 - 12));
+    leaf.rotation = phase + Math.sin(clock * 0.3) * 0.8;
+  }
+  if (!isFrozen) {
+    paintOnce(ring, 'still', g => paintArc(g, 0, 0, 10, 0, TAU, '#9fd0d4', 1));
+    const t = (clock * 0.3 + hashAt(y, x)) % 1;
+    ring.position.set(x + 12 + hashAt(x, 5) * (width - 24), y + 10 + hashAt(5, y) * (height - 20));
+    ring.scale.set(0.25 + t * 0.9, (0.25 + t * 0.9) * 0.55);
+    ring.alpha = (1 - t) * 0.55;
+  }
+}
+
+// A shadow seen through the water, facing right.
+function drawFish(g) {
+  paintPoly(g, [[9, 0], [5, -3], [-1, -3.5], [-6, -1], [-11, -4], [-9.5, 0], [-11, 4], [-6, 1], [-1, 3.5], [5, 3]], '#061218', null);
+}
+
+function drawLeaf(g) {
+  paintPoly(g, [[-8, 0], [-3, -4], [3, -3.5], [8, 0], [3, 3.5], [-3, 4]], '#7f8f3e', '#2c3514', 1);
+  paintLines(g, [[-10, 0, 5, 0]], '#c9c27a', 1);
+}
+
+function drawWater(g, water) {
+  const { x, y, width, height, isFrozen } = water;
   paintRect(g, x, y, width, height, isFrozen ? '#b9dbe4' : '#1d4753');
-  if (!isFrozen) return;
-  paintPoly(g, [[x, y], [x + width * 0.6, y], [x + width * 0.3, y + height * 0.45], [x, y + height * 0.6]], '#e3f4f8');
-  paintPoly(g, [[x + width, y + height * 0.3], [x + width, y + height], [x + width * 0.45, y + height], [x + width * 0.7, y + height * 0.55]], '#93c1ce');
-  const mx = x + width * (0.35 + hashAt(x, y) * 0.3), my = y + height * 0.5;
+  if (isFrozen) waterCells(water).forEach((cell, i) => drawIceCell(g, cell, i));
+}
+
+// Every slice after the first may be mirrored and cracked from another height.
+function drawIceCell(g, { x, y, width, height }, i) {
+  const flip = i > 0 && hashAt(y, x) > 0.5;
+  const at = (u, v) => [x + width * (flip ? 1 - u : u), y + height * v];
+  paintPoly(g, [at(0, 0), at(0.6, 0), at(0.3, 0.45), at(0, 0.6)], '#e3f4f8');
+  paintPoly(g, [at(1, 0.3), at(1, 1), at(0.45, 1), at(0.7, 0.55)], '#93c1ce');
+  const mx = x + width * (0.35 + hashAt(x, y) * 0.3), my = y + height * (i ? 0.3 + hashAt(y, x + 7) * 0.4 : 0.5);
   paintLines(g, [[mx, my, x + 5, y + height - 7], [mx, my, x + width - 6, y + 9], [mx, my, x + width * 0.6, y + height - 4],
     [mx, my, x + 8, y + 7]], '#ffffff', 1.5);
 }
@@ -858,16 +1071,19 @@ function showThaw(layer, water) {
   paintOnce(node.cracks, count, g => drawThaw(g, water, count));
 }
 
-function drawThaw(g, { x, y, width, height }, count) {
-  const cx = x + width / 2, cy = y + height / 2;
+function drawThaw(g, water, count) {
   const ends = [[0.05, 0.1], [0.95, 0.85], [0.9, 0.08], [0.12, 0.92], [0.5, 0.02], [0.55, 0.98]];
   const cracks = [];
-  for (const [u, v] of ends.slice(0, count)) {
-    const ex = x + u * width, ey = y + v * height;
-    const bx = (cx + ex) / 2 + (hashAt(ex, ey) - 0.5) * 12, by = (cy + ey) / 2 + (hashAt(ey, ex) - 0.5) * 12;
-    cracks.push([cx, cy, bx, by], [bx, by, ex, ey]);
+  for (const { x, y, width, height } of waterCells(water)) {
+    const cx = x + width / 2, cy = y + height / 2;
+    for (const [u, v] of ends.slice(0, count)) {
+      const ex = x + u * width, ey = y + v * height;
+      const bx = (cx + ex) / 2 + (hashAt(ex, ey) - 0.5) * 12, by = (cy + ey) / 2 + (hashAt(ey, ex) - 0.5) * 12;
+      cracks.push([cx, cy, bx, by], [bx, by, ex, ey]);
+    }
   }
   paintLines(g, cracks, '#0d2630', 2);
+  const { x, y, width, height } = water;
   paintDashes(g, rectPoints(x + 4, y + 4, width - 8, height - 8), [6, 4], '#0d2630', 2);
 }
 
@@ -973,28 +1189,42 @@ function drawGate(g, { width, height, isOpen }) {
   }
 }
 
-// A plank fence: planks along the long side, two braces with nails across.
+// A thicket of tree roots, the same cords as on the stone guards: a solid dark mass filling the
+// whole collision box, with twisted cords along it and others binding them across.
 function drawWood(g, wood) {
   const { width, height } = wood;
   const tall = height >= width;
   const length = tall ? height : width, thick = tall ? width : height;
   placeUpright(g, wood);
-  const planks = Math.max(2, Math.round(thick / 12));
-  const w = thick / planks;
-  for (let i = 0; i < planks; i++) {
-    paintRect(g, i * w, 0, w, length, ['#96602f', '#85512a', '#a06a37'][i % 3]);
-    const grain = i * w + w * 0.55;
-    paintLines(g, [[grain, 5, grain - 1.5, length * 0.38], [grain - 2, length * 0.55, grain + 1, length - 7]], '#5c3516', 1);
-    paintLines(g, [[i * w + 2, 1, i * w + 2, length - 1]], '#c58d52', 1);
-    if (i) paintLines(g, [[i * w, 0, i * w, length]], '#2b1808', 2);
+  paintRect(g, 0, 0, thick, length, '#3b2814');
+  const count = Math.max(2, Math.round(thick / 11));
+  const w = thick / count;
+  const seed = wood.x * 7 + wood.y;
+  const inside = u => Math.max(w / 2 + 1, Math.min(thick - w / 2 - 1, u));
+  const end = w / 2 + 1;
+  const steps = Math.max(1, Math.round(length / 34));
+  const step = (length - end * 2) / steps;
+  for (let i = 0; i < count; i++) {
+    const mid = (i + 0.5) * w;
+    let from = mid;
+    for (let n = 0; n < steps; n++) {
+      const to = inside(mid + (hashAt(seed + i, n) - 0.5) * w * 0.7);
+      const bend = inside(mid + (n + i) % 2 * w * 1.6 - w * 0.8);
+      paintRoot(g, [from, end + n * step, bend, end + (n + 0.5) * step, to, end + (n + 1) * step], w * 0.72,
+        '#8a5e2e', '#c99a58');
+      from = to;
+    }
   }
-  const brace = Math.min(9, length / 5);
-  for (const at of [length * 0.18, length * 0.82 - brace]) {
-    paintRect(g, 0, at, thick, brace, '#5a3516');
-    paintLines(g, [[0, at + 1, thick, at + 1]], '#b07a42', 1);
-    for (let i = 0; i < planks; i++) paintDisc(g, i * w + w / 2, at + brace / 2, 2, '#e8ddc8');
+  const ties = Math.max(1, Math.round(length / 28));
+  for (let i = 0; i < ties; i++) {
+    const at = (i + 0.5) * length / ties, lean = (i % 2 ? 1 : -1) * Math.min(9, length / ties / 3);
+    paintRoot(g, [3.5, at - lean, thick / 2, at + (hashAt(i, seed) - 0.5) * 10, thick - 3.5, at + lean], 4, '#9c6c36', '#dcb06a');
   }
-  strokeBox(g, 1, 1, thick - 2, length - 2, '#231306', 2);
+  for (let i = 0; i < ties; i += 2) {
+    paintMoss(g, 6 + hashAt(seed, i) * (thick - 14), (i + 0.9) * length / ties - 3, 3);
+  }
+  strokeBox(g, 1, 1, thick - 2, length - 2, STONE_EDGE, 2);
+  strokeBox(g, 2.5, 2.5, thick - 5, length - 5, '#b98a4c', 1);
 }
 
 // A carved boulder block with a rune, drawn at the origin.
@@ -1158,8 +1388,8 @@ function paintStone(g, cx, cy, rx, ry, color, seed, width = 2) {
 }
 
 // A root cord through (start, bend, end): dark-edged bark with a thin highlight.
-function paintRoot(g, [ax, ay, bx, by, cx, cy], width = 3) {
-  for (const [color, w] of [[STONE_EDGE, width + 1.6], ['#6b4a27', width], ['#a67c46', 1]]) {
+function paintRoot(g, [ax, ay, bx, by, cx, cy], width = 3, bark = '#6b4a27', shine = '#a67c46') {
+  for (const [color, w] of [[STONE_EDGE, width + 1.6], [bark, width], [shine, 1]]) {
     g.beginPath();
     g.moveTo(ax, ay);
     g.quadraticCurveTo(bx, by, cx, cy);
@@ -1193,7 +1423,7 @@ function showEnemy(layer, enemy, player) {
   const shielded = hasShield(enemy);
   const face = enemy.facing || { x: player.x - x, y: player.y - y };
   const hurt = enemy.maxHp - enemy.hp;
-  paintOnce(node.shadow, r, g => paintDisc(g, 0, 0, r, 'rgba(6, 4, 2, 0.4)'));
+  paintOnce(node.shadow, `${r} ${hurt}`, g => drawGuardShadow(g, r, hurt));
   node.shadow.position.set(x + 2, y + 4);
   paintOnce(node.body, `${r} ${hurt}`, g => drawStoneGuard(g, r, hurt));
   node.body.position.set(x, y);
@@ -1203,6 +1433,7 @@ function showEnemy(layer, enemy, player) {
   node.last = { x, y };
   const rock = walking && !enemy.isFrozen && !reducedMotion.matches ? Math.sin(performance.now() / 110) * 0.11 : 0;
   node.body.rotation = Math.atan2(face.y, face.x) + rock;
+  node.shadow.rotation = node.body.rotation;
   node.frost.visible = Boolean(enemy.isFrozen);
   if (enemy.isFrozen) paintOnce(node.frost, r, g => drawFrost(g, r + 1));
   node.frost.position.set(x, y);
@@ -1215,28 +1446,43 @@ function showEnemy(layer, enemy, player) {
 }
 
 // The mossy stone guard, drawn facing right at the origin: a back stone, two shoulders and a small
-// head with amber eyes, tied by three cords. Each wound burns a cord through and cracks a stone.
+// head with amber eyes, tied by three cords. Each wound burns a shoulder off, so the health shows
+// in the outline alone, and leaves its cord ends smouldering.
 function drawStoneGuard(g, r, hurt) {
   paintStone(g, -r * 0.48, 0, r * 0.6, r * 0.66, '#6f766a', 11);
-  // The second wound works a shoulder loose.
-  const loose = hurt > 1 ? r * 0.2 : 0;
-  paintStone(g, -r * 0.02 - loose, -r * 0.57 - loose, r * 0.52, r * 0.45, '#858d7d', 23);
-  paintStone(g, -r * 0.02, r * 0.57, r * 0.52, r * 0.45, '#7b8374', 37);
-  const cords = [
-    [-r * 0.25, -r * 0.8, r * 0.3, 0, -r * 0.25, r * 0.8],
-    [-r * 0.95, -r * 0.25, -r * 0.3, -r * 0.05, r * 0.2, -r * 0.62],
-    [-r * 0.92, r * 0.3, -r * 0.35, r * 0.1, r * 0.22, r * 0.62]
-  ];
-  cords.forEach((cord, i) => (i < hurt ? paintBurntRoot(g, cord) : paintRoot(g, cord, 2.2)));
+  if (hurt < 1) paintStone(g, -r * 0.02, -r * 0.57, r * 0.52, r * 0.45, '#858d7d', 23);
+  if (hurt < 2) paintStone(g, -r * 0.02, r * 0.57, r * 0.52, r * 0.45, '#7b8374', 37);
+  const across = [-r * 0.25, -r * 0.8, r * 0.3, 0, -r * 0.25, r * 0.8];
+  const upper = [-r * 0.95, -r * 0.25, -r * 0.3, -r * 0.05, r * 0.2, -r * 0.62];
+  const lower = [-r * 0.92, r * 0.3, -r * 0.35, r * 0.1, r * 0.22, r * 0.62];
+  if (hurt < 1) for (const cord of [across, upper, lower]) paintRoot(g, cord, 2.2);
+  else if (hurt < 2) paintRoot(g, lower, 2.2);
   paintMoss(g, -r * 0.66, -r * 0.12, r * 0.17);
-  paintMoss(g, -r * 0.12, r * 0.68, r * 0.15);
-  paintMoss(g, -r * 0.2, -r * 0.55, r * 0.11);
-  if (hurt > 0) paintLines(g, [[-r * 0.85, r * 0.15, -r * 0.55, -r * 0.02], [-r * 0.55, -r * 0.02, -r * 0.5, r * 0.3],
-    [-r * 0.55, -r * 0.02, -r * 0.3, -r * 0.2]], '#120c07', 1.8, 'round');
-  if (hurt > 1) paintLines(g, [[-r * 0.3, r * 0.4, 0, r * 0.62], [0, r * 0.62, -r * 0.05, r * 0.9],
-    [r * 0.45, -r * 0.3, r * 0.62, -r * 0.08]], '#120c07', 1.8, 'round');
+  if (hurt < 2) paintMoss(g, -r * 0.12, r * 0.68, r * 0.15);
+  if (hurt < 1) paintMoss(g, -r * 0.2, -r * 0.55, r * 0.11);
+  if (hurt > 0) {
+    // The heart of it laid open, paler the nearer it is to falling apart.
+    paintDisc(g, -r * 0.12, 0, r * 0.34, hurt > 1 ? '#ffb45c' : '#b4501c', '#1a0f07', 1.5);
+    paintDisc(g, -r * 0.12, 0, r * 0.15, hurt > 1 ? '#fff0c4' : '#ff9a45');
+    for (const side of hurt > 1 ? [-1, 1] : [-1]) {
+      for (const [ex, ey] of [[r * 0.12, side * r * 0.56], [-r * 0.5, side * r * 0.72]]) {
+        paintLines(g, [[-r * 0.2, side * r * 0.3, ex, ey]], '#120c07', 3, 'round');
+        paintDisc(g, ex, ey, 4.2, 'rgba(251, 146, 60, 0.35)');
+        paintDisc(g, ex, ey, 2.2, '#ff8c2e');
+        paintDisc(g, ex, ey, 0.9, '#fff0c4');
+      }
+    }
+  }
   paintStone(g, r * 0.55, 0, r * 0.43, r * 0.45, '#9aa190', 41);
   for (const side of [-1, 1]) paintDisc(g, r * 0.7, side * r * 0.18, 2.4, '#ffd36b', '#3a2a0c', 1);
+}
+
+// The shadow of the stones still on it: a round one would hide what has been lost.
+function drawGuardShadow(g, r, hurt) {
+  const stones = [[-0.48, 0, 0.66, 0.72], [0.55, 0, 0.48, 0.5]];
+  if (hurt < 1) stones.push([-0.02, -0.57, 0.57, 0.5]);
+  if (hurt < 2) stones.push([-0.02, 0.57, 0.57, 0.5]);
+  for (const [u, v, a, b] of stones) paintPoly(g, stonePoints(u * r, v * r, a * r, b * r, 13), 'rgba(6, 4, 2, 0.28)');
 }
 
 // A dead guard's stones, fallen flat: low, muted and broken up, so that it is not taken for a
@@ -1247,6 +1493,8 @@ function showRubble(layer, room, enemy) {
   const doorways = room.gates.map(gate => ({ x: gate.x - 14, y: gate.y - 14, width: gate.width + 28, height: gate.height + 28 }));
   const taken = [...room.plates, ...room.waters, ...room.spikes, ...room.lamps, ...doorways,
     ...room.woods.filter(wood => !wood.destroyed), ...(room.exit ? [room.exit] : [])];
+  // The tablet has no size of its own: the box round what drawInscriptionMark paints.
+  if (room.inscription) taken.push({ x: room.inscription.x - 15, y: room.inscription.y - 18, width: 30, height: 34 });
   if (taken.some(other => checkAABB(box, other))) return;
   const view = useNode(layer, enemy, shape).view;
   paintOnce(view, 'still', g => drawRubble(g, r, hasShield(enemy)));
@@ -1373,17 +1621,17 @@ function drawKeeper(g, r, wounds) {
   paintStone(g, r * 0.14, -r * 0.6, r * 0.55, r * 0.46, '#867d6d', 71);
   paintStone(g, r * 0.14, r * 0.6, r * 0.55, r * 0.46, '#867d6d', 79);
   const plates = [
-    [r * 0.05, -r * 0.93, r * 0.52, r * 0.3, 83],
-    [r * 0.05, r * 0.93, r * 0.52, r * 0.3, 89],
-    [-r * 0.92, 0, r * 0.3, r * 0.55, 97]
+    [0, -r * 1.02, r * 0.64, r * 0.4, 83],
+    [0, r * 1.02, r * 0.64, r * 0.4, 89],
+    [-r * 1.02, 0, r * 0.4, r * 0.64, 97]
   ];
   plates.forEach(([px, py, rx, ry, seed], i) => {
     if (i >= wounds) {
-      paintStone(g, px, py, rx, ry, '#a0957f', seed);
+      paintStone(g, px, py, rx, ry, '#b4a88e', seed, 2.5);
       return;
     }
     paintLines(g, [[px * 0.7, py * 0.7, px - rx * 0.4, py - ry * 0.1], [px * 0.7, py * 0.7, px + rx * 0.3, py + ry * 0.2]],
-      '#3a2814', 2.5, 'round');
+      '#c0915a', 2.5, 'round');
   });
   paintStone(g, r * 0.72, 0, r * 0.34, r * 0.4, '#a0957f', 101);
   paintDisc(g, 0, 0, r * 0.58, '#4a4339', STONE_EDGE, 2);
@@ -1626,8 +1874,8 @@ function muralSpots(radius) {
 }
 
 function drawMuralStone(g, radius) {
-  paintPoly(g, stonePoints(3, 5, radius * 1.05, radius * 1.05, 131, 22), 'rgba(6, 4, 2, 0.35)');
-  paintPoly(g, stonePoints(0, 0, radius * 1.05, radius * 1.05, 131, 22), '#5b5245', '#2a2218', 2.5, 'round');
+  paintPoly(g, stonePoints(3, 5, radius * 0.98, radius * 0.98, 131, 22), 'rgba(6, 4, 2, 0.35)');
+  paintPoly(g, stonePoints(0, 0, radius * 0.98, radius * 0.98, 131, 22), '#5b5245', '#2a2218', 2.5, 'round');
   paintDisc(g, 0, 0, radius * 0.9, '#484035', '#776c59', 2);
   paintDisc(g, 0, 0, radius * 0.5, null, '#2f291f', 2);
   const crack = [[-0.95, -0.2], [-0.72, -0.12], [-0.6, 0.06], [-0.42, 0.12]].map(([u, v]) => [u * radius, v * radius]);

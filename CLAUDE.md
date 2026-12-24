@@ -12,7 +12,7 @@ Whenever files need to be read or edited, delegate it to a Sonnet 5.6 subagent: 
 
 ## What is here
 
-Glyph Foundry is a top-down 2D spell-crafting puzzle/action game. It is a git repository (origin https://github.com/Vinhnq19/Glyph-Foundry). Current work is on branch `khu-1-web`. **The repository is public:** never commit secrets, and do not push unless the user asks.
+Glyph Foundry is a top-down 2D spell-crafting puzzle/action game. It is a git repository (origin https://github.com/Vinhnq19/Glyph-Foundry). Current work is on branch `khu-1-web`. **The repository is public:** never commit secrets, and do not push unless the user asks. **Commits carry only the owner's name:** never add a `Co-Authored-By` line or any other mention of Claude to a commit message, even if the tool's default asks for it.
 
 - The playable web game for Iteration 1 is `index.html` (CSS, HTML, 1280×720 canvas) plus classic scripts in `web/`, drawn with a vendored PixiJS 8.24.0; playing from the sources needs no install or build step, and `node tools/build.cjs` makes the one-file release. **All 10 rooms are playable, with hints and a playtest log; effects polish is deferred.**
 - `tests/web/`: headless Node tests of the engine.
@@ -46,7 +46,7 @@ Run the game by opening `index.html` in a browser. There is no linter.
 node --test tests/web/                                   # all tests, several minutes
 node --test --test-name-pattern="room 6" tests/web/      # tests whose name matches
 node --check web/main.js                                 # syntax; tests skip main.js, render-pixi.js, debug-ui.js, vendor
-node tools/build.cjs                                     # dist/glyph-foundry.html: one offline file, no debug panel
+node tools/build.cjs                                     # dist/glyph-foundry.html: one offline file, debug panel included
 ```
 
 Headless example (room index 1, push beam cast to the right from the spawn, one second; the crate is out of beam range and stays put):
@@ -72,7 +72,7 @@ Classic scripts with shared top-level names, no modules, so the game opens from 
 | `web/enemies.js` | enemy specs, shield rule, chasing and striking |
 | `web/spells.js` | casting, delayed spells, `fireSpell`, hit rules |
 | `web/engine.js` | game state, rooms and reset, gates and plates, glyphs, notebook, projectiles, `updateGame` |
-| `web/debug.js`, `web/debug-ui.js` | debug panel (backquote key): room jump, loadout, cheats; left out of the release |
+| `web/debug.js`, `web/debug-ui.js` | debug panel (backquote key): room jump, loadout, cheats; in the release too |
 | `web/render-pixi.js`, `web/vendor/` | PixiJS drawing, which only reads `state`; the library and its licence |
 | `tools/build.cjs` | the one-file release build |
 | `web/main.js` | input, sound, modals, HUD (`syncDOM()`), the frame loop |

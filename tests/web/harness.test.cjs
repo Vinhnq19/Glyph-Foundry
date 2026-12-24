@@ -150,7 +150,7 @@ test('search: melting the ice under a stone is a move, even from where the stone
 
 test('search: freezing water is a move, with nothing else in the room to aim at', () => {
   const setup = st => { st.rooms[1].crates = []; };
-  const success = st => st.rooms[1].waters.every(w => w.isFrozen);
+  const success = st => st.rooms[1].waters.find(w => w.id === 'water_r1').isFrozen;
   for (const spell of ['beam-ice', 'beam-ice-delay']) {
     assert.ok(searchPushes(engine, 1, { spells: [spell], maxFrozen: 0, maxPushes: 1, setup, success }), spell);
   }
