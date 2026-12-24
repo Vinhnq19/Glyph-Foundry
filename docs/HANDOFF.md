@@ -2,11 +2,11 @@
 
 Đọc file này đầu tiên khi mở phiên mới. Cập nhật lại sau mỗi bước hoàn tất.
 
-**Cập nhật lần cuối:** 2026-12-24. Cả 10 đoạn chơi được, đã có cốt truyện; kế hoạch chướng ngại đã duyệt và làm một phần. **Đoạn 2 và 6 đã dựng, chờ chủ dự án chơi thử.** GDD đã sửa theo, nhánh đã đẩy và merge vào `main`.
+**Cập nhật lần cuối:** 2026-12-24. Cả 10 đoạn chơi được, đã có cốt truyện; kế hoạch chướng ngại đã duyệt và làm một phần. **Đoạn 2 và 6 đã dựng, chờ chủ dự án chơi thử.** GDD đã sửa theo, nhánh đã đẩy và merge vào `main`. **Bản thử đoạn 5 "rễ giữ khối đá" đạt trên máy, chờ chủ dự án chơi thử.**
 
 ## Đang ở đâu
 
-Giai đoạn 1 của Khu 1: dựng 10 phòng bằng hình khối trên web. Nhánh **`khu-1-web`** (tách từ `main`), đã push lên GitHub và merge vào `main` ngày 2026-12-24 theo yêu cầu của chủ dự án. `main` nay có bản 10 đoạn.
+Giai đoạn 1 của Khu 1: dựng 10 phòng bằng hình khối trên web. Nhánh **`khu-1-web`** (tách từ `main`), đã push lên GitHub và merge vào `main` (commit merge `b1aaa1c`, commit GDD `2e60c83`, 598/598 test đạt trước khi push) ngày 2026-12-24 theo yêu cầu của chủ dự án. `main` nay có bản 10 đoạn.
 
 | Bước trong kế hoạch | Trạng thái | Commit |
 |---|---|---|
@@ -58,7 +58,11 @@ Bảng gỡ lỗi nằm trong `web/debug.js` và `web/debug-ui.js`: vào phòng 
 - **Điểm yếu đã biết:** gương để lại trong sảnh mà không quay lại được thì chỉ R lấy lại được; đẩy đá ở Bến Đá có thể quá dễ, chỉ Tia Lửa dùng được; chưa người nào chơi hai đoạn mới.
 - **Bước tiếp:** chủ dự án chơi thử đoạn 2 và 6 (`node tools/build.cjs`, mở `dist/glyph-foundry.html`, nút QUA MÀN để tới đoạn); `docs/gdd-changes-chuong-ngai.md` đã duyệt, ghi lên Google và đồng bộ 2026-12-24. Rà soát cuối (Task 9) đã làm 2026-12-24: không lỗi nặng, một lỗi nhỏ đã sửa.
 - Vẫn chờ quyết: boss gây áp lực hơn không.
-- Đang thử: đoạn 5 theo hướng "rễ giữ khối đá" (bản mẫu ngoài game thật); kết quả sẽ ghi vào `.superpowers/sdd/2026-12-23-mot-file-va-chuong-ngai/doan-5b-design.md` (chỉ có trên máy này).
+- Đã thử xong: đoạn 5 "rễ giữ khối đá", **ĐẠT trên máy** (bố trí lần hai), chưa người nào chơi, CHƯA vào game thật. File chơi: `dist/thu-doan-5.html` (chỉ có trên máy này; phím backquote, nhảy tới đoạn 5).
+  - Ý: thêm cổng đồng chặn hành lang; đẩy đá trong làn kín lên đĩa ép, rễ giữ đá; rễ chỉ cháy bằng lửa bẻ qua gương đặt trong hốc không ai vào được.
+  - Kiểm lại bằng bot và sweep riêng: 0 lần đốt thẳng, lời giải đầy đủ chạy, quên gương vẫn quay lại lấy được. `tests/web` trên bản thử: 597/598; lỗi "one run from room 1 to the summary" (`boss.test.cjs`) do kịch bản đi cũ không giải cổng mới.
+  - Điểm yếu: gương chỉ có một chỗ đặt; Sóng Lửa không đốt được rễ; Sóng Đẩy chỉ đẩy đá một bước; đẩy bằng Đạn sát (8 px, khoảng 4°), Tia thì rộng; rễ trông như ván.
+  - Chi tiết: `.superpowers/sdd/2026-12-23-mot-file-va-chuong-ngai/doan-5b-design.md`. Muốn vào game thật: thêm bước vào kịch bản, test cho chướng ngại mới, gợi ý và mục tiêu mới, sửa GDD.
 - Kế hoạch: `docs/superpowers/plans/2026-12-23-mot-file-va-chuong-ngai.md` (đã duyệt 2026-12-23). Bản đánh giá: `docs/superpowers/specs/2026-12-23-nhieu-chuong-ngai-design.md`.
 - **Đã quyết:** giữ cách làm cũ (`index.html` + `web/*.js`, gom bằng `tools/build.cjs`), không dồn nguồn về một file. Bản HTML cuối có nút debug.
 - **Commit:** chỉ đứng tên chủ dự án, không nhắc tới công cụ.
@@ -85,7 +89,7 @@ Worktree cũ và nhánh của nó đã xóa (nội dung đã nằm trong nhánh)
 | Đoạn | Kết quả |
 |---|---|
 | 2, suối hẹp | **ĐẠT.** Rộng 2 ô, cả ba dạng băng qua được, không có băng thì không qua. Rơi nước mất ít nhất 13,4 s làm lại, nên dùng mốc |
-| 5, khúc quanh | **BỎ.** Rễ chặn đường thì người chơi phải chạm được rễ, mà chạm được thì bắn thẳng được, không cần gương. Chưa thử: rễ giữ khối đá thay vì chặn đường |
+| 5, khúc quanh | **BỎ.** Rễ chặn đường thì người chơi phải chạm được rễ, mà chạm được thì bắn thẳng được, không cần gương. Đã thử: rễ giữ khối đá thay vì chặn đường, đạt trên máy (xem "Việc tiếp theo") |
 | 6, Bến Đá | **ĐẠT có điều kiện.** Hai lối giải chạy trọn. Phải sửa `noteNoWeight()`. Ngờ: đẩy đá quá dễ, chỉ Tia Lửa dùng được; khi đóng băng gần cả hồ thì chưa chứng minh được đá không bao giờ kẹt |
 | 9, mảng đá rơi | **BỎ.** Người chơi chạy 180, boss tối đa 140, nên chạy vòng vẫn không mất tim dù có đá; hai mảng đá còn nhốt được boss. Muốn boss gây áp lực thì phải xem lại tốc độ hoặc đòn đánh |
 
@@ -157,6 +161,7 @@ Còn lại:
 
 ## Chờ chủ dự án
 
+- Chơi thử bản thử đoạn 5 (`dist/thu-doan-5.html`) rồi quyết định: đưa vào game thật hay không.
 - Hai chỗ trong GDD còn cũ, ngoài danh sách đã duyệt: `Vật thể!F8` và `Kiểm thử!F36:F38` (đều là công thức).
 - **Boss lệch kế hoạch:** bot Trễ + đóng băng thắng 87/100 (kế hoạch 90); chơi mù qua gương thắng 2/20 đến 4/20 (kế hoạch tối đa 1/20; test ghi đúng các số này, chạy đủ mọi nhịp bằng `BOSS_BLIND=all`). Phương án trong `task-11-report.md`, chưa làm: phép Trễ luôn tính là lối Trễ, kể cả khi đã qua gương.
 - Boss gây ít áp lực (bot chơi đúng gần như không mất tim).
