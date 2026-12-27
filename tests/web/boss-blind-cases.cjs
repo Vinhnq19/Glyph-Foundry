@@ -33,10 +33,10 @@ for (const [group, replace] of [['mirror left', false], ['mirror put back', true
   }
 }
 
-// Name of a case → wins of 20 measured: each is above the plan's 1/20, the owner to decide.
+// Name of a case → wins of 20 measured: each is above the plan's 1/20; kept as played by the owner on 2026-12-27.
 const GUARDS = {
   'mirror left: area at the mirror, gap 2.5, steady beam': 2,
-  'mirror left: beam at the mirror, gap 0, steady beam': 2,
+  'mirror left: beam at the mirror, gap 0, steady beam': 3,
   'mirror left: beam at the mirror, gap 0.5, steady beam': 2,
   'mirror left: beam at the mirror, gap 2.5, no beam': 2,
   'mirror left: beam at the mirror, gap 2.5, steady beam': 2,
