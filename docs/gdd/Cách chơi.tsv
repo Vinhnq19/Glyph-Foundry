@@ -29,9 +29,9 @@
 31	Qua phòng	Gương đang đặt trong phòng hay treo trên giá tự về tay.	Đã nhặt thì không bao giờ mất.	Đã chốt
 33	Màn hình
 34	Màn hình	Mở khi	Hiện gì	Trạng thái
-35	Màn mở đầu	Vào game	Không có màn tên game hay nút Chơi. Màn tối, chỉ sáng quanh nhân vật, đi được ngay. Vọng nói một câu ở giữa màn hình, hơi thấp, và một đốm sáng chỉ hướng. Đứng yên 1,5 giây thì hiện hình phím WASD.	Cần test
+35	Màn mở đầu	Vào game	Không có màn tên game hay nút Chơi. Màn tối, chỉ sáng quanh nhân vật. Vọng nói vài câu trong hộp thoại dưới màn chơi, một đốm sáng chỉ hướng, bấm chuột đọc xong là đi được. Đứng yên 1,5 giây thì hiện hình phím WASD.	Cần test
 36	HUD	Từ lúc nhặt đũa	Ô phép (hình thái, nguyên tố, màu, bổ nghĩa) và thanh hồi chiêu từng ô. Tim chỉ hiện khi có nguy hiểm. Mục tiêu ngắn hiện khi vào đoạn rồi mờ đi. Mọi thứ khác nằm trong menu Esc. Không che lối đi.	Cần test
-37	Bảng khắc phép	Phím E, khi đứng cạnh bàn khắc	Ba hàng Đạn, Tia, Sóng. Mỗi hàng chọn một nguyên tố hoặc để trống. Công tắc Trễ chỉ hiện sau khi nhặt glyph Trễ. Khóa di chuyển và bắn.	Đã chốt
+37	Bảng khắc phép	Phím E, khi đứng cạnh bàn khắc	Ba hàng Đạn, Tia, Sóng. Mỗi hàng chọn một nguyên tố hoặc để trống. Công tắc Trễ chỉ hiện sau khi nhặt glyph Trễ. Khóa di chuyển và bắn. Sau khi nhặt một chữ mới, vệt sáng dẫn về bàn khắc và mũi tên trong bảng chỉ nút cần bấm (cần test).	Đã chốt
 38	Sổ tay	Phím N	Glyph đã biết, dụng cụ, dòng khắc đã đọc. Dụng cụ chỉ có tên cho đến lần đầu một phép trúng nó, sau đó có mô tả.	Đã chốt
 39	Gợi ý	Phím H	3 mức: nhắc chú ý, nhắc luật, nói gần hết lời giải. Không bao giờ tự bật.	Đã chốt
 40	Phản hồi tác động	Khi phép trúng	Chữ nổi ở chỗ phép trúng. Ít chữ, dễ đọc. Nhật ký không hiện thường trực trên màn hình.	Cần test

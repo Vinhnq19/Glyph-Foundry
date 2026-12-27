@@ -18,7 +18,7 @@ Tài liệu tổng quan thiết kế, định hướng nghệ thuật và kiến
 ## Bối cảnh & Cốt truyện (CV-ready)
 * Premise: Thế giới từng là một khối rồi vỡ thành nhiều mảnh; các mảnh vẫn nhớ nhau nên ghép lại được: đó là phép thuật. Khu 1 chỉ cho thấy lửa, băng, lực từng là một và có kẻ dựng lính đá để chúng không nhập lại.
 * Nhân vật & Mục tiêu: Người chơi đi qua 10 đoạn đường của Di Tích Ngập Nước, tìm vì sao thế giới có phép thuật và vì sao các nguyên tố ghép được.
-* Phạm vi truyện: Kể bằng dòng khắc của một người đi trước, lời thì thầm của linh hồn dẫn đường và hình ảnh khi boss quỳ; không dừng game, không cutscene hay hội thoại dài. Qua nhiều khu mới phá đảo.
+* Phạm vi truyện: Kể bằng dòng khắc của một người đi trước, lời của linh hồn dẫn đường và hình ảnh khi boss quỳ; mỗi câu ngắn, bấm chuột để đọc tiếp, không cutscene hay hội thoại dài. Qua nhiều khu mới phá đảo.
 # 2. Concept Art & Pixel
 * Định hướng kỹ thuật Pixel Art đề xuất: Dùng lưới tile thống nhất 32×32 px trong Unity (web prototype vẽ 1 cell = 40 px), giới hạn palette theo cụm màu chức năng, ưu tiên silhouette rõ ràng cho từng loại vật thể tương tác (đĩa cảm ứng, cổng đồng, gỗ, nước, đá, kẻ địch) và chỉ bổ sung hiệu ứng hạt/ánh sáng sau khi đã khóa readability.
 # 3. Art Director (Chốt sơ bộ & Nguyên tắc chỉ đạo nghệ thuật)

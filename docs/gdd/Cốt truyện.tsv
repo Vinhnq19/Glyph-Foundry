@@ -7,45 +7,50 @@
 7	Sự thật	Thế giới từng là một khối rồi vỡ thành nhiều mảnh. Các mảnh vẫn nhớ nhau nên ghép lại được: đó là phép thuật.	Đã chốt
 8	Ý tưởng kết (khu cuối)	Thế giới tự vỡ ra, vì khi còn là một khối thì không gì sống được. Người chơi chọn: ghép lại hay để yên.	Đề xuất
 9	Cách kể	Dòng khắc của một người đi trước, cũng đuổi theo câu hỏi này; lời thì thầm của Vọng, linh hồn dẫn đường; và hình ảnh khi boss quỳ. Không hội thoại dài, không cutscene.	Đề xuất
-10	Luật dòng khắc	=Tối đa 22 từ, đọc khi đến gần, không dừng game, ghi vào sổ tay. Nội dung nằm ở cột Dòng khắc của thẻ Phòng, do chủ dự án viết.	Đã chốt
+10	Luật dòng khắc	Tối đa 22 từ, ghi vào sổ tay. Lần đầu vào một đoạn, dòng khắc hiện giữa màn hình trên lớp đen mờ 3,5 đến 6 giây, game dừng, bấm chuột để bỏ qua. Đứng gần bia thì đọc lại được ở một dòng nhỏ dưới mép màn chơi. Nội dung nằm ở cột Dòng khắc của thẻ Phòng, do chủ dự án viết.	Đã chốt
 11	Các khu sau	Khu 2: dấu tích ngày thế giới vỡ. Khu 3: kẻ canh giữ từng là người đi tìm. Khu 4: sự thật và lựa chọn cuối.	Đề xuất
 12	Chữ Trễ	Cũng là một mảnh của thế giới cũ; các khu sau cho thêm mảnh mới.	Đề xuất
 13	Vọng	Một đốm sáng nhỏ, cũng là nguồn của vệt sáng dẫn đường. Một tiếng vọng già hơn cả di tích, đã quên tên thật. Xưng ta, gọi người chơi là ngươi. Dẫn đường ở phần mở đầu và phòng 1, sau đó hiếm khi lên tiếng.	Đề xuất
-14	Luật lời Vọng	Mỗi lần một câu liền mạch, tối đa 18 từ, hiện 4 đến 6 giây, không dừng game. Mỗi câu chỉ nói một lần mỗi lượt chơi, trừ câu khi bí. Không nói tên phím (phím hiện bằng hình). Không tiết lộ lửa, băng, lực từng là một, thế giới vỡ, ai dựng lính đá hay cách đánh boss.	Đề xuất
+14	Luật lời Vọng	Mỗi lần một câu liền mạch, tối đa 18 từ, hiện trong hộp thoại dưới màn chơi. Game dừng cho đến khi người chơi bấm chuột. Mỗi câu chỉ nói một lần mỗi lượt chơi, trừ câu khi bí. Phím hiện bằng hình, chỉ riêng phím 1, 2, 3 đổi phép được nói bằng lời. Không tiết lộ lửa, băng, lực từng là một, thế giới vỡ, ai dựng lính đá hay cách đánh boss.	Cần test
 16	Lời của Vọng
 17	Khi nào	Lời	Hiện hình phím
 18	P1: bắt đầu	Ngươi tỉnh rồi à, đã lâu lắm ta mới lại thấy có người tới đây.
-19	P1: ngay sau đó	Cứ đi theo đốm sáng này, ta sẽ dẫn đường cho ngươi.	WASD
-20	P1: đứng yên 6 giây	Đá ở đây đứng yên cả nghìn năm rồi, ngươi đừng bắt chước chúng.	WASD
-21	P1: nửa đường tới chỗ sáng	Cứ gọi ta là Vọng, còn tên thật thì lâu quá ta quên mất rồi.
+19	P1: ngay sau đó	Cứ gọi ta là Vọng, còn tên thật thì lâu quá ta quên mất rồi.
+20	P1: ngay sau đó nữa	Cứ đi theo đốm sáng này, ta sẽ dẫn đường cho ngươi.	WASD
+21	P1: đứng yên 6 giây	Đá ở đây đứng yên cả nghìn năm rồi, ngươi đừng bắt chước chúng.	WASD
 22	P1: gần đũa	Cây đũa nằm kia vẫn còn ấm, ngươi lại nhặt lên đi.
 23	P1: đã nhặt đũa	Trong đũa có chữ Lửa, chữ đầu tiên mà ta còn nhớ được.
-24	P1: gần rơm	Rơm khô chắn mất lối rồi, ngươi chỉ đũa vào đó mà gọi lửa ra.	Chuột trái
+24	P1: ngay sau đó	Rơm khô chắn mất lối rồi, ngươi chỉ đũa vào đó mà gọi lửa ra.	Chuột trái
 25	P1: đạn hết tầm	Lửa bay tới đó là tắt, ngươi lại gần thêm chút nữa xem.
 26	P1: rơm cháy	Ngần ấy năm trôi qua mà lửa vẫn còn chịu nghe lời người.
 27	P2: vào phòng	Bên kia nước có ngọn đèn, thắp được nó thì cổng sẽ mở.
-28	P2: đạn tắt trên nước	Lửa bay ngang mặt nước là bị nuốt mất, phải tìm cách khác thôi.
-29	P2: nhặt chữ Tia	Đây là chữ Tia, nó soi thẳng một mạch chứ không bay như Đạn.
-30	P2: ngay sau đó	Ngươi lại bàn khắc ghép Tia với Lửa xem, hai chữ sẽ thành một phép mới.	E, khi đứng cạnh bàn
+28	P2: đạn tắt trên nước	Đạn lửa chạm mặt nước là tắt ngấm, phải tìm chữ khác đưa lửa qua thôi.
+29	P2: nhặt chữ Tia	Đây là chữ Tia, nó soi thẳng qua mặt nước chứ không bị nuốt như Đạn.
+30	P2: ngay sau đó	Ngươi lại bàn khắc ghép Tia với Lửa xem, hai chữ sẽ thành một phép mới.	E, trên bàn khắc
 31	P2: đèn sáng	Đèn sáng lại rồi, cổng đồng nghe thấy nên cũng chịu mở cho ngươi.
 32	P3: vào phòng	Mấy ngọn đèn này nằm rải quanh đây, ngươi thử thắp hết lên xem.
 33	P3: có đèn tắt	Chúng quen sáng cùng nhau, thắp lẻ từng ngọn thì lại tắt thôi.
-34	P3: nhặt chữ Sóng	Đây là chữ Sóng, nó tỏa ra khắp xung quanh chỗ ngươi đứng.	E, khi đứng cạnh bàn
-35	P3: giải xong	Ta nhớ ngày trước chỗ này đêm nào cũng sáng như vậy.
-36	P4: vào phòng	Chỗ này ta không chỉ nữa, ngươi cứ thong thả mà nghĩ.
-37	P4: bí lần 1, rơm còn	Đứng chỗ nào cũng sót một ngọn, ngươi có thấy lạ không?
-38	P4: bí lần 2	Ta nhớ có một chỗ đứng với tới được hết mọi ngọn đèn.
-39	P4: bí lần 3, rơm còn	Hình như chỗ ấy có ai ngồi sẵn, à không, chỉ là bụi rơm thôi.
-40	P4: giải xong khi chưa cần nhắc	Lần này ta có giúp gì đâu, là ngươi tự tìm ra đấy.
-41	P4: nhặt chữ Băng	Chữ Băng đây mà, ta cứ tưởng nó đã mất từ lâu rồi.
-42	Phòng 1: tới mép nước	Nước ở đây sâu lắm, phải làm nó đông lại thì mới qua được.
-43	Phòng 1: có chữ Băng mà chưa khắc	Đạn, Tia, Sóng đều mang Lửa cả rồi, ngươi phải đổi một chữ sang Băng.	E, khi đứng cạnh bàn
-44	Phòng 1: nước đóng băng	Băng dưới chân ngươi không tan đâu, cứ thong thả mà qua.
-45	Phòng 1: rơi nước	Không sao đâu, nước ở đây chỉ đưa ngươi về chỗ cũ thôi.
-46	Phòng 1: nhặt chữ Đẩy	Còn đây là chữ Đẩy, đá nặng mấy gặp nó cũng phải nhích.	E, khi đứng cạnh bàn
-47	Phòng 1: gần đĩa	Cái đĩa kia cần có vật nặng đè lên thì cổng mới mở.
-48	Phòng 1: trước lối ra	Từ đây ta sẽ ít nói hơn, ngươi nhớ đọc những lời khắc trên đá.
-49	Phòng 5: nhặt gương	Tấm gương này kén chỗ đặt lắm, ngươi thử xoay nó vài hướng xem.	F, Q
-50	Phòng 7: nhặt chữ Trễ	Chữ này thì ta chịu, ngươi dùng thử rồi kể lại cho ta nghe.
-51	Phòng 9: vào phòng	Chỗ này làm ta thấy sợ, ngươi nhớ cẩn thận nhé.
-52	Phòng 10: ở phù điêu	Cái ô trống kia trông quen lắm, mà ta không nhớ ra vì sao.
+34	P3: nhặt chữ Sóng	Đây là chữ Sóng, nó tỏa ra khắp xung quanh chỗ ngươi đứng.
+35	P3: ngay sau đó	Ngươi trở lại bàn khắc, trao Lửa cho nó rồi thử xem.	E, trên bàn khắc
+36	P3: giải xong	Ta nhớ ngày trước chỗ này đêm nào cũng sáng như vậy.
+37	P4: vào phòng	Chỗ này ta không chỉ nữa, ngươi cứ thong thả mà nghĩ.
+38	P4: ngay sau đó	Cần đổi phép thì ngươi bấm 1, 2 hoặc 3, đũa sẽ nghe theo.
+39	P4: bí lần 1, rơm còn	Đứng chỗ nào cũng sót một ngọn, ngươi có thấy lạ không?
+40	P4: bí lần 2	Ta nhớ có một chỗ đứng với tới được hết mọi ngọn đèn.
+41	P4: bí lần 3, rơm còn	Hình như chỗ ấy có ai ngồi sẵn, à không, chỉ là bụi rơm thôi.
+42	P4: giải xong khi chưa cần nhắc	Lần này ta có giúp gì đâu, là ngươi tự tìm ra đấy.
+43	P4: nhặt chữ Băng	Chữ Băng đây mà, ta cứ tưởng nó đã mất từ lâu rồi.
+44	P4: ngay sau đó	Phòng kế có bàn khắc, sang đó ngươi hẵng ghép thử chữ này.
+45	Phòng 1: có chữ Băng mà chưa khắc	Đạn, Tia, Sóng đều mang Lửa cả rồi, ngươi phải đổi một chữ sang Băng.	E, trên bàn khắc
+46	Phòng 1: tới mép nước	Nước ở đây sâu lắm, phải làm nó đông lại thì mới qua được.
+47	Phòng 1: cả dòng nước đóng băng	Băng chỉ giữ được một lúc, nhưng khi ngươi còn đứng trên thì nó không tan.
+48	Phòng 1: rơi nước	Không sao đâu, nước ở đây chỉ đưa ngươi về chỗ cũ thôi.
+49	Phòng 1: nhặt chữ Đẩy	Còn đây là chữ Đẩy, đá nặng mấy gặp nó cũng phải nhích.
+50	Phòng 1: ngay sau đó	Ngươi lại bàn khắc gần đây lấy chữ Đẩy, nhớ chừa lại một phép Lửa nhé.	E, trên bàn khắc
+51	Phòng 1: gần đĩa	Cái đĩa kia cần có vật nặng đè lên thì cổng mới mở.
+52	Phòng 1: trước lối ra	Từ đây ta sẽ ít nói hơn, ngươi nhớ đọc những lời khắc trên đá.
+53	Phòng 5: nhặt gương	Tấm gương này kén chỗ đặt lắm, ngươi thử xoay nó vài hướng xem.	F, Q
+54	Phòng 7: nhặt chữ Trễ	Chữ này thì ta chịu, ngươi dùng thử rồi kể lại cho ta nghe.
+55	Phòng 7: ngay sau đó	Cứ đem nó lại bàn khắc, gắn vào một phép ngươi đang có.	E, trên bàn khắc
+56	Phòng 9: vào phòng	Chỗ này làm ta thấy sợ, ngươi nhớ cẩn thận nhé.
+57	Phòng 10: ở phù điêu	Cái ô trống kia trông quen lắm, mà ta không nhớ ra vì sao.

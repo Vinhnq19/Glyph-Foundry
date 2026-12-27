@@ -1,6 +1,6 @@
 # Phần mở đầu Khu 1: thiết kế
 
-Ngày: 2026-12-27. Trạng thái: **đã dựng vào game web (`khu-1-web`), chưa người nào chơi; lời của Vọng chờ chủ dự án duyệt**. Kế hoạch làm: `docs/superpowers/plans/2026-12-27-mo-dau.md`.
+Ngày: 2026-12-27. Trạng thái: **đã dựng vào game web (`khu-1-web`), chủ dự án đã chơi, chưa người mới nào chơi; lời của Vọng chờ chủ dự án duyệt**. Kế hoạch làm: `docs/superpowers/plans/2026-12-27-mo-dau.md`.
 
 Nhãn: **[CDA]** chủ dự án đã quyết 2026-12-27. **[Đề xuất của Claude]** chưa duyệt, sửa được.
 
@@ -28,7 +28,7 @@ Phần mở đầu dựng sau kế hoạch `2026-12-27-danh-doi-va-nhip`, theo l
 | Phản hồi | Giải quyết |
 |---|---|
 | Vài giây đầu quá nhiều thông tin | Màn tối, không HUD, một câu thì thầm, một đốm sáng |
-| Toast nên ở giữa, thấp xíu, đọc trước | Lời thì thầm và dòng khắc ở giữa, hơi thấp (y = 440 trên canvas cao 720), xếp hàng, mỗi lúc một câu |
+| Toast nên ở giữa, thấp xíu, đọc trước | Đã đổi 2026-12-27: lời Vọng ở hộp thoại dưới màn, dòng khắc ở lớp đen khi vào đoạn (mục 3) |
 | UI rối | Chỉ ô phép và tim; phần còn lại vào menu Esc |
 | Không biết là đi được ("tưởng là đứng im chưởng quái") | Việc đầu tiên là đi; phím WASD hiện cạnh nhân vật khi đứng yên 1,5 s; chưa có phép nào để bắn |
 | Gán chiêu ngay từ đầu | Đũa cho sẵn Đạn Lửa; bảng khắc chỉ xuất hiện ở P2, khi có Tia và có bàn khắc |
@@ -38,7 +38,9 @@ Phần mở đầu dựng sau kế hoạch `2026-12-27-danh-doi-va-nhip`, theo l
 
 ## 3. Cách dạy chung [Đề xuất của Claude]
 
-- **Lời thì thầm:** một câu liền mạch tối đa 18 từ, không dừng game, mỗi lúc một câu, hiện 4-6 s theo độ dài (0,35 s mỗi từ, kẹp trong 4-6). Người chơi đứng dưới câu chữ thì câu chữ chuyển lên y = 280. Lời mới thay lời đang chờ; dòng khắc đợi lời đang hiện.
+- **Lời Vọng** (đổi 2026-12-27 sau khi chủ dự án chơi): một câu liền mạch tối đa 18 từ, trong hộp thoại ở dải dưới màn, không che phòng. Game dừng tới khi bấm chuột trái, Space hoặc Enter (bỏ qua 250 ms đầu). Lời mới thay lời đang chờ.
+- **Vào đoạn chính:** lớp đen mờ ghi tên đoạn và dòng khắc, 3,5-6 s, game dừng, bỏ qua được. Dòng khắc cạnh bia là một dòng mảnh dưới phòng.
+- **Sau khi nhặt chữ:** vệt sáng và mục tiêu dẫn tới bàn khắc (trừ P4), bảng khắc có mũi tên chỉ nút cần bấm.
 - **Vệt sáng:** đốm sáng trôi qua các điểm mốc lưu trong dữ liệu, không tìm đường. Hiện khi có mục tiêu mới và sau khoảng 6 s không tiến triển. Chỉ ở phần mở đầu và Đoạn 1. Ở P4 tắt cho tới khi giải xong.
 - **Phím:** hiện thành hình phím (WASD, chuột trái, E), không nằm trong lời thoại.
 - **Ô phép:** P1 hàng Đạn, P2 thêm hàng Tia, P3 thêm hàng Sóng. Trước khi có đũa không có HUD.
@@ -164,7 +166,7 @@ Bộ test hiện có chạy trên bản dựng thử (bố cục mới, chưa c�
 
 Trạng thái lời thoại: **chờ chủ dự án duyệt**.
 
-**Vọng** [hình dạng là Đề xuất của Claude]: một đốm sáng nhỏ, cũng là nguồn của vệt sáng. Một tiếng vọng già hơn cả di tích, đã quên tên thật. Xưng "ta", gọi người chơi là "ngươi". Căn cứ truyện: thẻ Cốt truyện #6 "Vẫn còn những mảnh khác". Vọng không nói lửa, băng, lực từng là một; không nhắc thế giới vỡ, ai dựng lính đá, boss giữ gì hay đánh thế nào; không gọi tên phím (phím hiện bằng hình). Mỗi lần một câu, không dừng game, mỗi câu một lần mỗi lượt chơi (trừ câu khi bí).
+**Vọng** [hình dạng là Đề xuất của Claude]: một đốm sáng nhỏ, cũng là nguồn của vệt sáng. Một tiếng vọng già hơn cả di tích, đã quên tên thật. Xưng "ta", gọi người chơi là "ngươi". Căn cứ truyện: thẻ Cốt truyện #6 "Vẫn còn những mảnh khác". Vọng không nói lửa, băng, lực từng là một; không nhắc thế giới vỡ, ai dựng lính đá, boss giữ gì hay đánh thế nào; không gọi tên phím (phím hiện bằng hình). Mỗi lần một câu, game dừng tới khi bấm tiếp, mỗi câu một lần mỗi lượt chơi (trừ câu khi bí).
 
 Đây là kênh kể chuyện mới: thẻ Cốt truyện #9 trên bản Google cần chủ dự án đồng ý.
 
@@ -173,15 +175,15 @@ Trạng thái lời thoại: **chờ chủ dự án duyệt**.
 | P1 bắt đầu | Ngươi tỉnh rồi à, đã lâu lắm ta mới lại thấy có người tới đây. | - |
 | P1 ngay sau đó | Cứ đi theo đốm sáng này, ta sẽ dẫn đường cho ngươi. | WASD |
 | P1 đứng yên 6 s | Đá ở đây đứng yên cả nghìn năm rồi, ngươi đừng bắt chước chúng. | WASD |
-| P1 nửa đường tới chỗ sáng | Cứ gọi ta là Vọng, còn tên thật thì lâu quá ta quên mất rồi. | - |
+| P1 sau câu chào | Cứ gọi ta là Vọng, còn tên thật thì lâu quá ta quên mất rồi. | - |
 | P1 gần đũa | Cây đũa nằm kia vẫn còn ấm, ngươi lại nhặt lên đi. | - |
 | P1 đã nhặt đũa | Trong đũa có chữ Lửa, chữ đầu tiên mà ta còn nhớ được. | - |
 | P1 gần rơm | Rơm khô chắn mất lối rồi, ngươi chỉ đũa vào đó mà gọi lửa ra. | chuột trái |
 | P1 đạn hết tầm | Lửa bay tới đó là tắt, ngươi lại gần thêm chút nữa xem. | - |
 | P1 rơm cháy | Ngần ấy năm trôi qua mà lửa vẫn còn chịu nghe lời người. | - |
 | P2 vào phòng | Bên kia nước có ngọn đèn, thắp được nó thì cổng sẽ mở. | - |
-| P2 đạn tắt trên nước | Lửa bay ngang mặt nước là bị nuốt mất, phải tìm cách khác thôi. | - |
-| P2 nhặt chữ Tia | Đây là chữ Tia, nó soi thẳng một mạch chứ không bay như Đạn. | - |
+| P2 đạn tắt trên nước | Đạn lửa chạm mặt nước là tắt ngấm, phải tìm chữ khác đưa lửa qua thôi. | - |
+| P2 nhặt chữ Tia | Đây là chữ Tia, nó soi thẳng qua mặt nước chứ không bị nuốt như Đạn. | - |
 | P2 ngay sau đó | Ngươi lại bàn khắc ghép Tia với Lửa xem, hai chữ sẽ thành một phép mới. | E |
 | P2 đèn sáng | Đèn sáng lại rồi, cổng đồng nghe thấy nên cũng chịu mở cho ngươi. | - |
 | P3 vào phòng | Mấy ngọn đèn này nằm rải quanh đây, ngươi thử thắp hết lên xem. | - |
@@ -196,7 +198,7 @@ Trạng thái lời thoại: **chờ chủ dự án duyệt**.
 | P4 nhặt chữ Băng | Chữ Băng đây mà, ta cứ tưởng nó đã mất từ lâu rồi. | - |
 | Đoạn 1 tới mép nước | Nước ở đây sâu lắm, phải làm nó đông lại thì mới qua được. | - |
 | Đoạn 1 có Băng, chưa ô nào khắc Băng | Đạn, Tia, Sóng đều mang Lửa cả rồi, ngươi phải đổi một chữ sang Băng. | E |
-| Đoạn 1 nước đóng băng | Băng dưới chân ngươi không tan đâu, cứ thong thả mà qua. | - |
+| Đoạn 1 nước đóng băng | Băng chỉ giữ được một lúc, nhưng khi ngươi còn đứng trên thì nó không tan. | - |
 | Đoạn 1 rơi nước | Không sao đâu, nước ở đây chỉ đưa ngươi về chỗ cũ thôi. | - |
 | Đoạn 1 nhặt chữ Đẩy | Còn đây là chữ Đẩy, đá nặng mấy gặp nó cũng phải nhích. | E |
 | Đoạn 1 gần đĩa | Cái đĩa kia cần có vật nặng đè lên thì cổng mới mở. | - |
@@ -205,6 +207,11 @@ Trạng thái lời thoại: **chờ chủ dự án duyệt**.
 | Đoạn 7 nhặt chữ Trễ | Chữ này thì ta chịu, ngươi dùng thử rồi kể lại cho ta nghe. | - |
 | Đoạn 9 vào phòng | Chỗ này làm ta thấy sợ, ngươi nhớ cẩn thận nhé. | - |
 | Đoạn 10 ở phù điêu | Cái ô trống kia trông quen lắm, mà ta không nhớ ra vì sao. | - |
+| P3 sau chữ Sóng, chưa gắn | Ngươi trở lại bàn khắc, trao Lửa cho nó rồi thử xem. | E |
+| P4 sau câu vào phòng | Cần đổi phép thì ngươi bấm 1, 2 hoặc 3, đũa sẽ nghe theo. | 1, 2, 3 |
+| P4 sau chữ Băng | Phòng kế có bàn khắc, sang đó ngươi hẵng ghép thử chữ này. | - |
+| Đoạn 1 sau chữ Đẩy, chưa gắn | Ngươi lại bàn khắc gần đây lấy chữ Đẩy, nhớ chừa lại một phép Lửa nhé. | E |
+| Đoạn 7 sau chữ Trễ, chưa gắn | Cứ đem nó lại bàn khắc, gắn vào một phép ngươi đang có. | E |
 
 Mốc "bí" ở P4 [Đề xuất của Claude]: 45, 90, 135 s trong phòng mà cổng còn đóng, sau đó lặp mỗi 60 s.
 
