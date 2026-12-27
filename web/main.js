@@ -549,11 +549,13 @@ function syncDOM() {
       nameEl.textContent = bp ? `${FORMS[bp.form].nameVi} - ${EFFECTS[bp.effect].nameVi}${extra}` : 'Trống';
     }
     const cdEl = slotEl.querySelector('.slot-cooldown');
+    const waiting = gameState.pending.some(p => p.slot === idx);
+    slotEl.classList.toggle('waiting', waiting);
     if (cdEl) {
       const { left, total } = getSlotCooldown(gameState, idx);
       cdEl.style.height = left > 0 ? `${(left / total) * 100}%` : '0%';
       slotEl.classList.toggle('cooling', left > 0);
-      const timeText = left > 0 ? `${left.toFixed(1)}s` : '';
+      const timeText = waiting ? 'Bắn lại để nổ' : (left > 0 ? `${left.toFixed(1)}s` : '');
       const timeEl = slotEl.querySelector('.slot-time');
       if (timeEl.textContent !== timeText) timeEl.textContent = timeText;
     }

@@ -1924,24 +1924,23 @@ function drawMuralCells(g, radius) {
 
 // ---------------------------------------------------------------- spells
 
-// The floor ring of a waiting spell: it empties as the time runs out, with the seconds left,
+// The floor ring of a waiting spell: it pulses until cast again, with its slot number,
 // in the element's colour, and an arrow along the aim.
 function showPendingSpell(layer, spell) {
   const node = useNode(layer, spell, () => group({
     reach: graphics, track: graphics, ring: graphics, arrow: graphics, element: graphics, label: textPart
   }));
-  const { ox, oy, left } = spell;
+  const { ox, oy, slot } = spell;
   const { glow, pale } = ELEMENT_COLORS[spell.effect];
   const radius = 24;
-  // In degrees: the ring is redrawn only when it has visibly moved.
-  const sweep = Math.round(360 * Math.max(0, left / CONFIG.DELAY_TIME));
   paintOnce(node.reach, 'still', g => drawPendingReach(g, spell));
   paintOnce(node.track, 'still', g => paintDisc(g, ox, oy, radius, null, 'rgba(10, 7, 4, 0.75)', 9));
-  paintOnce(node.ring, sweep, g => drawPendingSpell(g, spell, radius, sweep / 360));
+  paintOnce(node.ring, 'still', g => drawPendingSpell(g, spell, radius));
+  node.ring.alpha = reducedMotion.matches ? 1 : 0.775 + 0.225 * Math.sin((performance.now() / 1600) * TAU);
   paintOnce(node.arrow, 'still', g => drawPendingArrow(g, spell, radius));
   paintOnce(node.element, 'still', g =>
     paintElement(g, spell.effect, ox - 19, oy - radius - 16, 8, spell.effect === 'fire' ? -Math.PI / 2 : 0, glow));
-  paintLabel(node.label, `${left.toFixed(1)}s`, ox + 8, oy - radius - 10, pale);
+  paintLabel(node.label, String(slot + 1), ox + 8, oy - radius - 10, pale);
 }
 
 // A wave fills a circle from here: shown faintly while it waits, so that its reach can be judged
@@ -1952,13 +1951,12 @@ function drawPendingReach(g, { form, effect, ox, oy }) {
   paintDashes(g, arcPoints(ox, oy, CONFIG.AREA_RADIUS, 0, TAU), [8, 10], ELEMENT_COLORS[effect].base, 2);
 }
 
-// What is left of the ring, from the top; `share` is of a full turn.
-function drawPendingSpell(g, { effect, ox, oy }, radius, share) {
-  if (share <= 0) return;
+// The full ring around a waiting spell.
+function drawPendingSpell(g, { effect, ox, oy }, radius) {
   const { base, pale } = ELEMENT_COLORS[effect];
   const from = -Math.PI / 2;
-  paintArc(g, ox, oy, radius, from, from + TAU * share, base, 5);
-  paintArc(g, ox, oy, radius, from, from + TAU * share, pale, 1.5);
+  paintArc(g, ox, oy, radius, from, from + TAU, base, 5);
+  paintArc(g, ox, oy, radius, from, from + TAU, pale, 1.5);
 }
 
 function drawPendingArrow(g, { effect, ox, oy, dirX, dirY }, radius) {
