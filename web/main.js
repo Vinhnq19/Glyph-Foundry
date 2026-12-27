@@ -66,6 +66,7 @@ const TONES = {
   hurt: [200, 60, 0.2, 'sawtooth'],
   deny: [150, 110, 0.1, 'triangle'],
   block: [880, 830, 0.06, 'square'],
+  windup: [330, 440, 0.12, 'triangle'],
   // The boss knows this one: a low falling buzz, unlike the clink of a shield or a wound.
   repeat: [240, 120, 0.35, 'sawtooth'],
   glyph: [600, 900, 0.2, 'triangle'],
