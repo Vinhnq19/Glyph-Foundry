@@ -9,7 +9,7 @@ const room2 = { spells: ['projectile-push'], success: stoneOnPlate };
 
 // Plays the moves of a path in a fresh room 2 and checks that they really put the stone on the plate.
 function replay(path, spells, setup = () => {}) {
-  const st = makeBot(engine, 1, ...spells).st;
+  const st = makeBot(engine, 1).st;
   setup(st);
   const room = st.rooms[1];
   for (const water of room.waters) water.isFrozen = path.frozen.includes(water.id);
@@ -17,11 +17,14 @@ function replay(path, spells, setup = () => {}) {
     assert.ok(reachablePoints(engine, st).some(p => p[0] === x && p[1] === y), `cannot walk to ${x},${y}`);
     st.player.x = x;
     st.player.y = y;
-    const slot = spells.indexOf(spell);
-    st.slotCooldowns[slot].left = 0;
+    // One form holds one element, so each move arms its own spell first.
+    assert.ok(spells.includes(spell));
+    const [form, effect] = spell.split('-');
+    assert.ok(engine.assignSpellSlot(st, 0, { version: 2, form, effect, modifier: null }));
+    st.slotCooldowns[0].left = 0;
     const rad = angle * Math.PI / 180;
     engine.updateGates(st, room);
-    assert.ok(engine.castSpell(st, slot, x + Math.cos(rad) * 100, y + Math.sin(rad) * 100));
+    assert.ok(engine.castSpell(st, 0, x + Math.cos(rad) * 100, y + Math.sin(rad) * 100));
     if (st.projectiles.length) engine.advanceProjectile(st, st.projectiles.pop(), 2);
     engine.updateGates(st, room);
   }

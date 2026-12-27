@@ -34,7 +34,10 @@ function giveSpell(engine, st, slot, spell) {
   const [form, effect, modifier] = spell.split('-');
   const blueprint = { version: 2, form, effect, modifier: modifier || null };
   if (modifier && st.glyphs[modifier]) st.glyphs[modifier].owned = true;
+  const held = st.spellSlots.filter((s, i) => s && i !== slot).length;
   if (!engine.assignSpellSlot(st, slot, blueprint)) throw new Error(`bad spell: ${spell}`);
+  // A test that arms one form twice would quietly play with an empty slot.
+  if (st.spellSlots.filter((s, i) => s && i !== slot).length < held) throw new Error(`one form, one element: ${spell}`);
 }
 
 // Spells fill slots 0, 1, 2 in order.
@@ -103,11 +106,11 @@ function makeBot(engine, roomIndex, ...spells) {
 
 // The most tiles of a straight canal that projectile ice keeps frozen at once. In an emptied
 // room 1 the first bolt flies from 440 px west of the canal, the player walks to its edge and
-// casts whenever allowed. Tried with one immediate slot, and with a delayed and an immediate one.
+// casts whenever allowed. Tried immediate and delayed; one form holds only one of them at a time.
 function maxFrozenTiles(engine, { tiles }) {
   const canal = 600;
   let most = 0;
-  for (const spells of [['projectile-ice'], ['projectile-ice-delay', 'projectile-ice']]) {
+  for (const spells of [['projectile-ice'], ['projectile-ice-delay']]) {
     const bot = makeBot(engine, 0, ...spells);
     Object.assign(bot.room(), {
       walls: [], crates: [], woods: [], plates: [], gates: [], spikes: [], dummy: null, enemy: null, exit: null,

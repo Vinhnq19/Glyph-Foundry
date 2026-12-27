@@ -67,11 +67,11 @@ test('boss: a hit stuns it for a second, and it takes no other then', () => {
 });
 
 test('boss: three delayed waves landing together count once', () => {
-  const { bot, st, boss } = arena({ spells: ['area-fire-delay', 'area-fire-delay', 'area-fire-delay'], px: 570 });
+  const { bot, st, boss } = arena({ spells: ['area-fire-delay', 'beam-fire-delay', 'projectile-fire-delay'], px: 570 });
   for (const slot of [0, 1, 2]) assert.ok(engine.castSpell(st, slot, 500, 360));
   st.player.x = 380;
   boss.stunTimer = 0;
-  for (let i = 0; i < 125; i++) {
+  for (let i = 0; i < 140; i++) { // the bolt flies
     // Held still, so that the three surely reach it.
     Object.assign(boss, { x: 500, y: 360 });
     bot.wait(DT);
@@ -281,7 +281,7 @@ test('one run from room 1 to the summary', () => {
   bot.go([1160, 360]);
 
   inRoom(2);
-  arm('beam-push', 'beam-ice');
+  arm('beam-push', 'area-ice');
   bot.go([370, 360]);
   for (let i = 0; i < 6; i++) shoot(0, 900, 360, 0.2);
   bot.go([340, 360], [340, 560], [880, 560], [880, 360], [930, 360]);
@@ -296,7 +296,7 @@ test('one run from room 1 to the summary', () => {
   bot.go([320, 180], [320, 300], [900, 300], [900, 180], [1020, 180], [1020, 360], [1160, 360]);
 
   inRoom(4);
-  arm('beam-ice', 'beam-push');
+  arm('beam-ice', 'projectile-push');
   bot.go([140, 520], [830, 520], [830, 340]);
   shoot(0, 100, 340, 0.8);
   shoot(1, 100, 340, 0.8);
@@ -306,19 +306,20 @@ test('one run from room 1 to the summary', () => {
   bot.go([600, 520], [930, 520], [940, 390], [1160, 360]);
 
   inRoom(5);
-  arm('beam-ice', 'beam-push', 'beam-fire');
+  arm('projectile-fire', 'beam-push');
   bot.go([300, 500]);
   mirror(340, 500);
   // The first gate: the mirror in the pocket turns fire onto the roots, then the stone is pushed home.
   bot.go([92, 512], [92, 340], [338, 340]);
   mirror(380, 340);
-  shoot(2, 380, 340, 0.2);
+  shoot(0, 380, 340, 0.2);
   bot.go([92, 340], [92, 420], [146, 420]);
   for (let i = 0; i < 3; i++) shoot(1, 900, 420, 1.2);
   bot.go([92, 420], [92, 340], [338, 340]);
   mirror(380, 340);
   assert.equal(bot.room().gates.find(gate => gate.id === 'gate_r5b').isOpen, true);
   bot.go([92, 340], [92, 512], [520, 512]);
+  arm('beam-ice', 'projectile-push'); // back at the checkpoint
   bot.go([520, 500], [520, 300], [780, 270], [780, 230]);
   mirror(780, 180);
   shoot(0, 780, 0, 0.3);
@@ -343,11 +344,14 @@ test('one run from room 1 to the summary', () => {
   shoot(0, 1000, 500, 0.5);
   bot.go([770, 500]);
   shoot(0, 1000, 500, 2);
-  arm('beam-fire', 'beam-ice');
+  arm('beam-fire');
   bot.go([860, 500]);
   shoot(0, 860, 250, 0.5);
   bot.wait(2);
-  shoot(1, 860, 300, 0.8);
+  bot.go([770, 500], [724, 580]); // back to the checkpoint
+  arm('beam-ice');
+  bot.go([770, 500], [860, 500]);
+  shoot(0, 860, 300, 0.8);
   bot.go([860, 260], [920, 150]);
 
   // Way A: leave the push before the alcove, then take the plate.

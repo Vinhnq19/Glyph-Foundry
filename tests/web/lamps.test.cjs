@@ -112,9 +112,12 @@ test('one beam that lights two of three says 2/3, once, and plays the lamp-out s
 });
 
 test('three casts from three slots in the same instant do not count together', () => {
-  const bot = arena({ lamps: RING }, ['beam-fire', 'projectile-fire', 'beam-fire']);
+  const bot = arena({ lamps: RING }, ['beam-fire', 'projectile-fire', 'area-fire']);
   standAt(bot, 600, 360);
-  RING.forEach((l, slot) => assert.equal(engine.castSpell(bot.st, slot, l.x + 20, l.y + 20), true));
+  RING.forEach((l, slot) => {
+    if (slot === 2) standAt(bot, 695, 500); // the wave reaches the last lamp only
+    assert.equal(engine.castSpell(bot.st, slot, l.x + 20, l.y + 20), true);
+  });
   bot.wait(0.3);
   assert.equal(flaring(bot).length, 3);
   assert.deepEqual(plain(lit(bot)), []);
@@ -139,9 +142,10 @@ test('a later cast on a flaring lamp takes it over; the other keeps its own coun
 });
 
 test('two delayed and immediate casts that go off together are still two casts', () => {
-  const bot = arena({ lamps: RING }, ['beam-fire-delay', 'beam-fire']);
+  const bot = arena({ lamps: RING }, ['beam-fire-delay', 'area-fire']);
   standAt(bot, 600, 360);
   bot.cast(0, 600, 250);
+  standAt(bot, 505, 500); // the wave reaches the south-west lamp only
   bot.wait(engine.CONFIG.DELAY_TIME - 0.02);
   bot.cast(1, 505, 415);
   bot.wait(0.05);
@@ -284,15 +288,19 @@ test('each group answers for itself', () => {
 });
 
 test('a hit on a lit group changes nothing', () => {
-  const bot = arena({}, ['beam-fire', 'projectile-fire', 'beam-ice']);
+  const bot = arena({}, ['beam-fire', 'projectile-fire']);
   castEast(bot);
   bot.wait(3);
   const before = plain(lamps(bot));
   bot.st.events.length = 0;
-  for (const slot of [0, 1, 2]) {
+  for (const slot of [0, 1]) {
     castEast(bot, slot);
     bot.wait(0.3);
   }
+  // And ice, in place of the beam of fire.
+  assert.ok(engine.assignSpellSlot(bot.st, 0, { version: 2, form: 'beam', effect: 'ice', modifier: null }));
+  castEast(bot, 0);
+  bot.wait(0.3);
   assert.deepEqual(plain(lamps(bot)), before);
   assert.equal(logged(bot, 'Đèn chỉ bắt lửa'), 0);
   assert.equal(floating(bot, 'CÙNG SÁNG!'), 0);

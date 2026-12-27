@@ -47,7 +47,7 @@ function debugFillSlots(state, spells) {
   });
   if (!slots.every(spell => !spell || validateBlueprint(spell))) return false;
   if (slots.some(spell => spell && spell.modifier)) debugSetDelay(state, true);
-  state.spellSlots = slots;
+  state.spellSlots = slots.map((spell, i) => (spell && slots.slice(i + 1).some(o => o && o.form === spell.form) ? null : spell));
   return true;
 }
 

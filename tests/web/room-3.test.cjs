@@ -86,7 +86,7 @@ test('room 3: no push moves the stone off its row', () => {
 });
 
 // Route A: the whole canal frozen at once, one push, the stone slides onto the plate.
-for (const push of FORMS) {
+for (const push of ['projectile', 'area']) {
   test(`room 3: beam-ice then ${push}-push slides the stone onto the plate`, () => {
     const bot = makeBot(engine, ROOM, 'beam-ice', `${push}-push`);
     toLane(bot);
@@ -137,7 +137,7 @@ test('room 3: area-ice from behind the stone freezes too little, and the stone s
 });
 
 // Route B: fire that crosses water burns the door, then ice makes the way.
-for (const [fire, ice] of [['beam', 'beam'], ['beam', 'area'], ['area', 'beam'], ['area', 'area']]) {
+for (const [fire, ice] of [['beam', 'area'], ['area', 'beam']]) {
   test(`room 3: ${fire}-fire burns the door, ${ice}-ice makes the way`, () => {
     const bot = makeBot(engine, ROOM, `${fire}-fire`, `${ice}-ice`);
     toPool(bot);
@@ -166,7 +166,7 @@ test('room 3: beam-fire burns the door, projectile-ice crosses the pool a column
 
 test('room 3: after the ice the walk through the door may start 3 s late, not 3.6', () => {
   for (const [delay, out] of [[3, true], [3.6, false]]) {
-    const bot = makeBot(engine, ROOM, 'beam-fire', 'beam-ice');
+    const bot = makeBot(engine, ROOM, 'area-fire', 'beam-ice');
     toPool(bot);
     bot.cast(0, 1000, 500);
     bot.cast(1, 1000, 500);
@@ -177,7 +177,7 @@ test('room 3: after the ice the walk through the door may start 3 s late, not 3.
 });
 
 test('room 3: with the stone sunk, the door is still a way out', () => {
-  const bot = makeBot(engine, ROOM, 'projectile-push', 'beam-fire', 'beam-ice');
+  const bot = makeBot(engine, ROOM, 'projectile-push', 'area-fire', 'beam-ice');
   toLane(bot);
   bot.cast(0, 1000, 180);
   bot.wait(0.3);
@@ -201,72 +201,6 @@ for (const form of ['beam', 'area']) {
     assert.ok(reachablePoints(engine, bot.st).every(([x]) => x < 960));
   });
 }
-
-// Projectile spells only: scripted tries --------------------------------------
-
-test('room 3: with the stone sunk, projectile-ice walks the player to the plate, but the gate shuts behind them', () => {
-  const bot = makeBot(engine, ROOM, 'projectile-push', 'projectile-ice');
-  toLane(bot);
-  bot.cast(0, 1000, 180);
-  bot.wait(0.3);
-  assert.equal(bot.go([460, 180]), true);
-  for (const x of [500, 540, 580, 620, 660, 700]) {
-    bot.cast(1, 2000, 180);
-    bot.wait(0.1);
-    assert.equal(bot.go([x, 180]), true);
-  }
-  assert.equal(bot.go([740, 180]), true);
-  bot.wait(0.1);
-  assert.equal(bot.st.stats.resets, 0);
-  assert.equal(gate(bot).isOpen, true);
-  bot.go([700, 180]);
-  bot.wait(0.1);
-  assert.equal(gate(bot).isOpen, false);
-});
-
-test('room 3: projectile-fire never reaches the door, from the mouth or from the ice', () => {
-  const bot = makeBot(engine, ROOM, 'projectile-ice', 'projectile-fire');
-  toPool(bot);
-  bot.cast(1, 1000, 500); // liquid water
-  bot.wait(0.5);
-  for (const x of [860, 900]) {
-    bot.cast(0, 2000, 500);
-    bot.wait(0.1);
-    assert.equal(bot.go([x, 500]), true);
-  }
-  bot.cast(0, 2000, 500); // the last column too
-  bot.wait(0.1);
-  assert.equal(wood(bot).destroyed, false);
-  bot.cast(1, 1000, 500); // from the ice: the tile underfoot goes
-  bot.wait(0.5);
-  assert.equal(bot.st.stats.resets, 1);
-  assert.equal(wood(bot).destroyed, false);
-});
-
-// Seeded, so a failure repeats.
-function random(seed) {
-  return () => (seed = (seed * 48271) % 2147483647) / 2147483647;
-}
-
-test('room 3: blind projectile bots do not get out', () => {
-  const spots = [[386, 180], [320, 180], [826, 500], [860, 500], [900, 500], [940, 500], [500, 180], [700, 180], [740, 180], [900, 180], [140, 360]];
-  const targets = [[420, 180], [1000, 180], [972, 500], [2000, 180], [2000, 500]];
-  for (let seed = 1; seed <= 20; seed++) {
-    const rnd = random(seed);
-    const pick = list => list[Math.floor(rnd() * list.length)];
-    const bot = makeBot(engine, ROOM, 'projectile-fire', 'projectile-ice', 'projectile-push');
-    while (bot.t < 180 && bot.st.currentRoomIndex === ROOM) {
-      const [x, y] = pick(spots);
-      // Over whatever floor there is: by the open ground first, then to the spot.
-      if (rnd() < 0.5) bot.go([320, bot.st.player.y], [320, 360], [760, 360], [x < 800 ? 320 : 800, y]);
-      bot.go([x, y]);
-      const [ax, ay] = pick(targets);
-      engine.castSpell(bot.st, Math.floor(rnd() * 3), ax, ay);
-      bot.wait(rnd() * 0.5 + 0.1);
-    }
-    assert.equal(bot.st.currentRoomIndex, ROOM, `seed ${seed}`);
-  }
-});
 
 test('room 3: the hints and the objective name both ways out', () => {
   const room = engine.createRooms()[ROOM];

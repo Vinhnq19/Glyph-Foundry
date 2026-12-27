@@ -157,17 +157,17 @@ test('boss rule: a reset forgets the last method', () => {
 
 // Each pair of methods, with real casts from arranged places.
 
-const delayedWound = (a, slot) => {
+const delayedWound = (a, slot, flight = 0) => {
   a.stand(600, 360);
   assert.ok(engine.castSpell(a.st, slot, 500, 360));
   a.stand(380, 360);
-  a.hold(2.1);
+  a.hold(2.1 + flight);
 };
-const bentWound = (a, slot) => {
+const bentWound = (a, slot, flight = 0.3) => {
   a.stand(420, 580);
   withMirror(a);
   assert.ok(engine.castSpell(a.st, slot, 420, 360));
-  a.hold(0.3);
+  a.hold(flight);
   Object.assign(a.st.mirror, { held: true, x: null, y: null });
 };
 // Freezes it by `freeze`, then walks behind the fixed shield and fires straight.
@@ -180,10 +180,10 @@ const frozenWound = (a, slot, freeze) => {
 };
 
 test('boss rule: delay and freeze win', () => {
-  const a = arena({ spells: ['area-fire-delay', 'area-ice-delay', 'beam-fire'] });
+  const a = arena({ spells: ['area-fire-delay', 'projectile-ice-delay', 'beam-fire'] });
   delayedWound(a, 0);
   a.hold(1.2);
-  frozenWound(a, 2, () => delayedWound(a, 1));
+  frozenWound(a, 2, () => delayedWound(a, 1, 0.3)); // the bolt flies
   a.hold(4);
   delayedWound(a, 0);
   assert.deepEqual([a.boss.hp, a.boss.isDefeated, a.boss.lastWound], [0, true, 'delay']);
@@ -200,10 +200,10 @@ test('boss rule: delay and the mirror win', () => {
 });
 
 test('boss rule: the mirror and freeze win', () => {
-  const a = arena({ spells: ['beam-fire', 'beam-ice'] });
+  const a = arena({ spells: ['beam-fire', 'projectile-ice'] });
   bentWound(a, 0);
   a.hold(4);
-  frozenWound(a, 0, () => bentWound(a, 1));
+  frozenWound(a, 0, () => bentWound(a, 1, 0.8)); // the bolt flies
   a.hold(4);
   bentWound(a, 0);
   assert.deepEqual([a.boss.hp, a.boss.isDefeated, a.boss.lastWound], [0, true, 'mirror']);

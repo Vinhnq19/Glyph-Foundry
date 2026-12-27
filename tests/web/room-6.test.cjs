@@ -99,12 +99,14 @@ function mirrorBelow(bot, facing) {
 for (const ice of ['beam-ice', 'projectile-ice']) {
   for (const facing of ['\\', '/']) {
     test(`room 6, route B with ${ice}, the mirror arriving as ${facing}: ice into its side`, () => {
-      const bot = entered('beam-ice', ice);
+      // The same beam again, or a bolt from a second slot.
+      const bot = entered(...new Set(['beam-ice', ice]));
+      const second = ice === 'beam-ice' ? 0 : 1;
       mirrorBelow(bot, facing);
       assert.ok(bot.go([300, 450], [230, 390]));
       bot.wait(3.4);
       assert.equal(gate(bot).isOpen, true);
-      assert.equal(bot.cast(1, 380, 460), true);
+      assert.equal(bot.cast(second, 380, 460), true);
       for (let i = 0; i < 60 && !guard(bot).isFrozen; i++) bot.wait(1 / 60);
       assert.equal(guard(bot).isFrozen, true);
       bot.wait(0.7);
@@ -115,11 +117,11 @@ for (const ice of ['beam-ice', 'projectile-ice']) {
 
 test('room 6, route B: at least a second to spare from the western stands', () => {
   for (const stand of [[195, 376], [195, 400], [260, 390]]) {
-    const bot = entered('beam-ice', 'beam-ice');
+    const bot = entered('beam-ice');
     mirrorBelow(bot, '\\');
     assert.ok(bot.go([300, 450], stand));
     bot.wait(3.5);
-    assert.equal(bot.cast(1, 380, 460), true);
+    assert.equal(bot.cast(0, 380, 460), true);
     assert.equal(guard(bot).isFrozen, true);
     bot.wait(1);
     leaves(bot);
@@ -176,7 +178,7 @@ test('room 6: the only way here without the mirror is the debug panel, and the p
 });
 
 test('room 6: fire into its side kills the guard, and with it the only weight', () => {
-  const bot = entered('beam-ice', 'beam-fire');
+  const bot = entered('beam-ice', 'projectile-fire');
   mirrorBelow(bot, '\\');
   assert.ok(bot.go([300, 450], [230, 390]));
   bot.wait(3.5);

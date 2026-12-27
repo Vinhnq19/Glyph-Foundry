@@ -192,8 +192,8 @@ function overThePool(bot, ice) {
   assert.ok(frozen(bot) >= 2, `${frozen(bot)} frozen`);
 }
 for (const [ice, fire, x] of [
-  ['area-ice', 'beam-fire-delay', 780], ['area-ice', 'beam-fire-delay', 825], ['area-ice', 'area-fire-delay', 800],
-  ['area-ice', 'area-fire-delay', 825], ['beam-ice', 'beam-fire-delay', 800], ['projectile-ice', 'beam-fire-delay', 820]
+  ['area-ice', 'beam-fire-delay', 780], ['area-ice', 'beam-fire-delay', 825],
+  ['beam-ice', 'area-fire-delay', 800], ['projectile-ice', 'beam-fire-delay', 820]
 ]) {
   test(`room 7, way B: ${ice}, ${fire} left on the ice at ${x}, then ashore with a second to spare`, () => {
     const bot = makeBot(engine, ROOM, ice, fire);
@@ -224,8 +224,9 @@ for (const [ice, fire, x] of [
 
 test('room 7: immediate fire from on the ice drowns its caster, and says why', () => {
   for (const form of ['beam', 'area', 'projectile']) {
-    const bot = makeBot(engine, ROOM, 'area-ice', `${form}-fire`);
-    overThePool(bot, 'area-ice');
+    const ice = form === 'area' ? 'beam-ice' : 'area-ice';
+    const bot = makeBot(engine, ROOM, ice, `${form}-fire`);
+    overThePool(bot, ice);
     assert.ok(bot.go([800, 510], [820, 510]));
     bot.cast(1, 932, 510);
     bot.wait(0.1);

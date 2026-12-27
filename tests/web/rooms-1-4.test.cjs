@@ -55,7 +55,7 @@ test('room 1: the sandbox stone sinks into the sandbox water, and a reset brings
 });
 
 test('room 1: over the frozen sandbox water one push slides the stone across', () => {
-  const bot = play(0, 'beam-ice', 'beam-push');
+  const bot = play(0, 'beam-ice', 'area-push');
   bot.go([400, 360], [650, 484]);
   bot.cast(0, 1200, 484);
   bot.cast(1, 1200, 484);
@@ -83,7 +83,7 @@ function room2Exit(bot, iceSlot) {
 const room2Around = [[340, 360], [340, 560], [880, 560], [880, 360]];
 
 test('room 2: beam-push solves it', () => {
-  const bot = play(1, 'beam-push', 'beam-ice');
+  const bot = play(1, 'beam-push', 'area-ice');
   bot.go([370, 360]);
   for (let i = 0; i < 6; i++) {
     bot.cast(0, 900, 360);
@@ -95,7 +95,7 @@ test('room 2: beam-push solves it', () => {
 });
 
 test('room 2: freeze the water, cross, area-push solves it', () => {
-  const bot = play(1, 'area-ice', 'area-push');
+  const bot = play(1, 'beam-ice', 'area-push');
   bot.go([370, 360]);
   bot.cast(0, 900, 360);
   bot.wait(0.2);
@@ -106,14 +106,14 @@ test('room 2: freeze the water, cross, area-push solves it', () => {
   }
   // The ice has thawed since: freeze it again before walking back across.
   bot.go([500, 360]);
-  bot.cast(0, 900, 360);
+  bot.cast(0, 100, 360); // the beam aims at the water, now behind
   bot.go(...room2Around);
   room2Exit(bot, 0);
   assert.equal(bot.st.currentRoomIndex, 2);
 });
 
 test('room 2: freeze the water, then projectile-push solves it', () => {
-  const bot = play(1, 'projectile-ice', 'projectile-push');
+  const bot = play(1, 'beam-ice', 'projectile-push');
   bot.go([370, 360]);
   bot.cast(0, 900, 360);
   bot.wait(0.5);
@@ -124,22 +124,6 @@ test('room 2: freeze the water, then projectile-push solves it', () => {
   bot.go(...room2Around);
   room2Exit(bot, 0);
   assert.equal(bot.st.currentRoomIndex, 2);
-});
-
-test('room 2: one ice bolt lasts for three push bolts', () => {
-  const bot = play(1, 'projectile-ice', 'projectile-push');
-  bot.go([370, 360]);
-  const start = bot.t;
-  bot.cast(0, 900, 360);
-  bot.wait(0.2);
-  for (let i = 0; i < 3; i++) {
-    bot.cast(1, 900, 360);
-    bot.wait(0.6);
-  }
-  assert.ok(bot.t - start < 4, `took ${bot.t - start} s`);
-  assert.equal(bot.room().waters[0].isFrozen, true);
-  assert.equal(crate(bot).x, 680);
-  assert.equal(bot.room().gates[0].isOpen, true);
 });
 
 for (const form of FORMS) {
@@ -218,7 +202,7 @@ test('room 4: the water keeps an idle player safe, its ice does not', () => {
   bot.wait(12);
   assert.deepStrictEqual([bot.st.stats.resets, bot.st.player.hp], [0, 5]);
   // From the stone's nook: once the stone is gone the frozen canal leads straight to the player.
-  const push = play(3, 'beam-ice', 'beam-push');
+  const push = play(3, 'beam-ice', 'projectile-push');
   push.go([140, 520], [830, 520], [830, 340]);
   push.cast(0, 100, 340);
   push.wait(0.5);

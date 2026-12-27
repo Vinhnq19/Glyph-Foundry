@@ -40,7 +40,7 @@ function leave(bot) {
 
 // Routes ----------------------------------------------------------------
 
-for (const push of ['beam-push', 'area-push', 'projectile-push']) {
+for (const push of ['area-push', 'projectile-push']) {
   test(`room 4, one bridge for both: freeze, ${push}, then stand behind the breakwater`, () => {
     const bot = atNook('beam-ice', push);
     freeze(bot);
@@ -55,18 +55,19 @@ for (const push of ['beam-push', 'area-push', 'projectile-push']) {
 }
 
 test('room 4, two bridges: the stone holds the guard on the ice, the second ice carries the stone', () => {
-  const bot = atNook('beam-ice', 'beam-push');
+  const bot = atNook('beam-ice', 'projectile-push');
   freeze(bot);
   bot.wait(5);
   assert.equal(guard(bot).isDead, true);
   freeze(bot);
   bot.wait(0.6);
   assert.equal(bot.cast(1, ...WEST), true);
+  bot.wait(0.8); // the bolt flies
   leave(bot);
 });
 
 test('room 4, burn the bridge: fire melts the ice under the guard', () => {
-  const bot = atNook('beam-ice', 'beam-fire', 'beam-push');
+  const bot = atNook('beam-ice', 'area-fire', 'projectile-push');
   freeze(bot);
   bot.wait(1);
   assert.equal(bot.cast(1, ...WEST), true);
@@ -76,11 +77,12 @@ test('room 4, burn the bridge: fire melts the ice under the guard', () => {
   freeze(bot);
   bot.wait(0.5);
   assert.equal(bot.cast(2, ...WEST), true);
+  bot.wait(0.8); // the bolt flies
   leave(bot);
 });
 
 test('room 4, shoved back: pushing it each time it nears the end of the ice drowns it', () => {
-  const bot = atNook('beam-ice', 'beam-push', 'beam-push');
+  const bot = atNook('beam-ice', 'projectile-push', 'area-push');
   freeze(bot);
   bot.wait(0.4);
   let slot = 1;
@@ -93,7 +95,7 @@ test('room 4, shoved back: pushing it each time it nears the end of the ice drow
 });
 
 test('room 4, spikes: let it cross, then shove it back onto them', () => {
-  const bot = atNook('beam-ice', 'beam-push', 'area-push');
+  const bot = atNook('beam-ice', 'projectile-push', 'area-push');
   freeze(bot);
   bot.wait(0.6);
   assert.equal(bot.cast(1, ...WEST), true);
@@ -105,7 +107,7 @@ test('room 4, spikes: let it cross, then shove it back onto them', () => {
 });
 
 test('room 4, fire: let it cross, then burn it', () => {
-  const bot = atNook('beam-ice', 'beam-push', 'beam-fire');
+  const bot = atNook('beam-ice', 'area-push', 'projectile-fire');
   freeze(bot);
   bot.wait(0.6);
   assert.equal(bot.cast(1, ...WEST), true);
@@ -118,11 +120,11 @@ test('room 4, fire: let it cross, then burn it', () => {
 // The gate --------------------------------------------------------------
 
 test('room 4: the stone on the plate is not enough while the guard lives', () => {
-  const bot = atNook('beam-ice', 'beam-push');
+  const bot = atNook('beam-ice', 'projectile-push');
   freeze(bot);
   bot.wait(0.5);
   assert.equal(bot.cast(1, ...WEST), true);
-  bot.wait(0.1);
+  bot.wait(0.8); // the bolt flies
   assert.equal(bot.room().plates[0].isPressed, true);
   assert.equal(guard(bot).isDead, false);
   assert.equal(bot.room().gates[0].isOpen, false);
@@ -140,8 +142,8 @@ test('room 4: a dead guard is not enough while the plate is empty', () => {
 // The naive solve -------------------------------------------------------
 
 // Freeze, push once, then do one of the things a player might. The stone always arrives; the guard
-// may drown only now and then: it is alive in 40 of these 48 fixed runs.
-test('room 4: freeze and one push leaves the guard alive in at least 80% of 48 runs', () => {
+// may drown only now and then: it is alive in 27 of these 32 fixed runs.
+test('room 4: freeze and one push leaves the guard alive in at least 80% of 32 runs', () => {
   const after = {
     stay: () => {},
     gate: bot => bot.go([830, 520], [940, 390]),
@@ -150,7 +152,7 @@ test('room 4: freeze and one push leaves the guard alive in at least 80% of 48 r
   };
   let runs = 0;
   let alive = 0;
-  for (const push of ['beam-push', 'area-push', 'projectile-push']) {
+  for (const push of ['area-push', 'projectile-push']) {
     for (const delay of [0.3, 1, 1.5, 2]) {
       for (const [name, move] of Object.entries(after)) {
         const bot = atNook('beam-ice', push);
@@ -174,7 +176,7 @@ test('room 4: freeze and one push leaves the guard alive in at least 80% of 48 r
 // The nook's floor, the ceiling included: a player walking north stops against it.
 for (const [x, y] of [[815, 300], [830, 346], [860, 300], [860, 346]]) {
   test(`room 4: after the naive solve the guard leaves the canal for a player walking to (${x}, ${y})`, () => {
-    const bot = atNook('beam-ice', 'beam-push');
+    const bot = atNook('beam-ice', 'projectile-push');
     bot.go([x, y]);
     freeze(bot);
     bot.wait(0.5);

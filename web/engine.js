@@ -311,6 +311,8 @@ function assignSpellSlot(state, slotIndex, blueprint) {
   if (slotIndex < 0 || slotIndex > 2) return false;
   const spell = normalizeBlueprint(blueprint);
   if (spell.modifier && !state.glyphs[spell.modifier].owned) return false;
+  // One form, one element: the form leaves any other slot it was in.
+  state.spellSlots = state.spellSlots.map(held => (held && held.form === spell.form ? null : held));
   state.spellSlots[slotIndex] = spell;
   state.selectedSlot = slotIndex;
   addLog(state, `Đã gán [${FORMS[blueprint.form].nameVi} - ${EFFECTS[blueprint.effect].nameVi}] vào Ô ${slotIndex + 1}.`);

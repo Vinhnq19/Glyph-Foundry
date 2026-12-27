@@ -48,9 +48,9 @@ test('jumping leaves a finished run', () => {
 test('filling the slots equips the spells and empties the rest', () => {
   const engine = loadEngine();
   const st = engine.createGameState(0);
-  assert.equal(engine.debugFillSlots(st, ['beam-ice', 'beam-push', 'area-fire-delay']), true);
+  assert.equal(engine.debugFillSlots(st, ['beam-ice', 'projectile-push', 'area-fire-delay']), true);
   assert.deepStrictEqual(plain(st.spellSlots.map(s => [s.form, s.effect, s.modifier])),
-    [['beam', 'ice', null], ['beam', 'push', null], ['area', 'fire', 'delay']]);
+    [['beam', 'ice', null], ['projectile', 'push', null], ['area', 'fire', 'delay']]);
   assert.deepStrictEqual(plain([st.glyphs.delay.owned, st.selectedSlot]), [true, 0]);
   assert.equal(engine.debugFillSlots(st, ['', 'projectile-fire', '']), true);
   assert.deepStrictEqual(plain(st.spellSlots.map(Boolean)), [false, true, false]);
@@ -125,8 +125,10 @@ test('noCooldown allows two casts in a row', () => {
 
 test('noCooldown also drops the shared ice cooldown', () => {
   const engine = loadEngine();
-  const bot = makeBot(engine, 0, 'beam-ice', 'beam-ice');
+  const bot = makeBot(engine, 0, 'beam-ice');
   assert.equal(engine.castSpell(bot.st, 0, 900, 360), true);
+  // The same beam, moved to another slot.
+  engine.assignSpellSlot(bot.st, 1, { version: 2, form: 'beam', effect: 'ice', modifier: null });
   bot.wait(1 / 60);
   assert.equal(engine.castSpell(bot.st, 1, 900, 360), false);
   bot.st.debug = { noCooldown: true };

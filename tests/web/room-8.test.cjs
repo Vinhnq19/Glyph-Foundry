@@ -24,13 +24,13 @@ function enter(bot) {
 
 // The ways through. `iceLag`: waited after freezing; `lag`: waited after leaving the wave.
 // Returns whether the player left the room.
+const arms = name => ['area-fire-delay', WAYS[name].ice, WAYS[name].push || 'projectile-push'];
 const WAYS = {
   'A, beam ice': { ice: 'beam-ice', stone: false },
-  'A, wave ice': { ice: 'area-ice', stone: false, shore: [548, 360] },
   'B, beam ice': { ice: 'beam-ice', stone: true },
-  'B, bolt ice': { ice: 'projectile-ice', stone: true }
+  'B, bolt ice': { ice: 'projectile-ice', stone: true, push: 'beam-push' }
 };
-function play(name, { iceLag = 0, lag = 0, bot = makeBot(engine, ROOM, 'area-fire-delay', WAYS[name].ice, 'beam-push') } = {}) {
+function play(name, { iceLag = 0, lag = 0, bot = makeBot(engine, ROOM, ...arms(name)) } = {}) {
   const { ice, stone, shore = [520, 360] } = WAYS[name];
   enter(bot);
   if (stone) {
@@ -109,7 +109,7 @@ test('room 8: a wave from the spawn reaches one entrance lamp, which dies and sa
 
 for (const name of Object.keys(WAYS)) {
   test(`room 8 way ${name}, from the spawn`, () => {
-    const bot = makeBot(engine, ROOM, 'area-fire-delay', WAYS[name].ice, 'beam-push');
+    const bot = makeBot(engine, ROOM, ...arms(name));
     assert.ok(play(name, { bot }));
     assert.equal(bot.st.stats.resets, 0);
   });
@@ -150,7 +150,7 @@ test('room 8: with nobody on the plate the waiting wave reaches two lamps of thr
 });
 
 test('room 8: two waiting beams that go off together are still two casts', () => {
-  const bot = atPool('beam-fire-delay', 'beam-fire-delay');
+  const bot = atPool('beam-fire-delay', 'projectile-fire-delay');
   Object.assign(bot.room().gates[1], { requires: [], isOpen: true });
   // From the north end of the pool, one beam south-west and one south-east, then a third north.
   Object.assign(bot.st.player, { x: 660, y: 300 });
@@ -162,12 +162,12 @@ test('room 8: two waiting beams that go off together are still two casts', () =>
 });
 
 test('room 8: bolts quick on each other never light the three', () => {
-  const bot = atPool('projectile-fire', 'projectile-fire', 'projectile-fire');
+  const bot = atPool('projectile-fire');
   Object.assign(bot.room().gates[1], { requires: [], isOpen: true });
   bot.room().waters = []; // fire bolts would take the ice from underfoot
   Object.assign(bot.st.player, { x: 660, y: 340 });
-  for (const [slot, aim] of [[660, 220], [540, 420], [780, 420]].entries()) {
-    for (let tries = 0; !bot.cast(slot, ...aim); tries++) {
+  for (const aim of [[660, 220], [540, 420], [780, 420]]) {
+    for (let tries = 0; !bot.cast(0, ...aim); tries++) {
       assert.ok(tries < 100);
       bot.wait(0.1);
     }

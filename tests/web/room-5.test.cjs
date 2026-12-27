@@ -62,7 +62,7 @@ test('room 5: pushed from the near end, the stone only goes further away, and sa
   assert.equal(floating(bot, 'ĐẨY!'), false);
 });
 
-for (const push of ['beam-push', 'projectile-push']) {
+for (const push of ['projectile-push']) {
   test(`room 5, the stone: mirror behind it, ice from the near end, walk back, ${push}`, () => {
     const bot = makeBot(engine, ROOM, 'beam-ice', push);
     take(bot);
@@ -93,7 +93,7 @@ test('room 5: with the first stone on its plate, sinking the main stone still sa
 });
 
 test('room 5, the stone: ice and push both through the mirror', () => {
-  const bot = makeBot(engine, ROOM, 'beam-ice', 'beam-push');
+  const bot = makeBot(engine, ROOM, 'beam-ice', 'projectile-push');
   take(bot);
   assert.ok(bot.go(...TO_SLIT));
   place(bot, BEHIND);
@@ -115,7 +115,7 @@ function ontoTheIce(bot) {
 }
 
 test('room 5, the fire: mirror placed from the ice, fire from dry floor, ice again to cross', () => {
-  const bot = makeBot(engine, ROOM, 'beam-ice', 'beam-fire');
+  const bot = makeBot(engine, ROOM, 'area-ice', 'beam-fire');
   take(bot);
   assert.equal(engine.rotateMirror(bot.st), true);
   ontoTheIce(bot);
@@ -147,7 +147,7 @@ test('room 5: with the wrong diagonal the fire goes into a wall', () => {
 
 for (const form of ['projectile', 'beam', 'area']) {
   test(`room 5: ${form} fire from the ice drops the player in, and the reason is on screen after`, () => {
-    const bot = makeBot(engine, ROOM, 'beam-ice', `${form}-fire`);
+    const bot = makeBot(engine, ROOM, form === 'beam' ? 'area-ice' : 'beam-ice', `${form}-fire`);
     ontoTheIce(bot);
     assert.equal(bot.cast(1, 900, 465), true);
     bot.wait(0.1);

@@ -17,6 +17,11 @@ const DATA = engine.createRooms()[ROOM];
 const ROOTS = DATA.woods.find(w => w.id === 'roots_r5b');
 const hold = st => Object.assign(st.mirror, { owned: true, held: true, x: null, y: null });
 
+// Arms spells at the given slots, as the player does at a table.
+const arm = (bot, slots) => Object.entries(slots).forEach(([slot, spell]) => {
+  const [form, effect] = spell.split('-');
+  assert.ok(engine.assignSpellSlot(bot.st, Number(slot), { version: 2, form, effect, modifier: null }), spell);
+});
 const go = (bot, ...points) => assert.ok(bot.go(...points), `stuck near ${bot.st.player.x.toFixed(0)},${bot.st.player.y.toFixed(0)}`);
 const useAt = (bot, x, y) => assert.ok(engine.useMirror(bot.st, x, y), `mirror at ${x},${y}`);
 const pocket = bot => {
@@ -58,8 +63,9 @@ function done(bot) {
 }
 
 test('mirror lesson: beam fire on the roots, then out through the wooden door behind the pool', () => {
-  const bot = makeBot(engine, ROOM, 'beam-ice', 'beam-fire', 'beam-push');
-  lesson(bot, 1, 2);
+  const bot = makeBot(engine, ROOM, 'beam-fire', 'projectile-push');
+  lesson(bot, 0, 1);
+  arm(bot, { 0: 'area-ice', 1: 'beam-fire' }); // back at the checkpoint
   if (bot.st.mirror.facing !== '/') assert.equal(engine.rotateMirror(bot.st), true);
   const onto = () => {
     go(bot, [520, 600], [820, 600]);
@@ -82,8 +88,9 @@ test('mirror lesson: beam fire on the roots, then out through the wooden door be
 });
 
 test('mirror lesson: projectile fire on the roots, then the main stone and the bronze gate', () => {
-  const bot = makeBot(engine, ROOM, 'beam-ice', 'projectile-fire', 'beam-push');
-  lesson(bot, 1, 2);
+  const bot = makeBot(engine, ROOM, 'projectile-fire', 'beam-push');
+  lesson(bot, 0, 1);
+  arm(bot, { 0: 'beam-ice', 2: 'projectile-push' }); // back at the checkpoint
   go(bot, [520, 500], [520, 300], [780, 270], [780, 230]);
   useAt(bot, 780, 180);
   assert.equal(bot.cast(0, 780, 0), true);
@@ -95,7 +102,7 @@ test('mirror lesson: projectile fire on the roots, then the main stone and the b
 });
 
 test('mirror lesson: playing it leaves what the harness shortcut sets up', () => {
-  const played = makeBot(engine, ROOM, 'beam-fire', 'beam-push');
+  const played = makeBot(engine, ROOM, 'beam-fire', 'projectile-push');
   lesson(played, 0, 1);
   startOptions.mirrorLessonSolved = true;
   const short = makeBot(engine, ROOM);
@@ -182,7 +189,7 @@ test('mirror lesson: while the roots stand no push takes the stone past them', (
 });
 
 test('mirror lesson: a mirror left in the pocket is fetched after passing the gate', () => {
-  const bot = makeBot(engine, ROOM, 'beam-fire', 'beam-push');
+  const bot = makeBot(engine, ROOM, 'beam-fire', 'projectile-push');
   lesson(bot, 0, 1, { takeBack: false });
   assert.ok(bot.st.checkpoint);
   go(bot, [92, 512]);
@@ -191,7 +198,7 @@ test('mirror lesson: a mirror left in the pocket is fetched after passing the ga
 });
 
 test('mirror lesson: a fall keeps it solved, a full reset puts it back', () => {
-  const bot = makeBot(engine, ROOM, 'beam-fire', 'beam-push');
+  const bot = makeBot(engine, ROOM, 'beam-fire', 'projectile-push');
   lesson(bot, 0, 1);
   go(bot, [520, 600], [700, 600], [760, 600], [860, 615]);
   go(bot, [840, 500]);

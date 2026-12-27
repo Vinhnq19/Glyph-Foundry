@@ -6,7 +6,8 @@
 const GAPS = [0, 0.5, 0.75, 1, 1.5, 2.5, 'random'];
 // null: no beam; 0: whenever it is ready; else every that many seconds.
 const BEAMS = [null, 0, 4, 6, 10];
-const pair = form => [`${form}-fire-delay`, `${form}-ice-delay`];
+// Delayed fire on `form`, delayed ice on another: one form holds one element.
+const pair = form => [`${form}-fire-delay`, `${form === 'area' ? 'projectile' : 'area'}-ice-delay`];
 const beamName = beam => (beam === null ? 'no beam' : beam === 0 ? 'steady beam' : `beam every ${beam} s`);
 
 const CASES = [];
@@ -27,7 +28,7 @@ for (const [group, replace] of [['mirror left', false], ['mirror put back', true
       for (const gap of GAPS) for (const beam of [null, 0, 4]) add(group, `${form} at the ${aim}`, { gap, beam, aim, mirror: true, replace, spells: pair(form) });
     }
   }
-  for (const spells of [['beam-fire', 'beam-ice'], ['area-fire-delay', 'beam-fire'], ['area-fire-delay', 'beam-ice'], ['projectile-fire', 'projectile-ice']]) {
+  for (const spells of [['beam-fire', 'projectile-ice'], ['area-fire-delay', 'beam-fire'], ['area-fire-delay', 'beam-ice'], ['projectile-fire', 'beam-ice']]) {
     for (const gap of GAPS) add(group, spells.join(' + '), { gap, aim: 'mirror', mirror: true, replace, spells });
   }
 }

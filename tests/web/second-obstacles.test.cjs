@@ -11,15 +11,22 @@ const isStream = w => w.id.startsWith('water_stream');
 
 const around = [[340, 360], [340, 560], [880, 560], [880, 360]];
 
-// The stone puzzle with beam-push, ending in the western hall by the gate.
+// The stone puzzle with beam-push, ending in the western hall by the gate. A beam of ice takes the
+// place of the beam of push, armed back at the checkpoint.
 function solved(ice) {
-  const bot = makeBot(engine, 1, 'beam-push', ice);
+  const rearm = ice === 'beam-ice';
+  const bot = makeBot(engine, 1, 'beam-push', ...(rearm ? [] : [ice]));
   bot.go([370, 360]);
   for (let i = 0; i < 6; i++) {
     bot.cast(0, 900, 360);
     bot.wait(0.2);
   }
   bot.go(...around);
+  if (rearm) {
+    const { x, y } = bot.room().checkpoint.spawn;
+    assert.ok(bot.go([x, y]));
+    arm(bot, 1, ice);
+  }
   return bot;
 }
 
@@ -185,9 +192,17 @@ function throughGate(mirrorCarried) {
   return bot;
 }
 
+// Back to the checkpoint past the gate, where the spells are changed, and out again.
+function rearm(bot, slot, spell, back = []) {
+  const { x, y } = bot.room().checkpoint.spawn;
+  assert.ok(bot.go(...[...back].reverse(), [x, y]));
+  arm(bot, slot, spell);
+  if (back.length) assert.ok(bot.go(...back));
+}
+
 // Two pushes down the slot, from the bank.
 function sinkStone(bot) {
-  arm(bot, 0, 'beam-push');
+  rearm(bot, 0, 'beam-push');
   assert.ok(bot.go([730, 500]));
   assert.ok(bot.cast(0, 1000, 500));
   bot.wait(0.5);
@@ -195,12 +210,12 @@ function sinkStone(bot) {
   assert.ok(bot.cast(0, 1000, 500));
   bot.wait(2);
   assert.equal(bot.room().crates.length, 0, 'the stone is sunk');
-  arm(bot, 2, 'beam-fire');
-  arm(bot, 1, 'beam-ice');
+  rearm(bot, 2, 'beam-fire');
 }
 
 function finishNorth(bot) {
   assert.ok(burnt(bot), 'the root burns');
+  rearm(bot, 1, 'beam-ice', [[770, 500], [860, 500]]);
   assert.ok(bot.cast(1, 860, 300));
   bot.wait(0.8);
   assert.ok(bot.go([860, 260], [920, 150]));
@@ -292,6 +307,7 @@ test('segment 6: a fall into the pond returns past the gate with the stone as it
   bot.wait(0.5);
   assert.ok(burnt(bot));
   bot.wait(2);
+  rearm(bot, 1, 'beam-ice', [[770, 500], [860, 500]]);
   assert.ok(bot.cast(1, 860, 300));
   bot.wait(0.8);
   assert.ok(bot.go([860, 260], [920, 150]));

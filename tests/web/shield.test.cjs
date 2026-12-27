@@ -126,7 +126,7 @@ for (const [form, frames] of [['beam', 1], ['projectile', 60]]) {
 }
 
 test('a freeze from outside the arc opens its back but not its front', () => {
-  const { st, enemy, step, cast, hit, blocks } = setup({ spells: ['beam-fire', 'beam-fire'], px: 300 });
+  const { st, enemy, step, cast, hit, blocks } = setup({ spells: ['beam-fire', 'area-fire'], px: 300 });
   step();
   hit('ice', enemy.x, enemy.y - 100);
   assert.equal(enemy.isFrozen, true);

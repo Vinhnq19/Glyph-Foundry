@@ -312,7 +312,7 @@ function delayFreezeThink(engine, st, rnd) {
     return run(now, frame);
   };
 }
-const DELAY_FREEZE = ['area-fire-delay', 'area-ice-delay', 'beam-fire'];
+const DELAY_FREEZE = ['area-fire-delay', 'projectile-ice-delay', 'beam-fire'];
 
 function delayFreezePlayer(engine, seed, limit = 90) {
   const game = setup(engine, seed, ...DELAY_FREEZE);
@@ -334,7 +334,7 @@ function delayMirrorPlayer(engine, seed, limit = 300) {
 }
 
 function mirrorFreezePlayer(engine, seed, limit = 300) {
-  const game = setup(engine, seed, 'beam-fire', 'beam-ice');
+  const game = setup(engine, seed, 'beam-fire', 'projectile-ice');
   const { st, rnd } = game;
   const run = runner(engine, st);
   const viaMirror = mirrorPlay(engine, st, rnd, run);
@@ -373,9 +373,11 @@ function standMirror(engine, st, rnd) {
 // standing, and `replace` sets it up again each time it has been knocked to hand; the spells are
 // aimed at it (`aim: 'mirror'`) or at the boss.
 function blindPlayer(engine, seed, {
-  spells = ['area-fire-delay', 'area-ice-delay'], gap = 0, beam = null, mirror = false, replace = false, aim = 'boss', limit = 90
+  spells = ['area-fire-delay', 'projectile-ice-delay'], gap = 0, beam = null, mirror = false, replace = false, aim = 'boss', limit = 90
 } = {}) {
-  const game = setup(engine, seed, ...spells, ...(beam === null ? [] : ['beam-fire']));
+  // One form, one element: the steady fire is a bolt when `spells` already holds the beam.
+  const steady = spells.some(s => s.startsWith('beam-')) ? 'projectile-fire' : 'beam-fire';
+  const game = setup(engine, seed, ...spells, ...(beam === null ? [] : [steady]));
   const { st, rnd } = game;
   const run = runner(engine, st);
   const standing = mirror ? standMirror(engine, st, rnd) : null;

@@ -74,13 +74,7 @@ for (const form of ['projectile', 'beam', 'area']) {
   }
 }
 
-test('room 4: projectile spells together, cast without looking, never open the gate', () => {
-  const spells = ['projectile-ice', 'projectile-push', 'projectile-fire'];
-  assert.deepEqual(wins(spells), []);
-  assert.deepEqual(wins(spells, { aimAtGuard: true }), []);
-});
-
-for (const spells of [['beam-ice', 'beam-push'], ['area-ice', 'area-push'], ['beam-ice', 'beam-fire'], ['area-push', 'area-fire']]) {
+for (const spells of [['beam-ice', 'projectile-push'], ['area-ice', 'beam-push'], ['beam-ice', 'area-fire'], ['area-push', 'beam-fire']]) {
   test(`room 4: running in circles with ${spells.join(' and ')} never opens the gate`, () => {
     assert.deepEqual(wins(spells, { circle: true }), []);
     assert.deepEqual(wins(spells, { circle: true, aimAtGuard: true }), []);
