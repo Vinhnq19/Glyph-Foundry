@@ -182,6 +182,15 @@ function updateScene(scene, state) {
     const reached = state.checkpoint?.roomIndex === state.currentRoomIndex;
     paintOnce(useNode(layers.plateLinks, 'checkpoint', shape).view, reached, g => drawCheckpoint(g, room.checkpoint, reached));
   }
+  if (room.craftSpots?.length) {
+    const near = getCraftSpot(state);
+    for (const spot of room.craftSpots) {
+      const isNear = spot === near;
+      const view = useNode(layers.plateLinks, spot, shape).view;
+      paintOnce(view, isNear, g => drawCraftSpot(g, isNear));
+      view.position.set(spot.x, spot.y);
+    }
+  }
   for (const plate of room.plates) {
     paintOnce(useNode(layers.plates, plate, shape).view, plate.isPressed, g => drawPlate(g, plate));
   }
@@ -929,6 +938,17 @@ function drawCheckpoint(g, { x, y, width, height }, reached) {
     if (reached) paintRect(g, bx - 3, by - 2, w + 6, h + 4, 'rgba(191,232,200,0.22)');
     paintRect(g, bx, by, w, h, reached ? '#bfe8c8' : '#6f675c');
   }
+}
+
+// A flat carved stone set in the floor where spells are shaped.
+function drawCraftSpot(g, isNear) {
+  const rune = isNear ? '#ffe2a0' : '#8a7c66';
+  if (isNear) paintDisc(g, 0, 0, 38, 'rgba(255,226,160,0.14)');
+  paintDisc(g, 0, 0, 30, '#33281a', '#6f675c', 2);
+  paintDisc(g, 0, 0, 22, null, isNear ? '#ffe2a0' : '#564e44', 1.5);
+  paintDisc(g, -9, 0, 2.5, rune);
+  paintLines(g, [[0, -7, 0, 7]], rune, 2, 'round');
+  paintDisc(g, 9, 0, 4, null, rune, 2);
 }
 
 // Steel points in a dark pit.

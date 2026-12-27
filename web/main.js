@@ -254,9 +254,8 @@ window.addEventListener('keyup', (e) => {
 });
 
 // Crafting Modal UI State
-let craftForm = 'projectile';
-let craftEffect = 'fire';
-let craftModifier = null;
+const CRAFT_FORMS = ['projectile', 'beam', 'area'];
+let craftFocus = 0;
 
 const craftModal = document.getElementById('craft-modal');
 const craftDesc = document.getElementById('craft-desc');
@@ -265,53 +264,73 @@ const victoryModal = document.getElementById('victory-modal');
 
 let previousActiveElement = null;
 
+function getCraftRowSlot(rowIdx) {
+  const form = CRAFT_FORMS[rowIdx];
+  const direct = gameState.spellSlots[rowIdx];
+  if (direct && direct.form === form) return { slot: direct, slotIdx: rowIdx };
+  const foundIdx = gameState.spellSlots.findIndex(s => s && s.form === form);
+  if (foundIdx !== -1) return { slot: gameState.spellSlots[foundIdx], slotIdx: foundIdx };
+  return { slot: null, slotIdx: rowIdx };
+}
+
 function updateCraftUI() {
-  document.querySelectorAll('.craft-form-btn').forEach(btn => {
-    const active = btn.dataset.form === craftForm;
-    btn.classList.toggle('active', active);
-    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-  });
-  document.querySelectorAll('.craft-effect-btn').forEach(btn => {
-    const active = btn.dataset.effect === craftEffect;
-    btn.classList.toggle('active', active);
-    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-  });
-  // The modifier row does not exist for the player until the glyph is picked up.
   const { owned, known } = gameState.glyphs.delay;
-  if (!owned) craftModifier = null;
-  document.getElementById('craft-mod-group').hidden = !owned;
-  document.getElementById('assign-label').textContent = `${owned ? 4 : 3}. GÁN PHÉP VÀO Ô:`;
-  setMarkup(document.getElementById('craft-mod-delay'), `${iconMarkup('delay')}<span class="opt-name">${getGlyphName(gameState, 'delay')}</span>`);
-  document.getElementById('craft-mod-hint').textContent = known
-    ? MODIFIERS.delay.desc
-    : 'Chữ lạ chưa rõ nghĩa. Hãy gắn nó vào một phép rồi thi triển thử.';
-  document.querySelectorAll('.craft-mod-btn').forEach(btn => {
-    const active = (btn.dataset.modifier || null) === craftModifier;
-    btn.classList.toggle('active', active);
-    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+  craftModal.querySelectorAll('.craft-row').forEach((row, rowIdx) => {
+    const { slot } = getCraftRowSlot(rowIdx);
+    const currentEffect = slot ? slot.effect : 'none';
+    row.querySelectorAll('.craft-pick').forEach(btn => {
+      const active = btn.dataset.effect === currentEffect;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    const delayBtn = row.querySelector('.craft-delay');
+    delayBtn.hidden = !owned;
+    delayBtn.disabled = !slot;
+    const hasDelay = Boolean(owned && slot && slot.modifier === 'delay');
+    delayBtn.classList.toggle('active', hasDelay);
+    delayBtn.setAttribute('aria-pressed', hasDelay ? 'true' : 'false');
+    setMarkup(delayBtn, `${iconMarkup('delay')}<span class="opt-name">${getGlyphName(gameState, 'delay')}</span>`);
   });
 
-  const f = FORMS[craftForm];
-  const ef = EFFECTS[craftEffect];
-  const extraName = craftModifier ? ` + ${getGlyphName(gameState, craftModifier)}` : '';
-  craftPreview.textContent = `${f.nameVi} + ${ef.nameVi}${extraName}`;
+  document.getElementById('craft-mod-hint').textContent = owned
+    ? (known ? MODIFIERS.delay.desc : 'Chữ lạ chưa rõ nghĩa. Hãy gắn nó vào một phép rồi thi triển thử.')
+    : '';
+
+  const focusForm = CRAFT_FORMS[craftFocus];
+  const { slot: focusSlot } = getCraftRowSlot(craftFocus);
+  const f = FORMS[focusForm];
   const art = document.getElementById('craft-art');
-  art.className = `preview-art ${craftEffect}`;
-  setMarkup(art, iconMarkup(craftForm) + chipMarkup(craftEffect) +
-    (craftModifier ? iconMarkup(craftModifier, 'delay-mark') : ''));
-  craftDesc.textContent = getSpellDescription(craftForm, craftEffect);
+  if (focusSlot) {
+    const ef = EFFECTS[focusSlot.effect];
+    const mod = owned && focusSlot.modifier ? focusSlot.modifier : null;
+    const extraName = mod ? ` + ${getGlyphName(gameState, mod)}` : '';
+    craftPreview.textContent = `${f.nameVi} + ${ef.nameVi}${extraName}`;
+    art.className = `preview-art ${focusSlot.effect}`;
+    setMarkup(art, iconMarkup(focusForm) + chipMarkup(focusSlot.effect) +
+      (mod ? iconMarkup(mod, 'delay-mark') : ''));
+    craftDesc.textContent = getSpellDescription(focusForm, focusSlot.effect);
+  } else {
+    craftPreview.textContent = `${f.nameVi} (trống)`;
+    art.className = 'preview-art';
+    setMarkup(art, iconMarkup(focusForm));
+    craftDesc.textContent = 'Chọn một nguyên tố cho hình thái này.';
+  }
 }
 
 function toggleCraftingModal(open) {
   const willOpen = (open !== undefined) ? open : !gameState.isCraftingOpen;
   if ((gameState.isCompleted || gameState.isNotebookOpen) && willOpen) return;
-  setCraftingOpen(gameState, willOpen);
+  if (willOpen) {
+    if (!openCrafting(gameState)) return;
+  } else {
+    setCraftingOpen(gameState, false);
+  }
   craftModal.classList.toggle('hidden', !willOpen);
   if (willOpen) {
     previousActiveElement = document.activeElement;
     updateCraftUI();
-    const closeBtn = document.getElementById('close-craft-btn');
-    if (closeBtn) closeBtn.focus();
+    const firstActive = craftModal.querySelector('.craft-row .craft-pick.active');
+    if (firstActive) firstActive.focus();
   } else {
     if (previousActiveElement && typeof previousActiveElement.focus === 'function') {
       previousActiveElement.focus();
@@ -334,40 +353,41 @@ craftModal.addEventListener('keydown', (e) => {
   }
 });
 
-document.querySelectorAll('.craft-form-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    craftForm = btn.dataset.form;
-    updateCraftUI();
-  });
-});
-
-document.querySelectorAll('.craft-effect-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    craftEffect = btn.dataset.effect;
-    updateCraftUI();
-  });
-});
-
-document.querySelectorAll('.craft-mod-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    craftModifier = btn.dataset.modifier || null;
-    updateCraftUI();
-  });
-});
-
-[0, 1, 2].forEach(slotIdx => {
-  const btn = document.getElementById(`assign-slot-${slotIdx + 1}`);
-  if (btn) {
+craftModal.querySelectorAll('.craft-row').forEach((row, rowIdx) => {
+  const form = CRAFT_FORMS[rowIdx];
+  row.querySelectorAll('.craft-pick').forEach(btn => {
     btn.addEventListener('click', () => {
-      assignSpellSlot(gameState, slotIdx, {
-        version: 2,
-        form: craftForm,
-        effect: craftEffect,
-        modifier: craftModifier
-      });
-      toggleCraftingModal(false);
+      const effect = btn.dataset.effect;
+      const { slot, slotIdx } = getCraftRowSlot(rowIdx);
+      if (effect === 'none') {
+        clearSpellSlot(gameState, slotIdx);
+      } else {
+        const mod = gameState.glyphs.delay.owned && slot && slot.modifier ? slot.modifier : null;
+        assignSpellSlot(gameState, rowIdx, {
+          version: 2,
+          form,
+          effect,
+          modifier: mod
+        });
+      }
+      craftFocus = rowIdx;
+      updateCraftUI();
     });
-  }
+  });
+
+  const delayBtn = row.querySelector('.craft-delay');
+  delayBtn.addEventListener('click', () => {
+    const { slot } = getCraftRowSlot(rowIdx);
+    if (!slot || !gameState.glyphs.delay.owned) return;
+    assignSpellSlot(gameState, rowIdx, {
+      version: 2,
+      form,
+      effect: slot.effect,
+      modifier: slot.modifier === 'delay' ? null : 'delay'
+    });
+    craftFocus = rowIdx;
+    updateCraftUI();
+  });
 });
 
 document.getElementById('close-craft-btn').addEventListener('click', () => {

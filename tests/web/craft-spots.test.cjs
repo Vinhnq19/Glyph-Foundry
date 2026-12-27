@@ -84,3 +84,28 @@ test('openCrafting returns false while the notebook is open at a table', () => {
   assert.equal(engine.openCrafting(st), false);
   assert.equal(st.isCraftingOpen, false);
 });
+
+test('clearSpellSlot empties only the given slot and leaves pending and cooldowns alone', () => {
+  const st = engine.createGameState(0);
+  const keep0 = { version: 2, form: 'projectile', effect: 'fire', modifier: null };
+  const keep2 = { version: 2, form: 'area', effect: 'push', modifier: null };
+  st.spellSlots[0] = keep0;
+  st.spellSlots[1] = { version: 2, form: 'beam', effect: 'ice', modifier: null };
+  st.spellSlots[2] = keep2;
+  const pending = { form: 'beam', effect: 'ice', x: 10, y: 20, timer: 1 };
+  st.pending = pending;
+  st.slotCooldowns = [1.2, 0.8, 0.4];
+
+  engine.clearSpellSlot(st, -1);
+  engine.clearSpellSlot(st, 3);
+  assert.deepEqual(st.spellSlots[0], keep0);
+  assert.ok(st.spellSlots[1]);
+  assert.deepEqual(st.spellSlots[2], keep2);
+
+  engine.clearSpellSlot(st, 1);
+  assert.equal(st.spellSlots[1], null);
+  assert.deepEqual(st.spellSlots[0], keep0);
+  assert.deepEqual(st.spellSlots[2], keep2);
+  assert.equal(st.pending, pending);
+  assert.deepEqual(st.slotCooldowns, [1.2, 0.8, 0.4]);
+});

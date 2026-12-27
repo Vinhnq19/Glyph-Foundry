@@ -412,17 +412,51 @@ h2 .icon { color: var(--bronze); width: 18px; height: 18px; }
 .modal-body { display: flex; flex-direction: column; gap: var(--s3); }
 .group-label { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.4px; color: var(--gold); margin-bottom: 6px; }
 
-.btn-group { display: flex; gap: var(--s2); }
-.btn-group button {
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: 52px;
+.craft-note { font-size: 13px; color: var(--text-dim); line-height: 1.4; }
+.craft-rows { display: flex; flex-direction: column; gap: var(--s2); }
+.craft-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.25fr) repeat(4, minmax(0, 1fr)) auto;
+  gap: 6px;
+  align-items: center;
+  padding: 6px var(--s2);
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--line);
+  border-radius: var(--r2);
+}
+.craft-form-info {
   display: flex;
   align-items: center;
-  gap: var(--s2);
-  padding: 6px var(--s3);
-  text-align: left;
-  font-size: 13px;
+  gap: 6px;
+  min-width: 0;
+}
+.craft-key {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold);
+  background: var(--bg);
+  border: 1px solid var(--bronze);
+  border-radius: var(--r1);
+}
+.craft-form-info > .icon { width: 24px; height: 24px; flex-shrink: 0; color: var(--text); }
+.opt-name { display: block; font-family: var(--serif); font-size: 14px; font-weight: 700; line-height: 1.2; }
+.opt-desc { display: block; font-size: 12px; line-height: 1.2; color: var(--text-dim); }
+.craft-pick,
+.craft-delay {
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 6px;
+  font-size: 12px;
+  font-weight: 700;
   color: var(--text);
   cursor: pointer;
   background: var(--surface-1);
@@ -430,15 +464,19 @@ h2 .icon { color: var(--bronze); width: 18px; height: 18px; }
   border-radius: var(--r2);
   transition: background var(--ease), border-color var(--ease), transform var(--ease);
 }
-.btn-group button:hover { border-color: var(--bronze); background: var(--surface-3); }
-.btn-group button:active { transform: translateY(1px); }
-.btn-group button.active { background: #4a3818; border-color: var(--gold); box-shadow: inset 0 -4px 0 var(--gold); }
-.btn-group button > .icon { width: 30px; height: 30px; color: var(--text); }
-.opt-name { display: block; font-family: var(--serif); font-size: 15px; font-weight: 700; }
-.opt-desc { display: block; font-size: 12px; line-height: 1.3; color: var(--text-dim); }
-.btn-group button.active .opt-desc { color: var(--text); }
-.craft-mod-btn { justify-content: center; }
-.mod-hint { font-size: 12px; color: var(--text-dim); margin-top: 6px; }
+.craft-pick:hover,
+.craft-delay:hover:not(:disabled) { border-color: var(--bronze); background: var(--surface-3); }
+.craft-pick:active,
+.craft-delay:active:not(:disabled) { transform: translateY(1px); }
+.craft-pick.active,
+.craft-delay.active { background: #4a3818; border-color: var(--gold); box-shadow: inset 0 -4px 0 var(--gold); }
+.craft-delay:disabled { opacity: 0.45; cursor: not-allowed; }
+.craft-delay[hidden] { display: none; }
+.craft-delay > .icon { width: 16px; height: 16px; flex-shrink: 0; }
+.craft-pick .chip { width: 22px; height: 22px; flex-shrink: 0; }
+.craft-pick .chip .icon { width: 14px; height: 14px; }
+.mod-hint { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+.mod-hint:empty { display: none; }
 
 .preview-card {
   display: flex;
@@ -469,23 +507,6 @@ h2 .icon { color: var(--bronze); width: 18px; height: 18px; }
 .preview-art .delay-mark { position: absolute; left: -8px; top: -8px; width: 24px; height: 24px; padding: 3px; border-radius: 50%; background: var(--surface-3); border: 1px solid var(--gold); color: var(--gold); }
 .preview-title { font-family: var(--serif); font-size: 16px; font-weight: 700; color: var(--gold); margin-bottom: 2px; }
 .preview-desc { font-size: 13px; line-height: 1.45; }
-
-.assign-buttons { display: flex; gap: var(--s2); }
-.assign-btn {
-  flex: 1;
-  min-height: 44px;
-  font-size: 13px;
-  font-weight: 700;
-  color: #fff4d8;
-  cursor: pointer;
-  background: #6a4a14;
-  border: 1px solid var(--gold);
-  border-radius: var(--r1);
-  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.35);
-  transition: background var(--ease), transform var(--ease);
-}
-.assign-btn:hover { background: #855d1c; }
-.assign-btn:active { transform: translateY(1px); }
 
 .notebook-list { list-style: none; display: grid; gap: 6px; font-size: 13px; line-height: 1.45; }
 .notebook-list li { padding: 6px var(--s3); background: var(--bg); border: 1px solid var(--line); border-radius: var(--r1); }
@@ -635,31 +656,47 @@ h2 .icon { color: var(--bronze); width: 18px; height: 18px; }
       </div>
 
       <div class="modal-body">
-        <div class="choice-group">
-          <div class="group-label">1. CHỌN HÌNH THÁI MA PHÁP (FORM):</div>
-          <div class="btn-group">
-            <button class="craft-form-btn active" data-form="projectile"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-projectile"/></svg><span><span class="opt-name">Đạn Thần</span><span class="opt-desc">Tầm xa</span></span></button>
-            <button class="craft-form-btn" data-form="beam"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-beam"/></svg><span><span class="opt-name">Tia Năng Lượng</span><span class="opt-desc">Xuyên thấu</span></span></button>
-            <button class="craft-form-btn" data-form="area"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-area"/></svg><span><span class="opt-name">Sóng Chấn Động</span><span class="opt-desc">Vòng tròn</span></span></button>
-          </div>
-        </div>
+        <p class="craft-note">Mỗi hình thái chỉ mang một nguyên tố. Muốn nguyên tố mới thì phải bỏ nguyên tố cũ.</p>
 
-        <div class="choice-group">
-          <div class="group-label">2. CHỌN NGUYÊN TỐ TÁC ĐỘNG (EFFECT):</div>
-          <div class="btn-group">
-            <button class="craft-effect-btn active" data-effect="fire"><span class="chip fire"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-fire"/></svg></span><span><span class="opt-name">Hỏa Viêm</span><span class="opt-desc">Đốt cháy / Sát thương</span></span></button>
-            <button class="craft-effect-btn" data-effect="ice"><span class="chip ice"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-ice"/></svg></span><span><span class="opt-name">Băng Hàn</span><span class="opt-desc">Đóng băng / Hóa đá nước</span></span></button>
-            <button class="craft-effect-btn" data-effect="push"><span class="chip push"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-push"/></svg></span><span><span class="opt-name">Xung Lực</span><span class="opt-desc">Đẩy lùi vật thể</span></span></button>
+        <div class="craft-rows">
+          <div class="craft-row" data-form="projectile">
+            <div class="craft-form-info">
+              <span class="craft-key">1</span>
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-projectile"/></svg>
+              <span><span class="opt-name">Đạn Thần</span><span class="opt-desc">Tầm xa</span></span>
+            </div>
+            <button type="button" class="craft-pick" data-effect="fire"><span class="chip fire"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-fire"/></svg></span><span>Hỏa Viêm</span></button>
+            <button type="button" class="craft-pick" data-effect="ice"><span class="chip ice"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-ice"/></svg></span><span>Băng Hàn</span></button>
+            <button type="button" class="craft-pick" data-effect="push"><span class="chip push"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-push"/></svg></span><span>Xung Lực</span></button>
+            <button type="button" class="craft-pick" data-effect="none">Để trống</button>
+            <button type="button" class="craft-delay" hidden></button>
           </div>
-        </div>
 
-        <div class="choice-group" id="craft-mod-group" hidden>
-          <div class="group-label">3. BỔ NGHĨA (CÓ THỂ ĐỂ TRỐNG):</div>
-          <div class="btn-group">
-            <button class="craft-mod-btn active" data-modifier="">Không</button>
-            <button class="craft-mod-btn" data-modifier="delay" id="craft-mod-delay">???</button>
+          <div class="craft-row" data-form="beam">
+            <div class="craft-form-info">
+              <span class="craft-key">2</span>
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-beam"/></svg>
+              <span><span class="opt-name">Tia Năng Lượng</span><span class="opt-desc">Xuyên thấu</span></span>
+            </div>
+            <button type="button" class="craft-pick" data-effect="fire"><span class="chip fire"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-fire"/></svg></span><span>Hỏa Viêm</span></button>
+            <button type="button" class="craft-pick" data-effect="ice"><span class="chip ice"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-ice"/></svg></span><span>Băng Hàn</span></button>
+            <button type="button" class="craft-pick" data-effect="push"><span class="chip push"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-push"/></svg></span><span>Xung Lực</span></button>
+            <button type="button" class="craft-pick" data-effect="none">Để trống</button>
+            <button type="button" class="craft-delay" hidden></button>
           </div>
-          <p id="craft-mod-hint" class="mod-hint"></p>
+
+          <div class="craft-row" data-form="area">
+            <div class="craft-form-info">
+              <span class="craft-key">3</span>
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-area"/></svg>
+              <span><span class="opt-name">Sóng Chấn Động</span><span class="opt-desc">Vòng tròn</span></span>
+            </div>
+            <button type="button" class="craft-pick" data-effect="fire"><span class="chip fire"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-fire"/></svg></span><span>Hỏa Viêm</span></button>
+            <button type="button" class="craft-pick" data-effect="ice"><span class="chip ice"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-ice"/></svg></span><span>Băng Hàn</span></button>
+            <button type="button" class="craft-pick" data-effect="push"><span class="chip push"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-push"/></svg></span><span>Xung Lực</span></button>
+            <button type="button" class="craft-pick" data-effect="none">Để trống</button>
+            <button type="button" class="craft-delay" hidden></button>
+          </div>
         </div>
 
         <div class="preview-card">
@@ -667,15 +704,7 @@ h2 .icon { color: var(--bronze); width: 18px; height: 18px; }
           <div>
             <div id="craft-preview" class="preview-title">Đạn Thần + Hỏa Viêm</div>
             <p id="craft-desc" class="preview-desc">Mô tả phép thuật...</p>
-          </div>
-        </div>
-
-        <div class="assign-group">
-          <div class="group-label" id="assign-label">3. GÁN PHÉP VÀO Ô:</div>
-          <div class="assign-buttons">
-            <button id="assign-slot-1" class="assign-btn">Gán vào Ô [1]</button>
-            <button id="assign-slot-2" class="assign-btn">Gán vào Ô [2]</button>
-            <button id="assign-slot-3" class="assign-btn">Gán vào Ô [3]</button>
+            <p id="craft-mod-hint" class="mod-hint"></p>
           </div>
         </div>
       </div>

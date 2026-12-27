@@ -319,6 +319,11 @@ function assignSpellSlot(state, slotIndex, blueprint) {
   return true;
 }
 
+function clearSpellSlot(state, slotIndex) {
+  if (slotIndex < 0 || slotIndex > 2) return;
+  state.spellSlots[slotIndex] = null;
+}
+
 function selectSpellSlot(state, slotIndex) {
   if (slotIndex >= 0 && slotIndex <= 2) {
     state.selectedSlot = slotIndex;
