@@ -276,7 +276,7 @@ function applySpellEffect(state, castId, effect, targetType, target, pushDirX, p
       target.freezeTimer = CONFIG.FREEZE_DURATION;
       pushEvent(state, 'freeze');
       addFloatingText(state, 'BĂNG PHONG 3S!', target.x, target.y - 16, '#3cd7ff');
-      addLog(state, `${name} đã bị đóng băng trong 3 giây!`);
+      addLog(state, `${name} đã bị đóng băng trong ${CONFIG.FREEZE_DURATION} giây!`);
     } else if (effect === 'push') {
       const enemyBox = getEnemyBox(target);
       const obstacles = getSolidObstacles(state, true, true, !boss);

@@ -206,6 +206,7 @@ function updateEnemy(state, dt) {
   if (enemy.stunTimer > 0) enemy.stunTimer = Math.max(0, enemy.stunTimer - dt);
 
   if (enemy.isFrozen) {
+    enemy.windup = 0;
     enemy.freezeTimer -= dt;
     if (enemy.freezeTimer <= 0) {
       thaw(enemy);
@@ -217,7 +218,20 @@ function updateEnemy(state, dt) {
   if (enemy.immuneTimer > 0) enemy.immuneTimer = Math.max(0, enemy.immuneTimer - dt);
   // Stunned it stands, turns and does no harm.
   if (enemy.stunTimer > 0) {
+    enemy.windup = 0;
     faceTarget(enemy, player);
+    return;
+  }
+
+  const reach = player.radius + enemy.radius;
+  // A small slack keeps jitter at contact range from cancelling a windup.
+  if (enemy.windup > 0 && Math.hypot(player.x - enemy.x, player.y - enemy.y) > reach + 6) {
+    enemy.windup = 0;
+  }
+  if (enemy.windup > 0) {
+    faceTarget(enemy, player);
+    enemy.windup += dt;
+    if (enemy.windup >= CONFIG.STRIKE_WINDUP - 1e-9) strike(state, enemy, name);
     return;
   }
 
@@ -236,7 +250,19 @@ function updateEnemy(state, dt) {
   faceTarget(enemy, player);
   if (boss) knockMirror(state, enemy);
 
-  if (Math.hypot(player.x - enemy.x, player.y - enemy.y) > player.radius + enemy.radius) return;
+  if (Math.hypot(player.x - enemy.x, player.y - enemy.y) > reach) return;
+  if (player.graceTimer > 0 || isInvulnerable(state)) return;
+  if (!enemy.windup) {
+    enemy.windup = dt;
+    pushEvent(state, 'windup');
+    addFloatingText(state, '!', enemy.x, enemy.y - enemy.radius - 12, '#ffb347');
+  }
+}
+
+// Resolves a finished windup if the player is still open to a hit.
+function strike(state, enemy, name) {
+  enemy.windup = 0;
+  const player = state.player;
   if (player.graceTimer > 0 || isInvulnerable(state)) return;
   player.hp -= 1;
   player.graceTimer = CONFIG.PLAYER_GRACE_PERIOD;

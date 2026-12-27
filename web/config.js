@@ -30,13 +30,14 @@ const CONFIG = {
   CRATE_PUSH_DISTANCE: 40,
   // Speeds in px/s, push in px, boss times in seconds.
   ENEMIES: {
-    guard: { name: 'Lính Đá Rêu', hp: 3, speed: 120, push: 100 },
-    shield: { name: 'Lính Mang Cửa', hp: 1, speed: 80, push: 100 },
-    boss: { name: 'Kẻ Giữ Vết Nứt', hp: 3, speeds: [100, 120, 140], push: 40, stun: 1.0, freezeImmunity: 5.0 }
+    guard: { name: 'Lính Đá Rêu', hp: 3, speed: 90, push: 100 },
+    shield: { name: 'Lính Mang Cửa', hp: 1, speed: 55, push: 100 },
+    boss: { name: 'Kẻ Giữ Vết Nứt', hp: 3, speeds: [80, 90, 100], push: 40, stun: 1.0, freezeImmunity: 5.0 }
   },
   SHIELD_HALF_ANGLE: Math.PI / 3,
   FIRE_DAMAGE: 1,
-  FREEZE_DURATION: 3.0,
+  FREEZE_DURATION: 5.0,
+  STRIKE_WINDUP: 0.5, // seconds an enemy in contact stands and warns before the blow
   CRATE_SIZE: 40,
   DUMMY_RADIUS: 18,
   INSCRIPTION_RANGE: 80,
@@ -62,7 +63,7 @@ const MODIFIERS = {
 function getSpellDescription(form, effect) {
   const descriptions = {
     'projectile-fire': 'Bắn một quả cầu lửa tầm xa (480 đơn vị). Gây 1 sát thương lửa lên mục tiêu đầu tiên, thiêu rụi gỗ hoặc làm tan băng.',
-    'projectile-ice': 'Bắn một quả cầu băng tầm xa. Đóng băng mục tiêu đầu tiên: đóng băng kẻ địch 3 giây, biến nước thành băng để bước qua trong 7 giây.',
+    'projectile-ice': 'Bắn một quả cầu băng tầm xa. Đóng băng mục tiêu đầu tiên: đóng băng kẻ địch 5 giây, biến nước thành băng để bước qua trong 7 giây.',
     'projectile-push': 'Bắn luồng xung lực tầm xa. Đẩy mục tiêu đầu tiên theo hướng bắn: khối đá lùi 1 ô theo 4 hướng thẳng (trên băng thì trượt), kẻ địch lùi 2,5 ô (trùm 1 ô).',
     'beam-fire': 'Phóng tia lửa xuyên thấu tầm trung (400 đơn vị). Gây sát thương lửa lên mọi mục tiêu trên đường truyền trước khi gặp tường chắn.',
     'beam-ice': 'Phóng tia băng giá tầm trung. Đóng băng tất cả kẻ địch và mặt nước (trong 7 giây) dọc theo tia truyền trước khi bị tường ngăn.',
