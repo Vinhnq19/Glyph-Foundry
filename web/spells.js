@@ -3,6 +3,7 @@
 
 function castSpell(state, slotIndex = state.selectedSlot, aimX = state.player.aimX, aimY = state.player.aimY) {
   if (state.isCraftingOpen || state.isNotebookOpen || state.isCompleted) return false;
+  if (!state.unlocks.casting) return false;
   const waiting = state.pending.find(spell => spell.slot === slotIndex);
   if (waiting) {
     if (typeof debugApplyCheats === 'function') debugApplyCheats(state);

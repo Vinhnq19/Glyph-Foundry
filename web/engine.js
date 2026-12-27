@@ -41,7 +41,10 @@ function createGameState(initialRoomIndex = 0) {
     reactionLogs: [],
     lastResetReason: null,
     roomRevision: 0,
-    checkpoint: null // { roomIndex, room, mirror } once the room's line is crossed
+    checkpoint: null, // { roomIndex, room, mirror } once the room's line is crossed
+    unlocks: allUnlocks(),
+    guide: createGuide(false),
+    startRoom: 0
   };
 
   initRoom(state, initialRoomIndex);
@@ -80,6 +83,7 @@ function initRoom(state, roomIndex) {
   const room = state.rooms[roomIndex];
   room.sunk = []; // water tiles that a stone has filled
   room.lamps = room.lamps || [];
+  dropTakenPickups(state, room);
   // A reset keeps the entry, so the hint counters and the log carry on.
   if (state.roomLog.at(-1)?.room !== roomIndex + 1) {
     state.roomLog.push({ room: roomIndex + 1, time: 0, resets: 0, hints: 0, casts: 0 });
@@ -148,6 +152,7 @@ function restoreCheckpoint(state, mark) {
   Object.assign(state.mirror, mark.mirror, { identified: state.mirror.identified });
   const room = JSON.parse(mark.room);
   state.rooms[mark.roomIndex] = room;
+  dropTakenPickups(state, room);
   state.player.x = room.checkpoint.spawn.x;
   state.player.y = room.checkpoint.spawn.y;
   // A mirror standing where the player comes back would hold them fast: it goes to their hand.
@@ -177,8 +182,12 @@ function restartGame(state, keepSlots) {
     state.mirror = createMirror();
     state.glyphs = createGlyphs();
     state.readInscriptions = [];
+    if (state.startRoom !== 0) {
+      state.unlocks = noUnlocks();
+      state.guide = createGuide(state.guide.on);
+    }
   }
-  initRoom(state, 0);
+  initRoom(state, keepSlots ? 0 : state.startRoom);
 }
 
 // The strange glyphs: `owned` once picked up, `known` once a spell carrying it has fired.
@@ -311,6 +320,8 @@ function assignSpellSlot(state, slotIndex, blueprint) {
   if (slotIndex < 0 || slotIndex > 2) return false;
   const spell = normalizeBlueprint(blueprint);
   if (spell.modifier && !state.glyphs[spell.modifier].owned) return false;
+  const u = state.unlocks;
+  if (!u.forms.includes(spell.form) || !u.effects.includes(spell.effect) || slotIndex >= u.slots) return false;
   // One form, one element: the form leaves any other slot it was in.
   state.spellSlots = state.spellSlots.map(held => (held && held.form === spell.form ? null : held));
   state.spellSlots[slotIndex] = spell;
@@ -325,7 +336,7 @@ function clearSpellSlot(state, slotIndex) {
 }
 
 function selectSpellSlot(state, slotIndex) {
-  if (slotIndex >= 0 && slotIndex <= 2) {
+  if (slotIndex >= 0 && slotIndex <= 2 && slotIndex < state.unlocks.slots) {
     state.selectedSlot = slotIndex;
   }
 }
@@ -555,6 +566,7 @@ function updateGame(state, dt, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 })
   }
 
   pickUpGlyph(state, room);
+  pickUpUnlock(state, room);
   updateInscription(state, room, dt);
   updateGates(state, room);
   noteMissingMirror(state, room);
@@ -610,6 +622,7 @@ function updateGame(state, dt, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 })
     for (const g of room.gates) {
       if (!g.isOpen && checkAABB(g, exit)) canPass = false;
     }
+    if (room.pickups?.length) canPass = false;
     if (canPass) {
       if (exit.targetRoom !== null && exit.targetRoom < state.rooms.length) {
         addLog(state, `Chuyển sang ${state.rooms[exit.targetRoom].titleVi}.`);
