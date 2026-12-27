@@ -21,6 +21,7 @@ const CONFIG = {
   BEAM_DURATION: 0.18,
   MAX_BENDS: 4,
   DELAY_TIME: 2.0,
+  CRAFT_RANGE: 80, // px from the player to a crafting table
   ICE_DURATION: 4,
   ICE_WARNING: 1.5, // the last seconds of ICE_DURATION
   LAMP_FLARE: 0.8, // how long a lamp lit without the rest of its group stays alight

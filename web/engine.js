@@ -325,10 +325,29 @@ function selectSpellSlot(state, slotIndex) {
   }
 }
 
+// The crafting table within reach, or null.
+function getCraftSpot(state) {
+  const p = state.player;
+  const spots = state.rooms[state.currentRoomIndex].craftSpots || [];
+  return spots.find(s => Math.hypot(s.x - p.x, s.y - p.y) <= CONFIG.CRAFT_RANGE) || null;
+}
+
 // Only one panel is open at a time.
 function setCraftingOpen(state, isOpen) {
   if (isOpen && state.isNotebookOpen) return;
   state.isCraftingOpen = isOpen;
+}
+
+function openCrafting(state) {
+  if (!getCraftSpot(state)) {
+    const text = 'Lại bàn khắc để khắc lại';
+    if (!state.floatingTexts.some(t => t.text === text)) {
+      addFloatingText(state, text, state.player.x, state.player.y - 24);
+    }
+    return false;
+  }
+  setCraftingOpen(state, true);
+  return state.isCraftingOpen;
 }
 
 function setNotebookOpen(state, isOpen) {

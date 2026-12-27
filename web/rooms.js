@@ -27,6 +27,7 @@ function createRooms() {
         'Khắc Đạn Thần + Hỏa Viêm, đứng ngang khe cổng phía đông rồi bắn vào rào gỗ.'
       ],
       playerSpawn: { x: 160, y: 360 },
+      craftSpots: [{ id: 'craft_r1_in', x: 160, y: 360 }],
       walls: [
         { id: 'w_top', x: 40, y: 40, width: 1200, height: 24 },
         { id: 'w_bottom', x: 40, y: 656, width: 1200, height: 24 },
@@ -66,6 +67,7 @@ function createRooms() {
         'Đứng trước mặt nước ở miệng ngăn, bắn Tia Năng Lượng + Xung Lực về phía đông nhiều lần cho đá lên đĩa. Ra tới suối, đứng sẵn ở bờ, làm đóng băng cả bề ngang suối rồi mới bước.'
       ],
       playerSpawn: { x: 140, y: 360 },
+      craftSpots: [{ id: 'craft_r2_in', x: 140, y: 360 }, { id: 'craft_r2_mark', x: 1008, y: 360 }],
       walls: [
         { id: 'w1_top', x: 40, y: 40, width: 1200, height: 24 },
         { id: 'w1_bottom', x: 40, y: 656, width: 1200, height: 24 },
@@ -114,6 +116,7 @@ function createRooms() {
         'Lối trên: khối đá chỉ tới đĩa khi cả dòng nước đóng băng cùng một lúc; Tia đi xuyên được khối đá. Lối dưới: đốt rào gỗ qua hồ bằng Tia hoặc Sóng Lửa, rồi tìm cách đi qua mặt nước.'
       ],
       playerSpawn: { x: 140, y: 360 },
+      craftSpots: [{ id: 'craft_r3_in', x: 140, y: 360 }],
       walls: [
         { id: 'w2_top', x: 40, y: 40, width: 1200, height: 24 },
         { id: 'w2_bottom', x: 40, y: 656, width: 1200, height: 24 },
@@ -177,6 +180,7 @@ function createRooms() {
         'Đóng băng cả dòng bằng Tia Băng rồi đẩy đá. Lớp băng đó cũng là cầu của lính: hãy đứng sao cho tường chắn giữ nó trên cầu.'
       ],
       playerSpawn: { x: 140, y: 500 },
+      craftSpots: [{ id: 'craft_r4_in', x: 140, y: 500 }],
       walls: [
         { id: 'w3_top', x: 40, y: 40, width: 1200, height: 24 },
         { id: 'w3_bottom', x: 40, y: 656, width: 1200, height: 24 },
@@ -251,6 +255,7 @@ function createRooms() {
         'Khối đá đầu tiên: đặt gương vào cái hốc ngay trên đám rễ, rồi tìm chỗ bắn để lửa rẽ xuống. Qua cổng còn hai cái hốc chỉ gương vào được. Một cái ở sau lưng tảng đá: đá còn cần gì để đi hết rãnh? Cái kia chỉ với tới được từ trên mặt hồ, nhưng không cần bắn từ đó.'
       ],
       playerSpawn: { x: 140, y: 500 },
+      craftSpots: [{ id: 'craft_r5_in', x: 140, y: 500 }, { id: 'craft_r5_mark', x: 520, y: 512 }],
       walls: [
         { id: 'w4_top', x: 40, y: 40, width: 1200, height: 24 },
         { id: 'w4_bottom', x: 40, y: 656, width: 1200, height: 24 },
@@ -343,6 +348,7 @@ function createRooms() {
         'Đóng băng cả dòng, đứng ở phía tây cho Lính Mang Cửa đi hết lớp băng lên đĩa. Rồi giữ nó ở đó: gương chặn lối ra, hoặc Băng đi vòng qua gương vào sườn nó. Ở bến: cho đá xuống hồ, rồi để lời lửa xuất phát hoặc đổi hướng ngay chỗ đó.'
       ],
       playerSpawn: { x: 200, y: 520 },
+      craftSpots: [{ id: 'craft_r6_in', x: 200, y: 520 }, { id: 'craft_r6_mark', x: 724, y: 580 }],
       walls: [
         { id: 'w5_top', x: 40, y: 40, width: 1200, height: 24 },
         { id: 'w5_bottom', x: 40, y: 656, width: 1200, height: 24 },
@@ -411,6 +417,7 @@ function createRooms() {
         'Nói ở một nơi rồi đứng ở nơi khác: Xung Lực nhìn dọc ngách trong lúc bạn giữ đĩa, hoặc Lửa xuất phát từ mặt băng trong lúc bạn đã lên bờ.'
       ],
       playerSpawn: { x: 120, y: 360 },
+      craftSpots: [{ id: 'craft_r7_in', x: 120, y: 360 }],
       hasRack: true,
       rack: { x: 80, y: 280 },
       walls: [
@@ -481,6 +488,7 @@ function createRooms() {
         'Để Sóng Lửa chờ giữa ba đèn, rồi tính xem lúc nó nổ ai đang giữ cánh cửa trước ngọn đèn thứ ba.'
       ],
       playerSpawn: { x: 140, y: 360 },
+      craftSpots: [{ id: 'craft_r8_in', x: 140, y: 360 }],
       walls: [
         { id: 'w7_top', x: 40, y: 40, width: 1200, height: 24 },
         { id: 'w7_bottom', x: 40, y: 656, width: 1200, height: 24 },
@@ -536,6 +544,7 @@ function createRooms() {
         'Cần hai lối và luân phiên chúng. Lửa + Trễ là một. Lối kia: bẻ Tia Lửa qua gương, hoặc đóng băng nó bằng Băng + Trễ rồi tự tìm chỗ đứng mà bắn.'
       ],
       playerSpawn: { x: 140, y: 360 },
+      craftSpots: [{ id: 'craft_r9_in', x: 140, y: 360 }],
       walls: [
         { id: 'w8_top', x: 40, y: 40, width: 1200, height: 24 },
         { id: 'w8_bottom', x: 40, y: 656, width: 1200, height: 24 },
@@ -582,6 +591,7 @@ function createRooms() {
       titleVi: 'Đoạn 10: Điều Được Giấu',
       objectiveVi: 'Vết nứt đã mở. Hãy lại gần xem nó canh giữ điều gì.',
       playerSpawn: { x: 140, y: 360 },
+      craftSpots: [{ id: 'craft_r10_in', x: 140, y: 360 }],
       walls: [
         { id: 'w9_top', x: 40, y: 216, width: 1200, height: 24 },
         { id: 'w9_bottom', x: 40, y: 480, width: 1200, height: 24 },
