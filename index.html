@@ -26,9 +26,8 @@
   --serif: "Palatino Linotype", Palatino, Georgia, serif;
   --sans: "Segoe UI", system-ui, sans-serif;
   --ease: 160ms ease;
-  --header-h: 56px;
+  --header-h: 0px;
   --slot-h: 56px;
-  --row-h: 56px;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -74,55 +73,6 @@ button, input, select, textarea { font-family: var(--sans); }
   overflow: hidden;
 }
 
-/* Header */
-#game-header {
-  flex-shrink: 0;
-  height: var(--header-h);
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--s4);
-  padding: 0 var(--s4);
-  background: linear-gradient(var(--surface-2), var(--surface-1));
-  border-bottom: 1px solid var(--bronze);
-  box-shadow: 0 1px 0 #000;
-}
-.header-left, .header-right { white-space: nowrap; }
-.header-center { min-width: 0; display: flex; justify-content: center; }
-.game-title {
-  display: flex;
-  align-items: center;
-  gap: var(--s2);
-  font-family: var(--serif);
-  font-size: 18px;
-  line-height: 1.25;
-  letter-spacing: 1px;
-  color: #f6deaa;
-}
-.game-title .icon { width: 14px; height: 14px; color: var(--bronze); }
-.room-badge { font-family: var(--serif); font-size: 13px; line-height: 1.3; color: var(--text-dim); text-align: center; }
-
-.objective-box {
-  font-size: 13px;
-  line-height: 1.35;
-  max-width: 100%;
-  padding: var(--s1) var(--s3);
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: var(--r1);
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-}
-.obj-label { color: var(--gold); font-weight: 700; }
-
-.hp-box { display: flex; align-items: center; gap: var(--s2); font-size: 13px; font-weight: 700; color: var(--text-dim); }
-#player-hp { display: flex; gap: 2px; color: var(--danger); }
-#player-hp .icon { width: 22px; height: 22px; }
-#player-hp .full { fill: currentColor; }
-#player-hp .empty { color: #8a7560; }
-
 /* Play area */
 #canvas-wrapper {
   position: relative;
@@ -142,21 +92,80 @@ button, input, select, textarea { font-family: var(--sans); }
   cursor: crosshair;
 }
 
-/* Footer: spell tablets, then actions and log */
+/* HUD overlays on the play area */
+#player-hp {
+  position: absolute;
+  top: var(--s2);
+  left: var(--s3);
+  z-index: 4;
+  display: flex;
+  gap: 2px;
+  color: var(--danger);
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85));
+}
+#player-hp .icon { width: 22px; height: 22px; }
+#player-hp .full { fill: currentColor; }
+#player-hp .empty { color: #8a7560; }
+
+#room-objective {
+  position: absolute;
+  top: var(--s2);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  max-width: min(640px, 76%);
+  padding: var(--s1) var(--s3);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--text);
+  background: rgba(20, 15, 11, 0.86);
+  border: 1px solid var(--bronze);
+  border-radius: var(--r2);
+  text-shadow: 0 1px 2px #000;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 600ms ease;
+}
+#room-objective.fading { opacity: 0; }
+
+#btn-hint {
+  position: absolute;
+  top: var(--s2);
+  right: var(--s3);
+  z-index: 4;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gold);
+  background: rgba(31, 24, 19, 0.9);
+  border: 2px solid var(--bronze);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+  transition: background var(--ease), border-color var(--ease), transform var(--ease);
+}
+#btn-hint:hover { background: var(--surface-3); border-color: var(--gold); }
+#btn-hint:active { transform: translateY(1px); }
+
+/* Footer: spell tablets */
 #game-footer {
   flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--s2);
   padding: var(--s2) var(--s4);
   background: var(--surface-1);
   border-top: 1px solid var(--bronze);
 }
-.spell-slots-row { display: flex; gap: var(--s3); height: var(--slot-h); }
+#game-footer.no-wand { visibility: hidden; }
+.spell-slots-row { display: flex; justify-content: center; gap: var(--s3); height: var(--slot-h); }
 
 .spell-slot {
   position: relative;
   flex: 1 1 0;
+  max-width: 420px;
   min-width: 0;
   display: flex;
   align-items: center;
@@ -237,21 +246,6 @@ button, input, select, textarea { font-family: var(--sans); }
 .chip.push { background: var(--push); }
 
 .tool-slot { flex: 0 0 236px; display: flex; align-items: center; min-width: 0; }
-/* Until the mirror is owned, its place in the row is an empty carved niche. */
-.tool-slot:has(> .tool-hud[hidden]) { border: 1px dashed var(--line); border-radius: var(--r1); }
-/* The key list lies in the empty margin under the room, and lets shots through. */
-.controls-hint {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 4px;
-  text-align: center;
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--text-dim);
-  text-shadow: 0 0 3px #000, 0 0 3px #000;
-  pointer-events: none;
-}
 .tool-hud {
   flex: 1;
   align-self: stretch;
@@ -279,9 +273,6 @@ button, input, select, textarea { font-family: var(--sans); }
 }
 .tool-icon .icon { width: 28px; height: 28px; stroke-width: 3; }
 
-.footer-row { display: flex; gap: var(--s3); height: var(--row-h); }
-.actions-row { display: flex; gap: var(--s2); align-items: stretch; }
-
 .action-btn {
   min-height: 40px;
   display: inline-flex;
@@ -300,45 +291,18 @@ button, input, select, textarea { font-family: var(--sans); }
   box-shadow: inset 0 1px 0 rgba(255, 228, 180, 0.1), inset 0 -2px 0 rgba(0, 0, 0, 0.3);
   transition: background var(--ease), border-color var(--ease), transform var(--ease);
 }
-.action-btn:hover { background: #48392a; border-color: var(--bronze); }
-.action-btn:active { transform: translateY(1px); }
+.action-btn:hover:not(:disabled) { background: #48392a; border-color: var(--bronze); }
+.action-btn:active:not(:disabled) { transform: translateY(1px); }
+.action-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .highlight-btn { background: #6a4a14; border-color: var(--gold); color: #fff4d8; }
-.highlight-btn:hover { background: #805a1b; border-color: #ffd98c; }
-#btn-mute { min-width: 176px; }
-#btn-mute .i-off, #btn-mute[aria-pressed="true"] .i-on { display: none; }
-#btn-mute[aria-pressed="true"] .i-off { display: inline; }
-/* The hint button keeps its place while hidden, so the log never jumps. */
-.actions-row #btn-hint[hidden] { display: inline-flex !important; visibility: hidden; }
-
-#reaction-logs-panel {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  padding: 3px var(--s3);
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: var(--r1);
-}
-.logs-header { display: flex; justify-content: space-between; gap: var(--s3); white-space: nowrap; overflow: hidden; font-size: 12px; line-height: 16px; color: var(--text-dim); }
-.logs-title { font-weight: 700; color: var(--bronze); }
-#logs-list { list-style: none; font-size: 12px; line-height: 16px; }
-#logs-list li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#logs-list li + li { color: var(--text-dim); }
-#logs-list li:nth-child(n+3) { display: none; }
-.log-time { color: #a8906c; font-variant-numeric: tabular-nums; }
+.highlight-btn:hover:not(:disabled) { background: #805a1b; border-color: #ffd98c; }
 
 @media (max-height: 780px) {
-  :root { --header-h: 48px; --slot-h: 48px; --row-h: 56px; }
-  .game-title { font-size: 16px; line-height: 1.15; }
-  .room-badge { font-size: 11.5px; line-height: 1.15; }
-  .objective-box { font-size: 12px; padding: 2px var(--s3); }
-  #game-footer { gap: 6px; padding: 6px var(--s3); }
+  :root { --slot-h: 48px; }
+  #game-footer { padding: 6px var(--s3); }
 }
 @media (max-width: 1100px) {
   .tool-slot { flex-basis: 206px; }
-  .actions-row .action-btn { padding: var(--s2); gap: var(--s1); font-size: 12px; }
-  #btn-mute { min-width: 156px; }
-  .game-title { font-size: 14px; letter-spacing: 0; }
 }
 
 /* Only the close button takes the mouse, so a shot can be aimed through the panel. */
@@ -347,6 +311,7 @@ button, input, select, textarea { font-family: var(--sans); }
   top: var(--s2);
   left: 50%;
   transform: translateX(-50%);
+  z-index: 6;
   width: min(560px, 90%);
   padding: var(--s3) var(--s4);
   font-size: 13px;
@@ -518,6 +483,36 @@ h2 .icon { color: var(--bronze); width: 18px; height: 18px; }
 #notebook-glyphs { grid-template-columns: 1fr 1fr; }
 #notebook-inscriptions { font-family: var(--serif); font-style: italic; }
 
+.menu-content {
+  width: min(380px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  text-align: center;
+}
+.menu-content h2 { justify-content: center; font-size: 22px; letter-spacing: 1.5px; }
+.menu-room { font-family: var(--serif); font-size: 14px; color: var(--text-dim); margin-top: calc(-1 * var(--s2)); }
+.menu-actions { display: flex; flex-direction: column; gap: var(--s2); }
+.menu-actions .action-btn { width: 100%; }
+#menu-mute-btn .i-off, #menu-mute-btn[aria-pressed="true"] .i-on { display: none; }
+#menu-mute-btn[aria-pressed="true"] .i-off { display: inline; }
+#menu-controls-list {
+  list-style: none;
+  display: grid;
+  gap: 4px;
+  padding: var(--s2) var(--s3);
+  text-align: left;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--text-dim);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r1);
+}
+#menu-log-status { font-size: 12px; color: var(--text-dim); }
+#menu-log-status:empty { display: none; }
+#menu-log-text { margin-bottom: 0; }
+
 .victory-content { display: flex; flex-direction: column; gap: var(--s3); text-align: center; font-size: 14px; line-height: 1.45; }
 .victory-content h2 { justify-content: center; font-size: 26px; letter-spacing: 2px; }
 .victory-content > p { font-family: var(--serif); }
@@ -555,7 +550,6 @@ h2 .icon { color: var(--bronze); width: 18px; height: 18px; }
   <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
     <symbol id="i-ornament" viewBox="0 0 24 24"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></symbol>
     <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20S3.5 15 3.5 9A4.6 4.6 0 0 1 12 6.6 4.6 4.6 0 0 1 20.5 9c0 6-8.5 11-8.5 11z"/></symbol>
-    <symbol id="i-craft" viewBox="0 0 24 24"><path d="M14 4l6 6-3 3-6-6zM12.5 8.5L4 17v3h3l8.5-8.5"/></symbol>
     <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 4v6h6M4.5 10A8 8 0 1 1 6 17"/></symbol>
     <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></symbol>
     <symbol id="i-muted" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9.5l5 5M21.5 9.5l-5 5"/></symbol>
@@ -573,78 +567,71 @@ h2 .icon { color: var(--bronze); width: 18px; height: 18px; }
     <symbol id="i-mirror-back" viewBox="0 0 24 24"><path d="M5 5l14 14"/></symbol>
   </svg>
   <div id="app-container">
-    <header id="game-header">
-      <div class="header-left">
-        <h1 class="game-title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-ornament"/></svg>XƯỞNG KHẮC CỔ NGỮ<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-ornament"/></svg></h1>
-        <div class="room-badge"><div>Khu 1 · Di Tích Ngập Nước</div><div id="room-title">Đoạn 1: Cửa Di Tích</div></div>
-      </div>
-      <div class="header-center">
-        <div class="objective-box"><span class="obj-label">MỤC TIÊU:</span> <span id="room-objective">...</span></div>
-      </div>
-      <div class="header-right">
-        <div class="hp-box"><span class="hp-label">SINH LỰC:</span> <span id="player-hp" role="img" aria-label="5 trên 5"></span></div>
-      </div>
-    </header>
-
     <main id="canvas-wrapper">
       <canvas id="game-canvas" width="1280" height="720"></canvas>
+      <div id="player-hp" role="img" aria-label="5 trên 5" hidden></div>
+      <div id="room-objective" aria-live="polite" hidden></div>
+      <button type="button" id="btn-hint" title="Gợi ý [H]" aria-label="Gợi ý" hidden>H</button>
       <aside id="hint-panel" hidden aria-live="polite">
         <button type="button" id="close-hint-btn" class="action-btn"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"/></svg>Đóng [Esc]</button>
         <strong>GỢI Ý</strong>
         <ol id="hint-list"></ol>
         <div id="hint-more"></div>
       </aside>
-      <p class="controls-hint">WASD / Mũi tên: Di chuyển • Chuột trái: Thi triển • 1-3: Chọn phép • M: Tắt/bật tiếng • N: Sổ tay</p>
     </main>
 
-    <footer id="game-footer">
+    <footer id="game-footer" class="no-wand">
       <div class="spell-slots-row">
-        <button type="button" class="spell-slot selected" id="spell-slot-1" aria-pressed="true">
+        <button type="button" class="spell-slot selected" id="spell-slot-1" aria-pressed="true" hidden>
           <span class="slot-num">[1]</span>
           <span class="slot-icon">—</span>
           <span class="slot-name">Trống</span>
           <span class="slot-time" aria-hidden="true"></span>
           <span class="slot-cooldown"></span>
         </button>
-        <button type="button" class="spell-slot" id="spell-slot-2" aria-pressed="false">
+        <button type="button" class="spell-slot" id="spell-slot-2" aria-pressed="false" hidden>
           <span class="slot-num">[2]</span>
           <span class="slot-icon">—</span>
           <span class="slot-name">Trống</span>
           <span class="slot-time" aria-hidden="true"></span>
           <span class="slot-cooldown"></span>
         </button>
-        <button type="button" class="spell-slot" id="spell-slot-3" aria-pressed="false">
+        <button type="button" class="spell-slot" id="spell-slot-3" aria-pressed="false" hidden>
           <span class="slot-num">[3]</span>
           <span class="slot-icon">—</span>
           <span class="slot-name">Trống</span>
           <span class="slot-time" aria-hidden="true"></span>
           <span class="slot-cooldown"></span>
         </button>
-        <div class="tool-slot">
+        <div id="tool-slot" class="tool-slot" hidden>
           <div id="tool-hud" class="tool-hud" hidden>
             <span id="tool-icon" class="tool-icon" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mirror-slash"/></svg></span>
             <span><strong>Gương đồng</strong> <span id="tool-status"></span><br>[F] Đặt / nhặt • [Q] Xoay</span>
           </div>
         </div>
       </div>
-
-      <div class="footer-row">
-        <div class="actions-row">
-          <button id="btn-open-craft" class="action-btn highlight-btn" title="Phím E"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-craft"/></svg>KHẮC PHÉP [E]</button>
-          <button id="btn-reset-room" class="action-btn" title="Phím R"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-reset"/></svg>ĐẶT LẠI PHÒNG [R]</button>
-          <button type="button" id="btn-mute" class="action-btn" title="Phím M" aria-pressed="false"><svg class="icon i-on" aria-hidden="true" focusable="false"><use href="#i-sound"/></svg><svg class="icon i-off" aria-hidden="true" focusable="false"><use href="#i-muted"/></svg><span class="btn-label">ÂM THANH [M]</span></button>
-          <button type="button" id="btn-open-notebook" class="action-btn" title="Phím N"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-book"/></svg>SỔ TAY [N]</button>
-          <button type="button" id="btn-hint" class="action-btn" title="Phím H" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-hint"/></svg>GỢI Ý [H]</button>
-        </div>
-
-        <div id="reaction-logs-panel">
-          <div class="logs-header">
-            <span class="logs-title">NHẬT KÝ TÁC ĐỘNG</span>
-          </div>
-          <ul id="logs-list"></ul>
-        </div>
-      </div>
     </footer>
+  </div>
+
+  <!-- Pause Menu Modal -->
+  <div id="menu-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+    <div class="modal-content menu-content">
+      <h2 id="menu-title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-ornament"/></svg>TẠM DỪNG<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-ornament"/></svg></h2>
+      <p id="menu-room-title" class="menu-room"></p>
+      <div class="menu-actions">
+        <button type="button" id="menu-resume-btn" class="action-btn highlight-btn">Tiếp tục</button>
+        <button type="button" id="menu-reset-btn" class="action-btn"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-reset"/></svg>Làm lại đoạn [R]</button>
+        <button type="button" id="menu-mute-btn" class="action-btn" aria-pressed="false"><svg class="icon i-on" aria-hidden="true" focusable="false"><use href="#i-sound"/></svg><svg class="icon i-off" aria-hidden="true" focusable="false"><use href="#i-muted"/></svg><span class="btn-label">Âm thanh: Bật [M]</span></button>
+        <button type="button" id="menu-notebook-btn" class="action-btn"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-book"/></svg>Sổ tay [N]</button>
+        <button type="button" id="menu-hint-btn" class="action-btn"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-hint"/></svg>Gợi ý [H]</button>
+        <button type="button" id="menu-controls-btn" class="action-btn" aria-expanded="false" aria-controls="menu-controls-list">Phím điều khiển</button>
+        <ul id="menu-controls-list" hidden></ul>
+        <button type="button" id="menu-copy-log-btn" class="action-btn">Sao chép nhật ký</button>
+        <p id="menu-log-status" role="status"></p>
+        <textarea id="menu-log-text" class="reflect-input" rows="6" readonly hidden aria-label="Nhật ký chơi thử"></textarea>
+        <button type="button" id="menu-skip-prologue-btn" class="action-btn" hidden>Bỏ qua phần mở đầu</button>
+      </div>
+    </div>
   </div>
 
   <!-- Crafting Modal -->

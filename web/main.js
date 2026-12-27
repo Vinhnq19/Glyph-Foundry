@@ -12,6 +12,7 @@ for (const type of ['keydown', 'mousedown', 'click']) {
 }
 
 const gameState = createGameState(0);
+startPrologue(gameState);
 
 // Input tracking
 const keys = {
@@ -129,7 +130,7 @@ function closeHints() {
 
 // Opens the hints already seen; when they are open, or none is seen yet, adds the next one.
 function showHint() {
-  if (gameState.isCraftingOpen || gameState.isNotebookOpen || gameState.isCompleted) return;
+  if (gameState.isCraftingOpen || gameState.isNotebookOpen || gameState.isMenuOpen || gameState.isCompleted) return;
   if (!isHintAvailable(gameState)) return;
   const entry = gameState.roomLog.at(-1);
   if (!hintPanel.hidden || entry.hints === 0) nextHint(gameState);
@@ -163,29 +164,39 @@ function syncHints() {
 // The playtest log stays on this machine: the clipboard, or a box to copy from.
 const logBox = document.getElementById('log-text');
 const logStatus = document.getElementById('log-status');
-function showLogBox() {
-  logBox.hidden = false;
-  logBox.select();
-  logStatus.textContent = 'Không chép tự động được. Hãy nhấn Ctrl+C để sao chép khung bên dưới.';
-}
-document.getElementById('btn-copy-log').addEventListener('click', () => {
-  logBox.value = formatRoomLog(gameState, {
+function getPlaytestLogText() {
+  return formatRoomLog(gameState, {
     favourite: document.getElementById('reflect-fav-spell').value,
     rating: document.getElementById('reflect-rating').value
   });
-  if (!navigator.clipboard) return showLogBox();
-  navigator.clipboard.writeText(logBox.value).then(() => {
-    logStatus.textContent = 'Đã sao chép nhật ký.';
-  }, showLogBox);
+}
+function showLogBox(box = logBox, status = logStatus) {
+  box.hidden = false;
+  box.select();
+  status.textContent = 'Không chép tự động được. Hãy nhấn Ctrl+C để sao chép khung bên dưới.';
+}
+function copyPlaytestLog(box, status, okText) {
+  box.value = getPlaytestLogText();
+  if (!navigator.clipboard) return showLogBox(box, status);
+  navigator.clipboard.writeText(box.value).then(() => {
+    box.hidden = true;
+    status.textContent = okText;
+  }, () => showLogBox(box, status));
+}
+document.getElementById('btn-copy-log').addEventListener('click', () => {
+  copyPlaytestLog(logBox, logStatus, 'Đã sao chép nhật ký.');
 });
 
-const muteBtn = document.getElementById('btn-mute');
+const menuMuteBtn = document.getElementById('menu-mute-btn');
+function syncMuteButton() {
+  menuMuteBtn.setAttribute('aria-pressed', isMuted ? 'true' : 'false');
+  menuMuteBtn.querySelector('.btn-label').textContent = isMuted ? 'Âm thanh: Tắt [M]' : 'Âm thanh: Bật [M]';
+}
 function toggleMute() {
   isMuted = !isMuted;
-  muteBtn.setAttribute('aria-pressed', isMuted ? 'true' : 'false');
-  muteBtn.querySelector('.btn-label').textContent = isMuted ? 'ĐÃ TẮT TIẾNG [M]' : 'ÂM THANH [M]';
+  syncMuteButton();
 }
-muteBtn.addEventListener('click', toggleMute);
+menuMuteBtn.addEventListener('click', toggleMute);
 
 window.addEventListener('mousemove', (e) => {
   const p = getCanvasPointer(e);
@@ -194,7 +205,7 @@ window.addEventListener('mousemove', (e) => {
 });
 
 window.addEventListener('mousedown', (e) => {
-  if (e.target === canvas && e.button === 0) {
+  if (e.target === canvas && e.button === 0 && !gameState.isMenuOpen) {
     isMouseDown = true;
     const p = getCanvasPointer(e);
     castSpell(gameState, gameState.selectedSlot, p.x, p.y);
@@ -213,16 +224,23 @@ window.addEventListener('blur', () => {
 window.addEventListener('keydown', (e) => {
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
   // In play the arrows and Space must not scroll the page, though Space still presses a focused
-  // button. With the notebook open the arrows scroll its text and Space presses its button.
-  if (!gameState.isNotebookOpen && (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code) ||
+  // button. With the notebook or menu open the arrows work normally and Space presses its button.
+  if (!gameState.isNotebookOpen && !gameState.isMenuOpen &&
+      (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code) ||
       (e.code === 'Space' && e.target.tagName !== 'BUTTON'))) {
     e.preventDefault();
   }
-  if (e.code in keys) {
+  if (!gameState.isMenuOpen && e.code in keys) {
     keys[e.code] = true;
   }
   // Leave browser shortcuts alone (Ctrl+R, Ctrl+F...).
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  // Behind the pause menu only Esc and M work.
+  if (gameState.isMenuOpen) {
+    if (e.code === 'Escape') toggleMenuModal(false);
+    if (e.code === 'KeyM') toggleMute();
+    return;
+  }
   if (e.code === 'KeyN') toggleNotebook();
   // Behind the notebook only sound can be switched.
   if (gameState.isNotebookOpen) {
@@ -231,9 +249,9 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (e.code === 'KeyE') {
-    toggleCraftingModal();
+    if (canCraft(gameState)) toggleCraftingModal();
   }
-  // Not while a panel is open, like the reset button behind it.
+  // Not while a panel is open.
   if (e.code === 'KeyR' && !gameState.isCraftingOpen && !gameState.isCompleted) {
     resetCurrentRoom(gameState, 'Người chơi nhấn R', { full: true });
   }
@@ -246,7 +264,8 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'Digit3') selectSpellSlot(gameState, 2);
   if (e.code === 'Escape') {
     if (gameState.isCraftingOpen) toggleCraftingModal(false);
-    else closeHints();
+    else if (!hintPanel.hidden) closeHints();
+    else toggleMenuModal(true);
   }
 });
 
@@ -275,12 +294,21 @@ function getCraftRowSlot(rowIdx) {
 }
 
 function updateCraftUI() {
+  const { forms, effects } = gameState.unlocks;
   const { owned, known } = gameState.glyphs.delay;
+  if (!forms.includes(CRAFT_FORMS[craftFocus])) {
+    const firstIdx = CRAFT_FORMS.findIndex(f => forms.includes(f));
+    if (firstIdx !== -1) craftFocus = firstIdx;
+  }
   craftModal.querySelectorAll('.craft-row').forEach((row, rowIdx) => {
+    const form = CRAFT_FORMS[rowIdx];
+    row.hidden = !forms.includes(form);
     const { slot } = getCraftRowSlot(rowIdx);
     const currentEffect = slot ? slot.effect : 'none';
     row.querySelectorAll('.craft-pick').forEach(btn => {
-      const active = btn.dataset.effect === currentEffect;
+      const effect = btn.dataset.effect;
+      btn.hidden = effect !== 'none' && !effects.includes(effect);
+      const active = effect === currentEffect;
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
@@ -320,7 +348,7 @@ function updateCraftUI() {
 
 function toggleCraftingModal(open) {
   const willOpen = (open !== undefined) ? open : !gameState.isCraftingOpen;
-  if ((gameState.isCompleted || gameState.isNotebookOpen) && willOpen) return;
+  if (willOpen && (gameState.isCompleted || gameState.isNotebookOpen || gameState.isMenuOpen || !canCraft(gameState))) return;
   if (willOpen) {
     if (!openCrafting(gameState)) return;
   } else {
@@ -330,7 +358,9 @@ function toggleCraftingModal(open) {
   if (willOpen) {
     previousActiveElement = document.activeElement;
     updateCraftUI();
-    const firstActive = craftModal.querySelector('.craft-row .craft-pick.active');
+    const firstActive = craftModal.querySelector('.craft-row:not([hidden]) .craft-pick.active:not([hidden])') ||
+      craftModal.querySelector('.craft-row:not([hidden]) .craft-pick:not([hidden])') ||
+      document.getElementById('close-craft-btn');
     if (firstActive) firstActive.focus();
   } else {
     if (previousActiveElement && typeof previousActiveElement.focus === 'function') {
@@ -341,7 +371,8 @@ function toggleCraftingModal(open) {
 
 craftModal.addEventListener('keydown', (e) => {
   if (e.code !== 'Tab') return;
-  const focusables = craftModal.querySelectorAll('button:not([disabled])');
+  const focusables = [...craftModal.querySelectorAll('button:not([disabled])')]
+    .filter(el => !el.hidden && !el.closest('[hidden]'));
   if (focusables.length === 0) return;
   const first = focusables[0];
   const last = focusables[focusables.length - 1];
@@ -395,15 +426,6 @@ document.getElementById('close-craft-btn').addEventListener('click', () => {
   toggleCraftingModal(false);
 });
 
-document.getElementById('btn-open-craft').addEventListener('click', () => {
-  toggleCraftingModal(true);
-});
-
-document.getElementById('btn-reset-room').addEventListener('click', () => {
-  if (gameState.isCraftingOpen || gameState.isNotebookOpen) return;
-  resetCurrentRoom(gameState, 'Nút Đặt lại', { full: true });
-});
-
 // Slot click listeners
 [0, 1, 2].forEach(idx => {
   const el = document.getElementById(`spell-slot-${idx + 1}`);
@@ -435,6 +457,7 @@ function fillList(id, entries, emptyText) {
 function toggleNotebook(open) {
   const willOpen = (open !== undefined) ? open : !gameState.isNotebookOpen;
   if (willOpen === gameState.isNotebookOpen) return;
+  if (willOpen && gameState.isMenuOpen) return;
   setNotebookOpen(gameState, willOpen);
   if (gameState.isNotebookOpen !== willOpen) return;
   notebookModal.classList.toggle('hidden', !willOpen);
@@ -458,7 +481,118 @@ notebookModal.addEventListener('keydown', (e) => {
   document.getElementById('close-notebook-btn').focus();
 });
 document.getElementById('close-notebook-btn').addEventListener('click', () => toggleNotebook(false));
-document.getElementById('btn-open-notebook').addEventListener('click', () => toggleNotebook(true));
+
+// Pause menu modal
+const menuModal = document.getElementById('menu-modal');
+const menuControlsBtn = document.getElementById('menu-controls-btn');
+const menuControlsList = document.getElementById('menu-controls-list');
+const menuHintBtn = document.getElementById('menu-hint-btn');
+const menuSkipBtn = document.getElementById('menu-skip-prologue-btn');
+const menuLogBox = document.getElementById('menu-log-text');
+const menuLogStatus = document.getElementById('menu-log-status');
+let focusBeforeMenu = null;
+
+function isInPrologueRoom() {
+  return gameState.currentRoomIndex >= PROLOGUE_ROOM && gameState.currentRoomIndex < PROLOGUE_ROOM + 4;
+}
+
+function updateMenuControlsList() {
+  const items = [
+    'WASD / Mũi tên: Di chuyển',
+    'Chuột trái: Thi triển',
+    '1 2 3: Chọn phép'
+  ];
+  if (canCraft(gameState)) items.push('E: Khắc phép ở bàn khắc');
+  if (gameState.mirror.owned) {
+    items.push('F: Đặt / nhặt gương', 'Q: Xoay gương');
+  }
+  items.push(
+    'R: Làm lại đoạn',
+    'N: Sổ tay',
+    'H: Gợi ý',
+    'M: Âm thanh',
+    'Esc: Menu'
+  );
+  menuControlsList.replaceChildren(...items.map(text => {
+    const li = document.createElement('li');
+    li.textContent = text;
+    return li;
+  }));
+}
+
+function updateMenuUI() {
+  const room = gameState.rooms[gameState.currentRoomIndex];
+  document.getElementById('menu-room-title').textContent = room.titleVi;
+  syncMuteButton();
+  menuHintBtn.disabled = !isHintAvailable(gameState);
+  menuSkipBtn.hidden = !isInPrologueRoom();
+  if (!menuControlsList.hidden) updateMenuControlsList();
+}
+
+function toggleMenuModal(open) {
+  const willOpen = (open !== undefined) ? open : !gameState.isMenuOpen;
+  if (willOpen === gameState.isMenuOpen) return;
+  setMenuOpen(gameState, willOpen);
+  if (gameState.isMenuOpen !== willOpen) return;
+  menuModal.classList.toggle('hidden', !willOpen);
+  if (!willOpen) {
+    focusBeforeMenu?.focus?.();
+    return;
+  }
+  for (const k in keys) keys[k] = false;
+  isMouseDown = false;
+  focusBeforeMenu = document.activeElement;
+  menuControlsList.hidden = true;
+  menuControlsBtn.setAttribute('aria-expanded', 'false');
+  menuLogBox.hidden = true;
+  menuLogStatus.textContent = '';
+  updateMenuUI();
+  document.getElementById('menu-resume-btn').focus();
+}
+
+menuModal.addEventListener('keydown', (e) => {
+  if (e.code !== 'Tab') return;
+  const focusables = [...menuModal.querySelectorAll('button:not([disabled]), textarea')]
+    .filter(el => !el.hidden && !el.closest('[hidden]'));
+  if (focusables.length === 0) return;
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  if (e.shiftKey && document.activeElement === first) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && document.activeElement === last) {
+    e.preventDefault();
+    first.focus();
+  }
+});
+
+document.getElementById('menu-resume-btn').addEventListener('click', () => toggleMenuModal(false));
+document.getElementById('menu-reset-btn').addEventListener('click', () => {
+  toggleMenuModal(false);
+  resetCurrentRoom(gameState, 'Người chơi nhấn R', { full: true });
+});
+document.getElementById('menu-notebook-btn').addEventListener('click', () => {
+  toggleMenuModal(false);
+  toggleNotebook(true);
+});
+menuHintBtn.addEventListener('click', () => {
+  if (!isHintAvailable(gameState)) return;
+  toggleMenuModal(false);
+  showHint();
+});
+menuControlsBtn.addEventListener('click', () => {
+  const show = menuControlsList.hidden;
+  menuControlsList.hidden = !show;
+  menuControlsBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
+  if (show) updateMenuControlsList();
+});
+document.getElementById('menu-copy-log-btn').addEventListener('click', () => {
+  copyPlaytestLog(menuLogBox, menuLogStatus, 'Đã chép');
+});
+menuSkipBtn.addEventListener('click', () => {
+  toggleMenuModal(false);
+  skipPrologue(gameState);
+});
 
 // Victory modal buttons
 function restartFromVictory(keepSlots) {
@@ -507,7 +641,7 @@ function loop(now) {
     debugRecordDraw(performance.now() - drawStart);
     drawDebugOverlay(gameState);
   }
-  syncDOM();
+  syncDOM(now);
   playEvents();
 
   if (gameState.isCompleted && victoryModal.classList.contains('hidden')) {
@@ -521,19 +655,59 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 
-function syncDOM() {
+const objectiveEl = document.getElementById('room-objective');
+let objectiveKey = null;
+let objectiveUntil = 0;
+
+function syncObjective(room, now) {
+  const guide = gameState.guide;
+  const isPrologueKey = Boolean(room.key && room.key.startsWith('p'));
+  const text = (guide && guide.on && guide.goal)
+    ? guide.goal
+    : (guide && guide.on && isPrologueKey)
+      ? ''
+      : (room.objectiveVi || '');
+  const key = `${gameState.currentRoomIndex}\0${text}`;
+  if (key !== objectiveKey) {
+    objectiveKey = key;
+    if (text) {
+      objectiveEl.textContent = text;
+      objectiveUntil = now + (text.length > 60 ? 7000 : 4000);
+      objectiveEl.hidden = false;
+      objectiveEl.classList.remove('fading');
+    } else {
+      objectiveEl.textContent = '';
+      objectiveEl.hidden = true;
+      objectiveEl.classList.remove('fading');
+      objectiveUntil = 0;
+    }
+    return;
+  }
+  if (!text) return;
+  if (now >= objectiveUntil) objectiveEl.classList.add('fading');
+}
+
+function syncDOM(now = performance.now()) {
   const room = gameState.rooms[gameState.currentRoomIndex];
-  document.getElementById('room-title').textContent = room.titleVi;
-  document.getElementById('room-objective').textContent = room.objectiveVi;
+  syncObjective(room, now);
 
   const heartsContainer = document.getElementById('player-hp');
   const hp = Math.max(0, gameState.player.hp);
-  setMarkup(heartsContainer, iconMarkup('heart', 'full').repeat(hp) +
-    iconMarkup('heart', 'empty').repeat(Math.max(0, CONFIG.PLAYER_MAX_HP - hp)));
-  heartsContainer.setAttribute('aria-label', `${hp} trên ${CONFIG.PLAYER_MAX_HP}`);
+  const maxHp = gameState.player.maxHp;
+  const showHp = Boolean((room.enemy && !isOut(room.enemy)) || hp < maxHp);
+  heartsContainer.hidden = !showHp;
+  if (showHp) {
+    setMarkup(heartsContainer, iconMarkup('heart', 'full').repeat(hp) +
+      iconMarkup('heart', 'empty').repeat(Math.max(0, maxHp - hp)));
+    heartsContainer.setAttribute('aria-label', `${hp} trên ${maxHp}`);
+  }
+
+  const unlocks = gameState.unlocks;
+  document.getElementById('game-footer').classList.toggle('no-wand', unlocks.slots === 0);
 
   [0, 1, 2].forEach(idx => {
     const slotEl = document.getElementById(`spell-slot-${idx + 1}`);
+    slotEl.hidden = (idx + 1) > unlocks.slots;
     const bp = gameState.spellSlots[idx];
     const isSel = (gameState.selectedSlot === idx);
     slotEl.classList.toggle('selected', isSel);
@@ -565,19 +739,12 @@ function syncDOM() {
   syncHints();
 
   const mirror = gameState.mirror;
+  document.getElementById('tool-slot').hidden = !mirror.owned;
   document.getElementById('tool-hud').hidden = !mirror.owned;
   if (mirror.owned) {
     setMarkup(document.getElementById('tool-icon'), iconMarkup(mirror.facing === '/' ? 'mirror-slash' : 'mirror-back'));
     document.getElementById('tool-status').textContent =
       mirror.held ? '(đang mang)' : mirror.x !== null ? '(đang đặt)' : '(trên giá)';
-  }
-
-  const logsList = document.getElementById('logs-list');
-  if (logsList) {
-    logsList.innerHTML = gameState.reactionLogs
-      .slice(0, 5)
-      .map(log => `<li><span class="log-time">[${log.time}]</span> ${log.text}</li>`)
-      .join('');
   }
 }
 

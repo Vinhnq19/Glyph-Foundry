@@ -31,6 +31,11 @@ debugPanel.setAttribute('aria-label', 'Bảng gỡ lỗi');
 #debug-panel button { cursor: pointer; border-color: var(--bronze); }
 #debug-panel textarea { height: 90px; resize: vertical; user-select: text; }
 #debug-status { color: var(--text-dim); }
+#debug-panel .debug-logs-title { font-size: 11px; font-weight: 700; color: var(--bronze); letter-spacing: 0.4px; }
+#debug-logs { list-style: none; font-size: 11px; line-height: 1.4; max-height: 180px; overflow-y: auto;
+  padding: var(--s1) var(--s2); background: var(--bg); border: 1px solid var(--line); border-radius: var(--r1); }
+#debug-logs li + li { color: var(--text-dim); margin-top: 2px; }
+#debug-logs .log-time { color: #a8906c; font-variant-numeric: tabular-nums; }
 #debug-skip { position: absolute; right: var(--s2); bottom: var(--s2); z-index: 5; }
 #debug-overlay-canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none;
   width: min(100cqw, calc(100cqh * 16 / 9)); aspect-ratio: 16 / 9; }`;
@@ -57,7 +62,9 @@ debugPanel.setAttribute('aria-label', 'Bảng gỡ lỗi');
     <button type="button" id="debug-copy">Chép trạng thái (JSON)</button>
     <textarea id="debug-json" readonly hidden aria-label="Trạng thái dạng JSON"></textarea>
     <div id="debug-status" aria-live="polite"></div>
-    <div id="debug-draw-time"></div>`;
+    <div id="debug-draw-time"></div>
+    <div class="debug-logs-title">NHẬT KÝ TÁC ĐỘNG</div>
+    <ul id="debug-logs"></ul>`;
   document.body.append(debugPanel);
 }
 
@@ -85,7 +92,7 @@ function debugGoToRoom(number) {
 }
 
 function debugSkipRoom() {
-  if (gameState.isCraftingOpen || gameState.isNotebookOpen) return;
+  if (gameState.isCraftingOpen || gameState.isNotebookOpen || gameState.isMenuOpen) return;
   const { targetRoom } = gameState.rooms[gameState.currentRoomIndex].exit;
   if (targetRoom !== null) debugGoToRoom(targetRoom + 1);
 }
@@ -130,6 +137,14 @@ function syncDebugPanel() {
   debugEl('draw-time').textContent = stats
     ? `Vẽ (${debugDrawTimes.length} khung): TB ${stats.mean.toFixed(2)} ms, p95 ${stats.p95.toFixed(2)} ms`
     : '';
+  debugEl('logs').replaceChildren(...gameState.reactionLogs.slice(0, 12).map(log => {
+    const li = document.createElement('li');
+    const time = document.createElement('span');
+    time.className = 'log-time';
+    time.textContent = `[${log.time}] `;
+    li.append(time, log.text);
+    return li;
+  }));
 }
 
 // Called by main.js once a frame with the time renderGame took.
