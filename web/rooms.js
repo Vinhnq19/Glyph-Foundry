@@ -20,10 +20,10 @@ function createRooms() {
     {
       id: 0,
       titleVi: 'Đoạn 1: Cửa Di Tích',
-      objectiveVi: 'Nhấn E để khắc lời đầu tiên: gỗ khô chắn lối đông vẫn sợ lửa như thuở nào. Rồi thử đẩy tảng đá xuống nước, và thử lại khi nước hóa băng (R: làm lại phòng).',
+      objectiveVi: 'Đứng ở bàn khắc, nhấn E để khắc lời đầu tiên: gỗ khô chắn lối đông vẫn sợ lửa như thuở nào. Rồi thử đẩy tảng đá xuống nước, và thử lại khi nước hóa băng (R: làm lại phòng).',
       hints: [
         'Nhìn cổng phía đông: thứ đang chắn lối là một rào gỗ.',
-        'Gỗ cháy được. Nhấn E để khắc một phép mang Hỏa Viêm.',
+        'Gỗ cháy được. Về bàn khắc, nhấn E để khắc một phép mang Hỏa Viêm.',
         'Khắc Đạn Thần + Hỏa Viêm, đứng ngang khe cổng phía đông rồi bắn vào rào gỗ.'
       ],
       playerSpawn: { x: 160, y: 360 },
@@ -64,7 +64,7 @@ function createRooms() {
       hints: [
         'Khối đá nằm trong một ngăn hẹp, và lối vào phía tây của ngăn ngập nước. Sau cổng, dòng suối không có cầu: nhớ xem lời nào từng làm nước đứng yên.',
         'Nước chặn Đạn Thần, còn Tia Năng Lượng lướt qua được. Băng Hàn làm nước đóng thành lối đi, nhưng băng sẽ tan. Trên suối, Đạn Thần chỉ đóng phần nước nó chạm trước.',
-        'Đứng trước mặt nước ở miệng ngăn, bắn Tia Năng Lượng + Xung Lực về phía đông nhiều lần cho đá lên đĩa. Ra tới suối, đứng sẵn ở bờ, làm đóng băng cả bề ngang suối rồi mới bước.'
+        'Đứng trước mặt nước ở miệng ngăn, bắn Tia Năng Lượng + Xung Lực về phía đông nhiều lần cho đá lên đĩa. Ra tới suối, khắc lại ở bàn bên bờ nếu cần, đứng sẵn ở bờ, làm đóng băng cả bề ngang suối rồi mới bước.'
       ],
       playerSpawn: { x: 140, y: 360 },
       craftSpots: [{ id: 'craft_r2_in', x: 140, y: 360 }, { id: 'craft_r2_mark', x: 1008, y: 360 }],
