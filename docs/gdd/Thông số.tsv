@@ -12,7 +12,7 @@
 12	Phép	beamRange	10	ô	Tầm Beam.	Đã chốt
 13	Phép	areaRadius	3.5	ô	Bán kính Area.	Đã chốt
 14	Phép	freezeDuration	5	giây	Thời gian địch bị đóng băng.	Cần test
-15	Phép	delayFuse	Không dùng		Trễ không đếm giờ nữa: thi triển lại ô đó thì phép nổ (luật ở thẻ Phép).	Đề xuất
+15	Phép	delayFuse	Không dùng		Trễ không đếm giờ nữa: thi triển lại ô đó thì phép nổ (luật ở thẻ Phép).	Đã chốt
 16	Phép	delayMaxPerSlot	1	phép	Số phép Trễ đang chờ tối đa mỗi ô.	Đã chốt
 17	Vật thể	cratePushDistance	1	ô	Quãng đá dịch mỗi lần Push.	Đã chốt
 18	Vật thể	crateClipStep	0.1	ô	Bước kiểm tra va chạm khi đẩy đá.	Đã chốt

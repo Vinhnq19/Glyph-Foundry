@@ -1,6 +1,6 @@
 # Đánh đổi và nhịp: thiết kế
 
-Ngày 2026-12-27. Trạng thái: **chủ dự án duyệt 2026-12-27**. Các luật này nay đã có trong game web (`khu-1-web`), **chờ chủ dự án chơi thử**. Số ghi “bản dựng thử” đo trên bản nháp trước khi dựng; số boss ở mục 4 và 8 đo trên engine cuối.
+Ngày 2026-12-27. Trạng thái: **chủ dự án duyệt 2026-12-27**. Các luật này nay đã có trong game web (`khu-1-web`), chủ dự án đã chơi thử và nói “khá ổn rồi” (2026-12-27). Số ghi “bản dựng thử” đo trên bản nháp trước khi dựng; số boss ở mục 4 và 8 đo trên engine cuối.
 
 ## 1. Phản hồi và thay đổi
 

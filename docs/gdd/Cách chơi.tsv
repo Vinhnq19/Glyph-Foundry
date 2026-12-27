@@ -4,36 +4,36 @@
 4	Vòng lặp chính
 5	Bước	Người chơi làm gì	Chi tiết	Trạng thái
 6	1	Quan sát phòng	Mỗi phòng có chỗ đứng an toàn lúc vào để nhìn trước khi thử.	Đã chốt
-7	2	Khắc phép ở bàn khắc (E)	Game dừng. Mỗi hình thái chọn một nguyên tố, nên phải chọn và đánh đổi. Chỉ khắc được khi đứng cạnh bàn khắc: ở lối vào đoạn và ở mốc. Lúc đầu chưa có phép; nhặt đũa thì có sẵn Đạn Lửa, có hình thái thứ hai thì bảng khắc mới mở. Phải khắc phép mới thắng được.	Đề xuất
+7	2	Khắc phép ở bàn khắc (E)	Game dừng. Mỗi hình thái chọn một nguyên tố, nên phải chọn và đánh đổi. Chỉ khắc được khi đứng cạnh bàn khắc: ở lối vào đoạn và ở mốc. Lúc đầu chưa có phép; nhặt đũa thì có sẵn Đạn Lửa, có hình thái thứ hai thì bảng khắc mới mở. Phải khắc phép mới thắng được.	Cần test
 8	3	Di chuyển và thi triển	Chọn ô 1 đến 3, ngắm bằng chuột, bắn lên vật thể hoặc địch. Đặt gương khi cần.	Đã chốt
-9	4	Đọc phản hồi, reset hoặc đi tiếp	Xem chữ nổi và vật thể đổi ra sao. Kẹt thì bấm R. Cổng mở thì sang phòng sau.	Đề xuất
+9	4	Đọc phản hồi, reset hoặc đi tiếp	Xem chữ nổi và vật thể đổi ra sao. Kẹt thì bấm R. Cổng mở thì sang phòng sau.	Cần test
 11	Điều khiển
 12	Phím	Tác dụng	Ghi chú	Trạng thái
 13	WASD hoặc mũi tên	Di chuyển 8 hướng	Đi chéo nhanh bằng đi thẳng. Không trượt quán tính.	Đã chốt
 14	Chuột trái	Thi triển phép ở ô đang chọn theo hướng con trỏ	Bị khóa khi bảng ghép phép đang mở.	Đã chốt
-15	1, 2, 3	Chọn ô phép: 1 Đạn, 2 Tia, 3 Sóng	Ô đang chọn được tô sáng trên HUD. Ô có phép Trễ đang chờ thì thi triển lần nữa là nổ.	Đề xuất
-16	E	Mở hoặc đóng bảng khắc phép	Chỉ mở được khi đứng cạnh bàn khắc. Game dừng khi bảng mở.	Đề xuất
+15	1, 2, 3	Chọn ô phép: 1 Đạn, 2 Tia, 3 Sóng	Ô đang chọn được tô sáng trên HUD. Ô có phép Trễ đang chờ thì thi triển lần nữa là nổ.	Đã chốt
+16	E	Mở hoặc đóng bảng khắc phép	Chỉ mở được khi đứng cạnh bàn khắc. Game dừng khi bảng mở.	Đã chốt
 17	R	Reset phòng	Dùng bao nhiêu lần cũng được.	Đã chốt
 18	F	Đặt gương vào ô trước mặt, hoặc nhặt gương ở ô kề	Luật ở thẻ Vật thể.	Đã chốt
 19	Q	Đổi hướng gương / và \	Dùng khi đang mang hoặc đứng kề gương.	Đã chốt
 20	N	Mở sổ tay	Game dừng.	Đã chốt
 21	H	Xem gợi ý	Nút chỉ hiện sau khi đủ điều kiện ở thẻ Thông số.	Đã chốt
 22	M	Bật hoặc tắt tiếng	Có trong bản web.	Đã chốt
-23	Esc	Đóng bảng đang mở, không có bảng nào thì mở menu	Menu: Tiếp tục, Làm lại đoạn, Âm thanh, Sổ tay, Gợi ý, Phím điều khiển, Sao chép nhật ký, Bỏ qua phần mở đầu (chỉ khi đang ở phần mở đầu).	Đề xuất
+23	Esc	Đóng bảng đang mở, không có bảng nào thì mở menu	Menu: Tiếp tục, Làm lại đoạn, Âm thanh, Sổ tay, Gợi ý, Phím điều khiển, Sao chép nhật ký, Bỏ qua phần mở đầu (chỉ khi đang ở phần mở đầu).	Cần test
 25	Thắng, thua, reset
 26	Tình huống	Kết quả	Ghi chú	Trạng thái
 27	Thắng Khu 1	Qua phòng 10, hiện màn tổng kết.	Bắt buộc phải ghép phép mới thắng được.	Đã chốt
 28	Hết máu	Reset phòng ngay.	Không mất phép đã ghép.	Đã chốt
-29	Rơi xuống nước (kể cả băng bị lửa làm tan dưới chân)	Rơi nước: về mốc nếu đã qua mốc của đoạn, không thì reset đoạn.	Không mất phép đã ghép. Băng dưới chân không tự tan vì hết giờ.	Đề xuất
+29	Rơi xuống nước (kể cả băng bị lửa làm tan dưới chân)	Rơi nước: về mốc nếu đã qua mốc của đoạn, không thì reset đoạn.	Không mất phép đã ghép. Băng dưới chân không tự tan vì hết giờ.	Đã chốt
 30	Reset phòng	Đá (kể cả đá đã chìm), gỗ, nước, đèn, địch, máu về như lúc vào phòng. Phép đang chờ bị hủy, gương về trạng thái lúc vào phòng. R và hết máu luôn làm lại cả đoạn. Về mốc thì đá, rễ, cổng, địch, gương như lúc qua mốc; băng và phép đang chờ mất.	Phản hồi tức thì.	Đã chốt
 31	Qua phòng	Gương đang đặt trong phòng hay treo trên giá tự về tay.	Đã nhặt thì không bao giờ mất.	Đã chốt
 33	Màn hình
 34	Màn hình	Mở khi	Hiện gì	Trạng thái
-35	Màn mở đầu	Vào game	Không có màn tên game hay nút Chơi. Màn tối, chỉ sáng quanh nhân vật, đi được ngay. Vọng nói một câu ở giữa màn hình, hơi thấp, và một đốm sáng chỉ hướng. Đứng yên 1,5 giây thì hiện hình phím WASD.	Đề xuất
-36	HUD	Từ lúc nhặt đũa	Ô phép (hình thái, nguyên tố, màu, bổ nghĩa) và thanh hồi chiêu từng ô. Tim chỉ hiện khi có nguy hiểm. Mục tiêu ngắn hiện khi vào đoạn rồi mờ đi. Mọi thứ khác nằm trong menu Esc. Không che lối đi.	Đề xuất
-37	Bảng khắc phép	Phím E, khi đứng cạnh bàn khắc	Ba hàng Đạn, Tia, Sóng. Mỗi hàng chọn một nguyên tố hoặc để trống. Công tắc Trễ chỉ hiện sau khi nhặt glyph Trễ. Khóa di chuyển và bắn.	Đề xuất
+35	Màn mở đầu	Vào game	Không có màn tên game hay nút Chơi. Màn tối, chỉ sáng quanh nhân vật, đi được ngay. Vọng nói một câu ở giữa màn hình, hơi thấp, và một đốm sáng chỉ hướng. Đứng yên 1,5 giây thì hiện hình phím WASD.	Cần test
+36	HUD	Từ lúc nhặt đũa	Ô phép (hình thái, nguyên tố, màu, bổ nghĩa) và thanh hồi chiêu từng ô. Tim chỉ hiện khi có nguy hiểm. Mục tiêu ngắn hiện khi vào đoạn rồi mờ đi. Mọi thứ khác nằm trong menu Esc. Không che lối đi.	Cần test
+37	Bảng khắc phép	Phím E, khi đứng cạnh bàn khắc	Ba hàng Đạn, Tia, Sóng. Mỗi hàng chọn một nguyên tố hoặc để trống. Công tắc Trễ chỉ hiện sau khi nhặt glyph Trễ. Khóa di chuyển và bắn.	Đã chốt
 38	Sổ tay	Phím N	Glyph đã biết, dụng cụ, dòng khắc đã đọc. Dụng cụ chỉ có tên cho đến lần đầu một phép trúng nó, sau đó có mô tả.	Đã chốt
 39	Gợi ý	Phím H	3 mức: nhắc chú ý, nhắc luật, nói gần hết lời giải. Không bao giờ tự bật.	Đã chốt
-40	Phản hồi tác động	Khi phép trúng	Chữ nổi ở chỗ phép trúng. Ít chữ, dễ đọc. Nhật ký không hiện thường trực trên màn hình.	Đề xuất
+40	Phản hồi tác động	Khi phép trúng	Chữ nổi ở chỗ phép trúng. Ít chữ, dễ đọc. Nhật ký không hiện thường trực trên màn hình.	Cần test
 41	Báo thua	Hết máu hoặc rơi nước	Nói lý do, bấm R chơi lại phòng.	Đã chốt
 42	Màn tổng kết	Sau phòng cuối	Thời gian, số reset, số lần thi triển, nút chơi lại từ đầu.	Đề xuất

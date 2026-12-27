@@ -1,6 +1,6 @@
 # Phần mở đầu Khu 1: thiết kế
 
-Ngày: 2026-12-27. Trạng thái: **chờ chủ dự án duyệt**. Kế hoạch làm: `docs/superpowers/plans/2026-12-27-mo-dau.md`.
+Ngày: 2026-12-27. Trạng thái: **đã dựng vào game web (`khu-1-web`), chưa người nào chơi; lời của Vọng chờ chủ dự án duyệt**. Kế hoạch làm: `docs/superpowers/plans/2026-12-27-mo-dau.md`.
 
 Nhãn: **[CDA]** chủ dự án đã quyết 2026-12-27. **[Đề xuất của Claude]** chưa duyệt, sửa được.
 
@@ -11,7 +11,7 @@ Phần mở đầu dựng sau kế hoạch `2026-12-27-danh-doi-va-nhip`, theo l
 - Ô gắn với hình thái (Đạn, Tia, Sóng), mỗi hình thái một nguyên tố. Khắc phép chỉ làm được ở bàn khắc; phím E chỉ hiện khi đứng cạnh bàn.
 - P1 không có bàn (đũa cho sẵn Đạn Lửa). P2, P3, P4 và Đoạn 1 có một bàn ở chỗ vào; Đoạn 1 có thêm một bàn ở mốc (520,360).
 - Đoạn 1: tới nơi với Lửa ở cả ba hình thái → ở bàn chỗ vào đổi một hình thái sang Băng → đóng băng rồi qua → lấy chữ Đẩy → ở bàn tại mốc đổi một hình thái khác sang Đẩy → đẩy đá hai lần → đốt rào bằng hình thái còn giữ Lửa. Không phải khắc lại Lửa.
-- **Chưa kiểm:** bản Đoạn 1 này chưa chạy trên bản dựng thử với luật mới. Phải đo lại (băng 7 s, băng dưới chân không tan).
+- **Đã đo trên game thật (2026-12-27):** cả 6 cách chia Băng, Đẩy, Lửa cho ba hình thái đều qua được Đoạn 1.
 
 ## 1. Quyết định đã có [CDA]
 
@@ -114,7 +114,9 @@ Thưởng: cổng mở, chữ Băng lộ ra, hiệu ứng lớn nhất phần m�
 
 ### Đoạn 1 làm lại (0): Băng, rồi Đẩy
 
-- **Tường:** khung; rãnh đá `720,456,200,24` · `720,520,200,24`; chặn cuối `900,480,20,40`; hai ngàm `716,480,4,8` · `716,512,4,8`; `920,64,24,236` · `920,420,24,236`; `1040,64,24,236` · `1040,420,24,236`.
+**Đã đo (2026-12-27):** cả 6 cách chia Băng, Đẩy, Lửa cho ba hình thái (Đạn, Tia, Sóng) đều giải được. Thêm một bức tường chắn so với bản thiết kế: khi suối đã đóng băng, Đẩy từ bờ tây làm đá nhúc nhích.
+
+- **Tường:** khung; rãnh đá `720,456,200,24` · `720,520,200,24`; chặn cuối `900,480,20,40`; hai ngàm `716,480,4,8` · `716,512,4,8`; `920,64,24,236` · `920,420,24,236`; `1040,64,24,236` · `1040,420,24,236`; tường chắn `w_lane_screen` `560,440,24,120`.
 - Suối hai cột `400,64,40,592` · `440,64,40,592`. Mốc `488,64,8,592`, về (520,360). Chữ Đẩy (600,300). Đá `780,480`. Đĩa `860,480`. Cổng đồng `920,300,24,120`. Rào gỗ `1040,300,24,120`. Lối ra `1140,320`. Dòng khắc (250,560). Người chơi (140,360).
 
 | Trường | Nội dung |
@@ -124,7 +126,7 @@ Thưởng: cổng mở, chữ Băng lộ ra, hiệu ứng lớn nhất phần m�
 | Hiểu lầm | Ba ô Lửa vẫn đủ; suối không qua được |
 | Aha | "Muốn nguyên tố mới thì một hình thái phải bỏ nguyên tố cũ." |
 | Chuỗi suy luận | Nước → Băng → ở bàn đổi một hình thái sang Băng → qua → chữ Đẩy → ở bàn tại mốc đổi một hình thái khác → đĩa đợi đá → đẩy → rào gỗ đốt bằng hình thái còn giữ Lửa |
-| Lời giải | Bàn chỗ vào: một hình thái sang Băng · đóng suối, qua · bàn tại mốc: một hình thái khác sang Đẩy · đẩy hai nhịp từ đầu rãnh phía tây · đốt rào bằng hình thái còn giữ Lửa (chưa chạy thử với luật mới) |
+| Lời giải | Bàn chỗ vào: một hình thái sang Băng · đóng suối, qua · bàn tại mốc: một hình thái khác sang Đẩy · đẩy hai nhịp từ đầu rãnh phía tây · đốt rào bằng hình thái còn giữ Lửa |
 | Cách lách | Đẩy từ bờ tây (sau khi đã có chữ Đẩy và nhấn R): không tới đá |
 | So với phòng bên | Đoạn 2 đòi cả Băng lẫn Đẩy: vừa dạy xong |
 | Sai thì sao | Rơi trước mốc: làm lại đoạn (mất vài giây). Đá không rơi, không ra khỏi rãnh được |

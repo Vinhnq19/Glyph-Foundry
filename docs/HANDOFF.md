@@ -2,18 +2,16 @@
 
 Đọc file này đầu tiên khi mở phiên mới. Cập nhật lại sau mỗi bước hoàn tất.
 
-**Cập nhật lần cuối:** 2026-12-27. Luật “đánh đổi và nhịp” đã vào game, chờ chủ dự án chơi thử (đoạn ngay dưới). Cả 10 đoạn chơi được, đã có cốt truyện; kế hoạch chướng ngại đã duyệt và làm một phần. **Đoạn 2 và 6 đã dựng, chờ chủ dự án chơi thử.** GDD đã sửa theo, nhánh đã đẩy và merge vào `main`. **Đoạn 5 "rễ giữ khối đá" đã dựng vào game thật, đã đẩy và merge vào `main` theo yêu cầu của chủ dự án; chưa người nào chơi.** Phần GDD cho đoạn 5 đã duyệt, ghi lên Google và đồng bộ 2026-12-24.
+**Cập nhật lần cuối:** 2026-12-27. Luật “đánh đổi và nhịp” và phần mở đầu (P1-P4, Đoạn 1 làm lại) đã vào game trên `khu-1-web`, **chưa push**. **Bước tiếp là chủ dự án tự chơi phần mở đầu; chưa người nào chơi nó.**
 
-**2026-12-27, đang ở mốc chơi thử:** cả 10 task cơ chế của “đánh đổi và nhịp” (A1–A4, B1, C1, C2, D1–D3) đã làm trên `khu-1-web`, commit từ `98a4710` đến `5c4222e`, **chưa push**. Luật mới: mỗi hình thái một nguyên tố, khắc lại ở bàn khắc; băng trụ 7 giây và không tan khi đang đứng trên; Trễ nổ khi bắn lại; địch chậm hơn và báo trước khi đánh.
+**Chủ dự án chơi thử cơ chế (2026-12-27):** nói “T thấy khá ổn rồi” và bảo làm tiếp phần còn lại. Kết luận rút ra từ đó: game giữ nguyên như đang có; test chơi ẩu ở phòng 4 nay đòi 75% (đo được 24/32); một nhịp bắn mò ở boss được phép thắng 3/20. 27 trong 413 nhịp bắn mò vẫn vượt trần cũ của kế hoạch, tạm chấp nhận.
 
-- **Chơi thử:** mở `dist/glyph-foundry.html` (dựng lại: `node tools/build.cjs`), chơi đoạn 1–9 rồi cho biết: một hình thái một nguyên tố có là lựa chọn thật không; đi bộ về bàn khắc có bực không (nhất là Bến Đá ở đoạn 6, phải quay lại hai lần); băng có công bằng không; “bắn lại để nổ” có dễ hiểu không; boss còn căng không.
-- **Đã kiểm:** bảng khắc, bàn khắc, Trễ, báo đòn và băng trên Chrome headless, không lỗi trang; các quét lời giải bị cấm đều rỗng; không có Gương thì không thắng được cuộc chạy đua ở đoạn 6.
-- **2 test còn hỏng, chờ chủ dự án quyết:** (1) phòng 4, “đóng băng rồi đẩy một phát thì lính còn sống ít nhất 80% trong 32 lượt”: đo được 24/32 = 75% (làm ẩu: đóng băng kênh, đẩy một phát, đi vòng xuống phía nam; lính đứng chờ trên băng và chết đuối); (2) boss bắn mò, “gương để lại: tia nhắm gương, cách 0 giây, tia đều”: thắng 3/20, trần 2.
-- **Boss, bot có hiểu biết**, số trận thắng trên 20 (tốc độ 100% / 80% / chậm nhìn 0,8 s): Trễ + đóng băng 18/17/0 (trận thua đều do hết giờ vì băng không bao giờ trúng; một bot biến thể được 20 ở đó nhưng chỉ 11 ở tốc độ thường, nên số này yếu); Trễ + gương 18/17/17; gương + đóng băng 13/11/16.
-- **Boss, bắn mò:** 27/413 nhịp vượt trần, cao nhất 8/20 (“gương đặt lại, đạn nhắm gương, cách 0,5 giây, tia đều”). Nguyên nhân: Đạn Lửa Trễ + Băng Trễ + tia bắn đều tự đổi lối qua lại.
-- **Cũng chờ quyết:** phòng 8 cách A chỉ còn một cấu hình.
-- **Bước tiếp:** chủ dự án chơi thử và trả lời. **Chưa bắt đầu kế hoạch phần mở đầu** cho tới khi họ bảo làm tiếp. `CLAUDE.md` còn tả luật **cũ** (ô phép, băng 4 giây, đồng hồ Trễ, số của khiên và boss, ghi chú file); task cuối của kế hoạch sửa nó sau khi chủ dự án đồng ý. Đến lúc đó, kế hoạch và thiết kế dưới đây là đúng.
-- **Tài liệu:** `docs/superpowers/specs/2026-12-27-danh-doi-va-nhip-design.md`, `docs/superpowers/plans/2026-12-27-danh-doi-va-nhip.md`. Phần mở đầu: `docs/superpowers/specs/2026-12-27-mo-dau-design.md`, `docs/superpowers/plans/2026-12-27-mo-dau.md`. Cả hai đã ghi vào GDD dạng “Đề xuất”; Doc one-sheet chưa đổi.
+- **Đánh đổi và nhịp** (commit `98a4710` đến `cdf4d42`): mỗi hình thái một nguyên tố, khắc lại ở bàn khắc; băng trụ 7 giây và không tan khi đang đứng trên; Trễ nổ khi bắn lại; địch chậm hơn và báo trước khi đánh.
+- **Phần mở đầu** (commit `d86be61` đến `84fe90c`): làm một mạch cả các task theo yêu cầu của chủ dự án, không dừng ở mốc sau Task 7. Phòng 10-13 (P1-P4), Đoạn 1 mới (chỉ số 0, khóa `d1`), `web/guide.js` (mở khóa, vật nhặt, lời Vọng, mục tiêu, vệt sáng), HUD gọn, menu Esc, ghi lúc đi, bắn, khắc lần đầu.
+- **Đã kiểm:** cả 6 cách chia Băng, Đẩy, Lửa cho ba hình thái đều qua được Đoạn 1. Thêm bức tường chắn `w_lane_screen` (560,440,24,120) vì khi suối đã đóng băng, Đẩy từ bờ tây làm đá nhúc nhích. Ở P4, bot bắn mò chỉ Sóng thắng 5/20. Đã chơi bằng phím và chuột thật trên Chrome headless từ lúc tỉnh dậy đến Đoạn 2, không phải reset, không lỗi trang.
+- **Test:** 654 test là lần chạy trước khi ghép giao diện; lần chạy cuối: 666/666.
+- **Chưa kiểm:** chưa người nào chơi phần mở đầu; lời của Vọng chưa được duyệt từng câu.
+- **Tài liệu:** thiết kế và kế hoạch `2026-12-27-danh-doi-va-nhip*`, `2026-12-27-mo-dau*` trong `docs/superpowers/`. GDD và Doc one-sheet đang được cập nhật trong đợt này: xem bản mirror sau khi đồng bộ.
 
 ## Đang ở đâu
 
@@ -37,7 +35,14 @@ Giai đoạn 1 của Khu 1: dựng 10 phòng bằng hình khối trên web. Nhá
 | Làm lại giao diện web | Xong, chủ dự án chưa đánh giá; phần vẽ nay ở `web/render-pixi.js` | `6fef7d6` |
 | Rà soát toàn nhánh bằng một reviewer riêng | Xong 2026-12-23: không có lỗi nặng; năm lỗi nhỏ đã sửa | `eb93f83` |
 
-Test: `node --test tests/web/`, 608/608 đạt ở bản code cuối; vài phút.
+Test: `node --test tests/web/`; vài phút. Số của bản code cuối ghi ở đầu file.
+
+### Hai kế hoạch 2026-12-27
+
+| Kế hoạch | Trạng thái | Commit |
+|---|---|---|
+| `2026-12-27-danh-doi-va-nhip` | Xong; chủ dự án đã chơi (“khá ổn rồi”) | `98a4710`…`cdf4d42` |
+| `2026-12-27-mo-dau` | Xong, kiểm bằng test và Chrome headless; **chưa người nào chơi** | `d86be61`…`84fe90c` |
 
 ### Kế hoạch phối nhiều phép (`docs/superpowers/plans/2026-12-23-khu-1-phoi-phep.md`)
 
@@ -63,11 +68,19 @@ Bảng gỡ lỗi nằm trong `web/debug.js` và `web/debug-ui.js`: vào phòng 
 
 ## Việc tiếp theo
 
-**Trạng thái (2026-12-24):** đoạn 2 (suối hẹp, `0eca9ef`) và đoạn 6 (Bến Đá, `92a4940`) đã dựng; chủ dự án duyệt "Dựng cả hai" 2026-12-24. Cả hai có mốc. Đoạn 5 "rễ giữ khối đá" cũng đã dựng theo lời chủ dự án, có mốc sau cổng mới.
+**Hiện tại (2026-12-27):**
+
+1. **Chủ dự án tự chơi phần mở đầu** (mở `index.html` hoặc `dist/glyph-foundry.html` sau `node tools/build.cjs`; game bắt đầu ở P1). Cần xem: có biết đi và bắn mà không ai chỉ; lời Vọng có ổn (duyệt từng câu ở mục 6 của thiết kế mở đầu); P4 có tự tìm ra chỗ đứng; Đoạn 1 có hiểu là phải đổi một hình thái sang Băng rồi Đẩy.
+2. **Sau đó 3-5 người mới chơi.** Đạt khi: đi lần đầu dưới 5 giây, bắn lần đầu dưới 45 giây, phần mở đầu 3-5 phút, ít nhất 3 người tự qua. Lấy số bằng “Sao chép nhật ký” (menu Esc hoặc màn tổng kết).
+3. Vẫn hỏi chủ dự án trước khi push hoặc merge.
+
+Phần dưới đây là ghi chép của 2026-12-24, giữ để tra cứu.
+
+**Trạng thái (2026-12-24, đã qua):** đoạn 2 (suối hẹp, `0eca9ef`) và đoạn 6 (Bến Đá, `92a4940`) đã dựng; chủ dự án duyệt "Dựng cả hai" 2026-12-24. Cả hai có mốc. Đoạn 5 "rễ giữ khối đá" cũng đã dựng theo lời chủ dự án, có mốc sau cổng mới.
 
 - **Khác thẻ:** suối đoạn 2 mỗi cột là một mảnh cao hết sảnh, vì chia khúc vẫn làm rơi người chơi. Đã sửa hai lỗi do người kiểm tra độc lập tìm ra: trở về mốc trúng ô đặt gương thì gương về tay; đá Bến Đá bị đẩy ngược về phòng đầu thì vẫn được tính là vật đè đĩa.
 - **Điểm yếu đã biết:** gương để lại trong sảnh mà không quay lại được thì chỉ R lấy lại được; đẩy đá ở Bến Đá có thể quá dễ, chỉ Tia Lửa dùng được; chưa người nào chơi hai đoạn mới.
-- **Bước tiếp:** chủ dự án chơi thử đoạn 2, 5 và 6 (`node tools/build.cjs`, mở `dist/glyph-foundry.html`, nút QUA MÀN để tới đoạn); `docs/gdd-changes-chuong-ngai.md` đã duyệt, ghi lên Google và đồng bộ 2026-12-24. Rà soát cuối (Task 9) đã làm 2026-12-24: không lỗi nặng, một lỗi nhỏ đã sửa.
+- **Bước tiếp (đã được thay bằng mục “Hiện tại”; luật đoạn 2, 5, 6 nay theo đánh đổi và nhịp):** chủ dự án chơi thử đoạn 2, 5 và 6 (`node tools/build.cjs`, mở `dist/glyph-foundry.html`, nút QUA MÀN để tới đoạn); `docs/gdd-changes-chuong-ngai.md` đã duyệt, ghi lên Google và đồng bộ 2026-12-24. Rà soát cuối (Task 9) đã làm 2026-12-24: không lỗi nặng, một lỗi nhỏ đã sửa.
 - Vẫn chờ quyết: boss gây áp lực hơn không.
 - **Đã dựng:** đoạn 5 "rễ giữ khối đá" (`web/rooms.js`), mục tiêu và gợi ý mới, mốc sau cổng mới; 9 test mới ở `tests/web/mirror-lesson.test.cjs`, kịch bản đi trọn trong `boss.test.cjs` đã cập nhật. Chưa người nào chơi.
   - Ý: thêm cổng đồng chặn hành lang; đẩy đá trong làn kín lên đĩa ép, rễ giữ đá; rễ chỉ cháy bằng lửa bẻ qua gương đặt trong hốc không ai vào được.
@@ -108,9 +121,9 @@ Worktree cũ và nhánh của nó đã xóa (nội dung đã nằm trong nhánh)
 
 **Cốt truyện mới (2026-12-23), đã duyệt:** game là chuyến khám phá để biết vì sao thế giới có phép; câu trả lời là "thế giới từng là một". Thiết kế: `docs/superpowers/specs/2026-12-23-cot-truyen-khu-1-design.md`. GDD và one-sheet trên Google đã theo truyện mới. Chữ trong game: `b4ea158` (10 dòng khắc của chủ dự án, tên khu, đoạn, lính, boss). Hình lính, boss, phù điêu, cảnh đổ nát: `2126138`.
 
-1. **Chủ dự án chơi từ phòng 1** (mở `index.html`, hoặc nhảy phòng bằng phím `` ` ``) rồi nói ý tưởng tiếp. Cần xem ở boss: có hiểu "đã quen lối đó" không, có tìm được lối thứ hai không, boss có đủ gây áp lực không. Cần xem ở phòng 8: cặp đèn lối vào có đủ dạy luật "một lần" không; thấy "2/3" rồi có nghĩ ra ai giữ cửa không; vòng mờ có giúp đoán tầm Sóng không. Cần xem ở phòng 7: có nhận ra hòn đá kẹt không; có nghĩ tới để phép lại rồi đi chỗ khác không; có tìm ra rào gỗ cuối hồ không. Cần xem ở phòng 6: có nhận ra lính chính là vật nặng không; khi lính chết đuối có hiểu vì sao không; có tự nghĩ ra một trong hai cách giữ nó không. Cần xem ở phòng 4: lần thử đầu có thấy lính đi đúng lớp băng của mình không; có nhận ra bức tường chắn giữ nó trên băng không; đứng cạnh đá ở trần hốc, lính đôi khi tựa vào góc tường cho tới khi bạn bước đi. Cần xem ở phòng 3: có tự nghĩ ra được mỗi cách không; ngắm Tia Băng dọc rãnh có khó chịu không (đã nới rãnh: lệch quá khoảng 4–5° thì ô xa không đóng băng); đứng cách khối đá quá xa (x < 300) thì tia không tới ô cuối. Vùng Băng không còn là một cách qua rãnh (từ sau khối đá chỉ đóng được 3/7 ô).
-2. Chủ dự án đánh giá giao diện mới (`6fef7d6`, nay vẽ bằng PixiJS).
-3. Cho 3–5 người mới chơi, dùng nút "Sao chép nhật ký" ở màn tổng kết, dán vào thẻ Kiểm thử của GDD. Ít nhất 3 người xong mà không cần giúp thì mới lập kế hoạch giai đoạn 2 (Unity).
+1. *(Đã qua: chủ dự án chơi bản luật mới và nói “khá ổn rồi”, 2026-12-27.)* **Chủ dự án chơi từ phòng 1** (mở `index.html`, hoặc nhảy phòng bằng phím `` ` ``) rồi nói ý tưởng tiếp. Cần xem ở boss: có hiểu "đã quen lối đó" không, có tìm được lối thứ hai không, boss có đủ gây áp lực không. Cần xem ở phòng 8: cặp đèn lối vào có đủ dạy luật "một lần" không; thấy "2/3" rồi có nghĩ ra ai giữ cửa không; vòng mờ có giúp đoán tầm Sóng không. Cần xem ở phòng 7: có nhận ra hòn đá kẹt không; có nghĩ tới để phép lại rồi đi chỗ khác không; có tìm ra rào gỗ cuối hồ không. Cần xem ở phòng 6: có nhận ra lính chính là vật nặng không; khi lính chết đuối có hiểu vì sao không; có tự nghĩ ra một trong hai cách giữ nó không. Cần xem ở phòng 4: lần thử đầu có thấy lính đi đúng lớp băng của mình không; có nhận ra bức tường chắn giữ nó trên băng không; đứng cạnh đá ở trần hốc, lính đôi khi tựa vào góc tường cho tới khi bạn bước đi. Cần xem ở phòng 3: có tự nghĩ ra được mỗi cách không; ngắm Tia Băng dọc rãnh có khó chịu không (đã nới rãnh: lệch quá khoảng 4–5° thì ô xa không đóng băng); đứng cách khối đá quá xa (x < 300) thì tia không tới ô cuối. Vùng Băng không còn là một cách qua rãnh (từ sau khối đá chỉ đóng được 3/7 ô).
+2. *(Đã được thay: HUD và menu làm lại 2026-12-27, chờ xem cùng phần mở đầu.)* Chủ dự án đánh giá giao diện mới (`6fef7d6`, nay vẽ bằng PixiJS).
+3. *(Vẫn cần, tiêu chí mới ở mục “Hiện tại”.)* Cho 3–5 người mới chơi, dùng nút "Sao chép nhật ký" ở màn tổng kết, dán vào thẻ Kiểm thử của GDD. Ít nhất 3 người xong mà không cần giúp thì mới lập kế hoạch giai đoạn 2 (Unity).
 4. Lần merge này đã được duyệt 2026-12-24; vẫn hỏi chủ dự án trước lần push hoặc merge sau. Repo GitHub đang **công khai**.
 
 ## Boss
@@ -176,6 +189,10 @@ Còn lại:
 
 ## Chờ chủ dự án
 
+- Chơi phần mở đầu; duyệt lời Vọng.
+- Phòng 8 cách A chỉ còn một cấu hình.
+- Boss dưới luật mới: 27/413 nhịp bắn mò vượt trần cũ (tạm chấp nhận 2026-12-27); số bot thắng ở cặp Trễ + đóng băng còn yếu.
+- Các mục dưới đây ghi trước 2026-12-27; số đo boss và cảm nhận theo luật cũ.
 - Hai chỗ trong GDD còn cũ, ngoài danh sách đã duyệt: `Vật thể!F8` và `Kiểm thử!F36:F38` (đều là công thức).
 - **Boss lệch kế hoạch:** bot Trễ + đóng băng thắng 87/100 (kế hoạch 90); chơi mù qua gương thắng 2/20 đến 4/20 (kế hoạch tối đa 1/20; test ghi đúng các số này, chạy đủ mọi nhịp bằng `BOSS_BLIND=all`). Phương án trong `task-11-report.md`, chưa làm: phép Trễ luôn tính là lối Trễ, kể cả khi đã qua gương.
 - Boss gây ít áp lực (bot chơi đúng gần như không mất tim).

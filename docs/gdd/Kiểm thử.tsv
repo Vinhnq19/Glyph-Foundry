@@ -19,7 +19,7 @@
 20	6	Thử giải không dùng gương; chỉ bằng phép Đạn Thần; tự đè đĩa rồi chạy; dụ lính lên đĩa rồi đua tới cổng.	Test headless	Đạt trong test	Đã chốt
 21	7	Thử giải không dùng Trễ; chỉ bằng phép Đạn Thần.	Test headless	Đạt trong test	Đã chốt
 22	8	Thử thiếu Sóng, thiếu Trễ; chỉ bằng phép Đạn Thần; thắp đèn lần lượt.	Test headless	Đạt trong test	Cần test
-23	9	Chỉ bắn từ phía trước; nổ nhiều phép Trễ cùng lúc; đóng băng liên tục; thử ghim bằng gương; lặp một lối hai lần; luân phiên mù; để gương đứng sẵn rồi bắn mù.	Test headless	Đạt trong test. Bot bấm mù qua gương vẫn thắng được một số ít (tới 7/100; tới 13/100 nếu đặt lại gương mỗi lần bị hất).	Đã chốt
+23	9	Chỉ bắn từ phía trước; nổ nhiều phép Trễ cùng lúc; đóng băng liên tục; thử ghim bằng gương; lặp một lối hai lần; luân phiên mù; để gương đứng sẵn rồi bắn mù.	Test headless	Đạt phần lớn. 27 trong 413 nhịp bắn bừa thắng quá mức đặt ra, cao nhất 8/20.	Đã chốt
 25	Câu hỏi mở và rủi ro
 26	Câu hỏi hoặc rủi ro	Cách xử lý	Trạng thái
 27	Phòng 8 (ba đèn) đã dựng; chưa ai chơi.	Playtest: người mới có hiểu luật "một lần" và nghĩ ra ai giữ cửa không.	Cần test
@@ -28,10 +28,10 @@
 30	=Đóng băng kéo dài 5 giây, dài hơn hồi chiêu các phép Ice nên có thể khóa Lính Đá Rêu mãi. (Boss đã có 5 giây miễn băng.)	Theo dõi ở playtest; nếu cần thì thêm miễn nhiễm ngắn.	Đề xuất
 31	Thời lượng 15 đến 25 phút là ước lượng.	Đo thời gian từng phòng.	Cần test
 32	Bù nhìn trong bản web chỉ đếm lượt trúng, không có máu (thẻ cũ ghi 3 HP).	Giữ như bản web.	Đề xuất
-33	Luật khắc phép, băng, Trễ và nhịp địch ghi Đề xuất mới thử trên bản nháp. Cột Kết quả ở trên là của bản web đang chạy.	Làm vào game rồi chạy lại toàn bộ kiểm tra. Đo lại phần mở đầu và phòng 1 theo luật khắc mới.	Cần test
-34	Boss với người chơi chậm (80% tốc độ): bot gương + đóng băng thắng 11/20, mục tiêu 15/20. Bot Trễ + đóng băng cho kết quả thất thường.	Chơi thử trước, rồi mới chỉnh tốc độ boss.	Cần test
-35	Boss trước người bắn bừa: 17 trong 413 nhịp thắng quá mức cho phép, cao nhất 6/20.	Chủ dự án chọn sau khi chơi thử: nâng mức cho phép hoặc siết boss.	Cần test
-36	Bến Đá phòng 6 phải về bàn khắc hai lần; phòng 8 cách (a) chỉ còn một bộ phép.	Hỏi người chơi có thấy phiền không. Nếu có thì thêm bàn khắc ở bến.	Cần test
+33	Phần mở đầu và phòng 1 mới chỉ có bot chơi, chưa có người chơi.	Playtest 3 đến 5 người mới: đi trong 5 giây đầu, bắn trong 45 giây, xong phần mở đầu trong 3 đến 5 phút, 3 người tự qua.	Cần test
+34	Boss với người chậm: phản ứng trễ 0,8 giây thì bot Trễ + đóng băng thắng 0/20; đi chậm 80% thì bot gương + đóng băng thắng 11/20.	Chủ dự án chơi thấy khá ổn, giữ nguyên số. Theo dõi ở người mới.	Cần test
+35	Boss trước người bắn bừa: 27 trong 413 nhịp thắng quá mức đặt ra, cao nhất 8/20.	Giữ nguyên sau khi chủ dự án chơi. Siết boss nếu người mới cũng thắng bằng bắn bừa.	Cần test
+36	Bến Đá phòng 6 phải về bàn khắc hai lần; phòng 8 cách (a) chỉ còn một bộ phép; phòng 4 làm ẩu vẫn qua được 25% số lần.	Hỏi người chơi có thấy phiền không. Nếu có thì thêm bàn khắc ở bến.	Cần test
 37	P4 chỉ có một lời giải. Bot chỉ bắn Sóng liên tục vẫn thắng 5/20.	Playtest: người mới có nhận ra bụi rơm chiếm chỗ đứng không.	Cần test
 39	=Thời gian hạ bằng Fire (giây, tính từ thẻ Phép và Thông số). Số đòn Fire để hạ Lính Mang Cửa: 1.
 40	Mã phép	Tên	Hồi chiêu	Hạ Lính Đá Rêu	Hạ boss
