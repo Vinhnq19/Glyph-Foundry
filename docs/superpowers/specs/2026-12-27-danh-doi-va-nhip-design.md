@@ -1,6 +1,6 @@
 # Đánh đổi và nhịp: thiết kế
 
-Ngày 2026-12-27. Trạng thái: **chủ dự án duyệt 2026-12-27**. Chưa có dòng code nào trong repo bị đổi; mọi số bên dưới đo trên bản dựng thử ở thư mục nháp.
+Ngày 2026-12-27. Trạng thái: **chủ dự án duyệt 2026-12-27**. Các luật này nay đã có trong game web (`khu-1-web`), **chờ chủ dự án chơi thử**. Số ghi “bản dựng thử” đo trên bản nháp trước khi dựng; số boss ở mục 4 và 8 đo trên engine cuối.
 
 ## 1. Phản hồi và thay đổi
 
@@ -54,7 +54,7 @@ Vì sao 7 chứ không phải 5 hoặc 6: ở lối “đá ở phòng 5, đi b�
 - Thi triển lại ô đang có phép chờ (chọn ô bằng phím 1/2/3 nếu chưa chọn, rồi bấm chuột trái) thì phép nổ từ chỗ và hướng đã lưu. Riêng phím 1/2/3 chỉ chọn ô, không bắn. Không hết hạn. Reset hoặc đổi phòng thì bỏ. Mở bảng thì đứng yên như cũ. Cổng đóng đè điểm neo thì phép tắt.
 - Khắc lại ô đó ở bàn không xóa phép đang chờ.
 - **Lối của đòn boss tính theo trạng thái boss** (Đề xuất của Claude): qua gương; nếu không, boss đang băng thì là “đóng băng”; nếu không thì “Trễ”. Lý do ở mục 7.
-- **Chống bấm đúp** (Đề xuất của Claude): giữ chuột không tạo thêm lần bắn (`mousedown` chỉ chạy một lần mỗi lần bấm, nên không cần lọc thêm; vẫn kiểm trên trình duyệt); lúc nổ, ô nhận hồi chiêu của phép (đã dựng thử). Với hồi chiêu lúc nổ, các bot boss chính không đổi quá 1 trận trên 20 (100% tốc độ / 80% / chậm nhìn 0,8 s): gương + Trễ 18/18/17; gương + đóng băng 13/11/16; Trễ + đóng băng, bot thứ nhất, 5/18/16. Bot Trễ + đóng băng thứ hai tụt từ 13 xuống 7 (100% tốc độ) và từ 5 xuống 1 (chậm nhìn), nên cặp này vẫn đo còn yếu.
+- **Chống bấm đúp** (Đề xuất của Claude): giữ chuột không tạo thêm lần bắn (`mousedown` chỉ chạy một lần mỗi lần bấm, nên không cần lọc thêm; vẫn kiểm trên trình duyệt); lúc nổ, ô nhận hồi chiêu của phép (đã dựng). Trên bản dựng thử, với hồi chiêu lúc nổ, các bot boss chính không đổi quá 1 trận trên 20 (100% tốc độ / 80% / chậm nhìn 0,8 s): gương + Trễ 18/18/17; gương + đóng băng 13/11/16; Trễ + đóng băng, bot thứ nhất, 5/18/16. Bot Trễ + đóng băng thứ hai tụt từ 13 xuống 7 (100% tốc độ) và từ 5 xuống 1 (chậm nhìn), nên cặp này vẫn đo còn yếu.
 - Dấu trên sàn (vòng, hướng, “Bắn lại để nổ”) và dấu trên ô phép, thay cho đồng hồ đếm ngược.
 
 ### 3.4 Địch
@@ -73,7 +73,7 @@ Lính Mang Cửa 55, không phải 50: ở 50 lối “đóng băng sườn” c
 
 ## 4. Bảng phòng
 
-Ký hiệu: Đ = Đạn, T = Tia, S = Sóng. “Dư” là số giây được phép chần chừ thêm ở **bước gắt nhất**, mọi bước khác hoàn hảo. Cột “trước” đo trên luật hiện tại (bộ lời giải cũ); cột “sau” đo trên bản dựng thử.
+Ký hiệu: Đ = Đạn, T = Tia, S = Sóng. “Dư” là số giây được phép chần chừ thêm ở **bước gắt nhất**, mọi bước khác hoàn hảo. Cột “trước” đo trên luật cũ (bộ lời giải cũ); cột “sau” đo trên bản dựng thử, chưa đo lại trên engine cuối.
 
 | Đoạn | Lời giải còn lại (cấu hình) | Khắc lại ở | Dư trước | Dư sau |
 |---|---|---|---|---|
@@ -91,29 +91,30 @@ Khoảng nghỉ đều trước **mọi** thao tác, cấu hình tốt nhất: m
 
 Không phòng nào mất hết lời giải; phòng có nhiều lời giải vẫn còn ít nhất hai. **Mất đi:** phòng 8 cách A dùng Sóng Băng (Sóng đã mang Lửa); phòng 3, 4, 5 mất các cặp hai phép cùng là Tia (ví dụ Tia Băng + Tia Đẩy), thay bằng Đạn hoặc Sóng Đẩy; boss mất cặp Sóng Lửa Trễ + Sóng Băng Trễ.
 
-**Boss, số trận thắng trên 20** (bot có hiểu biết; “chậm nhìn” là thấy boss trễ chừng ấy):
+**Boss, số trận thắng trên 20** trên engine cuối (bot có hiểu biết; “chậm nhìn” là thấy boss trễ chừng ấy):
 
 | Bot | 100% tốc độ | 80% tốc độ | Chậm nhìn 0,8 s | Luật cũ: 80% / 0,8 s |
 |---|---|---|---|---|
 | Gương + Trễ | 18 | 17 | 17 | 3 / 13 |
 | Gương + đóng băng | 13 | 11 | 16 | 3 / 3 |
-| Trễ + đóng băng (bot tốt nhất) | 13 | 18 | 16 | 1 / 19 |
+| Trễ + đóng băng | 18 | 17 | 0 | 1 / 19 |
 
-Đo ở boss 80/90/100 (Lính Mang Cửa không có ở phòng boss). Mục tiêu 15/20: **gương + đóng băng ở 80% tốc độ chỉ 11/20, chưa đạt.** Bot “Trễ + đóng băng” dao động 0–20 giữa các bộ số nên số của nó yếu (mục 8).
+Đo ở boss 80/90/100. Mục tiêu 15/20: **gương + đóng băng ở 80% tốc độ chỉ 11/20, chưa đạt.** Số của Trễ + đóng băng yếu: ở cột chậm nhìn mọi trận thua đều do hết giờ vì băng không bao giờ trúng; một bot biến thể được 20 ở đó nhưng chỉ 11 ở tốc độ thường.
 
-Boss bắn mò: 24 nhịp chạy mặc định của bộ test đều trong giới hạn hiện tại (nhiều nhất 3/20). Bộ đầy đủ 413 nhịp: **17 nhịp vượt trần** (trần 1/20, hoặc 2–4 ở các nhịp đã được ghi nhận), nhiều nhất 6/20 (“gương đặt lại, Sóng nhắm gương, cách 1 giây, tia đều”); phần lớn là cặp Sóng Lửa Trễ + Tia Băng Trễ với đạn lửa bắn đều. Trần cao nhất hiện nay là 4.
+Boss bắn mò, bộ đầy đủ 413 nhịp: **27 nhịp vượt trần**, cao nhất 8/20 (“gương đặt lại, đạn nhắm gương, cách 0,5 giây, tia đều”). Nguyên nhân: Đạn Lửa Trễ + Băng Trễ + tia bắn đều tự đổi lối qua lại. Trong bộ test còn hỏng một nhịp: “gương để lại: tia nhắm gương, cách 0 giây, tia đều”, 3/20, trần 2.
 
 ## 5. Đã thử
 
 - Mỗi phòng 1–8 đi từ chỗ xuất phát bằng bot, thử **mọi** cấu hình hợp luật, khắc lại chỉ khi đứng trong tầm bàn.
 - Khoảng nghỉ 0,1–3,0 giây trước mọi thao tác; 80% tốc độ + 0,5 giây; dư của từng bước.
-- Toàn bộ test hiện có trên bản dựng thử (trừ bộ bắn mò, bộ bot hiểu biết và test build): 551 test, **130 hỏng**. Trả mọi luật và số về cũ thì các file đó đạt hết, nên không có lỗi do cách dựng. Bật riêng từng thay đổi: một hình thái 70, băng 23, Trễ 43, địch 26 (có test hỏng ở nhiều nhóm). Phần lớn là test ghi số cũ hoặc dùng hai phép cùng hình thái. Ba chỗ là thay đổi thật: chạy đua ở phòng 6 (đã đóng bằng Lính Mang Cửa 55); phòng 4 kiểu làm ẩu (đóng băng, đẩy một phát) để lính chết nhiều hơn, còn sống 24/32 = 75% thay vì ít nhất 80%; phòng 4 người đứng yên trên bờ không còn bị lính chạm trong khoảng test chờ.
+- Toàn bộ test lúc đó trên bản dựng thử (trừ bộ bắn mò, bộ bot hiểu biết và test build): 551 test, **130 hỏng**. Trả mọi luật và số về cũ thì các file đó đạt hết, nên không có lỗi do cách dựng. Bật riêng từng thay đổi: một hình thái 70, băng 23, Trễ 43, địch 26 (có test hỏng ở nhiều nhóm). Phần lớn là test ghi số cũ hoặc dùng hai phép cùng hình thái. Ba chỗ là thay đổi thật: chạy đua ở phòng 6 (đã đóng bằng Lính Mang Cửa 55); phòng 4 kiểu làm ẩu (đóng băng, đẩy một phát) để lính chết nhiều hơn, còn sống 24/32 = 75% thay vì ít nhất 80%; phòng 4 người đứng yên trên bờ không còn bị lính chạm trong khoảng test chờ.
 - Các quét “lời giải bị cấm” và test khe của phòng 3–8, chạy lại với phép chờ tự nổ sau 2 giây (để quét được phép Trễ): **đều rỗng**, kể cả quét gương phòng 8. Một test dò của bộ harness hỏng vì dùng Tia Đẩy + Tia Lửa. Kiểm trần số ô băng (kênh phòng 3, 4; hành lang phòng 6) đạt khi băng 7 giây đi với hồi chiêu 1,8.
 
 ## 6. Chưa thử
 
 - Chưa có người chơi thật. Bot đi đúng đường, ngắm chuẩn, không chần chừ giữa đường, nên dư thật sẽ thấp hơn.
-- Chưa dựng: giao diện bảng ba hàng, vẽ bàn khắc, dấu phép chờ, hoạt hình báo đòn, chống bấm đúp.
+- Bảng ba hàng, bàn khắc, Trễ, báo đòn và băng đã dựng và đã kiểm trên Chrome headless (không lỗi trang); chưa ai đánh giá bằng mắt người chơi.
+- Trên engine cuối: các quét lời giải bị cấm đều rỗng, và không có gương thì không thắng được cuộc chạy đua ở phòng 6.
 - Chưa quét lối cấm mới do nổ Trễ từ xa sau khi thế giới đã đổi (đá đã dời, gương đã đổi chỗ). Các quét cũ chạy với phép chờ tự nổ sau 2 giây.
 - Bến phòng 6 chỉ thử lối đốt rễ từ ô đá chìm; hai lối dùng gương ở đó chưa thử với luật mới.
 - Phòng 7 lối B chỉ đi hết phòng bằng bộ bot mới; chưa thử riêng từng điểm đặt lửa 780 và 825.
@@ -132,13 +133,14 @@ Trễ không hết hạn còn cho phép đẩy đá hoặc bắc cầu từ xa v
 
 ## 8. Điểm còn mở
 
-1. **Gương + đóng băng 11/20 ở 80%.** Chọn: chấp nhận (đây là lối khó nhất, hai lối kia đạt), hoặc hạ boss thêm và đo lại.
-2. **Trễ + đóng băng khó hơn hẳn** vì Băng không còn được nằm ở Sóng khi Lửa Trễ đã chiếm Sóng. Người chơi vẫn làm được bằng Tia Băng Trễ nhưng phải dựng góc. Cần người thật thử.
+1. **Gương + đóng băng 11/20 ở 80%.** Chọn: chấp nhận (đây là lối khó nhất), hoặc hạ boss thêm và đo lại.
+2. **Trễ + đóng băng được 0/20 khi chậm nhìn 0,8 s**, và số của bot này yếu (mục 4). Băng không còn nằm ở Sóng được khi Lửa Trễ đã chiếm Sóng. Cần người thật thử.
 3. **Bến phòng 6 bắt đi bàn khắc hai lần** (Đẩy → Lửa → Băng), chỉ T Lửa + T Băng qua được. Có thể thêm một mỏm đá hoặc bàn thứ hai ngay ở bến; chưa làm.
 4. **Phòng 8 cách A chỉ còn một cấu hình.**
 5. Băng 7 giây làm “lính chìm khi tan” chậm hơn: đứng chờ lâu hơn 3 giây.
-6. **Boss bắn mò vượt trần ở 17/413 nhịp.** Cần chọn: nâng trần, hoặc siết boss (ví dụ khoảng cách tối thiểu khi nổ Trễ) và đo lại.
-7. Phòng 4 dễ hơn một chút với người làm ẩu (25% thắng ngay, trước 17%).
+6. **Boss bắn mò vượt trần ở 27/413 nhịp.** Cần chọn: nâng trần, hoặc siết boss (ví dụ khoảng cách tối thiểu khi nổ Trễ) và đo lại.
+7. Phòng 4 dễ hơn với người làm ẩu: đóng băng kênh, đẩy một phát, đi vòng xuống phía nam thì lính đứng chờ trên băng và chết đuối; lính chỉ còn sống 24/32 = 75%.
+8. **2 test còn hỏng, chờ chủ dự án quyết:** “phòng 4, đóng băng rồi đẩy một phát, lính còn sống ít nhất 80% trong 32 lượt” (75%) và nhịp boss bắn mò “gương để lại” ở mục 4 (3/20, trần 2).
 
 ## 9. Ảnh hưởng tới phần mở đầu đang gác
 

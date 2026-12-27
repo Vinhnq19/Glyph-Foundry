@@ -3,7 +3,7 @@
 // claims it cannot.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { loadEngine, makeBot, searchPushes, maxFrozenTiles } = require('./harness.cjs');
+const { loadEngine, makeBot, searchPushes, maxFrozenTiles, walkablePixels } = require('./harness.cjs');
 
 const engine = loadEngine();
 const ROOM = 3;
@@ -78,5 +78,35 @@ for (const spells of [['beam-ice', 'projectile-push'], ['area-ice', 'beam-push']
   test(`room 4: running in circles with ${spells.join(' and ')} never opens the gate`, () => {
     assert.deepEqual(wins(spells, { circle: true }), []);
     assert.deepEqual(wins(spells, { circle: true, aimAtGuard: true }), []);
+  });
+}
+
+// Sóng Băng without Tia Băng: its ice waits under the player, so could they stand mid-canal and
+// freeze all seven tiles? Not while the stone stands between the nook and the canal.
+test('room 4: with the stone in place, area ice never gets a player or a freeze mid-canal', () => {
+  const bot = makeBot(engine, ROOM, 'area-ice');
+  freezeAll(bot.st); // the most floor any ice could give
+  const floor = walkablePixels(engine, bot.st);
+  assert.deepEqual(floor.filter(([x, y]) => x >= 440 && x < 720 && y >= 320 && y < 360), []);
+  // Sampled: every 6th pixel each way, and every pixel of the nook's west end, within a wave's reach of the canal.
+  const got = new Set();
+  for (const [x, y] of floor) {
+    if (x < 300 || x > 880 || y < 180 || y > 500 || ((x % 6 || y % 6) && !(y >= 342 && y <= 344 && x < 800))) continue;
+    const { st } = makeBot(engine, ROOM, 'area-ice');
+    Object.assign(st.player, { x, y });
+    engine.castSpell(st, 0, x + 100, y);
+    for (const w of st.rooms[ROOM].waters) if (w.isFrozen) got.add(w.id);
+  }
+  assert.deepEqual([...got].sort(), ['canal_r4_5', 'canal_r4_6', 'canal_r4_7']);
+});
+
+// Every set of the tiles the wave can reach, held for good, with each partner that can push.
+// Fire beside Sóng Băng only melts, so these sets cover it.
+for (const push of ['projectile-push', 'beam-push']) {
+  test(`room 4: area ice then ${push} never brings the stone to the plate`, () => {
+    for (let set = 0; set < 8; set++) {
+      const setup = st => st.rooms[ROOM].waters.slice(4).forEach((w, i) => { w.isFrozen = Boolean(set >> i & 1); });
+      assert.equal(searchPushes(engine, ROOM, { spells: [push], maxFrozen: 0, success: onPlate, setup }), null, `set ${set}`);
+    }
   });
 }

@@ -2,9 +2,18 @@
 
 Đọc file này đầu tiên khi mở phiên mới. Cập nhật lại sau mỗi bước hoàn tất.
 
-**Cập nhật lần cuối:** 2026-12-24. Cả 10 đoạn chơi được, đã có cốt truyện; kế hoạch chướng ngại đã duyệt và làm một phần. **Đoạn 2 và 6 đã dựng, chờ chủ dự án chơi thử.** GDD đã sửa theo, nhánh đã đẩy và merge vào `main`. **Đoạn 5 "rễ giữ khối đá" đã dựng vào game thật, đã đẩy và merge vào `main` theo yêu cầu của chủ dự án; chưa người nào chơi.** Phần GDD cho đoạn 5 đã duyệt, ghi lên Google và đồng bộ 2026-12-24.
+**Cập nhật lần cuối:** 2026-12-27. Luật “đánh đổi và nhịp” đã vào game, chờ chủ dự án chơi thử (đoạn ngay dưới). Cả 10 đoạn chơi được, đã có cốt truyện; kế hoạch chướng ngại đã duyệt và làm một phần. **Đoạn 2 và 6 đã dựng, chờ chủ dự án chơi thử.** GDD đã sửa theo, nhánh đã đẩy và merge vào `main`. **Đoạn 5 "rễ giữ khối đá" đã dựng vào game thật, đã đẩy và merge vào `main` theo yêu cầu của chủ dự án; chưa người nào chơi.** Phần GDD cho đoạn 5 đã duyệt, ghi lên Google và đồng bộ 2026-12-24.
 
-**2026-12-27:** đã viết hai kế hoạch: “đánh đổi và nhịp” (`docs/superpowers/specs/2026-12-27-danh-doi-va-nhip-design.md`, `docs/superpowers/plans/2026-12-27-danh-doi-va-nhip.md`) và phần mở đầu (`docs/superpowers/specs/2026-12-27-mo-dau-design.md`, `docs/superpowers/plans/2026-12-27-mo-dau.md`). Cả hai đã ghi vào GDD dạng “Đề xuất”. Doc one-sheet chưa đổi, vì đó là tài liệu CV tả những gì đang chơi được; sửa sau khi dựng xong luật. Thứ tự dựng: “đánh đổi và nhịp” trước, rồi phần mở đầu. Chủ dự án duyệt làm 10 task cơ chế (2026-12-27), dừng ở mốc chơi thử trước khi sang phần mở đầu.
+**2026-12-27, đang ở mốc chơi thử:** cả 10 task cơ chế của “đánh đổi và nhịp” (A1–A4, B1, C1, C2, D1–D3) đã làm trên `khu-1-web`, commit từ `98a4710` đến `5c4222e`, **chưa push**. Luật mới: mỗi hình thái một nguyên tố, khắc lại ở bàn khắc; băng trụ 7 giây và không tan khi đang đứng trên; Trễ nổ khi bắn lại; địch chậm hơn và báo trước khi đánh.
+
+- **Chơi thử:** mở `dist/glyph-foundry.html` (dựng lại: `node tools/build.cjs`), chơi đoạn 1–9 rồi cho biết: một hình thái một nguyên tố có là lựa chọn thật không; đi bộ về bàn khắc có bực không (nhất là Bến Đá ở đoạn 6, phải quay lại hai lần); băng có công bằng không; “bắn lại để nổ” có dễ hiểu không; boss còn căng không.
+- **Đã kiểm:** bảng khắc, bàn khắc, Trễ, báo đòn và băng trên Chrome headless, không lỗi trang; các quét lời giải bị cấm đều rỗng; không có Gương thì không thắng được cuộc chạy đua ở đoạn 6.
+- **2 test còn hỏng, chờ chủ dự án quyết:** (1) phòng 4, “đóng băng rồi đẩy một phát thì lính còn sống ít nhất 80% trong 32 lượt”: đo được 24/32 = 75% (làm ẩu: đóng băng kênh, đẩy một phát, đi vòng xuống phía nam; lính đứng chờ trên băng và chết đuối); (2) boss bắn mò, “gương để lại: tia nhắm gương, cách 0 giây, tia đều”: thắng 3/20, trần 2.
+- **Boss, bot có hiểu biết**, số trận thắng trên 20 (tốc độ 100% / 80% / chậm nhìn 0,8 s): Trễ + đóng băng 18/17/0 (trận thua đều do hết giờ vì băng không bao giờ trúng; một bot biến thể được 20 ở đó nhưng chỉ 11 ở tốc độ thường, nên số này yếu); Trễ + gương 18/17/17; gương + đóng băng 13/11/16.
+- **Boss, bắn mò:** 27/413 nhịp vượt trần, cao nhất 8/20 (“gương đặt lại, đạn nhắm gương, cách 0,5 giây, tia đều”). Nguyên nhân: Đạn Lửa Trễ + Băng Trễ + tia bắn đều tự đổi lối qua lại.
+- **Cũng chờ quyết:** phòng 8 cách A chỉ còn một cấu hình.
+- **Bước tiếp:** chủ dự án chơi thử và trả lời. **Chưa bắt đầu kế hoạch phần mở đầu** cho tới khi họ bảo làm tiếp. `CLAUDE.md` còn tả luật **cũ** (ô phép, băng 4 giây, đồng hồ Trễ, số của khiên và boss, ghi chú file); task cuối của kế hoạch sửa nó sau khi chủ dự án đồng ý. Đến lúc đó, kế hoạch và thiết kế dưới đây là đúng.
+- **Tài liệu:** `docs/superpowers/specs/2026-12-27-danh-doi-va-nhip-design.md`, `docs/superpowers/plans/2026-12-27-danh-doi-va-nhip.md`. Phần mở đầu: `docs/superpowers/specs/2026-12-27-mo-dau-design.md`, `docs/superpowers/plans/2026-12-27-mo-dau.md`. Cả hai đã ghi vào GDD dạng “Đề xuất”; Doc one-sheet chưa đổi.
 
 ## Đang ở đâu
 
@@ -122,6 +131,8 @@ Luật hiện tại là mục 5 của thiết kế 2026-12-23: 3 vết thương,
 | Skill của dự án: `glyph-plan` (lập kế hoạch), `glyph-design` (thiết kế và đánh giá phòng, boss, độ khó, gợi ý, nhật ký chơi), `glyph-review` (rà soát, chỉ đọc), `glyph-dream` (rút kinh nghiệm từ các phiên; ghi chú riêng nằm trong `.claude/memory/local/`, không vào git) | `.claude/skills/` |
 
 Cách làm đang dùng: skill `superpowers:subagent-driven-development`. Mỗi bước một subagent Sonnet làm, một subagent Sonnet khác kiểm tra, rồi mới sang bước sau.
+
+Từ 2026-12-27, theo yêu cầu của chủ dự án, Antigravity làm cùng với model Helium (`gemini-helium-medium` để viết, `-high` để rà soát), gọi qua runner của skill `trio-orchestrator` trong một git worktree riêng; nó đã viết code cho A3, A4, C1, C2, D1, D3.
 
 ## Quyết định và phản hồi của chủ dự án
 
