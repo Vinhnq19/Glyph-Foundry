@@ -56,7 +56,7 @@ test('the release carries scripts that parse, the licence and Vietnamese text', 
   scripts.forEach((code, i) => new vm.Script(code, { filename: sources[i] }));
   assert.ok(html.includes('Permission is hereby granted'), 'Pixi licence');
   assert.ok(html.includes('<meta charset="UTF-8">'));
-  assert.ok(html.includes('XƯỞNG KHẮC CỔ NGỮ'));
+  assert.ok(html.includes('KHẮC PHÉP THUẬT'));
   assert.notEqual(html.charCodeAt(0), 0xFEFF);
   assert.equal(html.includes('\r'), false, 'the same bytes from a CRLF and an LF checkout');
   assert.equal(build(ROOT), html);
