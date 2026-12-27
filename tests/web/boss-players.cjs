@@ -71,9 +71,10 @@ function inReach(engine, st, spell, boss) {
 
 // Sets off each waiting spell once the boss, as last seen, is in its reach with the anchor
 // outside its front arc.
-function releaseWhenItCatches(engine, st, seen) {
+function releaseWhenItCatches(engine, st, seen, slot = null) {
   if (!seen.facing) return;
   for (const spell of [...st.pending]) {
+    if (slot !== null && spell.slot !== slot) continue;
     const dx = spell.ox - seen.x;
     const dy = spell.oy - seen.y;
     const offShield = dx * seen.facing.x + dy * seen.facing.y < Math.cos(engine.CONFIG.SHIELD_HALF_ANGLE) * Math.hypot(dx, dy);
@@ -271,8 +272,8 @@ const onHeels = (st, now) => {
   return d > 60 && d < 200;
 };
 // Casting a slot that still waits would set it off, so nothing is left there twice.
-const leave = (engine, st, slot) => !st.pending.some(p => p.slot === slot) &&
-  engine.castSpell(st, slot, st.player.x + 1, st.player.y);
+const leave = (engine, st, slot, x = st.player.x + 1, y = st.player.y) => !st.pending.some(p => p.slot === slot) &&
+  engine.castSpell(st, slot, x, y);
 
 // The nearest free spot behind a frozen boss, with a clear line to it.
 function behind(engine, st, boss) {
@@ -325,21 +326,37 @@ function eyes(st) {
 function delayFreezeThink(engine, st, rnd) {
   const run = runner(engine, st);
   const look = eyes(st);
+  let iced = 0; // frames the boss has been seen frozen
   return (_, now, frame) => {
     const s = look();
-    releaseWhenItCatches(engine, st, s);
-    if (s.frozen) return s.last === 'freeze' || s.stunned ? run(now, frame) : strikeFrozen(engine, st, rnd, run, 2, s, now, frame);
-    if (onHeels(st, now)) {
-      if (s.last !== 'delay') {
-        if (!s.stunned) leave(engine, st, 0);
-      } else if (!s.immune) {
-        leave(engine, st, 1);
-      }
+    iced = s.frozen ? iced + 1 : 0;
+    const move = run(now, frame);
+    // A waiting spell is set off only when it can still wound or freeze.
+    const release = slot => releaseWhenItCatches(engine, st, s, slot);
+    // A line is aimed the way the player runs, where the boss will follow.
+    const layBehind = slot => {
+      const [x, y] = move[0] || move[1] ? move : [1, 0];
+      leave(engine, st, slot, st.player.x + x * 200, st.player.y + y * 200);
+    };
+    if (s.stunned) return move;
+    if (s.frozen) {
+      // Nothing to add after a freeze wound, or with the ice about to let go: a shot on the
+      // thawed shield would put the boss on its guard.
+      if (s.last === 'freeze' || iced * DT > engine.CONFIG.FREEZE_DURATION - 0.5) return move;
+      release(0);
+      return strikeFrozen(engine, st, rnd, () => move, 2, s, now, frame);
     }
-    return run(now, frame);
+    if (s.last !== 'delay') {
+      release(0);
+      if (onHeels(st, now)) layBehind(0);
+    } else {
+      if (!s.immune) release(1);
+      if (onHeels(st, now)) layBehind(1);
+    }
+    return move;
   };
 }
-const DELAY_FREEZE = ['area-fire-delay', 'projectile-ice-delay', 'beam-fire'];
+const DELAY_FREEZE = ['area-fire-delay', 'beam-ice-delay', 'projectile-fire'];
 
 function delayFreezePlayer(engine, seed, limit = 90) {
   const game = setup(engine, seed, ...DELAY_FREEZE);

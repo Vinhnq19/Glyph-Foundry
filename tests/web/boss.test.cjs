@@ -257,9 +257,9 @@ test('boss: the mirror alone wounds it once', () => {
   }
 });
 
-// The plan asks 18 of 20. Measured here: 17 of 20 (seeds 3, 8 and 18 lose), 87 of 100, since rule W5
-// makes delayed ice slower to come back. Guarded one below the measure. The mirror players, 15 and
-// 10 of 20 asked, are in boss-informed-*.test.cjs: each takes minutes.
+// The plan asks 16 of 20. Measured here: 18 of 20 at full speed, 17 at 80%, none when the boss is
+// seen 0.8 s late (this player then misjudges how near it is). The mirror players, 15 and 10 of
+// 20 asked, are in boss-informed-*.test.cjs: each takes minutes.
 test('boss: delay with freeze wins', () => {
   let wins = 0;
   for (let seed = 1; seed <= 20; seed++) wins += delayFreezePlayer(engine, seed).won ? 1 : 0;
