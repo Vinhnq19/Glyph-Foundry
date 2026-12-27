@@ -86,7 +86,8 @@ function debugGoToRoom(number) {
 
 function debugSkipRoom() {
   if (gameState.isCraftingOpen || gameState.isNotebookOpen) return;
-  debugGoToRoom(gameState.currentRoomIndex + 2);
+  const { targetRoom } = gameState.rooms[gameState.currentRoomIndex].exit;
+  if (targetRoom !== null) debugGoToRoom(targetRoom + 1);
 }
 
 debugSkipButton.addEventListener('click', () => {
@@ -98,7 +99,7 @@ const debugEl = id => document.getElementById(`debug-${id}`);
 const debugSlotPickers = [1, 2, 3].map(n => debugEl(`slot-${n}`));
 
 {
-  debugEl('room').append(...gameState.rooms.map((room, i) => new Option(room.titleVi, i + 1)));
+  debugEl('room').append(...gameState.rooms.map((room, i) => new Option(room.label ? `${room.label}: ${room.titleVi}` : room.titleVi, i + 1)));
   const spells = [new Option('Trống', '')];
   for (const form of Object.values(FORMS)) {
     for (const effect of Object.values(EFFECTS)) {

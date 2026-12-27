@@ -8,10 +8,15 @@ const HINT = 'Lại bàn khắc để khắc lại';
 
 test('every room has crafting tables at its spawns with unique ids', () => {
   const rooms = engine.createRooms();
-  assert.equal(rooms.length, 10);
+  assert.equal(rooms.length, 14);
   const ids = new Set();
   for (const room of rooms) {
     assert.ok(Array.isArray(room.craftSpots), `room ${room.id + 1} missing craftSpots`);
+    // P1 has one ready bolt and nothing to craft it from.
+    if (room.key === 'p1') {
+      assert.equal(room.craftSpots.length, 0);
+      continue;
+    }
     assert.ok(
       room.craftSpots.some(s => s.x === room.playerSpawn.x && s.y === room.playerSpawn.y),
       `room ${room.id + 1} missing table at playerSpawn`
@@ -49,7 +54,7 @@ test('no crafting table centre lies inside a solid or water rectangle', () => {
 });
 
 test('every room entry table is within reach of a reachable point', () => {
-  for (let i = 0; i < 10; i++) {
+  for (const i of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13]) {
     const st = engine.createGameState(i);
     const room = st.rooms[st.currentRoomIndex];
     const entry = room.craftSpots.find(s => s.x === room.playerSpawn.x && s.y === room.playerSpawn.y);

@@ -86,7 +86,9 @@ function initRoom(state, roomIndex) {
   dropTakenPickups(state, room);
   // A reset keeps the entry, so the hint counters and the log carry on.
   if (state.roomLog.at(-1)?.room !== roomIndex + 1) {
-    state.roomLog.push({ room: roomIndex + 1, time: 0, resets: 0, hints: 0, casts: 0 });
+    const entry = { room: roomIndex + 1, time: 0, resets: 0, hints: 0, casts: 0 };
+    if (room.label) entry.label = room.label;
+    state.roomLog.push(entry);
   }
 
   // The mirror comes back to hand, unless the room has a rack that keeps it at the entrance.
@@ -656,10 +658,10 @@ function nextHint(state) {
 
 // The playtest log as plain text, for the player to copy by hand.
 function formatRoomLog(state, { favourite = '', rating = '' } = {}) {
-  const lines = state.roomLog.map(({ room, time, resets, hints, casts }) => {
+  const lines = state.roomLog.map(({ room, label, time, resets, hints, casts }) => {
     const seconds = Math.floor(time + 1e-6);
     const clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-    return `Đoạn ${room}: ${clock}, đặt lại ${resets}, gợi ý ${hints}, thi triển ${casts}`;
+    return `${label ?? `Đoạn ${room}`}: ${clock}, đặt lại ${resets}, gợi ý ${hints}, thi triển ${casts}`;
   });
   // One line per answer; a tab or line break typed by the player would split it.
   const oneLine = text => text.replace(/\s+/g, ' ').trim();

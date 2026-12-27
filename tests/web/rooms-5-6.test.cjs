@@ -7,7 +7,7 @@ const gate = (bot, id) => bot.room().gates.find(g => g.id === id);
 
 test('the rooms run 4 to 8 and the last one ends the run', () => {
   const rooms = engine.createRooms();
-  assert.deepEqual(plain(rooms.slice(3).map(r => r.exit.targetRoom)), [4, 5, 6, 7, 8, 9, null]);
+  assert.deepEqual(plain(rooms.slice(3, 10).map(r => r.exit.targetRoom)), [4, 5, 6, 7, 8, 9, null]);
   assert.equal(rooms[4].titleVi, 'Đoạn 5: Hang Gương');
   assert.equal(rooms[5].titleVi, 'Đoạn 6: Lối Canh');
   assert.equal(rooms[4].inscription.text, engine.INSCRIPTIONS[5]);

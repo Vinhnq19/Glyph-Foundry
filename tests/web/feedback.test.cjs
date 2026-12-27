@@ -206,7 +206,7 @@ test('standing on the plate, the player is told only once they step off and the 
 });
 
 test('no plate, or no weight from the start: nothing is said', () => {
-  for (const room of [0, 8, 9]) {
+  for (const room of [8, 9, 10]) {
     const bot = makeBot(engine, room);
     bot.wait(0.1);
     loseStone(bot);

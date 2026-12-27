@@ -15,7 +15,8 @@ const guard = (x, y, kind) => ({ id: 't_enemy', kind, x, y, radius: 16, hp: 3, m
 function arena(spells = [], setup = () => {}) {
   const bot = makeBot(engine, 0, ...spells);
   const room = bot.room();
-  Object.assign(room, { walls: [], crates: [], woods: [], waters: [], plates: [], gates: [], spikes: [], dummy: null, enemy: null, exit: null, inscription: null });
+  Object.assign(bot.st.player, { x: 160, y: 360 });
+  Object.assign(room, { walls: [], crates: [], woods: [], waters: [], plates: [], gates: [], spikes: [], dummy: null, enemy: null, exit: null, inscription: null, checkpoint: null, pickups: [] });
   setup(room, bot.st);
   return bot;
 }

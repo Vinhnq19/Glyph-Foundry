@@ -280,9 +280,18 @@ test('one run from room 1 to the summary', () => {
   };
   const mirror = (x, y) => assert.ok(engine.useMirror(st, x, y));
 
-  arm('projectile-fire');
-  bot.go([1000, 360]);
-  shoot(0, 1060, 360, 0.5);
+  arm('projectile-ice', 'beam-fire');
+  bot.go([380, 360]);
+  shoot(0, 600, 360, 1.1);
+  shoot(0, 600, 360, 1.1);
+  // At the table by the mark the bolt takes Push instead.
+  bot.go([520, 360]);
+  arm('projectile-push');
+  bot.go([660, 500]);
+  shoot(0, 900, 500, 0.8);
+  shoot(0, 900, 500, 0.8);
+  bot.go([660, 360], [980, 360]);
+  shoot(1, 1052, 360, 0.8);
   bot.go([1160, 360]);
 
   inRoom(2);

@@ -19,42 +19,48 @@ function createRooms() {
   return [
     {
       id: 0,
+      key: 'd1',
       titleVi: 'Đoạn 1: Cửa Di Tích',
-      objectiveVi: 'Đứng ở bàn khắc, nhấn E để khắc lời đầu tiên: gỗ khô chắn lối đông vẫn sợ lửa như thuở nào. Rồi thử đẩy tảng đá xuống nước, và thử lại khi nước hóa băng (R: làm lại phòng).',
+      objectiveVi: 'Nước sâu chắn lối đông. Qua nước, đưa tảng đá lên đĩa, rồi đốt lối ra.',
       hints: [
-        'Nhìn cổng phía đông: thứ đang chắn lối là một rào gỗ.',
-        'Gỗ cháy được. Về bàn khắc, nhấn E để khắc một phép mang Hỏa Viêm.',
-        'Khắc Đạn Thần + Hỏa Viêm, đứng ngang khe cổng phía đông rồi bắn vào rào gỗ.'
+        'Nước không có cầu. Lời nào làm nước đứng lại?',
+        'Ở bàn khắc, đổi một hình thái sang Băng Hàn rồi đóng cả hai cột nước.',
+        'Ở bàn tại mốc, đổi thêm một hình thái sang Xung Lực, đẩy đá hai lần; đốt rào bằng hình thái còn giữ Hỏa Viêm.'
       ],
-      playerSpawn: { x: 160, y: 360 },
-      craftSpots: [{ id: 'craft_r1_in', x: 160, y: 360 }],
+      playerSpawn: { x: 140, y: 360 },
+      craftSpots: [{ id: 'craft_r1_in', x: 140, y: 360 }, { id: 'craft_r1_mark', x: 520, y: 360 }],
       walls: [
         { id: 'w_top', x: 40, y: 40, width: 1200, height: 24 },
         { id: 'w_bottom', x: 40, y: 656, width: 1200, height: 24 },
         { id: 'w_left', x: 40, y: 40, width: 24, height: 640 },
         { id: 'w_right', x: 1216, y: 40, width: 24, height: 640 },
-        { id: 'w_bench_1', x: 300, y: 120, width: 24, height: 160 },
-        { id: 'w_bench_2', x: 300, y: 440, width: 24, height: 160 },
+        // The stone's lane: two sides, a stop at the east end and two nubs that keep the player out.
+        { id: 'w_lane_top', x: 720, y: 456, width: 200, height: 24 },
+        { id: 'w_lane_bottom', x: 720, y: 520, width: 200, height: 24 },
+        { id: 'w_lane_end', x: 900, y: 480, width: 20, height: 40 },
+        { id: 'w_lane_nub_top', x: 716, y: 480, width: 4, height: 8 },
+        { id: 'w_lane_nub_bottom', x: 716, y: 512, width: 4, height: 8 },
+        // A screen before the lane's mouth: without it a Push from the ice or the west bank reaches the stone.
+        { id: 'w_lane_screen', x: 560, y: 440, width: 24, height: 120 },
+        { id: 'w_gate_top', x: 920, y: 64, width: 24, height: 236 },
+        { id: 'w_gate_bottom', x: 920, y: 420, width: 24, height: 236 },
         { id: 'w_exit_top', x: 1040, y: 64, width: 24, height: 236 },
         { id: 'w_exit_bottom', x: 1040, y: 420, width: 24, height: 236 }
       ],
-      dummy: { id: 'dummy_1', x: 480, y: 200, radius: 18, hitCount: 0 },
-      crates: [
-        { id: 'crate_sandbox', x: 688, y: 464, width: 40, height: 40 }
-      ],
-      woods: [
-        { id: 'wood_sandbox', x: 740, y: 200, width: 44, height: 50, hp: 1, destroyed: false },
-        { id: 'wood_exit', x: 1040, y: 300, width: 24, height: 120, hp: 1, destroyed: false }
-      ],
+      dummy: null,
+      crates: [{ id: 'stone_r1', x: 780, y: 480, width: 40, height: 40 }],
+      woods: [{ id: 'wood_exit', x: 1040, y: 300, width: 24, height: 120, hp: 1, destroyed: false }],
       waters: [
-        { id: 'water_s1', x: 740, y: 460, width: 48, height: 48, isFrozen: false },
-        { id: 'water_s2', x: 788, y: 460, width: 48, height: 48, isFrozen: false }
+        { id: 'water_s1', x: 400, y: 64, width: 40, height: 592, isFrozen: false },
+        { id: 'water_s2', x: 440, y: 64, width: 40, height: 592, isFrozen: false }
       ],
-      plates: [],
-      gates: [],
+      plates: [{ id: 'plate_r1d', x: 860, y: 480, width: 40, height: 40, isPressed: false, linkedGateId: 'gate_r1d' }],
+      gates: [{ id: 'gate_r1d', x: 920, y: 300, width: 24, height: 120, isOpen: false, requires: ['plate'] }],
       spikes: [],
       enemy: null,
-      inscription: { x: 84, y: 360, text: INSCRIPTIONS[1] },
+      checkpoint: { x: 488, y: 64, width: 8, height: 592, spawn: { x: 520, y: 360 } },
+      pickups: [{ id: 'glyph_push', x: 600, y: 300, grant: { effects: ['push'] } }],
+      inscription: { x: 250, y: 560, text: INSCRIPTIONS[1] },
       exit: { id: 'exit_0', x: 1140, y: 320, width: 36, height: 80, targetRoom: 1, isOpen: true }
     },
     {
@@ -610,6 +616,111 @@ function createRooms() {
       // Floor relief of the three pieces; drawing only, nothing collides with it.
       mural: { x: 640, y: 390, radius: 70 },
       exit: { id: 'exit_9', x: 1150, y: 300, width: 66, height: 120, targetRoom: null, isOpen: true, isDoor: true }
+    },
+    // The prologue, indices 10-13. It runs before segment 1, but sits here so rooms 0-9 keep their numbers.
+    {
+      id: 10, key: 'p1', label: 'Mở đầu 1', titleVi: 'Tỉnh dậy', objectiveVi: '', dark: true,
+      playerSpawn: { x: 200, y: 360 },
+      craftSpots: [],
+      walls: [
+        { id: 'p1_north', x: 40, y: 40, width: 1200, height: 200 },
+        { id: 'p1_south', x: 40, y: 480, width: 1200, height: 200 },
+        { id: 'p1_west', x: 40, y: 240, width: 24, height: 240 },
+        { id: 'p1_east', x: 1216, y: 240, width: 24, height: 240 },
+        { id: 'p1_part_top', x: 960, y: 240, width: 24, height: 80 },
+        { id: 'p1_part_bottom', x: 960, y: 400, width: 24, height: 80 }
+      ],
+      dummy: null, crates: [], plates: [], spikes: [], enemy: null,
+      waters: [], gates: [],
+      woods: [{ id: 'straw_p1', x: 960, y: 320, width: 24, height: 80, hp: 1, destroyed: false, straw: true }],
+      pickups: [{ id: 'wand', x: 640, y: 440, grant: { casting: true, forms: ['projectile'], effects: ['fire'], slots: 1, spells: [[0, 'projectile', 'fire']] } }],
+      exit: { id: 'exit_p1', x: 1100, y: 320, width: 36, height: 80, targetRoom: 11, isOpen: true }
+    },
+    {
+      id: 11, key: 'p2', label: 'Mở đầu 2', titleVi: 'Đèn bên kia nước', objectiveVi: '',
+      hints: [
+        'Để ý xem lửa tắt ở đâu, và ngọn đèn nằm bên kia cái gì.',
+        'Đạn bị mặt nước nuốt mất; có một chữ soi thẳng qua nước được.',
+        'Ở bàn khắc ghép Tia với Lửa, rồi đứng ngay dưới đèn mà chiếu lên.'
+      ],
+      playerSpawn: { x: 140, y: 480 },
+      craftSpots: [{ id: 'craft_p2_in', x: 140, y: 480 }],
+      walls: [
+        { id: 'p2_top', x: 40, y: 40, width: 1200, height: 24 },
+        { id: 'p2_bottom', x: 40, y: 656, width: 1200, height: 24 },
+        { id: 'p2_left', x: 40, y: 40, width: 24, height: 640 },
+        { id: 'p2_right', x: 1216, y: 40, width: 24, height: 640 },
+        { id: 'p2_gate_top', x: 920, y: 64, width: 24, height: 356 },
+        { id: 'p2_gate_bottom', x: 920, y: 540, width: 24, height: 116 }
+      ],
+      dummy: null, crates: [], plates: [], spikes: [], enemy: null,
+      woods: [],
+      waters: [{ id: 'water_p2', x: 64, y: 200, width: 856, height: 80, isFrozen: false }],
+      lamps: [
+        { id: 'lamp_p2', x: 500, y: 100, width: 40, height: 40, linkedGateId: 'gate_p2', isLit: false }
+      ],
+      gates: [{ id: 'gate_p2', x: 920, y: 420, width: 24, height: 120, isOpen: false, requires: ['lamps'] }],
+      pickups: [{ id: 'glyph_beam', x: 360, y: 480, grant: { forms: ['beam'], slots: 2 } }],
+      exit: { id: 'exit_p2', x: 1100, y: 440, width: 36, height: 80, targetRoom: 12, isOpen: true }
+    },
+    {
+      id: 12, key: 'p3', label: 'Mở đầu 3', titleVi: 'Ba ngọn đèn', objectiveVi: '',
+      hints: [
+        'Đếm số đèn sáng mỗi lần: chúng tắt vì chưa cùng sáng.',
+        'Ba đèn chung dây phải bén lửa trong cùng một lần thi triển.',
+        'Ở bàn khắc ghép Sóng với Lửa, đứng giữa ba đèn rồi thi triển một lần.'
+      ],
+      playerSpawn: { x: 480, y: 360 },
+      craftSpots: [{ id: 'craft_p3_in', x: 480, y: 360 }],
+      walls: [
+        { id: 'p3_top', x: 40, y: 40, width: 1200, height: 24 },
+        { id: 'p3_bottom', x: 40, y: 656, width: 1200, height: 24 },
+        { id: 'p3_left', x: 40, y: 40, width: 24, height: 640 },
+        { id: 'p3_right', x: 1216, y: 40, width: 24, height: 640 },
+        { id: 'p3_gate_top', x: 920, y: 64, width: 24, height: 236 },
+        { id: 'p3_gate_bottom', x: 920, y: 420, width: 24, height: 236 }
+      ],
+      dummy: null, crates: [], plates: [], spikes: [], enemy: null,
+      woods: [], waters: [],
+      lamps: [
+        { id: 'lamp_p3_n', x: 460, y: 240, width: 40, height: 40, linkedGateId: 'gate_p3', isLit: false },
+        { id: 'lamp_p3_sw', x: 373, y: 390, width: 40, height: 40, linkedGateId: 'gate_p3', isLit: false },
+        { id: 'lamp_p3_se', x: 547, y: 390, width: 40, height: 40, linkedGateId: 'gate_p3', isLit: false }
+      ],
+      gates: [{ id: 'gate_p3', x: 920, y: 300, width: 24, height: 120, isOpen: false, requires: ['lamps'] }],
+      pickups: [{ id: 'glyph_area', x: 720, y: 360, grant: { forms: ['area'], slots: 3 } }],
+      exit: { id: 'exit_p3', x: 1100, y: 320, width: 36, height: 80, targetRoom: 13, isOpen: true }
+    },
+    {
+      id: 13, key: 'p4', label: 'Mở đầu 4', titleVi: 'Chỗ đứng', objectiveVi: '',
+      hints: [
+        'Bụi rơm kia chẳng chắn đường nào cả, nó đang chiếm chỗ gì?',
+        'Đèn hai đầu cách nhau xa; chỉ lời tỏa tròn từ đúng giữa mới với hết.',
+        'Đốt rơm từ phía dưới, đứng vào chỗ rơm vừa cháy rồi gọi Sóng Lửa.'
+      ],
+      playerSpawn: { x: 140, y: 560 },
+      craftSpots: [{ id: 'craft_p4_in', x: 140, y: 560 }],
+      walls: [
+        { id: 'p4_top', x: 40, y: 40, width: 1200, height: 24 },
+        { id: 'p4_bottom', x: 40, y: 656, width: 1200, height: 24 },
+        { id: 'p4_left', x: 40, y: 40, width: 24, height: 640 },
+        { id: 'p4_right', x: 1216, y: 40, width: 24, height: 640 },
+        { id: 'p4_block_e', x: 780, y: 280, width: 100, height: 160 },
+        { id: 'p4_block_w', x: 340, y: 300, width: 80, height: 120 },
+        { id: 'p4_gate_top', x: 920, y: 64, width: 24, height: 236 },
+        { id: 'p4_gate_bottom', x: 920, y: 420, width: 24, height: 236 }
+      ],
+      dummy: null, crates: [], plates: [], spikes: [], enemy: null,
+      waters: [],
+      woods: [{ id: 'straw_p4_mid', x: 570, y: 300, width: 60, height: 120, hp: 1, destroyed: false, straw: true }],
+      lamps: [
+        { id: 'lamp_p4_w', x: 430, y: 340, width: 40, height: 40, linkedGateId: 'gate_p4', isLit: false },
+        { id: 'lamp_p4_m', x: 655, y: 340, width: 40, height: 40, linkedGateId: 'gate_p4', isLit: false },
+        { id: 'lamp_p4_e', x: 730, y: 340, width: 40, height: 40, linkedGateId: 'gate_p4', isLit: false }
+      ],
+      gates: [{ id: 'gate_p4', x: 920, y: 300, width: 24, height: 120, isOpen: false, requires: ['lamps'] }],
+      pickups: [{ id: 'glyph_ice', x: 1040, y: 360, grant: { effects: ['ice'] } }],
+      exit: { id: 'exit_p4', x: 1100, y: 320, width: 36, height: 80, targetRoom: 0, isOpen: true }
     }
   ];
 }

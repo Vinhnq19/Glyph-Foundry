@@ -19,55 +19,7 @@ test('room 1 cannot be left without crafting', () => {
   assert.equal(bot.st.currentRoomIndex, 0);
 });
 
-for (const form of FORMS) {
-  test(`room 1: ${form}-fire opens the way`, () => {
-    const bot = play(0, `${form}-fire`);
-    bot.go([1000, 360]);
-    bot.cast(0, 1060, 360);
-    bot.wait(0.5);
-    bot.go([1160, 360]);
-    assert.equal(bot.st.currentRoomIndex, 1);
-  });
-}
-
-for (const effect of ['ice', 'push']) {
-  test(`room 1: beam-${effect} does not open the way`, () => {
-    const bot = play(0, `beam-${effect}`);
-    assert.equal(bot.go([1000, 360]), true);
-    assert.equal(bot.cast(0, 1060, 360), true);
-    bot.wait(0.5);
-    bot.go([1160, 360]);
-    assert.equal(bot.st.currentRoomIndex, 0);
-  });
-}
-
-test('room 1: the sandbox stone sinks into the sandbox water, and a reset brings both back', () => {
-  const bot = play(0, 'beam-push');
-  bot.go([400, 360], [650, 484]);
-  bot.cast(0, 1200, 484);
-  assert.equal(bot.room().crates.length, 0);
-  assert.deepEqual(plain(bot.room().sunk.map(t => t.id)), ['water_s1']);
-  assert.deepEqual(plain(bot.room().waters.map(t => t.id)), ['water_s2']);
-  engine.resetCurrentRoom(bot.st);
-  assert.deepEqual(plain([crate(bot).x, crate(bot).y]), [688, 464]);
-  assert.deepEqual(plain(bot.room().waters.map(t => [t.id, t.isFrozen])), [['water_s1', false], ['water_s2', false]]);
-  assert.equal(bot.room().sunk.length, 0);
-});
-
-test('room 1: over the frozen sandbox water one push slides the stone across', () => {
-  const bot = play(0, 'beam-ice', 'area-push');
-  bot.go([400, 360], [650, 484]);
-  bot.cast(0, 1200, 484);
-  bot.cast(1, 1200, 484);
-  assert.equal(crate(bot).y, 464);
-  assert.ok(crate(bot).x >= 836 - 20, `stopped at ${crate(bot).x}`);
-  assert.equal(bot.room().sunk.length, 0);
-});
-
-test('room 1: the objective points at the sandbox water', () => {
-  assert.match(engine.createRooms()[0].objectiveVi, /tảng đá xuống nước/);
-  assert.match(engine.createRooms()[0].objectiveVi, /\(R: làm lại phòng\)/);
-});
+// The rest of segment 1 is in room-1-ice-push.test.cjs.
 
 // Room 2 ----------------------------------------------------------------
 

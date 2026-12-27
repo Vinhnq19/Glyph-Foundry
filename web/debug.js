@@ -26,14 +26,26 @@ function debugSetDelay(state, owned) {
 }
 
 // Room `number` as a player normally enters it: the mirror from room 6 on, the delay from room 8.
+// A prologue room (after PROLOGUE_ROOM) has only what the earlier prologue rooms hand out.
 function debugJumpToRoom(state, number) {
   if (!Number.isInteger(number) || number < 1 || number > state.rooms.length) return false;
   state.isCompleted = false;
   const turned = state.mirror.owned ? state.mirror.facing : null;
-  debugSetDelay(state, number >= 8);
+  const prologue = number > PROLOGUE_ROOM;
+  debugSetDelay(state, !prologue && number >= 8);
   debugSetMirror(state, false);
+  if (prologue) {
+    state.unlocks = noUnlocks();
+    state.spellSlots = [null, null, null];
+    state.selectedSlot = 0;
+    for (const room of createRooms().slice(PROLOGUE_ROOM, number - 1)) {
+      for (const pickup of room.pickups) applyGrant(state, pickup.grant);
+    }
+  } else {
+    state.unlocks = allUnlocks();
+  }
   initRoom(state, number - 1);
-  if (number >= 6) debugSetMirror(state, true, turned);
+  if (!prologue && number >= 6) debugSetMirror(state, true, turned);
   return true;
 }
 

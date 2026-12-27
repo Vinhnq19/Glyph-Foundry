@@ -33,7 +33,7 @@ test('jumping to a room that does not exist changes nothing', () => {
   const engine = loadEngine();
   const st = engine.createGameState(2);
   const revision = st.roomRevision;
-  for (const number of [0, 11, 1.5, NaN]) assert.equal(engine.debugJumpToRoom(st, number), false);
+  for (const number of [0, 15, 1.5, NaN]) assert.equal(engine.debugJumpToRoom(st, number), false);
   assert.deepStrictEqual(plain([st.currentRoomIndex, st.roomRevision]), [2, revision]);
 });
 

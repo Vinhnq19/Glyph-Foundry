@@ -380,7 +380,8 @@ test('a lamp stops a body and a stone, and takes no mirror', () => {
 test('every room starts with a list of lamps, empty in the real ones but room 8', () => {
   const real = loadEngine();
   const st = real.createGameState(0);
-  for (let i = 0; i < st.rooms.length; i++) {
+  // The prologue rooms, 10 and up, are checked by prologue.test.cjs.
+  for (let i = 0; i < 10; i++) {
     real.initRoom(st, i);
     assert.equal(st.rooms[i].lamps.length, i === 7 ? 5 : 0, `room ${i + 1}`);
   }

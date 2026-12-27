@@ -86,7 +86,8 @@ test('a fall before the line starts the segment again', () => {
   const bot = arena(room => { room.crates = [rect('stone', 400, 200)]; });
   fall(bot);
   assert.strictEqual(bot.st.checkpoint, null);
-  assert.strictEqual(bot.room().checkpoint, undefined);
+  // The room is a fresh one: its own mark, not the arena's.
+  assert.deepStrictEqual(plain(bot.room().checkpoint), plain(engine.createRooms()[0].checkpoint));
   assert.deepStrictEqual(at(bot), plain([bot.room().playerSpawn.x, bot.room().playerSpawn.y]));
 });
 

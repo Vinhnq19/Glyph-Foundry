@@ -54,9 +54,22 @@ test('search: delayed pushes are played out', () => {
   assert.ok(searchPushes(engine, 1, { ...room2, spells: ['projectile-push-delay'], maxFrozen: 1 }));
 });
 
+// Room 1 with nothing between the spawn and the exit fence.
+const openRoom = st => Object.assign(st.rooms[0], {
+  walls: [
+    { id: 't_top', x: 40, y: 40, width: 1200, height: 24 },
+    { id: 't_bottom', x: 40, y: 656, width: 1200, height: 24 },
+    { id: 't_left', x: 40, y: 40, width: 24, height: 640 },
+    { id: 't_right', x: 1216, y: 40, width: 24, height: 640 },
+    { id: 't_exit_top', x: 1040, y: 64, width: 24, height: 236 },
+    { id: 't_exit_bottom', x: 1040, y: 420, width: 24, height: 236 }
+  ],
+  crates: [], waters: [], plates: [], gates: []
+});
+
 for (const spell of ['projectile-fire', 'projectile-fire-delay']) {
   test(`dryWood: ${spell} burns the exit fence of room 1`, () => {
-    const shots = dryWoodShots(engine, 0, 'wood_exit', [spell]);
+    const shots = dryWoodShots(engine, 0, 'wood_exit', [spell], openRoom);
     assert.ok(shots.length > 0);
     assert.strictEqual(shots[0].spell, spell);
   });
@@ -65,6 +78,7 @@ for (const spell of ['projectile-fire', 'projectile-fire-delay']) {
 test('dryWood: a gate that the caster holds open from its plate does not hide the shot', () => {
   // A second gate shuts off the exit fence; it is open only while something is on its plate.
   const shutOff = st => {
+    openRoom(st);
     st.rooms[0].gates.push({ id: 'gate_test', x: 1000, y: 280, width: 24, height: 160, isOpen: false, requires: ['plate'] });
     st.rooms[0].walls.push({ id: 'w_test_top', x: 1000, y: 64, width: 24, height: 216 }, { id: 'w_test_bottom', x: 1000, y: 440, width: 24, height: 216 });
     st.rooms[0].plates.push({ id: 'plate_test', x: 900, y: 336, width: 48, height: 48, isPressed: false, linkedGateId: 'gate_test' });
