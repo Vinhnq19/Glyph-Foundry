@@ -563,10 +563,6 @@ function updateGame(state, dt, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 })
   updateEnemy(state, dt);
   if (state.roomRevision !== beforeEnemy) return;
 
-  const beforePending = state.roomRevision;
-  updatePending(state, dt);
-  if (state.roomRevision !== beforePending) return;
-
   for (let i = state.projectiles.length - 1; i >= 0; i--) {
     const revision = state.roomRevision;
     const flying = advanceProjectile(state, state.projectiles[i], dt);
@@ -689,7 +685,7 @@ function getDebugSnapshot(state) {
       freezeTimer: Number(room.enemy.freezeTimer.toFixed(2))
     } : null,
     activeProjectilesCount: state.projectiles.length,
-    pending: state.pending.map(spell => ({ ...spell, left: Number(spell.left.toFixed(2)) })),
+    pending: state.pending.map(spell => ({ ...spell })),
     glyphs: Object.fromEntries(Object.entries(state.glyphs).map(([id, glyph]) => [id, { ...glyph }])),
     mirror: { ...state.mirror },
     lastResetReason: state.lastResetReason

@@ -3,9 +3,15 @@
 
 function castSpell(state, slotIndex = state.selectedSlot, aimX = state.player.aimX, aimY = state.player.aimY) {
   if (state.isCraftingOpen || state.isNotebookOpen || state.isCompleted) return false;
+  const waiting = state.pending.find(spell => spell.slot === slotIndex);
+  if (waiting) {
+    if (typeof debugApplyCheats === 'function') debugApplyCheats(state);
+    releasePending(state, waiting);
+    return true;
+  }
   const bp = state.spellSlots[slotIndex];
   if (!validateBlueprint(bp)) {
-    const hint = 'Ô TRỐNG — NHẤN E';
+    const hint = 'Ô TRỐNG — LẠI BÀN KHẮC';
     if (!state.floatingTexts.some(t => t.text === hint)) {
       addFloatingText(state, hint, state.player.x, state.player.y - 24);
     }
@@ -14,7 +20,7 @@ function castSpell(state, slotIndex = state.selectedSlot, aimX = state.player.ai
   // Also here: while the debug panel pauses the game, no frame runs to apply them.
   if (typeof debugApplyCheats === 'function') debugApplyCheats(state);
   const cooldown = state.slotCooldowns[slotIndex];
-  if (cooldown.left > 0 || state.pending.some(spell => spell.slot === slotIndex)) return false;
+  if (cooldown.left > 0) return false;
   if (isIceLocked(state, bp)) {
     const notice = 'BĂNG CHƯA HỒI';
     if (!state.floatingTexts.some(t => t.text === notice)) {
@@ -45,7 +51,7 @@ function castSpell(state, slotIndex = state.selectedSlot, aimX = state.player.ai
 
   const spell = { castId: state.nextCastId++, form: bp.form, effect: bp.effect, ox: px, oy: py, dirX: dx, dirY: dy };
   if (bp.modifier === 'delay') {
-    state.pending.push({ slot: slotIndex, ...spell, left: CONFIG.DELAY_TIME });
+    state.pending.push({ slot: slotIndex, ...spell });
     addLog(state, 'Phép đã neo lại trên sàn.');
   } else {
     fireSpell(state, { ...spell, direct: true });
@@ -74,36 +80,28 @@ function isIceLocked(state, spell) {
     (state.spellCooldowns[getSpellKey(spell)]?.left > 0 || state.pending.some(other => isSameIce(spell, other)));
 }
 
-// What the slot still waits for, as { left, total }: the longest of its own timer, the shared
-// ice timer and a delayed spell in the air.
+// What the slot still waits for, as { left, total }: the longest of its own timer and the shared
+// ice timer.
 function getSlotCooldown(state, slotIndex) {
   const bp = state.spellSlots[slotIndex];
   const timers = [state.slotCooldowns[slotIndex]];
   if (bp && state.spellCooldowns[getSpellKey(bp)]) timers.push(state.spellCooldowns[getSpellKey(bp)]);
-  const waiting = state.pending.find(spell => spell.slot === slotIndex || (bp && isSameIce(bp, spell)));
-  if (waiting) timers.push({ left: waiting.left, total: CONFIG.DELAY_TIME });
   return timers.reduce((longest, timer) => (timer.left > longest.left ? timer : longest));
 }
 
-// Counts the waiting spells down and fires those that are due. A spell that resets the room
-// drops the rest with it.
-function updatePending(state, dt) {
-  for (const spell of state.pending) spell.left -= dt;
-  const revision = state.roomRevision;
-  while (state.roomRevision === revision && state.pending.length && state.pending[0].left <= 1e-9) {
-    const spell = state.pending.shift();
-    if (isInClosedGate(state, spell.ox, spell.oy)) {
-      pushEvent(state, 'block');
-      addFloatingText(state, 'BỊ CHẶN', spell.ox, spell.oy - 24);
-      addLog(state, 'Cổng đã đóng đè lên điểm neo: phép bị chặn.');
-    } else {
-      // Ice cools down from the moment it really goes off.
-      if (spell.effect === 'ice') startCooldown(state, spell.slot, spell);
-      fireSpell(state, { ...spell, direct: false, delayed: true });
-    }
-    // Either way the spell has had its turn, so the glyph is read.
-    decodeGlyph(state, 'delay');
+// Fires a waiting spell from where it was anchored and marks the delay glyph as read.
+function releasePending(state, spell) {
+  const index = state.pending.indexOf(spell);
+  if (index !== -1) state.pending.splice(index, 1);
+  if (isInClosedGate(state, spell.ox, spell.oy)) {
+    pushEvent(state, 'block');
+    addFloatingText(state, 'BỊ CHẶN', spell.ox, spell.oy - 24);
+    addLog(state, 'Cổng đã đóng đè lên điểm neo: phép bị chặn.');
+  } else {
+    startCooldown(state, spell.slot, spell);
+    fireSpell(state, { ...spell, direct: false, delayed: true });
   }
+  decodeGlyph(state, 'delay');
 }
 
 // Whether a point lies on a tile, edges included.
@@ -259,7 +257,7 @@ function applySpellEffect(state, castId, effect, targetType, target, pushDirX, p
     const name = getEnemyName(target);
     const boss = target.kind === 'boss';
     if (effect === 'fire' && boss) {
-      hurtBoss(state, target, origin.bent ? 'mirror' : origin.delayed ? 'delay' : 'freeze');
+      hurtBoss(state, target, origin.bent ? 'mirror' : target.isFrozen ? 'freeze' : 'delay');
     } else if (effect === 'ice' && boss && (target.isFrozen || target.immuneTimer > 0)) {
       addFloatingText(state, 'MIỄN BĂNG', target.x, target.y - 30, '#3cd7ff');
       addLog(state, `${name} chưa thể bị đóng băng lại.`);

@@ -20,7 +20,6 @@ const CONFIG = {
   BEAM_WIDTH: 16,
   BEAM_DURATION: 0.18,
   MAX_BENDS: 4,
-  DELAY_TIME: 2.0,
   CRAFT_RANGE: 80, // px from the player to a crafting table
   ICE_DURATION: 7,
   ICE_WARNING: 1.5, // the last seconds of ICE_DURATION
@@ -57,7 +56,7 @@ const EFFECTS = {
 };
 
 const MODIFIERS = {
-  delay: { id: 'delay', nameVi: 'Trễ', icon: '⧖', desc: 'Trễ: phép neo tại chỗ và hướng lúc bấm, rồi bắn từ đó sau 2 giây.' }
+  delay: { id: 'delay', nameVi: 'Trễ', icon: '⧖', desc: 'Trễ: phép neo tại chỗ và hướng lúc bấm. Bắn lại ô đó thì phép nổ từ chỗ đã neo.' }
 };
 
 function getSpellDescription(form, effect) {

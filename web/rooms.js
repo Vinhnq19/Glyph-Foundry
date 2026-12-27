@@ -413,7 +413,7 @@ function createRooms() {
       objectiveVi: 'Hai lối sang đông: một cổng đồng, một cửa gỗ cuối hồ cụt. Gương phải ở lại trên giá; ở đây, bạn chỉ có lời của mình.',
       hints: [
         'Đứng trên đĩa thì không ngắm được vào ngách; đứng trên bờ thì không thấy cửa gỗ.',
-        'Lửa làm tan băng đúng lúc nó nổ. Chữ lạ neo phép ngay chỗ bạn bấm, 2 giây sau mới nổ từ đó, dù lúc ấy bạn đã đi nơi khác. Đạn dừng ở vật đầu tiên, Tia thì xuyên qua.',
+        'Lửa làm tan băng đúng lúc nó nổ. Chữ lạ neo phép ngay chỗ bạn bấm; bắn lại ô đó thì phép mới nổ, dù lúc ấy bạn đã đi nơi khác. Đạn dừng ở vật đầu tiên, Tia thì xuyên qua.',
         'Nói ở một nơi rồi đứng ở nơi khác: Xung Lực nhìn dọc ngách trong lúc bạn giữ đĩa, hoặc Lửa xuất phát từ mặt băng trong lúc bạn đã lên bờ.'
       ],
       playerSpawn: { x: 120, y: 360 },
