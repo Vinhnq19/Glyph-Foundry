@@ -93,6 +93,11 @@ function makeBot(engine, roomIndex, ...spells) {
       }
       return true;
     },
+    // Casts the slot again to set off the spell waiting there.
+    release(slot = 0) {
+      if (!st.pending.some(p => p.slot === slot)) throw new Error(`nothing waits in slot ${slot}`);
+      return engine.castSpell(st, slot);
+    },
     cast(slot, x, y) {
       for (let n = 0; n < 200; n++) {
         if (engine.castSpell(st, slot, x, y)) return true;
@@ -162,19 +167,19 @@ function reachablePoints(engine, st, step = 20, anyStart = false) {
 }
 
 // Casts slot 0 from where the player stands, `angle` degrees clockwise from east, and plays the
-// shot out at once: a delayed spell fires with the player still there, and a projectile flies to
+// shot out at once: a delayed spell is released with the player still there, and a projectile flies to
 // its end. With `answerGates`, gates first answer to where the player stands.
 function castAndPlayOut(engine, st, angle, answerGates) {
   const rad = angle * Math.PI / 180;
   if (answerGates) engine.updateGates(st, st.rooms[st.currentRoomIndex]);
   if (!engine.castSpell(st, 0, st.player.x + Math.cos(rad) * 100, st.player.y + Math.sin(rad) * 100)) throw new Error('sweep: cast refused');
-  // A delayed spell that melts the ice under the cast point drowns nobody: the caster has had
-  // CONFIG.DELAY_TIME to step off.
+  // A delayed spell that melts the ice under the cast point drowns nobody: the caster is free to
+  // step off before releasing it.
   const pending = st.pending.length > 0;
   const cheats = st.debug;
   if (pending) {
     st.debug = { ...cheats, invulnerable: true };
-    engine.updatePending(st, engine.CONFIG.DELAY_TIME);
+    engine.releasePending(st, st.pending[0]);
   }
   if (st.projectiles.length) engine.advanceProjectile(st, st.projectiles[0], 2);
   if (pending) st.debug = cheats;

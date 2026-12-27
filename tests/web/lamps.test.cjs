@@ -146,7 +146,8 @@ test('two delayed and immediate casts that go off together are still two casts',
   standAt(bot, 600, 360);
   bot.cast(0, 600, 250);
   standAt(bot, 505, 500); // the wave reaches the south-west lamp only
-  bot.wait(engine.CONFIG.DELAY_TIME - 0.02);
+  bot.wait(1.98);
+  bot.release(0);
   bot.cast(1, 505, 415);
   bot.wait(0.05);
   assert.equal(flaring(bot).length, 2);
@@ -158,7 +159,10 @@ test('a delayed cast is one cast, counted when it goes off', () => {
   castEast(bot);
   bot.wait(1);
   assert.deepEqual(plain([...lit(bot), ...flaring(bot)]), []);
-  bot.wait(1.2);
+  bot.wait(1);
+  assert.deepEqual(plain([...lit(bot), ...flaring(bot)]), []);
+  bot.release(0);
+  bot.wait(0.2);
   assert.deepEqual(plain(lit(bot)), ['near', 'far']);
 });
 
@@ -341,7 +345,7 @@ test('fire that lights the group and then melts the ice under the player leaves 
   castEast(bot);
   standAt(bot, 420, 460);
   const revision = bot.st.roomRevision;
-  bot.wait(engine.CONFIG.DELAY_TIME + 0.1);
+  bot.release(0);
   assert.equal(bot.st.roomRevision, revision + 1);
   assert.equal(logged(bot, 'Cả bộ đèn'), 1, 'they did catch first');
   assert.deepEqual(plain([...lit(bot), ...flaring(bot)]), []);
@@ -355,7 +359,8 @@ test('a delayed wave from ice the player has left lights the group and resets no
   castEast(bot);
   standAt(bot, 160, 360);
   const revision = bot.st.roomRevision;
-  bot.wait(engine.CONFIG.DELAY_TIME + 0.1);
+  bot.wait(2);
+  bot.release(0);
   assert.equal(bot.st.roomRevision, revision);
   assert.equal(lit(bot).length, 2);
 });

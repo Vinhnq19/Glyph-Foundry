@@ -364,12 +364,11 @@ test('delayed and immediate casts of one ice spell fire at least a cooldown apar
   // The same bolt, now immediate, at another slot.
   engine.assignSpellSlot(bot.st, 1, { version: 2, form: 'projectile', effect: 'ice', modifier: null });
   assert.equal(engine.castSpell(bot.st, 1, 900, 360), false, 'locked while the delayed one waits');
-  let frames = 0;
-  while (bot.st.pending.length) {
-    run(bot, 1);
-    frames++;
-  }
-  assert.ok(frames >= 119);
+  // The waiting bolt holds no clock of its own: the ice stays locked until it is released.
+  run(bot, 180);
+  assert.equal(engine.castSpell(bot.st, 1, 900, 360), false, 'still locked while it waits');
+  assert.equal(engine.castSpell(bot.st, 0, 900, 360), true);
+  assert.equal(bot.st.pending.length, 0);
   engine.assignSpellSlot(bot.st, 0, { version: 2, form: 'projectile', effect: 'ice', modifier: 'delay' });
   assert.equal(engine.castSpell(bot.st, 0, 900, 360), false, 'its slot counts from the shot');
   engine.assignSpellSlot(bot.st, 1, { version: 2, form: 'projectile', effect: 'ice', modifier: null });
@@ -390,9 +389,9 @@ test('the slot shade shows the longest of the timers that lock the slot', () => 
   assert.deepStrictEqual(plain(engine.getSlotCooldown(bot.st, 1)), { left: 1.8, total: 1.8 });
   const delayed = arena(['projectile-ice-delay']);
   engine.castSpell(delayed.st, 0, 900, 360);
-  assert.deepStrictEqual(plain(engine.getSlotCooldown(delayed.st, 0)), { left: 2, total: 2 });
+  assert.deepStrictEqual(plain(engine.getSlotCooldown(delayed.st, 0)), { left: 1.8, total: 1.8 });
   engine.assignSpellSlot(delayed.st, 1, { version: 2, form: 'projectile', effect: 'ice', modifier: null });
-  assert.deepStrictEqual(plain(engine.getSlotCooldown(delayed.st, 1)), { left: 2, total: 2 });
+  assert.deepStrictEqual(plain(engine.getSlotCooldown(delayed.st, 1)), { left: 1.8, total: 1.8 });
 });
 
 test('a new room or a reset clears the shared ice cooldown', () => {
@@ -411,6 +410,7 @@ for (const modifier of ['', '-delay']) {
     const revision = bot.st.roomRevision;
     bot.cast(0, 900, 360);
     run(bot, 130);
+    if (modifier) bot.release(0);
     assert.equal(bot.st.roomRevision, revision + 1);
   });
 }
@@ -422,6 +422,10 @@ for (const form of ['projectile', 'area']) {
       const revision = bot.st.roomRevision;
       bot.cast(0, 900, 360);
       run(bot, 130);
+      if (modifier) {
+        bot.release(0);
+        run(bot, 30);
+      }
       assert.equal(bot.st.roomRevision, revision + 1);
     });
   }
@@ -462,6 +466,7 @@ test('a delayed ice spell does not time a slot that was re-crafted', () => {
   assert.equal(engine.castSpell(bot.st, 0, 900, 360), true);
   engine.assignSpellSlot(bot.st, 0, fire);
   run(bot, 121);
+  assert.equal(engine.castSpell(bot.st, 0, 900, 360), true);
   assert.equal(bot.st.pending.length, 0);
   engine.assignSpellSlot(bot.st, 1, { version: 2, form: 'projectile', effect: 'ice', modifier: null });
   assert.equal(engine.castSpell(bot.st, 1, 900, 360), false, 'the ice itself still cools down');

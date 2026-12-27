@@ -115,7 +115,7 @@ test('room 7: the first delayed spell goes off behind a player who has walked on
       Object.assign(bot.st.player, { x, y });
       assert.equal(bot.cast(0, x + 100, y), true);
       assert.ok(bot.go([x + 40, y]));
-      while (bot.st.pending.length) bot.wait(DT);
+      bot.release(0);
       const where = `${form} at ${x},${y}`;
       assert.equal(bot.st.pending.length, 0, where);
       assert.equal(bot.st.glyphs.delay.known, true, where);
@@ -136,7 +136,9 @@ test('room 7: an immediate push from before the alcove meets a shut gate, a bolt
   assert.ok(bolt.go(...OUT, [300, 220]));
   assert.equal(bolt.cast(0, 900, 220), true);
   onPlate(bolt);
-  bolt.wait(2.2);
+  bolt.wait(2);
+  bolt.release(0);
+  bolt.wait(1);
   assert.equal(floating(bolt, 'ĐÁ BỊ CHẶN!'), true);
   assert.deepEqual([wedged(bolt).x, stone(bolt).x], [548, 592]);
 });
@@ -150,8 +152,10 @@ for (const [push, x, y] of [
     const bot = makeBot(engine, ROOM, push);
     assert.ok(bot.go(...OUT, [x, y]));
     assert.equal(bot.cast(0, 900, y), true);
-    assert.ok(onPlate(bot) <= engine.CONFIG.DELAY_TIME - 1);
-    bot.wait(2.2);
+    assert.ok(onPlate(bot) <= 1);
+    bot.wait(2);
+    bot.release(0);
+    bot.wait(0.2);
     assert.equal(stone(bot).x, 632);
     assert.equal(plate(bot, 'plate_r7_stone').isPressed, true);
     assert.equal(wedged(bot).x, 548);
@@ -166,11 +170,15 @@ test('room 7: a delayed push that fires too soon wastes nothing', () => {
   const bot = makeBot(engine, ROOM, 'beam-push-delay');
   assert.ok(bot.go(...OUT, [300, 220]));
   assert.equal(bot.cast(0, 900, 220), true);
-  bot.wait(2.5);
+  bot.wait(2);
+  bot.release(0);
+  bot.wait(0.5);
   assert.equal(stone(bot).x, 592);
   assert.equal(bot.cast(0, 900, 220), true);
   onPlate(bot);
-  bot.wait(2.5);
+  bot.wait(2);
+  bot.release(0);
+  bot.wait(0.5);
   assert.equal(stone(bot).x, 632);
 });
 
@@ -203,8 +211,9 @@ for (const [ice, fire, x] of [
     assert.equal(bot.cast(1, 932, 510), true);
     const cast = bot.t;
     assert.ok(bot.go([lane, 510], [lane, 440]));
-    assert.ok(bot.t - cast <= engine.CONFIG.DELAY_TIME - 1, `${bot.t - cast}`);
+    assert.ok(bot.t - cast <= 1, `${bot.t - cast}`);
     bot.wait(2);
+    bot.release(1);
     assert.equal(door(bot).destroyed, true);
     assert.equal(bot.st.stats.resets, 0);
     assert.equal(floating(bot, NOTHING_LEFT), false);
@@ -246,8 +255,12 @@ test('room 7: a delayed bolt never burns the door, on ice or on open water', () 
       assert.ok(bot.go(...OUT, SHORE));
     }
     assert.equal(bot.cast(1, 932, 510), true);
-    assert.ok(bot.go([800, 510], SHORE));
-    bot.wait(4);
+    // On open water there is nowhere to walk: stepping in would reset the room and drop the spell.
+    if (ice) assert.ok(bot.go([800, 510], SHORE));
+    bot.wait(2);
+    bot.release(1);
+    bot.wait(2);
+    assert.equal(bot.st.stats.resets, 0);
     assert.equal(door(bot).destroyed, false);
   }
 });

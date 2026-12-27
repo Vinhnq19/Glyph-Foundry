@@ -207,6 +207,7 @@ test('room 4: the water keeps an idle player safe, its ice does not', () => {
   push.cast(0, 100, 340);
   push.wait(0.5);
   push.cast(1, 100, 340);
-  push.wait(5);
+  // Measured with the guard at 120 px/s; it then stands to warn before it strikes.
+  push.wait(5 * 120 / engine.CONFIG.ENEMIES.guard.speed + engine.CONFIG.STRIKE_WINDUP);
   assert.ok(push.st.stats.resets > 0 || push.st.player.hp < 5);
 });

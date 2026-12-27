@@ -35,9 +35,9 @@ const untouched = enemy => assert.deepEqual(
 test('the enemy numbers', () => {
   const { ENEMIES } = loadEngine().CONFIG;
   assert.deepEqual(plain(ENEMIES), {
-    guard: { name: 'Lính Đá Rêu', hp: 3, speed: 120, push: 100 },
-    shield: { name: 'Lính Mang Cửa', hp: 1, speed: 80, push: 100 },
-    boss: { name: 'Kẻ Giữ Vết Nứt', hp: 3, speeds: [100, 120, 140], push: 40, stun: 1.0, freezeImmunity: 5.0 }
+    guard: { name: 'Lính Đá Rêu', hp: 3, speed: 90, push: 100 },
+    shield: { name: 'Lính Mang Cửa', hp: 1, speed: 55, push: 100 },
+    boss: { name: 'Kẻ Giữ Vết Nứt', hp: 3, speeds: [80, 90, 100], push: 40, stun: 1.0, freezeImmunity: 5.0 }
   });
 });
 
@@ -126,15 +126,16 @@ for (const [form, frames] of [['beam', 1], ['projectile', 60]]) {
 }
 
 test('a freeze from outside the arc opens its back but not its front', () => {
-  const { st, enemy, step, cast, hit, blocks } = setup({ spells: ['beam-fire', 'area-fire'], px: 300 });
+  const { engine, st, enemy, step, cast, hit, blocks } = setup({ spells: ['beam-fire', 'area-fire'], px: 300 });
+  const { FREEZE_DURATION } = engine.CONFIG;
   step();
   hit('ice', enemy.x, enemy.y - 100);
   assert.equal(enemy.isFrozen, true);
-  assert.equal(enemy.freezeTimer, 3);
+  assert.equal(enemy.freezeTimer, FREEZE_DURATION);
 
   step(1);
   hit('ice', enemy.x, enemy.y + 100);
-  assert.equal(enemy.freezeTimer, 3, 'a second freeze starts the 3 s again');
+  assert.equal(enemy.freezeTimer, FREEZE_DURATION, 'a second freeze starts the time again');
 
   cast(0, enemy.x, enemy.y);
   assert.equal(enemy.isDead, false, 'front is still shielded');
@@ -148,11 +149,11 @@ test('a freeze from outside the arc opens its back but not its front', () => {
 });
 
 test('it turns to face the player again when it thaws', () => {
-  const { st, enemy, step, hit } = setup({ px: 300 });
+  const { engine, st, enemy, step, hit } = setup({ px: 300 });
   step();
   hit('ice', enemy.x, enemy.y - 100);
   Object.assign(st.player, { x: enemy.x, y: enemy.y - 200 });
-  step(3.1);
+  step(engine.CONFIG.FREEZE_DURATION + 0.1);
   assert.equal(enemy.isFrozen, false);
   assert.ok(enemy.facing.y < -0.99);
   assert.ok(st.reactionLogs.some(l => l.text.includes('Lính Mang Cửa')));
@@ -182,11 +183,11 @@ test('a push from outside the arc moves it 100 px', () => {
   assert.equal(enemy.x, x);
 });
 
-test('it walks at 80 px/s and takes one heart on touch', () => {
-  const { st, enemy, step } = setup({ px: 200 });
+test('it walks at its speed and takes one heart on touch', () => {
+  const { engine, st, enemy, step } = setup({ px: 200 });
   step(1);
-  assert.ok(Math.abs(EX - enemy.x - 80) < 1e-6);
-  step(3);
+  assert.ok(Math.abs(EX - enemy.x - engine.CONFIG.ENEMIES.shield.speed) < 1e-6);
+  step(5);
   assert.equal(st.player.hp, 4);
   assert.ok(st.reactionLogs.some(l => l.text.includes('Lính Mang Cửa')));
   assert.ok(!st.reactionLogs.some(l => l.text.includes('Lính Đá Rêu')));
@@ -213,4 +214,86 @@ test('the locked-gate line names the enemy, and only the player or a stone bring
   enemy.freezeTimer = 3;
   step(0.5);
   assert.equal(locked(), 1);
+});
+
+// The player just inside reach of the shield guard, one frame short of nothing: the first step
+// starts the wind-up.
+function touching() {
+  const game = setup({ px: EX - 29 });
+  const { engine, st, enemy } = game;
+  return { ...game, frames: Math.round(engine.CONFIG.STRIKE_WINDUP / DT), reach: st.player.radius + enemy.radius };
+}
+const windups = st => st.events.filter(name => name === 'windup').length;
+
+test('touching costs no heart before the wind-up is over, then one', () => {
+  const { engine, st, enemy, step, frames } = touching();
+  step();
+  assert.ok(enemy.windup > 0);
+  assert.equal(windups(st), 1);
+  assert.equal(st.floatingTexts.filter(t => t.text === '!').length, 1);
+  const at = [enemy.x, enemy.y];
+  step((frames - 2) * DT);
+  assert.equal(st.player.hp, 5);
+  assert.deepEqual([enemy.x, enemy.y], at, 'winding up it stands');
+  step();
+  assert.equal(st.player.hp, 4);
+  assert.equal(enemy.windup, 0);
+  assert.equal(st.player.graceTimer, engine.CONFIG.PLAYER_GRACE_PERIOD);
+  assert.equal(windups(st), 1);
+});
+
+test('after the strike the 1 s grace still holds, then it winds up again', () => {
+  const { engine, st, enemy, step, frames } = touching();
+  step(frames * DT);
+  assert.equal(st.player.hp, 4);
+  const { PLAYER_GRACE_PERIOD, STRIKE_WINDUP } = engine.CONFIG;
+  step(PLAYER_GRACE_PERIOD - 0.1);
+  assert.equal(st.player.hp, 4);
+  assert.equal(enemy.windup, 0, 'no wind-up in the grace');
+  step(STRIKE_WINDUP);
+  assert.equal(st.player.hp, 4);
+  step(0.2);
+  assert.equal(st.player.hp, 3);
+});
+
+test('stepping out of reach by more than 6 px breaks the blow off; less does not', () => {
+  for (const [extra, hp] of [[7, 5], [5, 4]]) {
+    const { st, enemy, step, frames, reach } = touching();
+    step(0.2);
+    st.player.x = enemy.x - reach - extra;
+    step();
+    assert.equal(enemy.windup > 0, hp === 4, `${extra}`);
+    step((frames - 13) * DT);
+    assert.equal(st.player.hp, hp, `${extra}`);
+  }
+});
+
+test('freeze and stun break the blow off', () => {
+  for (const stop of [
+    ({ enemy, hit }) => hit('ice', enemy.x, enemy.y - 100),
+    ({ enemy }) => { enemy.stunTimer = 1; }
+  ]) {
+    const game = touching();
+    const { st, enemy, step } = game;
+    step(0.3);
+    assert.ok(enemy.windup > 0);
+    stop(game);
+    step();
+    assert.equal(enemy.windup, 0);
+    step(0.5);
+    assert.equal(st.player.hp, 5);
+  }
+});
+
+test('a wind-up does not survive a room reset', () => {
+  const engine = loadEngine();
+  const bot = makeBot(engine, 5);
+  const enemy = bot.room().enemy;
+  Object.assign(enemy, { x: bot.st.player.x + bot.st.player.radius + enemy.radius - 1, y: bot.st.player.y });
+  bot.wait(0.2);
+  assert.ok(bot.room().enemy.windup > 0);
+  engine.resetCurrentRoom(bot.st);
+  assert.ok(!bot.room().enemy.windup);
+  bot.wait(1);
+  assert.equal(bot.st.player.hp, 5);
 });

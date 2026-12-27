@@ -1,5 +1,5 @@
-// The boss takes a different method for each wound: by the delay, by the mirror, or by a
-// straight shot while it is frozen.
+// The boss takes a different method for each wound: by the delay, by the mirror, or by striking
+// it while it is frozen.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadEngine, makeBot } = require('./harness.cjs');
@@ -42,7 +42,8 @@ test('boss rule: the method of a wound is the way the spell reaches it', () => {
     [{ bent: true }, false, 'mirror'],
     [{ delayed: true }, false, 'delay'],
     [{ delayed: true, bent: true }, false, 'mirror'],
-    [{ delayed: true }, true, 'delay'],
+    [{ delayed: true }, true, 'freeze'],
+    [{ delayed: true, bent: true }, true, 'mirror'],
     [{ direct: true }, true, 'freeze']
   ]) {
     const { boss, hit } = arena();
@@ -57,13 +58,20 @@ test('boss rule: a delayed spell and a bent shot carry their method', () => {
     const { st, boss, hold, stand } = arena({ spells: [spell], px: 600 });
     assert.ok(engine.castSpell(st, 0, 500, 360));
     stand(380, 360);
-    hold(2.8);
+    hold(2);
+    assert.deepEqual([boss.hp, st.pending.length], [3, 1], spell);
+    assert.ok(engine.castSpell(st, 0));
+    hold(0.8);
     assert.deepEqual([boss.hp, boss.lastWound], [2, 'delay'], spell);
   }
   for (const spell of ['beam-fire', 'projectile-fire', 'beam-fire-delay', 'projectile-fire-delay']) {
     const { st, boss, hold } = withMirror(arena({ spells: [spell], px: 420, py: 580 }));
     assert.ok(engine.castSpell(st, 0, 420, 360));
-    hold(2.8);
+    if (spell.endsWith('-delay')) {
+      hold(2);
+      assert.ok(engine.castSpell(st, 0));
+    }
+    hold(0.8);
     assert.deepEqual([boss.hp, boss.lastWound], [2, 'mirror'], spell);
   }
 });
@@ -88,7 +96,7 @@ test('boss rule: a repeat does not end the freeze', () => {
   boss.lastWound = 'freeze';
   hit('ice');
   hit('fire', { direct: true });
-  assert.deepEqual([boss.hp, boss.isFrozen, boss.freezeTimer, boss.immuneTimer, boss.stunTimer], [3, true, 3, 0, 0]);
+  assert.deepEqual([boss.hp, boss.isFrozen, boss.freezeTimer, boss.immuneTimer, boss.stunTimer], [3, true, engine.CONFIG.FREEZE_DURATION, 0, 0]);
 });
 
 test('boss rule: stunned it says so, repeat or not', () => {
@@ -119,7 +127,9 @@ test('boss rule: a blocked direct cast makes it wary of ice for 5 s', () => {
 test('boss rule: a blocked delayed cast does not', () => {
   const { st, boss, hold } = arena({ spells: ['area-fire-delay'] });
   assert.ok(engine.castSpell(st, 0, 500, 360));
-  hold(2.2);
+  hold(2);
+  assert.ok(engine.castSpell(st, 0));
+  hold(0.2);
   assert.ok(floats(st).includes('KHIÊN!') || st.events.includes('block'));
   assert.deepEqual([boss.hp, boss.immuneTimer], [3, 0]);
 });
@@ -143,7 +153,7 @@ test('boss rule: blocked while frozen, the log says the wait starts after the th
   assert.match(st.reactionLogs.map(l => l.text).join(' '), /miễn băng 5 giây sau khi tan băng\./);
   // The rule is as before: the 5 s run from the thaw.
   st.player.graceTimer = 100;
-  bot.wait(3.1);
+  bot.wait(engine.CONFIG.FREEZE_DURATION + 0.1);
   assert.equal(boss.isFrozen, false);
   assert.ok(boss.immuneTimer > 4.8, `${boss.immuneTimer}`);
 });
@@ -155,13 +165,37 @@ test('boss rule: a reset forgets the last method', () => {
   assert.equal(bot.room().enemy.lastWound, null);
 });
 
+// A delayed beam left behind the frozen boss and released on it.
+function releaseOnFrozen(lastWound) {
+  const a = arena({ spells: ['beam-fire-delay'] });
+  a.boss.lastWound = lastWound;
+  a.hit('ice');
+  a.stand(620, 360);
+  assert.ok(engine.castSpell(a.st, 0, 500, 360));
+  a.stand(380, 360);
+  assert.ok(engine.castSpell(a.st, 0));
+  a.hold(0.1);
+  return a;
+}
+
+test('boss rule: a waiting spell released on the frozen boss counts as freeze, not delay', () => {
+  const fresh = releaseOnFrozen('delay');
+  assert.deepEqual([fresh.boss.hp, fresh.boss.lastWound, fresh.boss.isFrozen], [2, 'freeze', false]);
+  const again = releaseOnFrozen('freeze');
+  assert.deepEqual([again.boss.hp, again.boss.lastWound, again.boss.isFrozen], [3, 'freeze', true]);
+  assert.ok(again.st.events.includes('repeat'));
+});
+
 // Each pair of methods, with real casts from arranged places.
 
 const delayedWound = (a, slot, flight = 0) => {
   a.stand(600, 360);
   assert.ok(engine.castSpell(a.st, slot, 500, 360));
   a.stand(380, 360);
-  a.hold(2.1 + flight);
+  a.hold(2);
+  assert.ok(a.st.pending.some(p => p.slot === slot), 'still waiting');
+  assert.ok(engine.castSpell(a.st, slot));
+  a.hold(0.1 + flight);
 };
 const bentWound = (a, slot, flight = 0.3) => {
   a.stand(420, 580);

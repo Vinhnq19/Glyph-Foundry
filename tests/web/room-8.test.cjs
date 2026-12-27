@@ -17,7 +17,9 @@ const NO_WEIGHT = 'KHÔNG CÒN GÌ GIỮ ĐƯỢC ĐĨA';
 function enter(bot) {
   assert.ok(bot.go([255, 200]));
   assert.ok(bot.cast(0, 400, 200));
-  bot.wait(2.1);
+  bot.wait(2);
+  bot.release(0);
+  bot.wait(0.1);
   assert.ok(gate(bot, 'gate_r8_in').isOpen);
   assert.ok(bot.go([290, 360], [370, 360]));
 }
@@ -56,7 +58,9 @@ function play(name, { iceLag = 0, lag = 0, bot = makeBot(engine, ROOM, ...arms(n
   bot.wait(lag);
   if (stone) bot.go([560, 360], [500, 360]);
   else bot.go([752, 345], [775, 262], [800, 260]);
-  bot.wait(Math.max(0, 2.2 - (bot.t - left)));
+  bot.wait(Math.max(0, 2 - (bot.t - left)));
+  bot.release(0);
+  bot.wait(0.2);
   if (!gate(bot, 'gate_r8_exit').isOpen) return false;
   bot.go(...(stone ? [[500, 540]] : [[720, 280], [720, 540]]), [900, 540], [900, 360], [1158, 360]);
   return bot.st.currentRoomIndex === ROOM + 1;
@@ -144,7 +148,9 @@ test('room 8: with nobody on the plate the waiting wave reaches two lamps of thr
   const bot = atPool('area-fire-delay');
   bot.cast(0, 900, 360);
   bot.go([560, 360], [500, 360]);
-  bot.wait(2.2);
+  bot.wait(2);
+  bot.release(0);
+  bot.wait(1);
   assert.ok(said(bot, 'TẮT — MỚI 2/3'));
   assert.equal(lit(bot), 0);
 });
@@ -157,7 +163,10 @@ test('room 8: two waiting beams that go off together are still two casts', () =>
   bot.cast(0, 540, 420);
   bot.cast(1, 780, 420);
   bot.go([500, 300]);
-  bot.wait(3);
+  bot.wait(2);
+  bot.release(0);
+  bot.release(1);
+  bot.wait(1);
   assert.equal(lit(bot), 0);
 });
 

@@ -92,6 +92,8 @@ test('without state.debug water and the guard behave as before', () => {
   const dry = cornered(engine);
   dry.rooms[dry.currentRoomIndex].waters.pop();
   idle(engine, dry, 1 / 60);
+  assert.equal(dry.player.hp, 5, 'the guard warns first');
+  idle(engine, dry, engine.CONFIG.STRIKE_WINDUP);
   assert.equal(dry.player.hp, 4);
 });
 

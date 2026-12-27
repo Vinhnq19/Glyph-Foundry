@@ -1,4 +1,5 @@
-// The "Trễ" modifier: a spell that fires 2 s later from where it was cast, and the glyph for it.
+// The "Trễ" modifier: a spell that waits where it was cast until its slot is cast again, and the
+// glyph for it.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadEngine, makeBot, plain } = require('./harness.cjs');
@@ -22,29 +23,34 @@ function setup(...spells) {
   const cast = (slot = 0, x = PX + 300, y = PY) => engine.castSpell(st, slot, x, y);
   return { engine, bot, st, room, step, cast };
 }
+const shots = st => [st.projectiles.length, st.activeBeams.length, st.activeAreas.length];
 
-test('a delayed spell fires after 2 s from the spot and direction of the cast', () => {
+test('a delayed spell never fires by itself; casting the slot again releases it from the old spot and aim', () => {
   const { st, room, step, cast } = setup('beam-fire-delay');
   room.woods.push(rect(400, 360));
   assert.equal(cast(), true);
   assert.equal(st.stats.casts, 1);
   Object.assign(st.player, { x: 100, y: 100 });
-  step(1.9);
-  assert.equal(st.activeBeams.length, 0);
+  step(60);
+  assert.deepEqual(shots(st), [0, 0, 0]);
   assert.equal(st.pending.length, 1);
+  assert.equal(st.pending[0].left, undefined);
   assert.equal(room.woods[0].destroyed, undefined);
-  step(0.1);
+  // The aim of the second press changes nothing.
+  assert.equal(cast(0, 100, 700), true);
   assert.equal(st.pending.length, 0);
   assert.equal(room.woods[0].destroyed, true);
   assert.deepEqual(plain(st.activeBeams[0].path.map(s => [s.ox, s.oy, s.dirX, s.dirY])), [[PX, PY, 1, 0]]);
+  assert.equal(st.stats.casts, 1);
 });
 
 test('a delayed projectile and area leave from the old spot, not marked direct', () => {
-  const { st, step, cast } = setup('projectile-fire-delay', 'area-ice-delay');
+  const { st, cast } = setup('projectile-fire-delay', 'area-ice-delay');
   cast(0);
   cast(1);
   st.player.y = 100;
-  step(2);
+  cast(0);
+  cast(1);
   const [p] = st.projectiles;
   assert.equal(p.y, PY);
   assert.equal(p.direct, false);
@@ -56,52 +62,75 @@ test('walls, gates and the mirror are read when the spell fires', () => {
   walled.room.woods.push(rect(400, 360));
   walled.cast();
   walled.room.gates.push(rect(320, 360, 40, 40, { isOpen: false }));
-  walled.step(2);
+  walled.cast();
+  assert.equal(walled.st.activeBeams.length, 1);
   assert.equal(walled.room.woods[0].destroyed, undefined);
 
   const mirrored = setup('beam-fire-delay');
   mirrored.room.woods.push(rect(500, 300));
   mirrored.cast();
   Object.assign(mirrored.st.mirror, { owned: true, held: false, x: 500, y: 360, facing: '/' });
-  mirrored.step(2);
+  mirrored.cast();
   assert.equal(mirrored.room.woods[0].destroyed, true);
 });
 
-test('the cooldown starts at the cast and a waiting slot cannot cast again', () => {
-  const { engine, st, step, cast } = setup('projectile-push-delay');
+test('a release starts the slot cooldown for every element, so a third cast in the same frame does nothing', () => {
+  for (const spell of ['projectile-push-delay', 'beam-fire-delay', 'area-ice-delay']) {
+    const { engine, st, step, cast } = setup(spell);
+    const total = engine.CONFIG.SPELL_COOLDOWNS[spell.replace('-delay', '')];
+    cast();
+    assert.equal(st.slotCooldowns[0].left, total, spell);
+    step(total + 1);
+    assert.equal(st.slotCooldowns[0].left, 0, spell);
+    assert.equal(cast(), true, spell);
+    assert.equal(st.slotCooldowns[0].left, total, spell);
+    assert.equal(st.slotCooldowns[0].total, total, spell);
+    const fired = shots(st);
+    assert.equal(cast(), false, spell);
+    assert.equal(st.pending.length, 0, spell);
+    assert.deepEqual(shots(st), fired, spell);
+    assert.equal(st.stats.casts, 1, spell);
+  }
+});
+
+test('a waiting spell can be released while the slot still cools down', () => {
+  const { st, cast } = setup('projectile-fire-delay');
   cast();
-  assert.equal(st.slotCooldowns[0].total, engine.CONFIG.SPELL_COOLDOWNS['projectile-push']);
-  assert.equal(st.slotCooldowns[0].left, st.slotCooldowns[0].total);
-  step(1);
-  assert.equal(st.slotCooldowns[0].left, 0);
-  assert.equal(cast(), false);
-  assert.equal(st.stats.casts, 1);
-  step(1);
+  assert.ok(st.slotCooldowns[0].left > 0);
   assert.equal(cast(), true);
-  assert.equal(st.stats.casts, 2);
+  assert.equal(st.projectiles.length, 1);
 });
 
-test('re-crafting a slot leaves the waiting spell as it was cast', () => {
-  const { engine, st, step, cast } = setup('beam-ice-delay');
-  cast();
-  engine.assignSpellSlot(st, 0, { version: 2, form: 'area', effect: 'fire', modifier: null });
-  assert.equal(cast(), false);
-  step(2);
-  assert.equal(st.activeBeams[0].effect, 'ice');
-  assert.equal(st.activeAreas.length, 0);
+test('an emptied or re-crafted slot still releases the waiting spell as it was cast', () => {
+  for (const change of [
+    (e, st) => e.assignSpellSlot(st, 0, { version: 2, form: 'area', effect: 'fire', modifier: null }),
+    (e, st) => e.clearSpellSlot(st, 0)
+  ]) {
+    const { engine, st, cast } = setup('beam-ice-delay');
+    cast();
+    change(engine, st);
+    assert.equal(cast(), true);
+    assert.equal(st.pending.length, 0);
+    assert.equal(st.activeBeams[0].effect, 'ice');
+    assert.equal(st.activeAreas.length, 0);
+    // The new spell in the slot is not made to wait; the ice spell it released still is.
+    assert.equal(st.spellCooldowns['beam-ice'].left, engine.CONFIG.SPELL_COOLDOWNS['beam-ice']);
+  }
 });
 
-test('the crafting panel stops the countdown', () => {
-  const { engine, st, step, cast } = setup();
-  cast();
-  step(1);
-  engine.setCraftingOpen(st, true);
-  step(5);
-  assert.equal(st.pending.length, 1);
-  assert.ok(Math.abs(st.pending[0].left - 1) < 1e-6);
-  engine.setCraftingOpen(st, false);
-  step(1);
-  assert.equal(st.pending.length, 0);
+test('an open panel blocks the release', () => {
+  for (const open of ['setCraftingOpen', 'setNotebookOpen']) {
+    const { engine, st, step, cast } = setup();
+    cast();
+    engine[open](st, true);
+    assert.equal(cast(), false, open);
+    step(5);
+    assert.equal(st.pending.length, 1, open);
+    assert.equal(st.projectiles.length, 0, open);
+    engine[open](st, false);
+    assert.equal(cast(), true, open);
+    assert.equal(st.pending.length, 0, open);
+  }
 });
 
 test('reset, room change and restart drop waiting spells', () => {
@@ -120,17 +149,21 @@ test('reset, room change and restart drop waiting spells', () => {
   }
 });
 
-test('when a delayed spell resets the room, the other waiting ones never fire', () => {
+test('a release that resets the room leaves it clean, and the other waiting spells never fire', () => {
   const { engine, st, room, step, cast } = setup('area-fire-delay', 'beam-fire-delay');
   room.waters.push(rect(200, 360, 40, 40, { isFrozen: true }));
   cast(0);
   cast(1);
   const revision = st.roomRevision;
-  step(2);
+  assert.equal(cast(0), true);
   assert.equal(st.roomRevision, revision + 1);
   assert.equal(st.pending.length, 0);
-  assert.equal(st.activeBeams.length, 0);
+  assert.deepEqual(shots(st), [0, 0, 0]);
+  assert.deepEqual(plain(st.castHits), {});
   assert.equal(st.stats.resets, 1);
+  step(1);
+  assert.equal(st.roomRevision, revision + 1);
+  assert.deepEqual(shots(st), [0, 0, 0]);
   // It did fire, so the glyph is decoded and the notice shows in the fresh room.
   assert.equal(st.glyphs.delay.known, true);
   assert.ok(st.floatingTexts.some(t => t.text.includes('TRỄ')));
@@ -141,22 +174,23 @@ test('a delayed spell hits each target once, and castHits is then cleaned up', (
   const { st, room, step, cast } = setup('projectile-fire-delay');
   room.dummy = { id: 't_dummy', x: 600, y: PY, radius: 18, hitCount: 0 };
   cast();
+  cast();
   step(3);
   assert.equal(room.dummy.hitCount, 1);
   assert.deepEqual(Object.keys(st.castHits), []);
 });
 
-test('the glyph is decoded only when a delayed spell fires, and says so once', () => {
+test('the glyph is decoded only when a delayed spell is released, and says so once', () => {
   const { st, step, cast } = setup();
   cast();
-  step(1.9);
+  step(5);
   assert.equal(st.glyphs.delay.known, false);
-  step(0.1);
+  cast();
   assert.equal(st.glyphs.delay.known, true);
   assert.equal(st.floatingTexts.filter(t => t.text.includes('TRỄ')).length, 1);
-  step(3);
+  step(5);
   cast();
-  step(2);
+  cast();
   assert.equal(st.floatingTexts.filter(t => t.text.includes('TRỄ')).length, 0);
 });
 
@@ -205,7 +239,8 @@ test('the debug snapshot shows waiting spells, glyphs and the mirror', () => {
   const { engine, st, cast } = setup();
   cast();
   const snap = plain(engine.getDebugSnapshot(st));
-  assert.equal(snap.pending[0].left, 2);
+  assert.equal(snap.pending.length, 1);
+  assert.deepEqual([snap.pending[0].slot, snap.pending[0].ox, snap.pending[0].oy], [0, PX, PY]);
   assert.deepEqual(snap.glyphs, { delay: { owned: true, known: false } });
   assert.equal(snap.mirror.facing, '/');
 });
@@ -237,11 +272,25 @@ test('Q and F need clear sight of a placed mirror, and a refused pick-up says so
 });
 
 test('a delayed spell fires as usual when the gate at its starting point is open', () => {
-  const { st, room, step, cast } = setup('beam-fire-delay');
+  const { st, room, cast } = setup('beam-fire-delay');
   room.woods.push(rect(400, 360));
   room.gates.push(rect(PX - 20, PY - 20, 40, 40, { isOpen: true }));
   cast();
-  step(2);
+  cast();
   assert.equal(room.woods[0].destroyed, true);
   assert.ok(!st.events.includes('block'));
+});
+
+test('a gate shut over the anchor makes the released spell fizzle', () => {
+  const { st, room, cast } = setup('beam-fire-delay');
+  room.woods.push(rect(400, 360));
+  cast();
+  Object.assign(st.player, { x: 100 });
+  room.gates.push(rect(PX - 20, PY - 20, 40, 40, { isOpen: false }));
+  assert.equal(cast(), true);
+  assert.equal(st.pending.length, 0);
+  assert.equal(st.activeBeams.length, 0);
+  assert.equal(room.woods[0].destroyed, undefined);
+  assert.ok(st.events.includes('block'));
+  assert.ok(st.floatingTexts.some(t => t.text === 'BỊ CHẶN'));
 });

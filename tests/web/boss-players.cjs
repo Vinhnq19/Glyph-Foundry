@@ -42,7 +42,7 @@ function play(engine, { bot, st }, think, limit) {
   let hp = st.player.hp;
   for (let frame = 0; frame < limit / DT; frame++) {
     const boss = st.rooms[8].enemy;
-    seen.push({ x: boss.x, y: boss.y, stunned: boss.stunTimer > 0, frozen: boss.isFrozen });
+    seen.push({ x: boss.x, y: boss.y, stunned: boss.stunTimer > 0, frozen: boss.isFrozen, facing: boss.facing && { ...boss.facing } });
     const past = seen[Math.max(0, seen.length - 1 - REACTION)];
     const before = seen[Math.max(0, seen.length - 7 - REACTION)];
     // Where it should be by now, going on as it was seen to go.
@@ -56,6 +56,29 @@ function play(engine, { bot, st }, think, limit) {
     if (st.rooms[8].enemy.isDefeated) return { won: true, time: frame * DT, lost: hearts, hp: 0 };
   }
   return { won: false, time: limit, lost: hearts, hp: st.rooms[8].enemy.hp };
+}
+
+// Whether a waiting spell, as it was left, would cover the boss as seen.
+function inReach(engine, st, spell, boss) {
+  const radius = st.rooms[8].enemy.radius;
+  const dx = boss.x - spell.ox;
+  const dy = boss.y - spell.oy;
+  if (spell.form === 'area') return Math.hypot(dx, dy) <= engine.CONFIG.AREA_RADIUS + radius;
+  const along = dx * spell.dirX + dy * spell.dirY;
+  const range = spell.form === 'beam' ? engine.CONFIG.BEAM_RANGE : engine.CONFIG.PROJECTILE_RANGE;
+  return along > 0 && along <= range && Math.abs(dx * spell.dirY - dy * spell.dirX) <= radius;
+}
+
+// Sets off each waiting spell once the boss, as last seen, is in its reach with the anchor
+// outside its front arc.
+function releaseWhenItCatches(engine, st, seen) {
+  if (!seen.facing) return;
+  for (const spell of [...st.pending]) {
+    const dx = spell.ox - seen.x;
+    const dy = spell.oy - seen.y;
+    const offShield = dx * seen.facing.x + dy * seen.facing.y < Math.cos(engine.CONFIG.SHIELD_HALF_ANGLE) * Math.hypot(dx, dy);
+    if (offShield && inReach(engine, st, spell, seen)) engine.castSpell(st, spell.slot);
+  }
 }
 
 // The direction to walk to (x, y), round the pillars.
@@ -95,8 +118,9 @@ const jitter = (engine, st, rnd, x, y) => {
 function delayThink(engine, st) {
   const run = runner(engine, st);
   return (seen, now, frame) => {
+    releaseWhenItCatches(engine, st, seen);
     const d = dist(now, st.player);
-    if (!seen.stunned && d > 60 && d < 200) engine.castSpell(st, 0, st.player.x + 1, st.player.y);
+    if (!seen.stunned && d > 60 && d < 200) leave(engine, st, 0);
     return run(now, frame);
   };
 }
@@ -246,7 +270,9 @@ const onHeels = (st, now) => {
   const d = dist(now, st.player);
   return d > 60 && d < 200;
 };
-const leave = (engine, st, slot) => engine.castSpell(st, slot, st.player.x + 1, st.player.y);
+// Casting a slot that still waits would set it off, so nothing is left there twice.
+const leave = (engine, st, slot) => !st.pending.some(p => p.slot === slot) &&
+  engine.castSpell(st, slot, st.player.x + 1, st.player.y);
 
 // The nearest free spot behind a frozen boss, with a clear line to it.
 function behind(engine, st, boss) {
@@ -301,6 +327,7 @@ function delayFreezeThink(engine, st, rnd) {
   const look = eyes(st);
   return (_, now, frame) => {
     const s = look();
+    releaseWhenItCatches(engine, st, s);
     if (s.frozen) return s.last === 'freeze' || s.stunned ? run(now, frame) : strikeFrozen(engine, st, rnd, run, 2, s, now, frame);
     if (onHeels(st, now)) {
       if (s.last !== 'delay') {
@@ -327,6 +354,7 @@ function delayMirrorPlayer(engine, seed, limit = 300) {
   const look = eyes(st);
   return play(engine, game, (_, now, frame) => {
     const s = look();
+    releaseWhenItCatches(engine, st, s);
     if (s.last === 'delay') return viaMirror(s, now, frame, 1);
     if (!s.stunned && onHeels(st, now)) leave(engine, st, 0);
     return run(now, frame);
@@ -382,19 +410,28 @@ function blindPlayer(engine, seed, {
   const run = runner(engine, st);
   const standing = mirror ? standMirror(engine, st, rnd) : null;
   const wait = () => (gap === 'random' ? rnd() * 3 : gap);
+  // A waiting spell is set off 2 s after it was left, whatever the boss is doing.
+  const due = new Map();
   let next = 0;
   let pause = wait();
   let last = -1e9;
   return play(engine, game, (_, now, frame) => {
     if (standing && replace) standing.put();
     const at = standing && aim === 'mirror' ? { x: standing.cell.x + 20, y: standing.cell.y + 20 } : now;
-    if (frame - last >= pause / DT && engine.castSpell(st, next, ...jitter(engine, st, rnd, at.x, at.y))) {
+    for (const spell of [...st.pending]) {
+      if (frame >= due.get(spell.castId)) engine.castSpell(st, spell.slot);
+    }
+    const waits = slot => st.pending.some(p => p.slot === slot);
+    if (frame - last >= pause / DT && !waits(next) && engine.castSpell(st, next, ...jitter(engine, st, rnd, at.x, at.y))) {
       next = (next + 1) % spells.length;
       last = frame;
       pause = wait();
     }
     if (beam !== null && frame % Math.max(1, Math.round(beam / DT)) === 0) {
       engine.castSpell(st, spells.length, ...jitter(engine, st, rnd, at.x, at.y));
+    }
+    for (const spell of st.pending) {
+      if (!due.has(spell.castId)) due.set(spell.castId, frame + Math.round(2 / DT));
     }
     return run(now, frame);
   }, limit);

@@ -113,7 +113,9 @@ for (const form of ['projectile', 'beam', 'area']) {
 test('delayed fire that goes off on a caster who stayed says the same', () => {
   const bot = onIce(['area-fire-delay']);
   assert.equal(bot.cast(0, 260, 360), true);
-  bot.wait(2.1);
+  bot.wait(2);
+  bot.release(0);
+  bot.wait(0.1);
   assertToldAtTheSpawn(bot, OWN_FIRE, OWN_FIRE_LOG);
 });
 

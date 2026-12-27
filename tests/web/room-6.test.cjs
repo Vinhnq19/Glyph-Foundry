@@ -27,6 +27,8 @@ function freezeGallery(bot) {
   assert.equal(bot.cast(0, 900, 380), true);
   assert.equal(frozen(bot), 6);
 }
+// The walking waits were measured with the shield guard at 80 px/s.
+const SLOWER = 80 / engine.CONFIG.ENEMIES.shield.speed;
 // Past the gate and into the way out.
 const OUT = [[330, 500], [420, 500], [720, 485]];
 function leaves(bot, ...path) {
@@ -78,7 +80,7 @@ for (const [facing, stand] of [['\\', [250, 450]], ['/', [200, 390]]]) {
     assert.ok(bot.go([380, 460]));
     place(bot, [380, 420], [360, 400]);
     assert.ok(bot.go([320, 470], stand));
-    bot.wait(3.2);
+    bot.wait(3.2 * SLOWER);
     assert.equal(gate(bot).isOpen, true);
     bot.wait(3);
     assert.equal(frozen(bot), 0, 'the ice behind it is gone, and now holds it in');
@@ -104,7 +106,7 @@ for (const ice of ['beam-ice', 'projectile-ice']) {
       const second = ice === 'beam-ice' ? 0 : 1;
       mirrorBelow(bot, facing);
       assert.ok(bot.go([300, 450], [230, 390]));
-      bot.wait(3.4);
+      bot.wait(3.4 * SLOWER);
       assert.equal(gate(bot).isOpen, true);
       assert.equal(bot.cast(second, 380, 460), true);
       for (let i = 0; i < 60 && !guard(bot).isFrozen; i++) bot.wait(1 / 60);
@@ -120,7 +122,7 @@ test('room 6, route B: at least a second to spare from the western stands', () =
     const bot = entered('beam-ice');
     mirrorBelow(bot, '\\');
     assert.ok(bot.go([300, 450], stand));
-    bot.wait(3.5);
+    bot.wait(3.5 * SLOWER);
     assert.equal(bot.cast(0, 380, 460), true);
     assert.equal(guard(bot).isFrozen, true);
     bot.wait(1);

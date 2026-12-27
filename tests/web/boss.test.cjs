@@ -60,6 +60,8 @@ test('boss: a hit stuns it for a second, and it takes no other then', () => {
   assert.deepEqual(plain(boss.facing), { x: 0, y: 1 }, 'but turns');
   assert.equal(st.player.hp, 5, 'and does no harm');
   step(0.2);
+  assert.equal(st.player.hp, 5, 'then it warns before it strikes');
+  step(engine.CONFIG.STRIKE_WINDUP);
   assert.equal(st.player.hp, 4);
   // The second wound has to come another way.
   hit('fire', 500, 260, 0, { bent: true });
@@ -72,6 +74,9 @@ test('boss: three delayed waves landing together count once', () => {
   st.player.x = 380;
   boss.stunTimer = 0;
   for (let i = 0; i < 140; i++) { // the bolt flies
+    if (i === 120) {
+      for (const slot of [0, 1, 2]) assert.ok(engine.castSpell(st, slot));
+    }
     // Held still, so that the three surely reach it.
     Object.assign(boss, { x: 500, y: 360 });
     bot.wait(DT);
@@ -81,7 +86,7 @@ test('boss: three delayed waves landing together count once', () => {
 });
 
 test('boss: faster with each hit taken', () => {
-  for (const [hits, speed] of [[0, 100], [1, 120], [2, 140]]) {
+  for (const [hits, speed] of engine.CONFIG.ENEMIES.boss.speeds.entries()) {
     const { boss, hit, step } = arena({ px: 120 });
     for (let i = 0; i < hits; i++) {
       boss.stunTimer = 0;
@@ -94,13 +99,13 @@ test('boss: faster with each hit taken', () => {
   }
 });
 
-test('boss: ice from outside the arc holds it 3 s, then it is immune for 5 s', () => {
+test('boss: ice from outside the arc holds it for the freeze time, then it is immune for 5 s', () => {
   const { st, boss, hit, step } = arena({ px: 120 });
   hit('ice', 420, 360);
   assert.equal(boss.isFrozen, false, 'the shield stops ice from the front');
   hit('ice');
   assert.equal(boss.isFrozen, true);
-  step(2.5);
+  step(engine.CONFIG.FREEZE_DURATION - 0.5);
   hit('ice');
   assert.ok(boss.freezeTimer < 0.6, 'no second ice while frozen');
   step(0.6);
@@ -360,20 +365,26 @@ test('one run from room 1 to the summary', () => {
   arm('beam-push-delay');
   shoot(0, 900, 220, 0);
   bot.go([424, 364]);
-  bot.wait(2.2);
+  bot.wait(2);
+  bot.release(0);
+  bot.wait(0.2);
   bot.go([880, 360], [1160, 360]);
 
   // The wave lights the two entrance lamps, then is left over the pool while the plate is held.
   inRoom(8);
   arm('area-fire-delay', 'beam-ice');
   bot.go([255, 200]);
-  shoot(0, 400, 200, 2.1);
+  shoot(0, 400, 200, 2);
+  bot.release(0);
+  bot.wait(0.1);
   bot.go([290, 360], [370, 360], [520, 360]);
   shoot(1, 700, 360, 0);
   bot.go([660, 360]);
   shoot(0, 900, 360, 0);
   bot.go([752, 345], [775, 262], [800, 260]);
-  bot.wait(1.5);
+  bot.wait(1.3);
+  bot.release(0);
+  bot.wait(0.2);
   bot.go([720, 280], [720, 540], [900, 540], [900, 360], [1160, 360]);
 
   inRoom(9);

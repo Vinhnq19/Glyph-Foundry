@@ -94,7 +94,7 @@ test('the delay glyph is absent, then ??? with its symbol, then named', () => {
   assert.equal(delay().icon, '⧖');
   engine.decodeGlyph(st, 'delay');
   assert.equal(delay().name, 'Trễ');
-  assert.match(delay().meaning, /2 giây/);
+  assert.match(delay().meaning, /Bắn lại ô đó/);
 });
 
 test('the mirror has a name once owned and a description only once identified', () => {
@@ -119,6 +119,8 @@ test('time, cooldowns and waiting spells stop while the notebook is open', () =>
   const before = plain(engine.getDebugSnapshot(st));
   tick(st, 5);
   assert.deepStrictEqual(plain(engine.getDebugSnapshot(st)), before);
+  assert.equal(engine.castSpell(st, 0), false, 'no release while the notebook is open');
+  assert.equal(st.pending.length, 1);
   st.slotCooldowns[0].left = 0;
   st.pending = [];
   assert.equal(engine.castSpell(st, 0, 900, 360), false);
@@ -155,6 +157,8 @@ for (const form of ['projectile', 'beam', 'area']) {
     st.events.length = 0;
     tick(st, 2.5);
     assert.equal(gate.isOpen, false);
+    assert.equal(st.pending.length, 1);
+    assert.equal(engine.castSpell(st, 0), true);
     assert.equal(st.pending.length, 0);
     assert.ok(st.events.includes('block'));
     assert.equal(st.projectiles.length + st.activeBeams.length + st.activeAreas.length, 0);
@@ -172,5 +176,6 @@ test('the fizzle shows BỊ CHẶN', () => {
   engine.castSpell(bot.st, 0, 1200, 360);
   standAt(bot.st, 140, 360);
   tick(bot.st, 2.1);
+  assert.equal(engine.castSpell(bot.st, 0), true);
   assert.ok(bot.st.floatingTexts.some(t => t.text === 'BỊ CHẶN'));
 });
