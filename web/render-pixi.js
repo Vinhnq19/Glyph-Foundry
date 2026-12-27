@@ -1435,18 +1435,29 @@ function paintMoss(g, x, y, size) {
   paintDisc(g, x - size * 0.15, y - size * 0.2, size * 0.4, '#83a550');
 }
 
+function drawWindup(g, r, share) {
+  paintDisc(g, 0, 0, r + 9, null, 'rgba(10,7,4,0.6)', 6);
+  if (share > 0) paintArc(g, 0, 0, r + 9, -Math.PI / 2, -Math.PI / 2 + share * TAU, '#ffb347', 4);
+}
+
 function showEnemy(layer, enemy, player) {
   const node = useNode(layer, enemy, () => group({
-    shadow: graphics, body: graphics, frost: graphics, shield: graphics, label: textPart
+    shadow: graphics, body: graphics, frost: graphics, shield: graphics, label: textPart, warn: graphics
   }));
   const { x, y, radius: r } = enemy;
   const shielded = hasShield(enemy);
   const face = enemy.facing || { x: player.x - x, y: player.y - y };
   const hurt = enemy.maxHp - enemy.hp;
+  const windup = enemy.windup || 0;
+  const share = Math.min(1, windup / CONFIG.STRIKE_WINDUP);
+  const lean = windup > 0 && !reducedMotion.matches ? -4 + 8 * share : 0;
+  const faceLen = Math.hypot(face.x, face.y) || 1;
+  const ox = face.x / faceLen * lean;
+  const oy = face.y / faceLen * lean;
   paintOnce(node.shadow, `${r} ${hurt}`, g => drawGuardShadow(g, r, hurt));
-  node.shadow.position.set(x + 2, y + 4);
+  node.shadow.position.set(x + 2 + ox, y + 4 + oy);
   paintOnce(node.body, `${r} ${hurt}`, g => drawStoneGuard(g, r, hurt));
-  node.body.position.set(x, y);
+  node.body.position.set(x + ox, y + oy);
   node.body.tint = enemy.isFrozen ? FROZEN_TINT : 0xffffff;
   // A heavy rocking walk. The shield is left still: its arc is the rule.
   const walking = node.last !== undefined && (node.last.x !== x || node.last.y !== y);
@@ -1459,6 +1470,12 @@ function showEnemy(layer, enemy, player) {
   node.frost.position.set(x, y);
   node.shield.visible = shielded;
   if (shielded) showShield(node.shield, enemy);
+  node.warn.visible = windup > 0;
+  if (windup > 0) {
+    const step = Math.round(share * 24) / 24;
+    paintOnce(node.warn, `${r} ${step}`, g => drawWindup(g, r, step));
+    node.warn.position.set(x, y);
+  }
 
   const stuck = shielded && enemy.isFrozen ? ' · khiên kẹt' : '';
   const status = enemy.isFrozen ? ' · BĂNG' : ` · ${enemy.hp}/${enemy.maxHp}`;
@@ -1551,7 +1568,7 @@ function showBoss(layer, boss) {
     shadow: graphics, haze: () => glowSprite('196, 236, 255', boss.radius * 2.3), mist: graphics, body: graphics,
     glows: () => new PIXI.Container(), cores: graphics, knot: graphics, frost: graphics,
     light: () => glowSprite('255, 223, 122', 13), eye: graphics, stars: graphics, shield: graphics,
-    label: textPart, known: textPart, immune: textPart
+    label: textPart, known: textPart, immune: textPart, warn: graphics
   }));
   const { x, y, radius: r } = boss;
   const facing = boss.facing || { x: 0, y: 1 };
@@ -1559,6 +1576,12 @@ function showBoss(layer, boss) {
   const stunned = !down && boss.stunTimer > 0;
   const immune = !down && boss.immuneTimer > 0;
   const wounds = boss.maxHp - boss.hp;
+  const windup = down ? 0 : (boss.windup || 0);
+  const share = Math.min(1, windup / CONFIG.STRIKE_WINDUP);
+  const lean = windup > 0 && !reducedMotion.matches ? -4 + 8 * share : 0;
+  const faceLen = Math.hypot(facing.x, facing.y) || 1;
+  const ox = facing.x / faceLen * lean;
+  const oy = facing.y / faceLen * lean;
   // Only a kneel that is watched sends the cores out.
   if (node.wasDown === false && down) {
     renderFx.cores = { start: performance.now(), x, y, door: null };
@@ -1566,7 +1589,7 @@ function showBoss(layer, boss) {
   node.wasDown = down;
 
   paintOnce(node.body, `${down} ${wounds}`, g => (down ? drawKneeling(g, r) : drawKeeper(g, r, wounds)));
-  node.body.position.set(x, y);
+  node.body.position.set(x + ox, y + oy);
   node.body.rotation = Math.atan2(facing.y, facing.x);
   node.body.tint = boss.isFrozen ? FROZEN_TINT : 0xffffff;
   for (const part of [node.shadow, node.cores, node.glows, node.light, node.eye, node.shield]) part.visible = !down;
@@ -1576,13 +1599,14 @@ function showBoss(layer, boss) {
   node.known.visible = !down && Boolean(boss.lastWound);
   node.immune.visible = immune;
   node.frost.visible = !down && Boolean(boss.isFrozen);
+  node.warn.visible = windup > 0;
   if (down) {
     paintLabel(node.label, `${getEnemyName(boss)} · quỳ`, x, y + r + 29, '#ffdf7a');
     return;
   }
 
   paintOnce(node.shadow, r, g => paintDisc(g, 0, 0, r, 'rgba(6, 4, 2, 0.45)'));
-  node.shadow.position.set(x + 3, y + 5);
+  node.shadow.position.set(x + 3 + ox, y + 5 + oy);
   node.haze.position.set(x, y);
   node.haze.alpha = 0.6;
   if (immune) paintOnce(node.mist, r, g => drawColdMist(g, r));
@@ -1622,6 +1646,11 @@ function showBoss(layer, boss) {
     node.stars.position.set(x, y);
   }
   showShield(node.shield, boss);
+  if (windup > 0) {
+    const step = Math.round(share * 24) / 24;
+    paintOnce(node.warn, `${r} ${step}`, g => drawWindup(g, r, step));
+    node.warn.position.set(x, y);
+  }
 
   const status = boss.isFrozen ? ' · BĂNG · khiên kẹt' : stunned ? ' · choáng' : '';
   paintLabel(node.label, getEnemyName(boss) + status, x, y + r + 31, boss.isFrozen ? '#bfecff' : '#f6ead2');
