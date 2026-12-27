@@ -145,7 +145,7 @@ test('room 6: a drowned guard is said aloud, the gate stays shut, and R is named
   assert.ok(bot.go([380, 480], [600, 520]));
   let said = false;
   let warned = false;
-  for (let i = 0; i < 300 && !guard(bot).isDead; i++) {
+  for (let i = 0; i < (engine.CONFIG.ICE_DURATION + 1) * 60 && !guard(bot).isDead; i++) {
     bot.wait(1 / 60);
     warned = warned || floating(bot, 'BĂNG SẮP TAN!');
     said = floating(bot, 'CHẾT ĐUỐI!');

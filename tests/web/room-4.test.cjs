@@ -57,7 +57,7 @@ for (const push of ['area-push', 'projectile-push']) {
 test('room 4, two bridges: the stone holds the guard on the ice, the second ice carries the stone', () => {
   const bot = atNook('beam-ice', 'projectile-push');
   freeze(bot);
-  bot.wait(5);
+  bot.wait(engine.CONFIG.ICE_DURATION + 1);
   assert.equal(guard(bot).isDead, true);
   freeze(bot);
   bot.wait(0.6);
@@ -87,7 +87,7 @@ test('room 4, shoved back: pushing it each time it nears the end of the ice drow
   bot.wait(0.4);
   let slot = 1;
   assert.equal(bot.cast(slot, ...WEST), true);
-  for (let i = 0; i < 300 && !guard(bot).isDead; i++) {
+  for (let i = 0; i < (engine.CONFIG.ICE_DURATION + 1) * 60 && !guard(bot).isDead; i++) {
     if (guard(bot).x > 690 && engine.castSpell(bot.st, 3 - slot, guard(bot).x, guard(bot).y)) slot = 3 - slot;
     bot.wait(1 / 60);
   }
@@ -133,7 +133,7 @@ test('room 4: the stone on the plate is not enough while the guard lives', () =>
 test('room 4: a dead guard is not enough while the plate is empty', () => {
   const bot = atNook('beam-ice');
   freeze(bot);
-  bot.wait(5);
+  bot.wait(engine.CONFIG.ICE_DURATION + 1);
   assert.equal(guard(bot).isDead, true);
   assert.equal(bot.room().plates[0].isPressed, false);
   assert.equal(bot.room().gates[0].isOpen, false);
@@ -163,7 +163,7 @@ test('room 4: freeze and one push leaves the guard alive in at least 80% of 32 r
         assert.equal(onPlate(bot), true, `${push} ${delay} ${name}`);
         const revision = bot.st.roomRevision;
         move(bot);
-        bot.wait(5);
+        bot.wait(engine.CONFIG.ICE_DURATION + 1);
         runs++;
         // A reset means the guard got the player, so it was alive.
         if (bot.st.roomRevision !== revision || !guard(bot).isDead) alive++;

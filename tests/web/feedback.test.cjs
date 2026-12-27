@@ -121,10 +121,12 @@ test('the fire message points at time and place, and names neither answer', () =
   assert.doesNotMatch(OWN_FIRE + OWN_FIRE_LOG, /Trễ|[Gg]ương|chữ lạ/);
 });
 
-test('ice that runs out underfoot says so, in other words', () => {
+// The ice underfoot waits, so nothing is said about it running out.
+test('ice does not run out underfoot, and nothing is said', () => {
   const bot = onIce();
-  bot.wait(4.1);
-  assertToldAtTheSpawn(bot, THAWED, THAWED_LOG);
+  bot.wait(engine.CONFIG.ICE_DURATION + 1);
+  assert.equal(bot.st.stats.resets, 0);
+  assert.equal(floating(bot, THAWED), 0);
   assert.equal(floating(bot, OWN_FIRE), 0);
 });
 

@@ -87,12 +87,13 @@ for (const form of FORMS) {
   });
 }
 
-test('segment 2: ice thawing on the way returns to the bank too', () => {
+// The ice underfoot waits, so it is the walk started too late that falls.
+test('segment 2: ice thawed before the way is walked returns to the bank too', () => {
   const bot = solved('beam-ice');
   bot.go([960, 360]);
   freeze(bot, 'beam');
+  bot.wait(engine.CONFIG.ICE_DURATION + 0.5);
   bot.go([1050, 360]);
-  bot.wait(4.5);
   bot.wait(0.2);
   assert.deepStrictEqual(plain([bot.st.player.x, bot.st.player.y]), plain([bot.room().checkpoint.spawn.x, bot.room().checkpoint.spawn.y]));
   assert.equal(bot.room().gates[0].isOpen, true);

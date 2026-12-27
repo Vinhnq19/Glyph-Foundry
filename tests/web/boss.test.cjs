@@ -301,7 +301,7 @@ test('one run from room 1 to the summary', () => {
   shoot(0, 100, 340, 0.8);
   shoot(1, 100, 340, 0.8);
   bot.go([780, 430], [600, 460]);
-  bot.wait(3);
+  bot.wait(engine.CONFIG.ICE_DURATION - 1);
   assert.equal(bot.room().enemy.isDead, true);
   bot.go([600, 520], [930, 520], [940, 390], [1160, 360]);
 
@@ -336,7 +336,7 @@ test('one run from room 1 to the summary', () => {
   bot.go([380, 460]);
   mirror(380, 420);
   bot.go([320, 470], [250, 450]);
-  bot.wait(3.2);
+  bot.wait(engine.CONFIG.ICE_DURATION - 0.8); // the ice behind the guard is gone, and holds it in
   bot.go([330, 500], [420, 500], [720, 485]);
   // The dock: sink the stone, stand on it, burn the root, ice the way north.
   arm('beam-push');

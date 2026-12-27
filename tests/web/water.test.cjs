@@ -30,11 +30,14 @@ const xy = box => [box.x, box.y];
 
 // W1 --------------------------------------------------------------------
 
-test('ice is solid at 3.9 s and liquid at 4.0 s', () => {
+const ICE_FRAMES = engine.CONFIG.ICE_DURATION * 60;
+
+test('ice is solid 0.1 s before ICE_DURATION, 7 s, and liquid at it', () => {
+  assert.equal(engine.CONFIG.ICE_DURATION, 7);
   const bot = arena([], room => room.waters.push(water('w', 600, 340)));
   const tile = bot.room().waters[0];
   engine.freezeWater(bot.st, tile);
-  run(bot, 234);
+  run(bot, ICE_FRAMES - 6);
   assert.equal(tile.isFrozen, true);
   run(bot, 6);
   assert.equal(tile.isFrozen, false);
@@ -45,11 +48,13 @@ test('ice hit by ice again keeps its old thaw time', () => {
   assert.equal(bot.cast(0, 300, 360), true);
   run(bot, 180);
   assert.equal(bot.cast(0, 300, 360), true);
-  assert.ok(Math.abs(bot.room().waters[0].thawLeft - 1) < 1e-6, `thaw left ${bot.room().waters[0].thawLeft}`);
-  run(bot, 60);
+  const left = engine.CONFIG.ICE_DURATION - 3;
+  assert.ok(Math.abs(bot.room().waters[0].thawLeft - left) < 1e-6, `thaw left ${bot.room().waters[0].thawLeft}`);
+  run(bot, left * 60);
   assert.equal(bot.room().waters[0].isFrozen, false);
 });
 
+// Time no longer melts the ice underfoot, so fire is what drops the player in.
 test('a thaw under the player resets the room, unless invulnerable', () => {
   for (const invulnerable of [false, true]) {
     const bot = arena([], (room, st) => {
@@ -57,9 +62,9 @@ test('a thaw under the player resets the room, unless invulnerable', () => {
       if (invulnerable) st.debug = { invulnerable };
     });
     const revision = bot.st.roomRevision;
-    run(bot, 239);
+    run(bot, ICE_FRAMES);
     assert.equal(bot.st.roomRevision, revision);
-    run(bot, 1);
+    engine.meltWater(bot.st, bot.room().waters[0], true);
     assert.equal(bot.st.roomRevision === revision, invulnerable);
     if (!invulnerable) assert.equal(bot.st.lastResetReason, 'Rơi xuống nước tan chảy');
   }
@@ -98,6 +103,77 @@ test('a second batch of ice warns too while the first label is still up', () => 
   assert.deepStrictEqual([floating(bot, 'BĂNG SẮP TAN'), creaks(), lines()], [1, 1, 1]);
   run(bot, 24); // so has the first, while that label is still up
   assert.deepStrictEqual([floating(bot, 'BĂNG SẮP TAN'), creaks(), lines()], [2, 2, 2]);
+});
+
+// Ice underfoot waits -----------------------------------------------------
+
+// The player stands on (140, 340). Each tile is [x, y, castId].
+function frozen(tiles, spells = [], setup = () => {}) {
+  const bot = arena(spells, (room, st) => {
+    tiles.forEach(([x, y], i) => room.waters.push(water(`w${i}`, x, y)));
+    setup(room, st);
+  });
+  tiles.forEach(([, , castId], i) => engine.freezeWater(bot.st, bot.room().waters[i], castId));
+  return bot;
+}
+const states = bot => plain(bot.room().waters.map(t => t.isFrozen));
+
+test('spell ice under the player stays frozen for 20 s, without a warning', () => {
+  const bot = frozen([[140, 340, 1]]);
+  const revision = bot.st.roomRevision;
+  bot.st.events = [];
+  run(bot, 1200);
+  assert.deepStrictEqual(states(bot), [true]);
+  assert.equal(bot.st.roomRevision, revision);
+  assert.equal(bot.st.events.includes('creak'), false);
+  assert.equal(floating(bot, 'BĂNG SẮP TAN'), 0);
+});
+
+test('every tile of the cast underfoot waits with it', () => {
+  const bot = frozen([[140, 340, 1], [600, 340, 1]]);
+  run(bot, 1200);
+  assert.deepStrictEqual(states(bot), [true, true]);
+  assert.equal(bot.room().waters[1].thawLeft, engine.CONFIG.ICE_DURATION);
+});
+
+test('a tile of another cast keeps counting, unless the player stands on it too', () => {
+  const apart = frozen([[140, 340, 1], [600, 340, 2]]);
+  run(apart, ICE_FRAMES);
+  assert.deepStrictEqual(states(apart), [true, false]);
+  const astride = frozen([[120, 340, 1], [160, 340, 2]]);
+  run(astride, 1200);
+  assert.deepStrictEqual(states(astride), [true, true]);
+});
+
+test('after the player steps off, the ice lasts its 7 s', () => {
+  const bot = frozen([[140, 340, 1], [600, 340, 1]]);
+  run(bot, 600);
+  bot.st.player.x = 300;
+  run(bot, ICE_FRAMES - 6);
+  assert.deepStrictEqual(states(bot), [true, true]);
+  run(bot, 6);
+  assert.deepStrictEqual(states(bot), [false, false]);
+});
+
+test('a stone and a guard on unheld ice hold nothing: they sink and drown', () => {
+  const bot = frozen([[140, 340, 1], [600, 340, 2], [600, 500, 3]], [], room => {
+    room.crates.push(stone(600, 340));
+    room.enemy = guard(620, 520, 'guard');
+    Object.assign(room.enemy, { isFrozen: true, freezeTimer: 99 });
+  });
+  run(bot, ICE_FRAMES);
+  assert.equal(bot.room().crates.length, 0);
+  assert.equal(bot.room().enemy.isDead, true);
+  assert.equal(bot.room().waters.find(t => t.id === 'w0').isFrozen, true);
+});
+
+test('fire still melts held ice and drops the player in', () => {
+  const bot = frozen([[140, 340, 1]], ['area-fire']);
+  run(bot, 600);
+  const revision = bot.st.roomRevision;
+  assert.equal(bot.cast(0, 300, 360), true);
+  assert.notEqual(bot.st.roomRevision, revision);
+  assert.equal(bot.st.lastResetReason, 'Rơi xuống nước tan chảy');
 });
 
 // W2, W3 and the four-direction push ------------------------------------
@@ -266,7 +342,7 @@ test('re-crafting an ice spell into another slot does not skip its cooldown', ()
   assert.ok(logged(bot, 'dùng chung'));
   assert.equal(engine.castSpell(bot.st, 1, 900, 360), false);
   assert.equal(floating(bot, 'BĂNG CHƯA HỒI'), 1, 'said once, not stacked');
-  run(bot, 31);
+  run(bot, Math.round(engine.CONFIG.SPELL_COOLDOWNS['projectile-ice'] * 60) - 29);
   assert.equal(engine.castSpell(bot.st, 1, 900, 360), true);
 });
 
@@ -302,7 +378,8 @@ test('delayed and immediate casts of one ice spell fire at least a cooldown apar
     run(bot, 1);
     wait++;
   }
-  assert.ok(wait >= 60 && wait <= 61, `waited ${wait} frames`);
+  const frames60 = Math.round(engine.CONFIG.SPELL_COOLDOWNS['projectile-ice'] * 60);
+  assert.ok(wait >= frames60 && wait <= frames60 + 1, `waited ${wait} frames`);
 });
 
 test('the slot shade shows the longest of the timers that lock the slot', () => {
@@ -310,7 +387,7 @@ test('the slot shade shows the longest of the timers that lock the slot', () => 
   assert.deepStrictEqual(plain(engine.getSlotCooldown(bot.st, 0)), { left: 0, total: 0 });
   engine.castSpell(bot.st, 0, 900, 360);
   engine.assignSpellSlot(bot.st, 1, { version: 2, form: 'projectile', effect: 'ice', modifier: null });
-  assert.deepStrictEqual(plain(engine.getSlotCooldown(bot.st, 1)), { left: 1, total: 1 });
+  assert.deepStrictEqual(plain(engine.getSlotCooldown(bot.st, 1)), { left: 1.8, total: 1.8 });
   const delayed = arena(['projectile-ice-delay']);
   engine.castSpell(delayed.st, 0, 900, 360);
   assert.deepStrictEqual(plain(engine.getSlotCooldown(delayed.st, 0)), { left: 2, total: 2 });

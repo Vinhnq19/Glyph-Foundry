@@ -95,15 +95,16 @@ for (const push of ['projectile', 'area']) {
     bot.wait(0.6);
     assert.deepEqual(plain([stone(bot).x, stone(bot).y]), [720, 160]);
     assert.equal(gate(bot).isOpen, true);
-    bot.wait(5); // the ice is gone; the stone is on dry floor
+    bot.wait(engine.CONFIG.ICE_DURATION + 1); // the ice is gone; the stone is on dry floor
     assert.equal(gate(bot).isOpen, true);
     outByGate(bot);
     assert.equal(bot.st.currentRoomIndex, ROOM + 1);
   });
 }
 
-test('room 3: the push may wait 3 s after the ice, not 4', () => {
-  for (const [delay, onPlate] of [[3, true], [3.8, true], [4.1, false]]) {
+test('room 3: the push may wait 6 s after the ice, not 7', () => {
+  const ice = engine.CONFIG.ICE_DURATION;
+  for (const [delay, onPlate] of [[ice - 1, true], [ice - 0.2, true], [ice + 0.1, false]]) {
     const bot = makeBot(engine, ROOM, 'beam-ice', 'projectile-push');
     toLane(bot);
     bot.cast(0, 1000, 180);
@@ -118,7 +119,8 @@ test('room 3: ice that thawed before the push is simply cast again', () => {
   const bot = makeBot(engine, ROOM, 'beam-ice', 'projectile-push');
   toLane(bot);
   bot.cast(0, 1000, 180);
-  bot.wait(5);
+  bot.wait(engine.CONFIG.ICE_DURATION + 1);
+  assert.equal(bot.room().waters.some(w => w.isFrozen), false);
   bot.cast(0, 1000, 180);
   bot.cast(1, 1000, 180);
   bot.wait(0.6);
@@ -164,8 +166,9 @@ test('room 3: beam-fire burns the door, projectile-ice crosses the pool a column
   assert.equal(bot.st.stats.resets, 0);
 });
 
-test('room 3: after the ice the walk through the door may start 3 s late, not 3.6', () => {
-  for (const [delay, out] of [[3, true], [3.6, false]]) {
+test('room 3: after the ice the walk through the door may start 6.8 s late, not 7.1', () => {
+  const ice = engine.CONFIG.ICE_DURATION;
+  for (const [delay, out] of [[ice - 0.2, true], [ice + 0.1, false]]) {
     const bot = makeBot(engine, ROOM, 'area-fire', 'beam-ice');
     toPool(bot);
     bot.cast(0, 1000, 500);
@@ -201,6 +204,47 @@ for (const form of ['beam', 'area']) {
     assert.ok(reachablePoints(engine, bot.st).every(([x]) => x < 960));
   });
 }
+
+// Sóng Băng beside a projectile -------------------------------------------
+
+test('room 3: with the stone sunk, area-ice walks the player to the plate, but the gate shuts behind them', () => {
+  const bot = makeBot(engine, ROOM, 'projectile-push', 'area-ice');
+  toLane(bot);
+  bot.cast(0, 1000, 180);
+  bot.wait(0.3);
+  assert.equal(bot.go([460, 180]), true);
+  for (const x of [500, 540, 580, 620, 660, 700]) {
+    bot.cast(1, 2000, 180);
+    bot.wait(0.1);
+    assert.equal(bot.go([x, 180]), true);
+  }
+  assert.equal(bot.go([740, 180]), true);
+  bot.wait(0.1);
+  assert.equal(bot.st.stats.resets, 0);
+  assert.equal(gate(bot).isOpen, true);
+  bot.go([700, 180]);
+  bot.wait(0.1);
+  assert.equal(gate(bot).isOpen, false);
+});
+
+test('room 3: projectile-fire never reaches the door, from the mouth or from the ice', () => {
+  const bot = makeBot(engine, ROOM, 'area-ice', 'projectile-fire');
+  toPool(bot);
+  bot.cast(1, 1000, 500); // liquid water
+  bot.wait(0.5);
+  for (const x of [860, 900]) {
+    bot.cast(0, 2000, 500);
+    bot.wait(0.1);
+    assert.equal(bot.go([x, 500]), true);
+  }
+  bot.cast(0, 2000, 500); // the last column too
+  bot.wait(0.1);
+  assert.equal(wood(bot).destroyed, false);
+  bot.cast(1, 1000, 500); // from the ice: the tile underfoot goes
+  bot.wait(0.5);
+  assert.equal(bot.st.stats.resets, 1);
+  assert.equal(wood(bot).destroyed, false);
+});
 
 test('room 3: the hints and the objective name both ways out', () => {
   const room = engine.createRooms()[ROOM];

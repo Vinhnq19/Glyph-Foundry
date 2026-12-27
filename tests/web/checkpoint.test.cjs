@@ -94,8 +94,8 @@ test('ice melting underfoot goes back to the line', () => {
   const bot = arena();
   cross(bot);
   const p = bot.st.player;
-  bot.room().waters.push({ ...ice('floe', p.x - 20, p.y - 20), thawLeft: 0.001 });
-  frame(bot);
+  bot.room().waters.push(ice('floe', p.x - 20, p.y - 20));
+  engine.meltWater(bot.st, bot.room().waters.at(-1), true); // only fire melts the ice underfoot
   assert.deepStrictEqual(at(bot), [240, 360]);
   assert.ok(bot.st.checkpoint);
 });

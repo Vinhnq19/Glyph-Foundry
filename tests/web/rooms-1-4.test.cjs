@@ -133,7 +133,7 @@ for (const form of FORMS) {
     bot.cast(0, 900, 360);
     bot.wait(0.2);
     assert.equal(bot.go([500, 360]), true);
-    bot.wait(4);
+    bot.wait(engine.CONFIG.ICE_DURATION);
     assert.ok(bot.st.player.x > 490, 'the player must be inside the cell');
     assert.equal(bot.room().waters[0].isFrozen, false);
     const revision = bot.st.roomRevision;

@@ -210,7 +210,7 @@ for (const [ice, fire, x] of [
     assert.equal(floating(bot, NOTHING_LEFT), false);
     if (ice !== 'area-ice') return;
     // Over the ice again: the neck from the shore, the last two tiles from the ice.
-    bot.wait(4);
+    bot.wait(engine.CONFIG.ICE_DURATION);
     assert.ok(bot.go(SHORE));
     assert.equal(bot.cast(0, 800, 600), true);
     bot.wait(0.3);

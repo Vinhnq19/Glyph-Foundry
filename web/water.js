@@ -13,6 +13,7 @@ function freezeWater(state, tile, castId) {
   if (tile.isFrozen) return;
   tile.isFrozen = true;
   tile.thawLeft = CONFIG.ICE_DURATION;
+  tile.castId = castId;
   pushEvent(state, 'freeze');
   addCastLabel(state, castId, 'ĐÓNG BĂNG!', tile, '#3cd7ff');
   addLog(state, `Mặt nước đã đóng băng thành bề mặt vững chắc trong ${CONFIG.ICE_DURATION} giây!`);
@@ -45,13 +46,23 @@ function meltWater(state, tile, byFire) {
   }
 }
 
+// Spell ice under the player waits, and with it every tile of the same cast.
+function getHeldIce(state) {
+  const p = state.player;
+  const ice = state.rooms[state.currentRoomIndex].waters.filter(t => t.isFrozen && t.thawLeft !== undefined);
+  const casts = new Set(ice.filter(t => circleIntersectsRect(p.x, p.y, p.radius - 2, t.x, t.y, t.width, t.height)).map(t => t.castId));
+  return new Set(ice.filter(t => casts.has(t.castId)));
+}
+
 // Counts the ice down, warns before it gives way, and melts what is due.
 function updateWater(state, dt) {
   const revision = state.roomRevision;
   let warned = false; // tiles that reach their warning together share one
+  const held = getHeldIce(state);
   for (const tile of [...state.rooms[state.currentRoomIndex].waters]) {
     // Ice without a clock was not made by a spell, and stays.
     if (!tile.isFrozen || tile.thawLeft === undefined) continue;
+    if (held.has(tile)) continue;
     const before = tile.thawLeft;
     tile.thawLeft -= dt;
     if (tile.thawLeft <= 1e-9) {

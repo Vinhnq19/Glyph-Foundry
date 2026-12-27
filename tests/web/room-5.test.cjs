@@ -125,7 +125,7 @@ test('room 5, the fire: mirror placed from the ice, fire from dry floor, ice aga
   assert.equal(bot.cast(1, 776, 0), true);
   assert.equal(door(bot).destroyed, true);
   assert.equal(bot.st.stats.resets, 0);
-  bot.wait(4);
+  bot.wait(engine.CONFIG.ICE_DURATION);
   assert.equal(frozen(bot, 'pool'), 0);
   ontoTheIce(bot);
   assert.equal(bot.cast(0, 900, 465), true);
@@ -163,7 +163,7 @@ test('room 5: a mirror left in the pocket before the pool is taken back from the
   ontoTheIce(bot);
   place(bot, BEFORE);
   assert.ok(bot.go([820, 600]));
-  bot.wait(4);
+  bot.wait(engine.CONFIG.ICE_DURATION);
   ontoTheIce(bot);
   assert.ok(engine.useMirror(bot.st, 780, 460));
   assert.equal(bot.st.mirror.held, true);

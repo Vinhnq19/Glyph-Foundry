@@ -78,7 +78,7 @@ test('mirror lesson: beam fire on the roots, then out through the wooden door be
   go(bot, [820, 600], [776, 600], [776, 575]);
   assert.equal(bot.cast(1, 776, 0), true);
   assert.equal(bot.room().woods.find(w => w.id === 'wood_r5').destroyed, true);
-  bot.wait(4);
+  bot.wait(engine.CONFIG.ICE_DURATION);
   go(bot, [776, 600]);
   onto();
   assert.equal(bot.cast(0, 900, 465), true);

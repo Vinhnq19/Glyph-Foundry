@@ -107,10 +107,12 @@ function makeBot(engine, roomIndex, ...spells) {
 // The most tiles of a straight canal that projectile ice keeps frozen at once. In an emptied
 // room 1 the first bolt flies from 440 px west of the canal, the player walks to its edge and
 // casts whenever allowed. Tried immediate and delayed; one form holds only one of them at a time.
+// Each is run twice: staying on the bank, and walking on over the frozen tiles, where the ice
+// underfoot waits. `onIce` says which.
 function maxFrozenTiles(engine, { tiles }) {
   const canal = 600;
   let most = 0;
-  for (const spells of [['projectile-ice'], ['projectile-ice-delay']]) {
+  for (const [spells, onIce] of [['projectile-ice'], ['projectile-ice-delay']].flatMap(s => [[s, false], [s, true]])) {
     const bot = makeBot(engine, 0, ...spells);
     Object.assign(bot.room(), {
       walls: [], crates: [], woods: [], plates: [], gates: [], spikes: [], dummy: null, enemy: null, exit: null,
@@ -119,7 +121,11 @@ function maxFrozenTiles(engine, { tiles }) {
     bot.st.player.x = canal - 440;
     for (let frame = 0; frame < 15 * 60; frame++) {
       spells.forEach((_, slot) => engine.castSpell(bot.st, slot, 2000, 360));
-      engine.updateGame(bot.st, DT, { moveX: bot.st.player.x < canal - 16 ? 1 : 0, moveY: 0, aimX: 0, aimY: 0 });
+      // On the ice the player steps on only when the whole step lands on frozen tiles.
+      const p = bot.st.player;
+      const edge = canal + bot.room().waters.findIndex(w => !w.isFrozen) * 40;
+      const moveX = p.x < canal - 16 || (onIce && p.x < edge - 16) ? 1 : 0;
+      engine.updateGame(bot.st, DT, { moveX, moveY: 0, aimX: 0, aimY: 0 });
       most = Math.max(most, bot.room().waters.filter(w => w.isFrozen).length);
     }
   }
