@@ -22,13 +22,13 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const renderFx = { room: null, shots: new Map(), beams: new Set(), marks: [], shakeUntil: 0, cores: null,
   // The room the accents below belong to, which a repaint does not change; ice seen last frame and
   // the steam puffs where fire took it.
-  kept: null, ice: new Map(), puffs: [] };
+  kept: null, ice: new Map(), puffs: [], straws: new Set(), dark: 0, darkFadeStart: null, lineKey: null, lineStart: 0 };
 
 // Draw order, bottom first. The `world` layers shake; the `ui` layers do not.
 const WORLD_LAYERS = ['floor', 'mural', 'ambient', 'plateLinks', 'lampLinks', 'plates', 'spikes', 'sunk', 'water', 'wetWalls', 'thaw',
-  'inscription', 'exit', 'gates', 'woods', 'rubble', 'crates', 'clamps', 'lamps', 'rack', 'mirror', 'glyph', 'pending',
+  'inscription', 'exit', 'gates', 'woods', 'rubble', 'crates', 'clamps', 'lamps', 'rack', 'mirror', 'glyph', 'pickups', 'pending',
   'dummy', 'enemy', 'areas', 'beams', 'shots', 'marks', 'steam', 'player', 'cores', 'prompt'];
-const UI_LAYERS = ['reticle', 'texts', 'bossStatus', 'banner'];
+const UI_LAYERS = ['dark', 'trail', 'banner', 'keys', 'reticle', 'texts', 'bossStatus'];
 
 // Textures and text styles made once and shared; emptied by destroy().
 const pixiCache = { textures: new Map(), styles: new Map(), gradients: new Map() };
@@ -208,7 +208,9 @@ function updateScene(scene, state) {
 
   // Standing things
   for (const gate of room.gates) showGate(layers.gates, gate);
-  for (const wood of room.woods) if (!wood.destroyed) still('woods', wood, g => drawWood(g, wood));
+  for (const wood of room.woods) {
+    if (!wood.destroyed) still('woods', wood, g => (wood.straw ? drawStraw(g, wood) : drawWood(g, wood)));
+  }
   for (const crate of room.crates) {
     const view = useNode(layers.crates, crate, shape).view;
     paintOnce(view, `${crate.width}x${crate.height}`, g => drawCrate(g, crate));
@@ -221,6 +223,7 @@ function updateScene(scene, state) {
   showMirrorTool(layers.mirror, state, room);
   const glyph = room.glyphPickup;
   if (glyph && !state.glyphs[glyph.id].owned) showGlyphPickup(layers.glyph, glyph, time);
+  for (const pickup of room.pickups || []) showPickup(layers.pickups, pickup);
   for (const spell of state.pending) showPendingSpell(layers.pending, spell);
   if (room.dummy) showDummy(layers.dummy, room.dummy);
   if (room.enemy && room.enemy.kind === 'boss') showBoss(layers.enemy, room.enemy);
@@ -244,10 +247,15 @@ function updateScene(scene, state) {
   if (prompt) showPrompt(layers.prompt, prompt);
 
   // Overlay
+  showDark(layers.dark, state, room);
+  for (const pickup of room.pickups || []) showPickupGlow(layers.trail, pickup, time);
+  showTrail(layers.trail, state, time);
+  showKeyCaps(layers.keys, state);
   showReticle(layers.reticle, state.player);
   for (const text of state.floatingTexts) showFloatingText(layers.texts, text);
   if (room.enemy && room.enemy.kind === 'boss') showBossStatus(layers.bossStatus, room.enemy);
   if (room.inscription && state.inscriptionFade > 0) showInscriptionBanner(layers.banner, state, room.inscription.text);
+  else if (state.guide?.on && state.guide.line) showGuideBanner(layers.banner, state, state.guide.line, now);
 
   for (const layer of Object.values(layers)) sweepLayer(layer);
 }
@@ -267,6 +275,44 @@ function updateRenderFx(state, room, now) {
     renderFx.cores = null;
     renderFx.ice.clear();
     renderFx.puffs = [];
+    renderFx.straws.clear();
+    renderFx.dark = room.dark && !state.unlocks?.casting ? 1 : 0;
+    renderFx.darkFadeStart = null;
+  }
+  if (room.dark) {
+    if (!state.unlocks?.casting) {
+      renderFx.dark = 1;
+      renderFx.darkFadeStart = null;
+    } else if (renderFx.dark > 0) {
+      if (renderFx.darkFadeStart === null) renderFx.darkFadeStart = now;
+      renderFx.dark = Math.max(0, 1 - (now - renderFx.darkFadeStart) / 1000);
+    }
+  } else {
+    renderFx.dark = 0;
+    renderFx.darkFadeStart = null;
+  }
+  const line = state.guide?.on ? state.guide.line : null;
+  const lineKey = line ? (line.id ?? line.text) : null;
+  if (lineKey !== renderFx.lineKey) {
+    renderFx.lineKey = lineKey;
+    renderFx.lineStart = now;
+  }
+  for (const wood of room.woods) {
+    if (!wood.straw) continue;
+    if (!wood.destroyed) {
+      renderFx.straws.add(wood);
+    } else if (renderFx.straws.delete(wood)) {
+      const cx = wood.x + wood.width / 2, cy = wood.y + wood.height / 2;
+      const count = Math.max(1, Math.min(4, Math.round(Math.max(wood.width, wood.height) / 45)));
+      for (let i = 0; i < count; i++) {
+        const k = count === 1 ? 0.5 : (i + 0.5) / count;
+        renderFx.marks.push({
+          x: wood.width >= wood.height ? wood.x + wood.width * k : cx,
+          y: wood.height > wood.width ? wood.y + wood.height * k : cy,
+          dirX: 1, dirY: 0, effect: 'fire', spent: false, straw: true, start: now, life: 520
+        });
+      }
+    }
   }
   for (const tile of room.waters) {
     noteIce(tile, tile.isFrozen, tile.thawLeft, tile.x + tile.width / 2, tile.y + tile.height / 2, now);
@@ -1247,6 +1293,34 @@ function drawWood(g, wood) {
   strokeBox(g, 2.5, 2.5, thick - 5, length - 5, '#b98a4c', 1);
 }
 
+// Dry straw tufts filling the wood collision box, tied like a flammable bundle.
+function drawStraw(g, wood) {
+  const { width, height } = wood;
+  const tall = height >= width;
+  const length = tall ? height : width, thick = tall ? width : height;
+  const seed = wood.x * 11 + wood.y;
+  placeUpright(g, wood);
+  paintRect(g, 0, 0, thick, length, '#3b2b12');
+  const rows = Math.max(2, Math.round(length / 26));
+  const step = length / rows;
+  for (let i = 0; i < rows; i++) {
+    const cy = (i + 0.5) * step;
+    const cx = thick / 2 + (hashAt(seed, i) - 0.5) * 4;
+    for (let j = 0; j < 7; j++) {
+      const spread = (hashAt(seed + i, j) - 0.5) * (thick - 6);
+      const tilt = (hashAt(j, seed + i) - 0.5) * 14;
+      const reach = step * (0.42 + hashAt(i + j, seed) * 0.2);
+      const seg = [[cx + spread * 0.65 - tilt * 0.3, cy - reach, cx + spread + tilt * 0.3, cy + reach]];
+      paintLines(g, seg, '#5c4318', 4.5, 'round');
+      paintLines(g, seg, j % 2 ? '#c9a24b' : '#dfc16f', 2.6, 'round');
+      if (j % 3 === 0) paintLines(g, seg, '#f3dfa0', 1, 'round');
+    }
+    paintLines(g, [[2, cy, thick - 2, cy]], '#6b4a27', 3.5, 'round');
+    paintLines(g, [[3, cy - 0.5, thick - 3, cy - 0.5]], '#b98a4c', 1.2, 'round');
+  }
+  strokeBox(g, 1, 1, thick - 2, length - 2, '#6b4d22', 1.5);
+}
+
 // A carved boulder block with a rune, drawn at the origin.
 function drawCrate(g, { width, height }) {
   const cut = 8;
@@ -1361,6 +1435,54 @@ function showGlyphPickup(layer, { id, x, y }, time) {
 function drawGlyphPickup(g) {
   paintDisc(g, 0, 0, CONFIG.GLYPH_RADIUS, '#33281a', '#ffe2a0', 2);
   paintPoly(g, [[-6, -8], [6, -8], [-6, 8], [6, 8]], null, '#fff3d0', 2);
+}
+
+const PICKUP_GLOW = {
+  wand: { rgb: '255, 224, 150', radius: 56, alpha: 0.68 },
+  beam: { rgb: '255, 232, 170', radius: 38, alpha: 0.42 },
+  area: { rgb: '255, 232, 170', radius: 38, alpha: 0.42 },
+  ice: { rgb: '125, 211, 252', radius: 38, alpha: 0.46 },
+  push: { rgb: '196, 181, 253', radius: 38, alpha: 0.46 }
+};
+
+function showPickup(layer, { id, x, y }) {
+  const view = useNode(layer, id, shape).view;
+  paintOnce(view, id, g => drawPickup(g, id));
+  view.position.set(x, y);
+}
+
+// Drawn on the trail layer so the light shines above the room's darkness.
+function showPickupGlow(layer, { id, x, y }, time) {
+  const style = PICKUP_GLOW[id] || PICKUP_GLOW.beam;
+  const node = useNode(layer, `pickup-glow-${id}`, () => ({ view: glowSprite(style.rgb, style.radius) }));
+  node.view.position.set(x, y);
+  node.view.alpha = style.alpha + Math.sin(time * 3 + x * 0.05) * (id === 'wand' ? 0.14 : 0.1);
+}
+
+function drawPickup(g, id) {
+  const r = CONFIG.GLYPH_RADIUS;
+  if (id === 'wand') {
+    const shaft = [[-10, 10, 8, -8]];
+    paintLines(g, shaft, '#1a120a', 7, 'round');
+    paintLines(g, shaft, '#8a5e2e', 4.5, 'round');
+    paintLines(g, [[-8, 8, 6, -6]], '#c99a58', 1.5, 'round');
+    paintDisc(g, 9, -9, 4.5, '#ffd27f', '#fff6d6', 1.5);
+  } else if (id === 'beam') {
+    paintDisc(g, 0, 0, r, '#33281a', '#ffe2a0', 2);
+    paintLines(g, [[-8, 0, 8, 0]], '#fff3d0', 3, 'round');
+    paintPoly(g, [[4, -4], [9, 0], [4, 4]], '#fff3d0');
+  } else if (id === 'area') {
+    paintDisc(g, 0, 0, r, '#33281a', '#ffe2a0', 2);
+    paintDisc(g, 0, 0, 8, null, '#fff3d0', 2);
+    paintDisc(g, 0, 0, 2.5, '#fff3d0');
+  } else if (id === 'ice' || id === 'push') {
+    const c = ELEMENT_COLORS[id];
+    paintDisc(g, 0, 0, r, id === 'ice' ? '#163242' : '#2a1d42', c.glow, 2);
+    paintElement(g, id, 0, 0, id === 'ice' ? 9 : 7, 0, c.pale);
+  } else {
+    paintDisc(g, 0, 0, r, '#33281a', '#ffe2a0', 2);
+    paintPoly(g, [[0, -6], [6, 0], [0, 6], [-6, 0]], '#fff3d0');
+  }
 }
 
 function showDummy(layer, dummy) {
@@ -2120,6 +2242,15 @@ function drawMark(g, mark, now) {
     }
     paintLines(g, rays, pale, 2.5, 'round');
     paintElement(g, effect, x, y, 8, -Math.PI / 2, glow);
+    if (mark.straw) {
+      const spread = reducedMotion.matches ? 10 : age * 26;
+      paintDisc(g, x, y, 10 + spread * 0.7, null, glow, Math.max(1, 3 * (1 - age)));
+      for (let i = 0; i < 8; i++) {
+        const a = i * TAU / 8 + 0.2;
+        const d = 8 + spread * (0.7 + (i % 2) * 0.45);
+        paintDisc(g, x + Math.cos(a) * d, y + Math.sin(a) * d, 2.2 + (i % 2), i % 2 ? pale : glow);
+      }
+    }
   }
 }
 
@@ -2202,22 +2333,253 @@ function drawPrompt(g, half) {
   strokeBox(g, -half, -13, half * 2, 26, '#a98452', 1.5);
 }
 
-// The words, large, in the half of the screen away from the player.
-function showInscriptionBanner(layer, state, text) {
-  const node = useNode(layer, 'banner', () => group({ plate: graphics, line: textPart }));
-  const line = `“${text}”`;
-  const style = textStyle(`italic 27px ${SERIF_FACE}`, '#fff1cf');
-  const width = textWidth(line, style) + 64;
-  const x = CONFIG.CANVAS_WIDTH / 2;
-  const y = state.inscriptionAtBottom ? CONFIG.CANVAS_HEIGHT - 103 : 103;
-  node.view.alpha = state.inscriptionFade;
-  paintOnce(node.plate, width, g => drawInscriptionBanner(g, width));
-  node.plate.position.set(x, y);
-  setText(node.line, line, x, y + style.middle, style);
+// ---------------------------------------------------------------- prologue overlay
+
+const DARK_HOLE_RADIUS = 110;
+const DARK_HOLE_HALF = 160;
+const DARK_SHADE = 'rgba(10, 7, 4, 1)';
+const DARK_ALPHA = 0.92;
+
+function darkSolidSprite() {
+  return new PIXI.Sprite(cachedTexture('darkSolid', 4, 4, ctx => {
+    ctx.fillStyle = DARK_SHADE;
+    ctx.fillRect(0, 0, 4, 4);
+  }));
 }
 
-function drawInscriptionBanner(g, width) {
-  paintRect(g, -width / 2, -32, width, 64, 'rgba(31, 24, 18, 0.95)');
-  strokeBox(g, -width / 2, -32, width, 64, '#a98452', 2);
-  strokeBox(g, -width / 2 + 5, -27, width - 10, 54, '#56432c', 2);
+function darkHoleTexture() {
+  const size = DARK_HOLE_HALF * 2;
+  return cachedTexture(`darkHole ${DARK_HOLE_RADIUS}`, size, size, ctx => {
+    const hole = ctx.createRadialGradient(DARK_HOLE_HALF, DARK_HOLE_HALF, DARK_HOLE_RADIUS * 0.5,
+      DARK_HOLE_HALF, DARK_HOLE_HALF, DARK_HOLE_HALF - 2);
+    hole.addColorStop(0, 'rgba(10, 7, 4, 0)');
+    hole.addColorStop(0.5, 'rgba(10, 7, 4, 0.45)');
+    hole.addColorStop(0.82, 'rgba(10, 7, 4, 0.88)');
+    hole.addColorStop(1, DARK_SHADE);
+    ctx.fillStyle = hole;
+    ctx.fillRect(0, 0, size, size);
+  });
+}
+
+// Four non-overlapping edge panels around a cached soft-hole texture, snapped to pixels so alpha shows no seam.
+function showDark(layer, state, room) {
+  if (!room.dark || renderFx.dark <= 0) return;
+  const node = useNode(layer, 'dark', () => group({
+    top: darkSolidSprite,
+    bottom: darkSolidSprite,
+    left: darkSolidSprite,
+    right: darkSolidSprite,
+    hole: () => {
+      const sprite = new PIXI.Sprite(darkHoleTexture());
+      sprite.anchor.set(0.5);
+      return sprite;
+    }
+  }));
+  const W = CONFIG.CANVAS_WIDTH, H = CONFIG.CANVAS_HEIGHT;
+  const cx = Math.round(state.player.x), cy = Math.round(state.player.y);
+  const h = DARK_HOLE_HALF;
+  const topY = Math.max(0, cy - h), botY = Math.min(H, cy + h);
+  const leftX = Math.max(0, cx - h), rightX = Math.min(W, cx + h);
+  const setBox = (sprite, x, y, w, ht) => {
+    sprite.visible = w > 0 && ht > 0;
+    if (!sprite.visible) return;
+    sprite.position.set(x, y);
+    sprite.width = w;
+    sprite.height = ht;
+  };
+  setBox(node.top, 0, 0, W, topY);
+  setBox(node.bottom, 0, botY, W, H - botY);
+  setBox(node.left, 0, topY, leftX, botY - topY);
+  setBox(node.right, rightX, topY, W - rightX, botY - topY);
+  node.hole.position.set(cx, cy);
+  node.view.alpha = DARK_ALPHA * renderFx.dark;
+}
+
+function pointOnPolyline(points, lengths, total, fraction) {
+  let target = Math.max(0, Math.min(1, fraction)) * total;
+  for (let i = 0; i < lengths.length; i++) {
+    const len = lengths[i];
+    if (target <= len || i === lengths.length - 1) {
+      const k = len > 0 ? target / len : 0;
+      const [ax, ay] = points[i];
+      const [bx, by] = points[i + 1];
+      return [ax + (bx - ax) * k, ay + (by - ay) * k];
+    }
+    target -= len;
+  }
+  return points[points.length - 1];
+}
+
+function showMote(layer, index, x, y, vong, alpha) {
+  const node = useNode(layer, `mote-${index}`, () => group({
+    glow: () => glowSprite(vong ? '255, 232, 168' : '255, 220, 145', vong ? 32 : 16),
+    core: graphics
+  }));
+  paintOnce(node.core, vong, g => {
+    if (vong) paintDisc(g, 0, 0, 5.5, '#fff8de', '#ffd87a', 1.5);
+    else paintDisc(g, 0, 0, Math.max(2, 3.5 - index * 0.12), '#ffeec2');
+  });
+  node.view.position.set(x, y);
+  node.glow.alpha = (vong ? 0.68 : 0.45) * alpha;
+  node.core.alpha = alpha;
+}
+
+function showTrail(layer, state, time) {
+  if (!state.guide?.on) return;
+  const pts = state.guide.trail;
+  if (isTrailVisible(state) && Array.isArray(pts) && pts.length >= 2) {
+    const lengths = [];
+    let total = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const len = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      lengths.push(len);
+      total += len;
+    }
+    if (total > 0) {
+      const still = reducedMotion.matches;
+      const t = still ? 0 : (state.stats?.time || 0);
+      for (let i = 0; i < 12; i++) {
+        const vong = i === 0;
+        const u = (((0.92 - i * 0.075) + t * 0.26) % 1 + 1) % 1;
+        const [bx, by] = pointOnPolyline(pts, lengths, total, u);
+        const edge = still ? 1 : Math.min(1, Math.min(u, 1 - u) / 0.06);
+        const bob = still ? 0 : Math.sin(time * 2.4 + i * 0.9) * (vong ? 3 : 2);
+        const fade = vong ? edge : edge * (1 - (i / 12) * 0.45);
+        showMote(layer, i, bx, by + bob, vong, fade);
+      }
+      return;
+    }
+  }
+  if (state.guide.line) {
+    const bob = reducedMotion.matches ? 0 : Math.sin(time * 2.8) * 3;
+    showMote(layer, 0, state.player.x - 24, state.player.y - 24 + bob, true, 1);
+  }
+}
+
+function showKeyCaps(layer, state) {
+  if (!state.guide?.on || state.isCraftingOpen || state.isNotebookOpen) return;
+  if (canCraft(state)) {
+    const spot = getCraftSpot(state);
+    if (spot) showKeyCap(layer, 'key-E', spot.x, spot.y - 44, 'E');
+  }
+  const lineKeys = Array.isArray(state.guide.line?.keys) ? state.guide.line.keys : [];
+  const caps = [];
+  if (lineKeys.includes('WASD') || (state.guide.idle >= 1.5 && (state.guide.walked || 0) < 80)) {
+    caps.push({ id: 'WASD', width: 66 });
+  }
+  if (lineKeys.includes('mouse')) caps.push({ id: 'mouse', width: 26 });
+  if (lineKeys.includes('F')) caps.push({ id: 'F', width: 24 });
+  if (lineKeys.includes('Q')) caps.push({ id: 'Q', width: 24 });
+  if (!caps.length) return;
+  const gap = 8;
+  const totalWidth = caps.reduce((sum, cap) => sum + cap.width, 0) + gap * (caps.length - 1);
+  const px = state.player.x, py = state.player.y;
+  const rightSide = px + 30 + totalWidth <= CONFIG.CANVAS_WIDTH - 20;
+  let x = rightSide ? px + 30 : Math.max(20, px - 30 - totalWidth);
+  const y = Math.max(30, Math.min(CONFIG.CANVAS_HEIGHT - 30, py));
+  for (const cap of caps) {
+    const cx = x + cap.width / 2;
+    if (cap.id === 'WASD') showWasdCap(layer, cx, y);
+    else if (cap.id === 'mouse') showMouseCap(layer, cx, y);
+    else showKeyCap(layer, `key-${cap.id}`, cx, y, cap.id);
+    x += cap.width + gap;
+  }
+}
+
+function drawKeySquare(g, cx, cy, size) {
+  const half = size / 2;
+  paintRect(g, cx - half, cy - half + 2, size, size, '#120d09');
+  paintRect(g, cx - half, cy - half, size, size - 1, '#2d2319');
+  strokeBox(g, cx - half, cy - half, size, size - 1, '#d8b46c', 1.5);
+}
+
+function showKeyCap(layer, key, x, y, label) {
+  const node = useNode(layer, key, () => group({ plate: graphics, letter: textPart }));
+  const style = textStyle(`700 13px ${UI_FACE}`, '#fff1cf');
+  paintOnce(node.plate, 'still', g => drawKeySquare(g, 0, 0, 24));
+  node.plate.position.set(x, y);
+  setText(node.letter, label, x, y - 0.5 + style.middle, style);
+}
+
+function showWasdCap(layer, x, y) {
+  const node = useNode(layer, 'key-WASD', () => group({
+    plate: graphics, w: textPart, a: textPart, s: textPart, d: textPart
+  }));
+  const style = textStyle(`700 11px ${UI_FACE}`, '#fff1cf');
+  const keys = [['w', 'W', 0, -11], ['a', 'A', -22, 11], ['s', 'S', 0, 11], ['d', 'D', 22, 11]];
+  paintOnce(node.plate, 'still', g => {
+    for (const [, , dx, dy] of keys) drawKeySquare(g, dx, dy, 20);
+  });
+  node.plate.position.set(x, y);
+  for (const [part, label, dx, dy] of keys) setText(node[part], label, x + dx, y + dy - 0.5 + style.middle, style);
+}
+
+function showMouseCap(layer, x, y) {
+  const view = useNode(layer, 'key-mouse', shape).view;
+  paintOnce(view, 'still', drawMouseCap);
+  view.position.set(x, y);
+}
+
+function drawMouseCap(g) {
+  const body = [...arcPoints(0, -5, 10, Math.PI, TAU), ...arcPoints(0, 4, 10, 0, Math.PI)];
+  const leftBtn = [...arcPoints(0, -5, 10, Math.PI, Math.PI * 1.5), [0, -2], [-10, -2]];
+  paintPoly(g, body, '#2d2319', '#d8b46c', 1.5, 'round');
+  paintPoly(g, leftBtn, '#ffd679', '#d8b46c', 1.5, 'round');
+  paintLines(g, [[-10, -2, 10, -2], [0, -15, 0, -2]], '#d8b46c', 1.5);
+  paintLines(g, [[0, -11, 0, -6]], '#1a130c', 2, 'round');
+}
+
+function wrapBannerLines(text, style, maxWidth = 900) {
+  if (textWidth(text, style) <= maxWidth) return [text];
+  const words = text.split(' ');
+  if (words.length < 2) return [text];
+  let best = Math.ceil(words.length / 2);
+  let bestDiff = Infinity;
+  for (let i = 1; i < words.length; i++) {
+    const diff = Math.abs(textWidth(words.slice(0, i).join(' '), style) - textWidth(words.slice(i).join(' '), style));
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      best = i;
+    }
+  }
+  return [words.slice(0, best).join(' '), words.slice(best).join(' ')];
+}
+
+// The words, large, centred at y 440, or 280 when the player is near 440.
+function showBanner(layer, state, text, alpha) {
+  if (alpha <= 0) return;
+  const node = useNode(layer, 'banner', () => group({ plate: graphics, line1: textPart, line2: textPart }));
+  const style = textStyle(`italic 27px ${SERIF_FACE}`, '#fff1cf');
+  const lines = wrapBannerLines(text, style, 900);
+  const width = Math.max(...lines.map(l => textWidth(l, style))) + 64;
+  const height = lines.length > 1 ? 100 : 64;
+  const x = CONFIG.CANVAS_WIDTH / 2;
+  const y = Math.abs(state.player.y - 440) < 70 ? 280 : 440;
+  node.view.alpha = alpha;
+  paintOnce(node.plate, `${width}x${height}`, g => drawInscriptionBanner(g, width, height));
+  node.plate.position.set(x, y);
+  if (lines.length === 1) {
+    setText(node.line1, lines[0], x, y + style.middle, style);
+    node.line2.visible = false;
+  } else {
+    setText(node.line1, lines[0], x, y - 18 + style.middle, style);
+    setText(node.line2, lines[1], x, y + 18 + style.middle, style);
+    node.line2.visible = true;
+  }
+}
+
+function showInscriptionBanner(layer, state, text) {
+  showBanner(layer, state, `“${text}”`, state.inscriptionFade);
+}
+
+function showGuideBanner(layer, state, line, now) {
+  const fadeIn = Math.max(0, Math.min(1, (now - renderFx.lineStart) / 250));
+  const fadeOut = line.left === undefined || line.left === null ? 1 : Math.max(0, Math.min(1, line.left / 0.5));
+  showBanner(layer, state, line.text, Math.min(fadeIn, fadeOut));
+}
+
+function drawInscriptionBanner(g, width, height = 64) {
+  paintRect(g, -width / 2, -height / 2, width, height, 'rgba(31, 24, 18, 0.95)');
+  strokeBox(g, -width / 2, -height / 2, width, height, '#a98452', 2);
+  strokeBox(g, -width / 2 + 5, -height / 2 + 5, width - 10, height - 10, '#56432c', 2);
 }
