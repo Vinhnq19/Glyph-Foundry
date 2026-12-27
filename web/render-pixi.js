@@ -223,7 +223,7 @@ function updateScene(scene, state) {
   showMirrorTool(layers.mirror, state, room);
   const glyph = room.glyphPickup;
   if (glyph && !state.glyphs[glyph.id].owned) showGlyphPickup(layers.glyph, glyph, time);
-  for (const pickup of room.pickups || []) showPickup(layers.pickups, pickup);
+  for (const pickup of room.pickups || []) showPickup(layers.pickups, { ...pickup, id: pickup.id.replace('glyph_', '') });
   for (const spell of state.pending) showPendingSpell(layers.pending, spell);
   if (room.dummy) showDummy(layers.dummy, room.dummy);
   if (room.enemy && room.enemy.kind === 'boss') showBoss(layers.enemy, room.enemy);
@@ -248,7 +248,7 @@ function updateScene(scene, state) {
 
   // Overlay
   showDark(layers.dark, state, room);
-  for (const pickup of room.pickups || []) showPickupGlow(layers.trail, pickup, time);
+  for (const pickup of room.pickups || []) showPickupGlow(layers.trail, { ...pickup, id: pickup.id.replace('glyph_', '') }, time);
   showTrail(layers.trail, state, time);
   showKeyCaps(layers.keys, state);
   showReticle(layers.reticle, state.player);
@@ -2464,7 +2464,7 @@ function showKeyCaps(layer, state) {
   }
   const lineKeys = Array.isArray(state.guide.line?.keys) ? state.guide.line.keys : [];
   const caps = [];
-  if (lineKeys.includes('WASD') || (state.guide.idle >= 1.5 && (state.guide.walked || 0) < 80)) {
+  if (lineKeys.includes('WASD') || (state.rooms[state.currentRoomIndex].key === 'p1' && state.guide.idle >= 1.5 && (state.guide.walked || 0) < 80)) {
     caps.push({ id: 'WASD', width: 66 });
   }
   if (lineKeys.includes('mouse')) caps.push({ id: 'mouse', width: 26 });
