@@ -96,3 +96,31 @@ test('skipPrologue grants all forms, fire and ice, 3 fire slots, and enters room
   assert.equal(st.spellSlots[2].form, 'area');
   assert.equal(st.spellSlots[2].effect, 'fire');
 });
+
+test('menu open pauses updateGame and blocks castSpell', () => {
+  const st = engine.createGameState(0);
+  engine.assignSpellSlot(st, 0, spell('projectile', 'fire'));
+  const x = st.player.x;
+  const t = st.stats.time;
+  engine.setMenuOpen(st, true);
+  assert.equal(st.isMenuOpen, true);
+  engine.updateGame(st, 0.5, { moveX: 1, moveY: 0, aimX: 0, aimY: 0 });
+  assert.equal(st.player.x, x);
+  assert.equal(st.stats.time, t);
+  assert.equal(engine.castSpell(st, 0, x + 100, st.player.y), false);
+});
+
+test('firsts.move is recorded and logged only when guide is on', () => {
+  const off = engine.createGameState(0);
+  engine.updateGame(off, 2.5, { moveX: 0, moveY: 0, aimX: 0, aimY: 0 });
+  engine.updateGame(off, 0.1, { moveX: 1, moveY: 0, aimX: 0, aimY: 0 });
+  assert.equal(off.firsts.move, 2.6);
+  assert.ok(!engine.formatRoomLog(off).includes('Lần đầu:'));
+
+  const on = engine.createGameState(0);
+  on.guide = engine.createGuide(true);
+  engine.updateGame(on, 2.5, { moveX: 0, moveY: 0, aimX: 0, aimY: 0 });
+  engine.updateGame(on, 0.1, { moveX: 1, moveY: 0, aimX: 0, aimY: 0 });
+  assert.equal(on.firsts.move, 2.6);
+  assert.ok(engine.formatRoomLog(on).endsWith('Lần đầu: đi 2s, bắn —, khắc —'));
+});

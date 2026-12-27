@@ -39,6 +39,7 @@ function updateLamps(state, room, dt) {
     said.add(key);
     const count = `${lamp.count}/${getLampGroup(room, lamp.linkedGateId).length}`;
     pushEvent(state, 'lampOut');
+    noteGuide(state, 'lampOut');
     addFloatingText(state, `TẮT — MỚI ${count}`, lamp.x + lamp.width / 2, lamp.y - 8, '#e8e0c8', 1.6);
     addLog(state, `Một lần thi triển mới chạm ${count} đèn cùng dây: đèn tắt.`);
   }

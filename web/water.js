@@ -25,6 +25,7 @@ function meltWater(state, tile, byFire) {
   tile.thawLeft = 0;
   const p = state.player;
   if (!isInvulnerable(state) && circleIntersectsRect(p.x, p.y, p.radius - 2, tile.x, tile.y, tile.width, tile.height)) {
+    noteGuide(state, 'fall');
     resetCurrentRoom(state, 'Rơi xuống nước tan chảy');
     // Said after the reset, which clears the floating texts, so that the player can read it.
     addFloatingText(state, byFire ? 'LỬA NỔ KHI BẠN CÒN ĐỨNG ĐÓ!' : 'BĂNG TAN DƯỚI CHÂN!', p.x, p.y - 30, byFire ? '#ff7722' : '#3cd7ff', 3);

@@ -32,6 +32,7 @@ function createGameState(initialRoomIndex = 0) {
     floatingTexts: [],
     isCraftingOpen: false,
     isNotebookOpen: false,
+    isMenuOpen: false,
     readInscriptions: [], // room numbers, in the order read
     inscriptionFade: 0,
     inscriptionAtBottom: false,
@@ -44,6 +45,7 @@ function createGameState(initialRoomIndex = 0) {
     checkpoint: null, // { roomIndex, room, mirror } once the room's line is crossed
     unlocks: allUnlocks(),
     guide: createGuide(false),
+    firsts: { move: null, cast: null, craft: null },
     startRoom: 0
   };
 
@@ -173,7 +175,9 @@ function restoreCheckpoint(state, mark) {
 // Start a new run from room 0. Not counted as a room reset.
 function restartGame(state, keepSlots) {
   state.isCompleted = false;
+  state.isMenuOpen = false;
   state.stats = { time: 0, resets: 0, casts: 0, hints: 0 };
+  state.firsts = { move: null, cast: null, craft: null };
   state.lastResetReason = null;
   state.roomLog = [];
   state.reactionLogs = [];
@@ -328,6 +332,7 @@ function assignSpellSlot(state, slotIndex, blueprint) {
   state.spellSlots = state.spellSlots.map(held => (held && held.form === spell.form ? null : held));
   state.spellSlots[slotIndex] = spell;
   state.selectedSlot = slotIndex;
+  if (state.isCraftingOpen && state.firsts.craft === null) state.firsts.craft = state.stats.time;
   addLog(state, `Đã gán [${FORMS[blueprint.form].nameVi} - ${EFFECTS[blueprint.effect].nameVi}] vào Ô ${slotIndex + 1}.`);
   return true;
 }
@@ -352,7 +357,7 @@ function getCraftSpot(state) {
 
 // Only one panel is open at a time.
 function setCraftingOpen(state, isOpen) {
-  if (isOpen && state.isNotebookOpen) return;
+  if (isOpen && (state.isNotebookOpen || state.isMenuOpen)) return;
   state.isCraftingOpen = isOpen;
 }
 
@@ -369,8 +374,13 @@ function openCrafting(state) {
 }
 
 function setNotebookOpen(state, isOpen) {
-  if (isOpen && (state.isCraftingOpen || state.isCompleted)) return;
+  if (isOpen && (state.isCraftingOpen || state.isMenuOpen || state.isCompleted)) return;
   state.isNotebookOpen = isOpen;
+}
+
+function setMenuOpen(state, isOpen) {
+  if (isOpen && (state.isCraftingOpen || state.isNotebookOpen || state.isCompleted)) return;
+  state.isMenuOpen = isOpen;
 }
 
 // Shows the room's inscription while the player is near it and notes it as read.
@@ -386,6 +396,10 @@ function updateInscription(state, room, dt) {
   }
   if (p.y < 160) state.inscriptionAtBottom = true;
   else if (p.y > CONFIG.CANVAS_HEIGHT - 160) state.inscriptionAtBottom = false;
+  if (state.guide && state.guide.on && state.guide.line) {
+    state.inscriptionFade = 0;
+    return;
+  }
   const change = dt / CONFIG.INSCRIPTION_FADE;
   state.inscriptionFade = Math.max(0, Math.min(1, state.inscriptionFade + (near ? change : -change)));
 }
@@ -472,6 +486,7 @@ function advanceProjectile(state, p, dt) {
       p.x += p.dirX * hit.t;
       p.y += p.dirY * hit.t;
       if (hit.type !== 'wall') {
+        if (hit.type === 'water' && !hit.target.isFrozen) noteGuide(state, 'waterShot');
         const origin = { fromX: p.fromX, fromY: p.fromY, direct: p.direct, delayed: p.delayed, bent: p.bends > 0 };
         applySpellEffect(state, p.castId, p.effect, hit.type, hit.target, p.dirX, p.dirY, origin);
       }
@@ -481,7 +496,11 @@ function advanceProjectile(state, p, dt) {
       p.x += p.dirX * reach;
       p.y += p.dirY * reach;
       p.traveled += reach;
-      return p.traveled < p.maxRange;
+      if (p.traveled >= p.maxRange) {
+        noteGuide(state, 'shortShot');
+        return false;
+      }
+      return true;
     }
 
     const out = reflect(p.dirX, p.dirY, mirror.facing);
@@ -502,7 +521,7 @@ function advanceProjectile(state, p, dt) {
 }
 
 function updateGame(state, dt, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 }) {
-  if (state.isCraftingOpen || state.isNotebookOpen || state.isCompleted) return;
+  if (state.isCraftingOpen || state.isNotebookOpen || state.isMenuOpen || state.isCompleted) return;
 
   // debug.js is left out of a release build.
   if (typeof debugApplyCheats === 'function') debugApplyCheats(state);
@@ -528,6 +547,7 @@ function updateGame(state, dt, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 })
   }
 
   if (moveLen > 0) {
+    if (state.firsts.move === null) state.firsts.move = state.stats.time;
     const speed = CONFIG.PLAYER_SPEED;
     const dx = moveX * speed * dt;
     const dy = moveY * speed * dt;
@@ -562,6 +582,7 @@ function updateGame(state, dt, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 })
 
   for (const wt of room.waters) {
     if (!wt.isFrozen && !isInvulnerable(state) && circleIntersectsRect(state.player.x, state.player.y, state.player.radius - 3, wt.x, wt.y, wt.width, wt.height)) {
+      noteGuide(state, 'fall');
       resetCurrentRoom(state, 'Rơi xuống nước');
       return;
     }
@@ -569,6 +590,7 @@ function updateGame(state, dt, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 })
 
   pickUpGlyph(state, room);
   pickUpUnlock(state, room);
+  updateGuide(state, room, dt, moveLen > 0);
   updateInscription(state, room, dt);
   updateGates(state, room);
   noteMissingMirror(state, room);
@@ -667,6 +689,10 @@ function formatRoomLog(state, { favourite = '', rating = '' } = {}) {
   const oneLine = text => text.replace(/\s+/g, ' ').trim();
   if (oneLine(favourite)) lines.push(`Kết hợp thích nhất: ${oneLine(favourite)}`);
   if (rating) lines.push(`Đánh giá thử thách: ${rating}/5`);
+  if (state.guide && state.guide.on) {
+    const fmt = v => (v === null ? '—' : `${Math.floor(v)}s`);
+    lines.push(`Lần đầu: đi ${fmt(state.firsts.move)}, bắn ${fmt(state.firsts.cast)}, khắc ${fmt(state.firsts.craft)}`);
+  }
   return ['Nhật ký chơi thử, Khu 1', ...lines].join('\n');
 }
 

@@ -2,7 +2,7 @@
 // spells.js
 
 function castSpell(state, slotIndex = state.selectedSlot, aimX = state.player.aimX, aimY = state.player.aimY) {
-  if (state.isCraftingOpen || state.isNotebookOpen || state.isCompleted) return false;
+  if (state.isCraftingOpen || state.isNotebookOpen || state.isMenuOpen || state.isCompleted) return false;
   if (!state.unlocks.casting) return false;
   const waiting = state.pending.find(spell => spell.slot === slotIndex);
   if (waiting) {
@@ -35,6 +35,7 @@ function castSpell(state, slotIndex = state.selectedSlot, aimX = state.player.ai
   startCooldown(state, slotIndex, bp);
   state.stats.casts++;
   state.roomLog.at(-1).casts++;
+  if (state.firsts.cast === null) state.firsts.cast = state.stats.time;
   pushEvent(state, 'cast');
 
   const px = state.player.x;
