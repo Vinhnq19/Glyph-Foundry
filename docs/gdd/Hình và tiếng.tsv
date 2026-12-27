@@ -9,7 +9,7 @@
 9	Màu nguyên tố	Fire #EA580C, Ice #0284C7, Push #7C3AED, trên phép và trên HUD. Không trùng màu bẫy gai.	Đã chốt
 10	Không cần màu	Mỗi nguyên tố có hình và âm riêng, phân biệt được cả khi không nhìn màu.	Đã chốt
 11	Mật độ VFX	Particle không che bẫy, công tắc, đường đi. SFX theo sự kiện. Unity dùng Object Pooling.	Đã chốt
-12	Phản hồi tối thiểu (giai đoạn 1)	Hình khối và âm tổng hợp, nhưng có rung nhẹ khi trúng, thấy rõ điểm tia bẻ góc, vòng đếm Trễ, tiếng khiên chặn khác tiếng trúng đòn.	Đã chốt
+12	Phản hồi tối thiểu (giai đoạn 1)	Hình khối và âm tổng hợp, nhưng có rung nhẹ khi trúng, thấy rõ điểm tia bẻ góc, dấu phép Trễ đang chờ, địch báo đòn trước khi đánh, tiếng khiên chặn khác tiếng trúng đòn.	Đề xuất
 13	Pixel art	Chỉ bắt đầu sau khi phòng đã chốt. Làm bằng LumaSprite Studio. Chủ dự án duyệt hình.	Đã chốt
 14	Âm thanh	SFX đơn giản tạo bằng AI, phần phức tạp dùng file free. Giấy phép phải cho phân phối, ưu tiên CC0, tránh NC. Ghi nguồn từng file ngay khi thêm.	Đã chốt
 15	Không khí	Di tích ngập nước trầm ấm: tường đổ có rêu và rễ, sàn đá có vệt nước, càng gần đoạn 9 càng nhiều vết nứt phát sáng; tương phản với VFX nguyên tố. Tham chiếu: Mages of Mystralia, Noita, Opus Magnum.	Đã chốt
@@ -30,13 +30,17 @@
 31	Sổ tay và glyph Trễ	Trang sổ tay, ký hiệu Trễ, chữ ???.	Giao diện	Chưa có	LumaSprite Studio	Tự tạo	Đã chốt
 32	VFX Projectile, Beam, Area	Đạn, tia, vòng sóng theo 3 màu.	VFX	Đã xong (v1)	Code trong index.html	Tự tạo	Đã chốt
 33	VFX môi trường	Khói gỗ cháy, tinh thể băng, sóng đẩy đá.	VFX	Đang làm	Code	Tự tạo	Đề xuất
-34	VFX gương và Trễ	Điểm tia bẻ góc, vòng báo và đếm ngược Trễ.	VFX	Chưa có	Code	Tự tạo	Đã chốt
+34	VFX gương và Trễ	Điểm tia bẻ góc, dấu phép Trễ đang chờ (chỗ neo, hướng, số ô), không đếm ngược.	VFX	Chưa có	Code	Tự tạo	Đề xuất
 35	SFX thi triển và va chạm	Bắn, nổ lửa, băng giòn, lực đẩy, khiên chặn.	Âm	Chưa có	AI (âm đơn giản) hoặc file free	Ghi khi thêm	Đề xuất
 36	SFX cơ quan	Đá trượt, đĩa lún, cổng mở, reset, đặt và xoay gương.	Âm	Chưa có	AI (âm đơn giản) hoặc file free	Ghi khi thêm	Đề xuất
 37	SFX giao diện	Mở bảng ghép, ghép glyph, đổi ô.	Âm	Chưa có	AI (âm đơn giản) hoặc file free	Ghi khi thêm	Đề xuất
-38	Nhạc nền di tích	Nhẹ, trầm ấm, không làm mất tập trung.	Âm	Chưa có	File free có giấy phép	Ghi khi thêm	Đề xuất
-40	Tiến độ asset (công thức)
-41	Nhóm	Số lượng	Tỷ lệ
-42	Đã xong	=2	=0.1
-43	Đang làm	=5	=0.25
-44	Chưa có	=13	=0.65
+38	Bàn khắc	Bệ đá có cổ ngữ, sáng lên khi người chơi trong tầm.	Hình	Chưa có	LumaSprite Studio	Tự tạo	Đề xuất
+39	Vọng và vệt sáng	Đốm sáng nhỏ trôi trước người chơi, để lại vệt sáng mờ dần.	VFX	Chưa có	Code	Tự tạo	Đề xuất
+40	Đũa phép và chữ nhặt được	Đũa; chữ Tia, Sóng, Băng, Đẩy nằm trên sàn, bay vào ô phép khi nhặt.	Hình	Chưa có	LumaSprite Studio	Tự tạo	Đề xuất
+41	Địch báo đòn	Địch đứng lại, ngả người, vòng báo đầy dần rồi mới đánh.	VFX	Chưa có	Code	Tự tạo	Đề xuất
+42	Nhạc nền di tích	Nhẹ, trầm ấm, không làm mất tập trung.	Âm	Chưa có	File free có giấy phép	Ghi khi thêm	Đề xuất
+44	Tiến độ asset (công thức)
+45	Nhóm	Số lượng	Tỷ lệ
+46	Đã xong	=2	=0.0833333
+47	Đang làm	=5	=0.208333
+48	Chưa có	=17	=0.708333

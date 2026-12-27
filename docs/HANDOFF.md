@@ -4,6 +4,8 @@
 
 **Cập nhật lần cuối:** 2026-12-24. Cả 10 đoạn chơi được, đã có cốt truyện; kế hoạch chướng ngại đã duyệt và làm một phần. **Đoạn 2 và 6 đã dựng, chờ chủ dự án chơi thử.** GDD đã sửa theo, nhánh đã đẩy và merge vào `main`. **Đoạn 5 "rễ giữ khối đá" đã dựng vào game thật, đã đẩy và merge vào `main` theo yêu cầu của chủ dự án; chưa người nào chơi.** Phần GDD cho đoạn 5 đã duyệt, ghi lên Google và đồng bộ 2026-12-24.
 
+**2026-12-27:** đã viết hai kế hoạch: “đánh đổi và nhịp” (`docs/superpowers/specs/2026-12-27-danh-doi-va-nhip-design.md`, `docs/superpowers/plans/2026-12-27-danh-doi-va-nhip.md`) và phần mở đầu (`docs/superpowers/specs/2026-12-27-mo-dau-design.md`, `docs/superpowers/plans/2026-12-27-mo-dau.md`). Cả hai đã ghi vào GDD dạng “Đề xuất”. Doc one-sheet chưa đổi, vì đó là tài liệu CV tả những gì đang chơi được; sửa sau khi dựng xong luật. Thứ tự dựng: “đánh đổi và nhịp” trước, rồi phần mở đầu. Chủ dự án duyệt làm 10 task cơ chế (2026-12-27), dừng ở mốc chơi thử trước khi sang phần mở đầu.
+
 ## Đang ở đâu
 
 Giai đoạn 1 của Khu 1: dựng 10 phòng bằng hình khối trên web. Nhánh **`khu-1-web`** (tách từ `main`), đã push lên GitHub và merge vào `main` (commit merge `b1aaa1c`, commit GDD `2e60c83`, 598/598 test đạt trước khi push) ngày 2026-12-24 theo yêu cầu của chủ dự án. `main` nay có bản 10 đoạn. Đoạn 5 mới được đẩy và merge vào `main` ngày 2026-12-24 theo yêu cầu của chủ dự án (608/608 test đạt).

@@ -4,7 +4,7 @@
 4	Vật thể × nguyên tố
 5	Vật thể	Fire	Ice	Push	Ghi chú	Trạng thái
 6	Gỗ (rào), vẽ thành rễ cây (chỉ hình, luật không đổi)	Cháy mất, hết va chạm ngay.	Không đổi.	Không dịch.	Cháy rồi thì mất đến khi reset.	Đã chốt
-7	Nước	Băng tan thành nước.	Thành sàn đi được, hết iceDuration (thẻ Thông số) thì tan.	Không đổi.	Người chơi vào nước thì về mốc hoặc reset đoạn. Nước lỏng chặn địch và Đạn Thần, không chặn đá (đá chìm).	Đã chốt
+7	Nước	Băng tan thành nước.	Thành sàn đi được, hết iceDuration (thẻ Thông số) thì tan, trừ khi người chơi đang đứng trên.	Không đổi.	Người chơi vào nước thì về mốc hoặc reset đoạn. Nước lỏng chặn địch và Đạn Thần, không chặn đá (đá chìm).	Đề xuất
 8	Đá (khối)	Không đổi.	Không đổi.	=Dịch 1 ô theo hướng lực.	=Đi từng bước 0,1 ô, kiểm tra va chạm, trượt riêng trục X và Y để không kẹt góc.	Đã chốt
 9	Đĩa cảm ứng	Không phản ứng.	Không phản ứng.	Không phản ứng.	Nhận vật nặng, xem bảng dưới.	Đã chốt
 10	Cổng đồng	Không phản ứng.	Không phản ứng.	Không phản ứng.	Mở bằng đĩa. Một số phòng còn đòi hạ địch.	Đã chốt
@@ -12,26 +12,27 @@
 12	Gương đồng	Bẻ góc Projectile và Beam. Area không bị ảnh hưởng.	Bẻ góc như Fire.	Bẻ góc, lực đẩy theo hướng mới.	Không vỡ, đứng yên trước mọi phép.	Đã chốt
 13	Đèn	Bén lửa. Cả bộ cùng dây chỉ cháy mãi khi một lần thi triển chạm đủ mọi đèn; thiếu thì bùng lampFlare giây rồi tắt, báo số đèn đã tới.	Không đổi.	Không đổi.	Vật đặc. Đạn dừng ở đèn đầu tiên, Tia và Sóng đi qua. Đủ bộ thì mở cổng.	Cần test
 14	Mốc	Không đổi.	Không đổi.	Không dịch.	Vạch đá trên sàn, sáng khi đã ghi.	Cần test
-16	Đĩa và cổng
-17	Luật	Nội dung	Trạng thái
-18	Đĩa nhận gì	Mọi vật nặng: khối đá, người chơi và địch.	Đã chốt
-19	Rời đĩa	Cổng đóng lại.	Đã chốt
-20	Khung cổng	Cổng không đóng khi có người, địch hoặc đá đang ở trong khung.	Đã chốt
-22	Luật nước và đá
-23	Luật	Nội dung	Trạng thái
-24	Băng tan	Sau iceDuration giây, cảnh báo trước iceWarning giây. Tan dưới chân người chơi thì về mốc hoặc reset đoạn.	Cần test
-25	Đá đi 4 hướng	Đá chỉ bị đẩy lên, xuống, trái hoặc phải theo trục chính của lực, hòa thì ngang.	Cần test
-26	Đá trên băng	Trượt ngay theo hướng đẩy tới khi gặp vật cứng hoặc hết băng, dừng ở ô khô đầu tiên.	Cần test
-27	Đá chìm	Vào nước lỏng, hoặc đang trên băng lúc tan, thì đá mất và ô đó thành sàn đến khi reset.	Cần test
-28	Địch chết đuối	Lính Đá Rêu và Lính Mang Cửa chạm ô băng lúc nó tan thì chết, tính là đã hạ. Boss không.	Cần test
-29	Lửa dưới chân	Đạn, Tia và Sóng Lửa xuất phát từ trên băng làm tan chính ô đang đứng.	Cần test
-31	Gương đồng (dụng cụ)
-32	Luật	Nội dung	Trạng thái
-33	Mang theo	Mỗi lúc tối đa một dụng cụ.	Đã chốt
-34	Đặt và nhặt (F)	Đặt vào ô ngay trước mặt theo hướng ngắm, hoặc nhặt gương ở ô kề bên.	Đã chốt
-35	Xoay (Q)	Đổi giữa hai hướng chéo / và \, khi đang mang hoặc đứng kề.	Đã chốt
-36	Chỗ đặt	Chỉ trên sàn trống. Không đặt trên nước, băng, đĩa, gai, khung cổng, lối thoát, vật thể hay nhân vật. Ô không hợp lệ hiện màu đỏ.	Đã chốt
-37	Bẻ góc	=Projectile và Beam vào ô có gương thì rời từ tâm ô theo lên, xuống, trái hoặc phải, tuỳ đường chéo của gương và trục chính của hướng bay. Cả hai mặt đều phản xạ. Đi tiếp bằng tầm còn lại, tối đa 4 lần bẻ.	Đã chốt
-38	Cản đường	Gương cản nhân vật, địch và khối đá. Riêng boss chạm vào thì gương bị hất về tay người chơi.	Đã chốt
-39	Giá treo	Phòng có thể có giá ở lối vào: gương nằm lại trên giá khi người chơi ở trong phòng và tự về tay ở lối ra. Dùng ở phòng 7.	Đã chốt
-40	Reset và qua phòng	Xem bảng Thắng, thua, reset ở thẻ Cách chơi.	Đã chốt
+15	Bàn khắc	Không phản ứng.	Không phản ứng.	Không phản ứng.	Đứng trong tầm craftRange thì bấm E để khắc lại phép. Có ở lối vào đoạn và ở mốc, nên reset hay rơi nước đều về cạnh một bàn.	Đề xuất
+17	Đĩa và cổng
+18	Luật	Nội dung	Trạng thái
+19	Đĩa nhận gì	Mọi vật nặng: khối đá, người chơi và địch.	Đã chốt
+20	Rời đĩa	Cổng đóng lại.	Đã chốt
+21	Khung cổng	Cổng không đóng khi có người, địch hoặc đá đang ở trong khung.	Đã chốt
+23	Luật nước và đá
+24	Luật	Nội dung	Trạng thái
+25	Băng tan	Sau iceDuration giây, cảnh báo trước iceWarning giây. Khi người chơi đứng trên băng, mọi ô của cùng lần thi triển đó ngừng đếm, nên băng dưới chân không tự tan; ô của lần khác vẫn đếm. Đá và địch không làm băng ngừng đếm. Lửa vẫn làm tan băng dưới chân: về mốc hoặc reset đoạn.	Đề xuất
+26	Đá đi 4 hướng	Đá chỉ bị đẩy lên, xuống, trái hoặc phải theo trục chính của lực, hòa thì ngang.	Cần test
+27	Đá trên băng	Trượt ngay theo hướng đẩy tới khi gặp vật cứng hoặc hết băng, dừng ở ô khô đầu tiên.	Cần test
+28	Đá chìm	Vào nước lỏng, hoặc đang trên băng lúc tan, thì đá mất và ô đó thành sàn đến khi reset.	Cần test
+29	Địch chết đuối	Lính Đá Rêu và Lính Mang Cửa chạm ô băng lúc nó tan thì chết, tính là đã hạ. Boss không.	Cần test
+30	Lửa dưới chân	Đạn, Tia và Sóng Lửa xuất phát từ trên băng làm tan chính ô đang đứng.	Cần test
+32	Gương đồng (dụng cụ)
+33	Luật	Nội dung	Trạng thái
+34	Mang theo	Mỗi lúc tối đa một dụng cụ.	Đã chốt
+35	Đặt và nhặt (F)	Đặt vào ô ngay trước mặt theo hướng ngắm, hoặc nhặt gương ở ô kề bên.	Đã chốt
+36	Xoay (Q)	Đổi giữa hai hướng chéo / và \, khi đang mang hoặc đứng kề.	Đã chốt
+37	Chỗ đặt	Chỉ trên sàn trống. Không đặt trên nước, băng, đĩa, gai, khung cổng, lối thoát, vật thể hay nhân vật. Ô không hợp lệ hiện màu đỏ.	Đã chốt
+38	Bẻ góc	=Projectile và Beam vào ô có gương thì rời từ tâm ô theo lên, xuống, trái hoặc phải, tuỳ đường chéo của gương và trục chính của hướng bay. Cả hai mặt đều phản xạ. Đi tiếp bằng tầm còn lại, tối đa 4 lần bẻ.	Đã chốt
+39	Cản đường	Gương cản nhân vật, địch và khối đá. Riêng boss chạm vào thì gương bị hất về tay người chơi.	Đã chốt
+40	Giá treo	Phòng có thể có giá ở lối vào: gương nằm lại trên giá khi người chơi ở trong phòng và tự về tay ở lối ra. Dùng ở phòng 7.	Đã chốt
+41	Reset và qua phòng	Xem bảng Thắng, thua, reset ở thẻ Cách chơi.	Đã chốt

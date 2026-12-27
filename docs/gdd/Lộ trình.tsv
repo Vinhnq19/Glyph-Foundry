@@ -40,10 +40,12 @@
 42	GF-24	1 · Web	Nút gợi ý (H), 3 mức mỗi phòng.	Đúng số ở thẻ Thông số, không bao giờ tự bật.	P1	Vinh	Not Yet
 43	GF-25	1 · Web	Phản hồi tối thiểu: rung khi trúng, thấy điểm bẻ góc, vòng đếm Trễ, tiếng khiên chặn khác tiếng trúng.	Đủ 4 phản hồi.	P1	Vinh	Not Yet
 44	GF-26	1 · Web	Playtest 3 đến 5 người mới.	Có nhật ký ở thẻ Kiểm thử, đạt điều kiện giai đoạn 1.	P0	Vinh	Not Yet
-46	Ghi chú kiến trúc Unity (giai đoạn 2)
-47	Thành phần	Công nghệ	Trách nhiệm	Lợi ích cho CV	Trạng thái
-48	SpellBlueprint	ScriptableObject hoặc JSON	Lưu dữ liệu phép, hàm Validate tách riêng.	Tư duy thiết kế hệ thống mở rộng được.	Đã chốt
-49	Chống trùng hit	HashSet, CastContext	Mỗi lần thi triển một castId, mỗi mục tiêu nhận 1 lần.	Xử lý lỗi quen thuộc của Beam và Area.	Đã chốt
-50	Object Pooling	UnityEngine.Pool	Tái dùng đạn, tia và hạt VFX.	Tối ưu hiệu năng.	Đã chốt
-51	Simulation / View	C# thuần và MonoBehaviour	Tách luật di chuyển, va chạm, sát thương khỏi hiển thị.	Test tự động không cần Scene.	Đã chốt
-52	QA hook	window.glyphDebug.snapshot()	Xuất JSON phòng, thực thể, HP, hồi chiêu, castId.	Kiểm thử và sửa lỗi nhanh.	Đã chốt
+45	GF-27	1 · Web	Đánh đổi và nhịp: mỗi hình thái một nguyên tố, bàn khắc, băng không tan dưới chân, Trễ không đếm giờ, địch chậm và báo đòn.	Mọi phòng còn lời giải, lời giải cấm vẫn thất bại, chủ dự án đã chơi thử.	P0	Vinh	Not Yet
+46	GF-28	1 · Web	Phần mở đầu 4 phòng, phòng 1 làm lại, Vọng dẫn đường, HUD gọn và menu Esc.	3 trong 3 đến 5 người mới tự qua phần mở đầu trong 3 đến 5 phút.	P0	Vinh	Not Yet
+48	Ghi chú kiến trúc Unity (giai đoạn 2)
+49	Thành phần	Công nghệ	Trách nhiệm	Lợi ích cho CV	Trạng thái
+50	SpellBlueprint	ScriptableObject hoặc JSON	Lưu dữ liệu phép, hàm Validate tách riêng.	Tư duy thiết kế hệ thống mở rộng được.	Đã chốt
+51	Chống trùng hit	HashSet, CastContext	Mỗi lần thi triển một castId, mỗi mục tiêu nhận 1 lần.	Xử lý lỗi quen thuộc của Beam và Area.	Đã chốt
+52	Object Pooling	UnityEngine.Pool	Tái dùng đạn, tia và hạt VFX.	Tối ưu hiệu năng.	Đã chốt
+53	Simulation / View	C# thuần và MonoBehaviour	Tách luật di chuyển, va chạm, sát thương khỏi hiển thị.	Test tự động không cần Scene.	Đã chốt
+54	QA hook	window.glyphDebug.snapshot()	Xuất JSON phòng, thực thể, HP, hồi chiêu, castId.	Kiểm thử và sửa lỗi nhanh.	Đã chốt
