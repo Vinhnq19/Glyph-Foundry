@@ -57,7 +57,14 @@ function makeBot(engine, roomIndex, ...spells) {
   spells.forEach((spell, slot) => giveSpell(engine, st, slot, spell));
   if (roomIndex === 4 && startOptions.mirrorLessonSolved) solveMirrorLesson(st);
 
+  // The bot reads at once: a room intro or a line would hold the game.
+  const read = () => {
+    engine.skipIntro(st);
+    while (engine.isGuideTalking(st)) engine.continueGuide(st);
+  };
+
   const step = (moveX = 0, moveY = 0) => {
+    read();
     engine.updateGame(st, DT, { moveX, moveY, aimX: st.player.x + 99, aimY: st.player.y });
     bot.t += DT;
   };
@@ -96,10 +103,12 @@ function makeBot(engine, roomIndex, ...spells) {
     // Casts the slot again to set off the spell waiting there.
     release(slot = 0) {
       if (!st.pending.some(p => p.slot === slot)) throw new Error(`nothing waits in slot ${slot}`);
+      read();
       return engine.castSpell(st, slot);
     },
     cast(slot, x, y) {
       for (let n = 0; n < 200; n++) {
+        read();
         if (engine.castSpell(st, slot, x, y)) return true;
         step();
       }

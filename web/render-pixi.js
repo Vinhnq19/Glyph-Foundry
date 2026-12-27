@@ -22,13 +22,13 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const renderFx = { room: null, shots: new Map(), beams: new Set(), marks: [], shakeUntil: 0, cores: null,
   // The room the accents below belong to, which a repaint does not change; ice seen last frame and
   // the steam puffs where fire took it.
-  kept: null, ice: new Map(), puffs: [], straws: new Set(), dark: 0, darkFadeStart: null, lineKey: null, lineStart: 0 };
+  kept: null, ice: new Map(), puffs: [], straws: new Set(), dark: 0, darkFadeStart: null };
 
 // Draw order, bottom first. The `world` layers shake; the `ui` layers do not.
 const WORLD_LAYERS = ['floor', 'mural', 'ambient', 'plateLinks', 'lampLinks', 'plates', 'spikes', 'sunk', 'water', 'wetWalls', 'thaw',
   'inscription', 'exit', 'gates', 'woods', 'rubble', 'crates', 'clamps', 'lamps', 'rack', 'mirror', 'glyph', 'pickups', 'pending',
   'dummy', 'enemy', 'areas', 'beams', 'shots', 'marks', 'steam', 'player', 'cores', 'prompt'];
-const UI_LAYERS = ['dark', 'trail', 'banner', 'keys', 'reticle', 'texts', 'bossStatus'];
+const UI_LAYERS = ['dark', 'trail', 'banner', 'keys', 'reticle', 'texts', 'bossStatus', 'intro'];
 
 // Textures and text styles made once and shared; emptied by destroy().
 const pixiCache = { textures: new Map(), styles: new Map(), gradients: new Map() };
@@ -254,8 +254,8 @@ function updateScene(scene, state) {
   showReticle(layers.reticle, state.player);
   for (const text of state.floatingTexts) showFloatingText(layers.texts, text);
   if (room.enemy && room.enemy.kind === 'boss') showBossStatus(layers.bossStatus, room.enemy);
-  if (room.inscription && state.inscriptionFade > 0) showInscriptionBanner(layers.banner, state, room.inscription.text);
-  else if (state.guide?.on && state.guide.line) showGuideBanner(layers.banner, state, state.guide.line, now);
+  if (state.intro) showIntro(layers.intro, state.intro);
+  else if (room.inscription && state.inscriptionFade > 0) showInscriptionBanner(layers.banner, state, room.inscription.text);
 
   for (const layer of Object.values(layers)) sweepLayer(layer);
 }
@@ -290,12 +290,6 @@ function updateRenderFx(state, room, now) {
   } else {
     renderFx.dark = 0;
     renderFx.darkFadeStart = null;
-  }
-  const line = state.guide?.on ? state.guide.line : null;
-  const lineKey = line ? (line.id ?? line.text) : null;
-  if (lineKey !== renderFx.lineKey) {
-    renderFx.lineKey = lineKey;
-    renderFx.lineStart = now;
   }
   for (const wood of room.woods) {
     if (!wood.straw) continue;
@@ -2426,8 +2420,8 @@ function showMote(layer, index, x, y, vong, alpha) {
 
 function showTrail(layer, state, time) {
   if (!state.guide?.on) return;
-  const pts = state.guide.trail;
-  if (isTrailVisible(state) && Array.isArray(pts) && pts.length >= 2) {
+  const pts = getGuideTrail(state);
+  if (Array.isArray(pts) && pts.length >= 2) {
     const lengths = [];
     let total = 0;
     for (let i = 1; i < pts.length; i++) {
@@ -2458,11 +2452,12 @@ function showTrail(layer, state, time) {
 
 function showKeyCaps(layer, state) {
   if (!state.guide?.on || state.isCraftingOpen || state.isNotebookOpen) return;
-  if (canCraft(state)) {
-    const spot = getCraftSpot(state);
-    if (spot) showKeyCap(layer, 'key-E', spot.x, spot.y - 44, 'E');
-  }
-  const lineKeys = Array.isArray(state.guide.line?.keys) ? state.guide.line.keys : [];
+  // With a glyph to try, its table is marked from anywhere in the room.
+  const task = getCraftTask(state);
+  const spot = task ? task.spot : canCraft(state) ? getCraftSpot(state) : null;
+  if (spot) showKeyCap(layer, 'key-E', spot.x, spot.y - 44, 'E');
+  if (task) showDownArrow(layer, task.spot.x, task.spot.y - 62);
+  const lineKeys = state.guide.keys || [];
   const caps = [];
   if (lineKeys.includes('WASD') || (state.rooms[state.currentRoomIndex].key === 'p1' && state.guide.idle >= 1.5 && (state.guide.walked || 0) < 80)) {
     caps.push({ id: 'WASD', width: 66 });
@@ -2484,6 +2479,15 @@ function showKeyCaps(layer, state) {
     else showKeyCap(layer, `key-${cap.id}`, cx, y, cap.id);
     x += cap.width + gap;
   }
+}
+
+// A gold arrow whose tip bobs just above (x, y).
+function showDownArrow(layer, x, y) {
+  const view = useNode(layer, 'craft-arrow', shape).view;
+  paintOnce(view, 'still', g => paintPoly(g,
+    [[-5, -26], [5, -26], [5, -13], [12, -13], [0, 0], [-12, -13], [-5, -13]], '#f2c46b', '#120d09', 1.5, 'round'));
+  const bob = reducedMotion.matches ? 0 : Math.sin(performance.now() / 160) * 4;
+  view.position.set(x, y + bob);
 }
 
 function drawKeySquare(g, cx, cy, size) {
@@ -2545,40 +2549,40 @@ function wrapBannerLines(text, style, maxWidth = 900) {
   return [words.slice(0, best).join(' '), words.slice(best).join(' ')];
 }
 
-// The words, large, centred at y 440, or 280 when the player is near 440.
-function showBanner(layer, state, text, alpha) {
-  if (alpha <= 0) return;
-  const node = useNode(layer, 'banner', () => group({ plate: graphics, line1: textPart, line2: textPart }));
-  const style = textStyle(`italic 27px ${SERIF_FACE}`, '#fff1cf');
-  const lines = wrapBannerLines(text, style, 900);
-  const width = Math.max(...lines.map(l => textWidth(l, style))) + 64;
-  const height = lines.length > 1 ? 100 : 64;
-  const x = CONFIG.CANVAS_WIDTH / 2;
-  const y = Math.abs(state.player.y - 440) < 70 ? 280 : 440;
-  node.view.alpha = alpha;
-  paintOnce(node.plate, `${width}x${height}`, g => drawInscriptionBanner(g, width, height));
-  node.plate.position.set(x, y);
-  if (lines.length === 1) {
-    setText(node.line1, lines[0], x, y + style.middle, style);
-    node.line2.visible = false;
-  } else {
-    setText(node.line1, lines[0], x, y - 18 + style.middle, style);
-    setText(node.line2, lines[1], x, y + 18 + style.middle, style);
-    node.line2.visible = true;
-  }
-}
-
+// The inscription of the stone nearby: one slim line below the room's bottom wall.
 function showInscriptionBanner(layer, state, text) {
-  showBanner(layer, state, `“${text}”`, state.inscriptionFade);
+  const node = useNode(layer, 'banner', () => group({ plate: graphics, line: textPart }));
+  const style = textStyle(`italic 18px ${SERIF_FACE}`, '#fff1cf');
+  const words = `“${text}”`;
+  const width = textWidth(words, style) + 40;
+  const x = CONFIG.CANVAS_WIDTH / 2;
+  const y = 700;
+  node.view.alpha = state.inscriptionFade;
+  paintOnce(node.plate, `${width}`, g => drawInscriptionBanner(g, width, 30));
+  node.plate.position.set(x, y);
+  setText(node.line, words, x, y + style.middle, style);
 }
 
-function showGuideBanner(layer, state, line, now) {
-  const fadeIn = Math.max(0, Math.min(1, (now - renderFx.lineStart) / 250));
-  const fadeOut = line.left === undefined || line.left === null ? 1 : Math.max(0, Math.min(1, line.left / 0.5));
-  showBanner(layer, state, line.text, Math.min(fadeIn, fadeOut));
+// The room's inscription over a dimmed screen, as the room is entered.
+function showIntro(layer, intro) {
+  const node = useNode(layer, 'intro', () => group({ shade: graphics, title: textPart, line1: textPart, line2: textPart }));
+  const { title, text, left, total } = intro;
+  const x = CONFIG.CANVAS_WIDTH / 2;
+  const y = CONFIG.CANVAS_HEIGHT / 2;
+  node.view.alpha = Math.max(0, Math.min(1, (total - left) / 0.35, left / 0.6));
+  paintOnce(node.shade, 'still', g =>
+    paintRect(g, 0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT, 'rgba(0, 0, 0, 0.72)'));
+  const titleStyle = textStyle(`700 18px ${SERIF_FACE}`, '#f2c46b');
+  const style = textStyle(`italic 27px ${SERIF_FACE}`, '#fff1cf');
+  const lines = wrapBannerLines(`“${text}”`, style, 900);
+  const top = lines.length > 1 ? y - 8 : y + 10;
+  setText(node.title, title || '', x, top - 42, titleStyle);
+  setText(node.line1, lines[0], x, top + style.middle, style);
+  node.line2.visible = lines.length > 1;
+  if (lines.length > 1) setText(node.line2, lines[1], x, top + 38 + style.middle, style);
 }
 
-function drawInscriptionBanner(g, width, height = 64) {
+function drawInscriptionBanner(g, width, height) {
   paintRect(g, -width / 2, -height / 2, width, height, 'rgba(31, 24, 18, 0.95)');
   strokeBox(g, -width / 2, -height / 2, width, height, '#a98452', 2);
   strokeBox(g, -width / 2 + 5, -height / 2 + 5, width - 10, height - 10, '#56432c', 2);

@@ -35,7 +35,8 @@ function createGameState(initialRoomIndex = 0) {
     isMenuOpen: false,
     readInscriptions: [], // room numbers, in the order read
     inscriptionFade: 0,
-    inscriptionAtBottom: false,
+    intro: null, // { title, text, left, total } while a main room's inscription covers the screen
+    introRoom: null, // the last room entered with the guide on
     isCompleted: false,
     nextCastId: 1,
     castHits: {},
@@ -114,6 +115,7 @@ function initRoom(state, roomIndex) {
   state.floatingTexts = [];
   state.castHits = {};
   state.checkpoint = null;
+  enterGuideRoom(state, room, roomIndex);
 }
 
 // `full` starts the room over; otherwise the player goes back to the mark, if this room has one recorded.
@@ -193,6 +195,8 @@ function restartGame(state, keepSlots) {
       state.guide = createGuide(state.guide.on);
     }
   }
+  state.introRoom = null;
+  state.intro = null;
   initRoom(state, keepSlots ? 0 : state.startRoom);
 }
 
@@ -221,6 +225,7 @@ function pickUpGlyph(state, room) {
   if (!glyph || state.glyphs[glyph.id].owned) return;
   if (Math.hypot(glyph.x - p.x, glyph.y - p.y) > p.radius + CONFIG.GLYPH_RADIUS) return;
   state.glyphs[glyph.id].owned = true;
+  if (state.guide.on) state.guide.toTry.push(glyph.id);
   pushEvent(state, 'glyph');
   addFloatingText(state, 'NHẶT ĐƯỢC CHỮ LẠ', p.x, p.y - 24);
   addLog(state, 'Nhặt được chữ lạ. Mở bảng khắc phép để gắn thử.');
@@ -332,6 +337,9 @@ function assignSpellSlot(state, slotIndex, blueprint) {
   state.spellSlots = state.spellSlots.map(held => (held && held.form === spell.form ? null : held));
   state.spellSlots[slotIndex] = spell;
   state.selectedSlot = slotIndex;
+  const toTry = state.guide.toTry.filter(id => ![spell.form, spell.effect, spell.modifier].includes(id));
+  if (state.isCraftingOpen && toTry.length < state.guide.toTry.length) state.guide.tried = true;
+  state.guide.toTry = toTry;
   if (state.isCraftingOpen && state.firsts.craft === null) state.firsts.craft = state.stats.time;
   addLog(state, `Đã gán [${FORMS[blueprint.form].nameVi} - ${EFFECTS[blueprint.effect].nameVi}] vào Ô ${slotIndex + 1}.`);
   return true;
@@ -357,8 +365,9 @@ function getCraftSpot(state) {
 
 // Only one panel is open at a time.
 function setCraftingOpen(state, isOpen) {
-  if (isOpen && (state.isNotebookOpen || state.isMenuOpen)) return;
+  if (isOpen && (state.isNotebookOpen || state.isMenuOpen || isStoryUp(state))) return;
   state.isCraftingOpen = isOpen;
+  state.guide.tried = false;
 }
 
 function openCrafting(state) {
@@ -374,7 +383,7 @@ function openCrafting(state) {
 }
 
 function setNotebookOpen(state, isOpen) {
-  if (isOpen && (state.isCraftingOpen || state.isMenuOpen || state.isCompleted)) return;
+  if (isOpen && (state.isCraftingOpen || state.isMenuOpen || state.isCompleted || isStoryUp(state))) return;
   state.isNotebookOpen = isOpen;
 }
 
@@ -391,14 +400,6 @@ function updateInscription(state, room, dt) {
   if (near) {
     const number = state.currentRoomIndex + 1;
     if (!state.readInscriptions.includes(number)) state.readInscriptions.push(number);
-    // The banner takes the half of the screen away from the player, and moves only if they reach it.
-    if (state.inscriptionFade === 0) state.inscriptionAtBottom = p.y < CONFIG.CANVAS_HEIGHT / 2;
-  }
-  if (p.y < 160) state.inscriptionAtBottom = true;
-  else if (p.y > CONFIG.CANVAS_HEIGHT - 160) state.inscriptionAtBottom = false;
-  if (state.guide && state.guide.on && state.guide.line) {
-    state.inscriptionFade = 0;
-    return;
   }
   const change = dt / CONFIG.INSCRIPTION_FADE;
   state.inscriptionFade = Math.max(0, Math.min(1, state.inscriptionFade + (near ? change : -change)));
@@ -522,6 +523,13 @@ function advanceProjectile(state, p, dt) {
 
 function updateGame(state, dt, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0 }) {
   if (state.isCraftingOpen || state.isNotebookOpen || state.isMenuOpen || state.isCompleted) return;
+  // A room intro and a line of the spirit's hold everything: time, cooldowns, enemies.
+  if (state.intro) {
+    state.intro.left -= dt;
+    if (state.intro.left <= 0) skipIntro(state);
+    return;
+  }
+  if (isGuideTalking(state)) return;
 
   // debug.js is left out of a release build.
   if (typeof debugApplyCheats === 'function') debugApplyCheats(state);

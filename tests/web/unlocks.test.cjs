@@ -120,6 +120,7 @@ test('firsts.move is recorded and logged only when guide is on', () => {
   const on = engine.createGameState(0);
   on.guide = engine.createGuide(true);
   engine.updateGame(on, 2.5, { moveX: 0, moveY: 0, aimX: 0, aimY: 0 });
+  while (engine.isGuideTalking(on)) engine.continueGuide(on); // read what the spirit says
   engine.updateGame(on, 0.1, { moveX: 1, moveY: 0, aimX: 0, aimY: 0 });
   assert.equal(on.firsts.move, 2.6);
   assert.ok(engine.formatRoomLog(on).endsWith('Lần đầu: đi 2s, bắn —, khắc —'));

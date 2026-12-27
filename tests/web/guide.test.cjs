@@ -25,6 +25,7 @@ test('a line is said once, and an inscription waits for it', () => {
   engine.startPrologue(st);
   for (let i = 0; i < 300; i++) {
     engine.updateGame(st, 0.1);
+    engine.continueGuide(st);
   }
   const count = st.guide.said.filter(id => id === 'p1.wake').length;
   assert.equal(count, 1);
@@ -35,10 +36,13 @@ test('a line is said once, and an inscription waits for it', () => {
   room.key = 'd1';
   room.inscription = { x: st2.player.x, y: st2.player.y };
   st2.guide.room = 0;
-  st2.guide.line = { id: 'd1.water', text: engine.GUIDE_LINES['d1.water'][0], keys: [], left: 4 };
-  st2.inscriptionFade = 0.5;
-  engine.updateInscription(st2, room, 0.1);
+  st2.guide.line = { id: 'd1.water', text: engine.GUIDE_LINES['d1.water'][0], keys: [] };
+  engine.updateGame(st2, 0.1);
   assert.equal(st2.inscriptionFade, 0);
+  engine.continueGuide(st2);
+  st2.guide.line = null;
+  engine.updateInscription(st2, room, 0.1);
+  assert.ok(st2.inscriptionFade > 0);
 });
 
 test('the slots line needs all three slots filled and no ice', () => {
@@ -66,12 +70,6 @@ test('old rooms say nothing when the guide is off', () => {
   assert.equal(st.guide.line, null);
 });
 
-test('lineSeconds clamps to 4..6 seconds', () => {
-  assert.equal(engine.lineSeconds('một hai ba'), 4);
-  assert.ok(Math.abs(engine.lineSeconds('một '.repeat(14).trim()) - 4.9) < 1e-9);
-  assert.equal(engine.lineSeconds('một '.repeat(25).trim()), 6);
-});
-
 test('trail hides after 4 seconds and returns after stalling 6 seconds', () => {
   const st = engine.createGameState(0);
   st.guide = engine.createGuide(true);
@@ -95,6 +93,7 @@ test('p4 stuck lines cycle and respect straw without entering said', () => {
   const st = engine.createGameState(0);
   st.unlocks.effects = ['fire'];
   st.guide = engine.createGuide(true);
+  st.guide.said.push('p4.keys'); // heard on the way in
   const room = st.rooms[0];
   room.key = 'p4';
   room.gates = [{ id: 'g', x: 1000, y: 300, width: 24, height: 120, isOpen: false }];
@@ -140,7 +139,7 @@ test('two steps holding at once leave waiting, goal and trail unchanged after fr
   room.waters = [{ id: 'w', x: 300, y: 300, width: 40, height: 40, isFrozen: true }];
   st.unlocks = { casting: true, forms: ['projectile', 'beam', 'area'], effects: ['fire', 'ice', 'push'], slots: 3 };
   st.guide.room = 0;
-  st.guide.line = { id: 'd1.water', text: engine.GUIDE_LINES['d1.water'][0], keys: [], left: 5 };
+  st.guide.line = { id: 'd1.water', text: engine.GUIDE_LINES['d1.water'][0], keys: [] };
 
   engine.updateGuide(st, room, 0.05, false);
   const firstWaiting = st.guide.waiting.id;

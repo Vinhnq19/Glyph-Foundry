@@ -131,7 +131,7 @@ function closeHints() {
 // Opens the hints already seen; when they are open, or none is seen yet, adds the next one.
 function showHint() {
   if (gameState.isCraftingOpen || gameState.isNotebookOpen || gameState.isMenuOpen || gameState.isCompleted) return;
-  if (!isHintAvailable(gameState)) return;
+  if (!isHintAvailable(gameState) || getTalk()) return;
   const entry = gameState.roomLog.at(-1);
   if (!hintPanel.hidden || entry.hints === 0) nextHint(gameState);
   const hints = gameState.rooms[gameState.currentRoomIndex].hints;
@@ -204,7 +204,33 @@ window.addEventListener('mousemove', (e) => {
   mouseScreenY = p.y;
 });
 
+// A room's intro or a line of Vọng stops the game until the player has read it.
+function getTalk() {
+  return gameState.intro || (isGuideTalking(gameState) ? gameState.guide.line : null);
+}
+let shownTalk = null;
+let talkSince = 0;
+// Notes when a new one appears, so that someone busy firing does not skip it unread.
+function watchTalk() {
+  const talk = getTalk();
+  if (talk !== shownTalk) {
+    shownTalk = talk;
+    talkSince = performance.now();
+  }
+  return talk;
+}
+function advanceTalk() {
+  if (!watchTalk() || performance.now() - talkSince < 250) return;
+  if (gameState.intro) skipIntro(gameState);
+  else continueGuide(gameState);
+  watchTalk();
+}
+
 window.addEventListener('mousedown', (e) => {
+  if (watchTalk()) {
+    if (e.button === 0 && !gameState.isMenuOpen && e.target.closest('#app-container')) advanceTalk();
+    return;
+  }
   if (e.target === canvas && e.button === 0 && !gameState.isMenuOpen) {
     isMouseDown = true;
     const p = getCanvasPointer(e);
@@ -233,11 +259,21 @@ window.addEventListener('keydown', (e) => {
   if (!gameState.isMenuOpen && e.code in keys) {
     keys[e.code] = true;
   }
+  const isContinueKey = ['Space', 'Enter', 'NumpadEnter'].includes(e.code);
+  // Nor may they press a focused button, not even by auto-repeat.
+  if (isContinueKey && !gameState.isMenuOpen && getTalk()) e.preventDefault();
   // Leave browser shortcuts alone (Ctrl+R, Ctrl+F...).
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   // Behind the pause menu only Esc and M work.
   if (gameState.isMenuOpen) {
     if (e.code === 'Escape') toggleMenuModal(false);
+    if (e.code === 'KeyM') toggleMute();
+    return;
+  }
+  // While there is something to read, only continuing, Esc and M work.
+  if (watchTalk()) {
+    if (isContinueKey) advanceTalk();
+    if (e.code === 'Escape') toggleMenuModal(true);
     if (e.code === 'KeyM') toggleMute();
     return;
   }
@@ -344,6 +380,17 @@ function updateCraftUI() {
     setMarkup(art, iconMarkup(focusForm));
     craftDesc.textContent = 'Chọn một nguyên tố cho hình thái này.';
   }
+
+  craftModal.querySelector('.craft-target')?.classList.remove('craft-target');
+  const arrow = getCraftArrow(gameState);
+  if (arrow) {
+    let target = document.getElementById('close-craft-btn');
+    if (arrow.pick !== 'close') {
+      const row = craftModal.querySelector(`.craft-row[data-form="${arrow.form}"]`);
+      target = row.querySelector(arrow.pick === 'delay' ? '.craft-delay' : `.craft-pick[data-effect="${arrow.pick}"]`);
+    }
+    target.classList.add('craft-target');
+  }
 }
 
 function toggleCraftingModal(open) {
@@ -358,7 +405,8 @@ function toggleCraftingModal(open) {
   if (willOpen) {
     previousActiveElement = document.activeElement;
     updateCraftUI();
-    const firstActive = craftModal.querySelector('.craft-row:not([hidden]) .craft-pick.active:not([hidden])') ||
+    const firstActive = craftModal.querySelector('.craft-target') ||
+      craftModal.querySelector('.craft-row:not([hidden]) .craft-pick.active:not([hidden])') ||
       craftModal.querySelector('.craft-row:not([hidden]) .craft-pick:not([hidden])') ||
       document.getElementById('close-craft-btn');
     if (firstActive) firstActive.focus();
@@ -524,7 +572,8 @@ function updateMenuUI() {
   const room = gameState.rooms[gameState.currentRoomIndex];
   document.getElementById('menu-room-title').textContent = room.titleVi;
   syncMuteButton();
-  menuHintBtn.disabled = !isHintAvailable(gameState);
+  menuHintBtn.disabled = Boolean(getTalk()) || !isHintAvailable(gameState);
+  document.getElementById('menu-notebook-btn').disabled = Boolean(getTalk());
   menuSkipBtn.hidden = !isInPrologueRoom();
   if (!menuControlsList.hidden) updateMenuControlsList();
 }
@@ -660,13 +709,15 @@ let objectiveKey = null;
 let objectiveUntil = 0;
 
 function syncObjective(room, now) {
-  const guide = gameState.guide;
+  // Hidden while there is something to read; its time starts afterwards.
+  if (getTalk()) {
+    objectiveEl.hidden = true;
+    objectiveKey = null;
+    return;
+  }
+  const goal = gameState.guide?.on ? getGuideGoal(gameState) : null;
   const isPrologueKey = Boolean(room.key && room.key.startsWith('p'));
-  const text = (guide && guide.on && guide.goal)
-    ? guide.goal
-    : (guide && guide.on && isPrologueKey)
-      ? ''
-      : (room.objectiveVi || '');
+  const text = goal?.text || (goal && isPrologueKey ? '' : (room.objectiveVi || ''));
   const key = `${gameState.currentRoomIndex}\0${text}`;
   if (key !== objectiveKey) {
     objectiveKey = key;
@@ -683,11 +734,25 @@ function syncObjective(room, now) {
     }
     return;
   }
-  if (!text) return;
+  if (!text || goal?.sticky) return;
   if (now >= objectiveUntil) objectiveEl.classList.add('fading');
 }
 
+const dialogueEl = document.getElementById('guide-dialogue');
+const dialogueText = document.getElementById('guide-text');
+let dialogueLine = null;
+
+function syncDialogue() {
+  const talk = watchTalk();
+  const line = talk && !gameState.intro ? talk : null;
+  if (line === dialogueLine) return;
+  dialogueLine = line;
+  dialogueEl.hidden = !line;
+  if (line) dialogueText.textContent = line.text;
+}
+
 function syncDOM(now = performance.now()) {
+  syncDialogue();
   const room = gameState.rooms[gameState.currentRoomIndex];
   syncObjective(room, now);
 
